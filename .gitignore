@@ -5,3 +5,4 @@ zz-*.html
 preview.html
 __pycache__/
 內建題庫.xlsx
+.claude/settings.local.json

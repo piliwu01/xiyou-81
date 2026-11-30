@@ -1,0 +1,51 @@
+# 取經八十一難（xiyou-81）
+
+《西遊記》八十一難改編的答題收妖 RPG。正式網址：https://xiyou-81.piliwu.workers.dev　GitHub（公開）：piliwu01/xiyou-81
+姊妹專案：題靈冒險 `D:\chinese-raid-online`（共用資料庫與學生帳號）。
+
+使用者是國中國文老師，非工程師。**全程用繁體中文回覆**（進度小句、wrap_up、結尾說明都是中文，長任務尾聲最容易忘），白話說明，中文與英文／數字之間加半形空格，日期用台北時間。做這類工作時使用 `novel-rpg-maker`（小說RPG製作）技能，裡面有完整流程與參考文件。
+
+## 架構
+- `src/game.js`：全部遊戲邏輯與資料（CH 主角、BOSS 魔王、MINI 小妖、STAGES 關卡、VOLS 卷、SF 神佛、SF_KIN 鎮妖、MPASSIVE 妖怪被動、BETRAY_LINE、BAL 數值、TRIAL／TRIAL_V 試煉）。存檔物件 `save`，`saveDefaults()` 補預設值，`persist()` 存本機並排程雲端存檔。
+- `src/body.html`、`src/extra.css`、`src/theme-scroll.css`（殘卷紙／木牌主題）、`src/lobby.css`（大廳、編隊、帳號、老師專區；class 前綴 `lb-`、`pt-`、`ac-`、`tc-`）、`src/base-battle.html`（戰鬥基礎樣式）。
+- `python build.py` → 產生 `public/index.html`（會先跑 make_xlsx.py 產生並嵌入題庫範本）。改完 `src/` 一定要重建再測。
+- `public/art/`（圖，全部 webp）、`public/music/<場景>.mp3`（13 首 Suno 配樂：title、lobby、map、menu、story、story-tense、battle、boss、trial、win、catch、lose、ending）。
+- 後端 `server/worker.js`（Cloudflare Worker，/api/*）＋`server/auth.js`（照抄題靈的密碼雜湊與登入憑證，只改 cookie 名 `xiyou81_session`）。
+- 美術原圖與 Codex 生圖腳本在 `D:\chinese-raid-online\work\xiyou-art\`（ch1～ch8.sh、shenfo*.sh、fx.sh…；去背 `pixel/cut.py`）。`D:\chinese-raid-online\work\xiyou-ch1\` 是舊工作區，**不要再改那裡**。
+
+## 帳號與資料庫（重要）
+- 共用題靈的 D1「chinese-raid-db」（id f4727dbc-5c53-4d88-9aa5-cded6974bde4）：users／sessions／login_limits 兩邊通用，學生同一組帳密；在取經改密碼＝題靈也改。
+- 取經自己的表：`xiyou_progress`（進度＋摘要欄 nan、caught、sf、asked、right_n）、`xiyou_banks`（班級題庫，class_name '' ＝全部班級）。定義在 `migrations/`，**刻意不加 REFERENCES users**（題靈刪學生不能被擋）。
+- 改 users／sessions 結構或題靈的 auth.js 時，這裡的 `server/auth.js` 要同步，否則學生會登入失敗。
+- **deploy.bat 不會套用 migration**：新增資料表要另外對正式庫執行 `npx wrangler d1 execute chinese-raid-db --remote --file migrations/<檔>.sql`，執行前先問使用者。
+- D1 免費方案每天約 10 萬筆寫入（題靈與取經共用）：雲端存檔 20 秒合併一次、打完一場與離開頁面才立即存，新增寫入要節省。
+- 前端偵測不到後端（Claude Artifact、本機靜態伺服器）時自動進入離線模式，照舊存在瀏覽器。
+
+## 開發與測試
+- 本機（有後端）：預覽設定「xiyou-81」＝`npx wrangler dev`，http://127.0.0.1:8790 ，本機測試資料庫在 `.wrangler/state`。第一次要建帳號表：`npx wrangler d1 execute chinese-raid-db --local --file tools/local-auth-tables.sql` 與 `migrations/0001_xiyou.sql`，再插入 zztest 測試帳號（密碼用 server/auth.js 的 hashPassword 產生）。
+- 本機（離線、跑自動對戰）：預覽設定「xiyou-static」＝靜態伺服器 http://127.0.0.1:8800 。自動對戰：`python tools/sim_harness.py public` 產生 `public/zz-sim.html`（要在 public 底下才讀得到圖；插入點 ANCHOR 若找不到要更新），網址加 `?fast=1`；用完刪除。
+- 本機伺服器很吃記憶體（電腦只有 8 GB）：只在需要時開，**測完立刻關**（含 workerd、esbuild 子程序）。
+- 版面一定要在 1920×1080、1366×768、390×844 用 `getBoundingClientRect` 量重疊／出界／文字是否被擠成兩行；量測比截圖可靠。
+- 遊戲內部的 `let/const` 從測試工具抓不到，需要時做 `zz-test.html` 注入 `window.__xxx` 掛鉤，用完刪。
+- 不以「build 成功」代替測試。
+
+## 部署
+- 使用者雙擊 `deploy.bat`（build → wrangler deploy），或由 Claude 執行 `npx wrangler deploy`。**部署前先問使用者同意**；部署後實際開正式網址確認。
+- GitHub 是公開儲存庫：commit／push 只在使用者要求時做；push 前確認沒有帳密、測試檔（zz-*）、.wrangler、node_modules。
+
+## 正式站驗證
+- 不要跟使用者要密碼。需要測試時在正式 D1 建 `zztest-` 開頭的臨時帳號（密碼隨機、不寫進對話），用程式直接呼叫 API 測。
+- 測完依題靈 CLAUDE.md 的清理順序刪除（含 xiyou_progress、班級 zztest 的 xiyou_banks；raid_rooms／pvp_rooms 的欄位是 host_id），最後刪 users，回報剩餘 zztest 帳號數（應為 0）與總帳號數。
+- 不在真實學生帳號上做會改變資料的測試。
+
+## 使用者已確認的設計規則（不要擅自改回）
+- 生圖一律用 Codex CLI 內建 image_gen（不用 API、不用 draw 技能）；畫面美術要「畫」，不用 CSS 假裝；文字用網頁文字疊上。角色全部原創。
+- 先做預覽讓使用者挑方向，再套用到正式遊戲。
+- 按鈕：一般與返回＝木牌 btn-wood，主要行動與選中＝朱漆牌 btn-red；大廳「出發」是木牌、無箭頭、文字置中。
+- 點選／選中動畫不能縮放或壓扁原圖（只能上下位移；選中只換底圖、邊框寬度不變）。
+- 同一功能不要在畫面上重複出現；編隊是獨立畫面（不是關卡的編隊）。
+- 戰鬥中字幕一律一行（sayOne：名字併進句子、太長縮字、手機用精簡句）。
+- 收服率依魔王血量 60%～80%、剩 1 滴血 85%；失敗魔王回 5% 血。小妖全滅後魔王每 2 回合叫回 1 隻（不掉妖丹）。
+- 原著細節要正確（例：黃眉由彌勒佛鎮）；沒有原著依據的鎮妖不硬配。
+- 二郎神是金黃配色的新設計；神佛配色統一金黃系。
+- 每次功能改動在 README.md 補說明。
