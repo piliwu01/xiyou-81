@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>取經戰鬥試玩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE game: a side-view pixel-art JRPG battle, dramatic and readable for 12-14 year olds
+   IDEA the battle screen of a modern HD pixel-art RPG: lit stage, floating HUD, skill cut-ins
+   PICTURE the stage itself: 黃風嶺 cave hall, boss on the left, four pixel mecha pilgrims on the right
+   COLOUR night-dark HUD panels with thin gold rules, warm torch-lit stage, vermilion for danger, five-element chips
+   TYPE Noto Serif TC 900 for names and cut-ins + Noto Sans TC for HUD
+   LAYOUT 16:9 stage fills the screen; HUD floats at corners; on phones the stage is 4:3 and the party list and menu sit below it */
+:root{color-scheme:dark;--ink:#f4eedf;--soft:#b9b09c;--gold:#d8b25a;--gold2:#f3d58a;--hud:rgba(14,12,20,.82);--red:#e0483b;
+--金:#d9a521;--木:#3fae64;--水:#3f8fe0;--火:#e5533f;--土:#b07a3a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+html{overflow-x:clip}
+body{background:#07060a;color:var(--ink);font:15px/1.45 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+#game{position:relative;width:min(100vw,calc(100vh * 16 / 9));margin:0 auto;container-type:inline-size}
+#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#2a1d14 url(art/px-bg.webp) center/cover no-repeat}
+#stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.55));pointer-events:none;z-index:1}
+.hud{background:var(--hud);border:1px solid rgba(216,178,90,.45);border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.u{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:3;transition:transform .2s,opacity .5s,filter .4s}
+.u .spr{height:100%;flex:none;display:block}
+.u .spr img{height:100%;width:auto;display:block;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.u::after{content:"";position:absolute;bottom:-2%;left:50%;width:70%;height:7%;transform:translateX(-50%);background:radial-gradient(rgba(0,0,0,.5),transparent 70%);z-index:-1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
+.u:nth-of-type(2) .spr img{animation-delay:.6s}.u:nth-of-type(3) .spr img{animation-delay:1.2s}.u:nth-of-type(4) .spr img{animation-delay:1.8s}
+.foe{cursor:pointer}
+.sealf{height:100%;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font:900 3cqw "Noto Serif TC",serif;color:#fff;background:var(--土)}
+.lunge-l{transform:translateX(-50%) translateX(-6cqw)}.lunge-r{transform:translateX(-50%) translateX(6cqw)}
+.hit .spr{animation:shake .3s}
+.u.windup .spr img,.u.posing .spr img,.u.swing .spr img{animation:none}
+.u.windup .spr img{transform:scaleX(.92) scaleY(1.05);transform-origin:50% 100%;transition:transform .15s}
+.u.swing .spr img{filter:drop-shadow(0 0 6px var(--sc,#fff)) drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.u.flash .spr img{filter:brightness(2.6) saturate(.2)}
+.slash{position:absolute;left:50%;top:48%;width:85%;aspect-ratio:1;border-radius:50%;border:max(5px,.55cqw) solid transparent;border-top-color:var(--sc);border-right-color:var(--sc);transform:translate(-50%,-50%) rotate(var(--r)) scale(.35);opacity:0;animation:slash .3s ease-out forwards;z-index:7;pointer-events:none;filter:drop-shadow(0 0 8px var(--sc))}
+@keyframes slash{25%{opacity:1}to{transform:translate(-50%,-50%) rotate(calc(var(--r) + 150deg)) scale(1.15);opacity:0}}
+.spark{position:absolute;left:50%;top:48%;width:6px;height:6px;background:var(--sc);box-shadow:0 0 6px var(--sc);pointer-events:none;animation:fly .45s ease-out forwards;z-index:7}
+.quake{animation:quake .25s}
+@keyframes quake{25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-3px)}75%{transform:translate(-3px,2px)}}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(7px)}75%{transform:translateX(-3px)}}
+.ko{opacity:.35;filter:grayscale(1)}
+.down{opacity:0;transform:translateX(-50%) translateY(8%);pointer-events:none}
+.broken .spr img{filter:grayscale(.6) brightness(.75)}
+.badge{position:absolute;bottom:-1%;left:50%;transform:translate(-50%,100%);display:flex;gap:3px;align-items:center;white-space:nowrap;z-index:4}
+.sh{display:grid;place-items:center;min-width:max(26px,2.2cqw);height:max(26px,2.2cqw);padding:0 4px;background:#3c5a86;border:2px solid #9cc0ef;color:#fff;font:900 max(14px,1.3cqw) "Noto Serif TC",serif;clip-path:polygon(50% 0,100% 18%,92% 78%,50% 100%,8% 78%,0 18%)}
+.broken .sh{background:var(--red);border-color:#ffb0a6}
+/* 暈眩：頭上繞圈的金星 */
+.dizzy{position:absolute;width:0;height:0;z-index:5;pointer-events:none;display:none}
+.broken:not(.down) .dizzy{display:block}
+.dizzy::before{content:"";position:absolute;left:-3.4cqw;top:-.9cqw;width:6.8cqw;height:1.8cqw;border-radius:50%;border:2px dashed rgba(255,224,102,.55)}
+.dizzy i{position:absolute;left:0;top:0;font:normal 900 max(20px,2.3cqw)/1 "Noto Sans TC",sans-serif;color:#ffe066;text-shadow:0 0 6px #ffb800,0 2px 0 #6a3d00;animation:orbit 1.3s linear infinite}
+.dizzy i:nth-child(2){animation-delay:-.433s}.dizzy i:nth-child(3){animation-delay:-.867s}
+@keyframes orbit{
+0%{transform:translate(-50%,-50%) translate(3.2cqw,0) scale(1);opacity:1}
+12.5%{transform:translate(-50%,-50%) translate(2.26cqw,.6cqw) scale(1.15);opacity:1}
+25%{transform:translate(-50%,-50%) translate(0,.85cqw) scale(1.25);opacity:1}
+37.5%{transform:translate(-50%,-50%) translate(-2.26cqw,.6cqw) scale(1.15);opacity:1}
+50%{transform:translate(-50%,-50%) translate(-3.2cqw,0) scale(1);opacity:.9}
+62.5%{transform:translate(-50%,-50%) translate(-2.26cqw,-.6cqw) scale(.8);opacity:.6}
+75%{transform:translate(-50%,-50%) translate(0,-.85cqw) scale(.7);opacity:.5}
+87.5%{transform:translate(-50%,-50%) translate(2.26cqw,-.6cqw) scale(.8);opacity:.6}
+100%{transform:translate(-50%,-50%) translate(3.2cqw,0) scale(1);opacity:1}}
+.chip{width:max(22px,1.8cqw);height:max(22px,1.8cqw);border-radius:3px;display:inline-grid;place-items:center;font:900 max(13px,1.1cqw) "Noto Serif TC",serif;color:#fff;background:#3a3443;border:1px solid rgba(255,255,255,.3);vertical-align:middle}
+.arrow{position:absolute;top:-4%;left:50%;transform:translate(-50%,-100%);color:var(--gold2);font-size:max(18px,1.8cqw);animation:pt 1s ease-in-out infinite;display:none;text-shadow:0 2px 0 #000}
+.tg .arrow{display:block}
+@keyframes pt{50%{transform:translate(-50%,-70%)}}
+.now-ring::before{content:"";position:absolute;bottom:-3%;left:50%;width:80%;height:9%;transform:translateX(-50%);border:2px solid var(--gold2);border-radius:50%;box-shadow:0 0 12px var(--gold)}
+.bub{position:absolute;top:0;left:50%;transform:translate(-50%,-110%);background:#fbf6ea;color:#1b1712;font-weight:700;font-size:max(13px,1.05cqw);padding:2px 10px;border-radius:10px;white-space:nowrap;opacity:0;transition:opacity .2s;z-index:6;pointer-events:none}
+.bub.on{opacity:1}
+.num{position:absolute;top:35%;left:50%;font:900 max(24px,2.4cqw) "Noto Serif TC",serif;color:#fff;-webkit-text-stroke:1.5px #5a1a10;pointer-events:none;animation:rise .9s ease-out forwards;z-index:7;white-space:nowrap}
+.num.weak{color:var(--gold2);font-size:max(30px,3cqw)}.num.heal{color:#7dff9d;-webkit-text-stroke-color:#0d4020}
+@keyframes rise{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
+.shard{position:absolute;top:45%;left:50%;width:10px;height:10px;background:#9cc0ef;pointer-events:none;animation:fly .7s ease-out forwards;z-index:7}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg) scale(.3);opacity:0}}
+.order{position:absolute;top:2.2%;left:1.5%;z-index:8;display:flex;align-items:center;gap:.5cqw}
+.order .lab{font-size:max(11px,.85cqw);color:var(--soft);writing-mode:vertical-rl;letter-spacing:.1em}
+.pt{width:max(30px,3cqw);aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid #6d6478;background:#241f2c;flex:none}
+.pt img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;transform:scale(1.5);transform-origin:50% 15%}
+.pt.foe{border-color:#b9473c}
+.pt.me{border-color:var(--gold)}
+.pt.now{width:max(42px,4.2cqw);border-color:var(--gold2);box-shadow:0 0 10px var(--gold)}
+.pt.out{opacity:.3}
+.bossbar{position:absolute;left:1.5%;bottom:3%;width:32%;z-index:8;padding:.5cqw .9cqw}
+.bossbar .nm{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.bossbar b{font:900 max(16px,1.5cqw) "Noto Serif TC",serif}
+.bossbar small{color:#e98a7f;font-weight:700;letter-spacing:.1em}
+.bar{height:max(6px,.55cqw);background:#3a3443;margin-top:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#c43b2f,#ef6a4f);transition:width .35s}
+.weakrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px;font-size:max(12px,.95cqw);color:var(--soft)}
+.sub{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:9;text-align:center;min-width:30%;max-width:60%;padding:.5cqw 2cqw;background:linear-gradient(90deg,transparent,rgba(10,8,14,.85) 15%,rgba(10,8,14,.85) 85%,transparent);opacity:0;transition:opacity .25s;pointer-events:none}
+.sub.on{opacity:1}
+.sub .who{display:block;color:var(--gold2);font-size:max(11px,.9cqw);letter-spacing:.15em}
+.sub .line{font:900 max(17px,1.7cqw) "Noto Serif TC",serif}
+.banner{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(.85);z-index:10;font:900 max(32px,5cqw) "Noto Serif TC",serif;color:#fff;-webkit-text-stroke:2px #7a1d12;text-shadow:0 4px 0 #7a1d12;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap}
+.banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.banner.hint{font-size:max(20px,2.6cqw);color:var(--gold2);-webkit-text-stroke:1.5px #3a2410;text-shadow:0 3px 0 #3a2410}
+.cut{position:absolute;inset:0;z-index:11;pointer-events:none;display:none}
+.cut.on{display:block}
+.cut .band{position:absolute;left:-10%;right:-10%;top:28%;height:38%;transform:skewY(-7deg);overflow:hidden;border-block:3px solid #ff8fd0;box-shadow:0 0 22px #ff5fb8;background:#1a0f18;animation:slide .9s cubic-bezier(.2,.8,.2,1)}
+.cut .band img{position:absolute;left:0;top:-6%;width:100%;height:112%;object-fit:cover;object-position:50% 50%;transform:skewY(7deg)}
+@keyframes slide{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.skillname{position:absolute;left:2%;top:7%;z-index:12;display:none;padding:.6cqw 3cqw .6cqw 1.2cqw;background:linear-gradient(90deg,rgba(6,6,10,.92) 70%,transparent);border-bottom:3px solid #3ad0e0}
+.skillname.on{display:block;animation:slide .35s ease-out}
+.skillname small{display:block;color:var(--soft);font-size:max(11px,.9cqw)}
+.skillname b{font:900 max(26px,3.2cqw) "Noto Serif TC",serif;letter-spacing:.04em}
+.skillname em{display:block;font-style:normal;color:#3ad0e0;font-size:max(11px,.85cqw);letter-spacing:.2em}
+.intro{position:absolute;left:3%;top:34%;z-index:12;display:none}
+.intro.on{display:block;animation:slide .5s ease-out}
+.intro small{color:#e98a7f;letter-spacing:.3em;font-weight:700}
+.intro b{display:block;font:900 max(40px,5.6cqw) "Noto Serif TC",serif;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.6)}
+.intro span{display:block;border-top:1px solid var(--gold);margin-top:6px;padding-top:4px;color:var(--soft)}
+#plist{position:absolute;top:2%;right:1.2%;width:23%;z-index:8;padding:.6cqw .8cqw;display:grid;gap:.35cqw}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:end;padding:2px 4px;border-radius:3px}
+.pr.now{background:rgba(216,178,90,.18);outline:1px solid rgba(216,178,90,.6)}
+.pr .n{font-weight:700;font-size:max(13px,1cqw);white-space:nowrap}
+.pr .n small{color:var(--soft);font-weight:400;margin-left:4px}
+.pr .hpn{font:900 max(17px,1.45cqw) "Noto Serif TC",serif;white-space:nowrap;text-align:right}
+.pr .hpn small{font-size:.6em;color:var(--soft)}
+.pr .bar{grid-column:1/-1;margin-top:1px}
+.pr .bar i{background:linear-gradient(90deg,#2f9e5a,#6fdc8c)}
+.pr.low .bar i{background:linear-gradient(90deg,#c98a1f,#f2c14e)}.pr.crit .bar i{background:linear-gradient(90deg,#c43b2f,#ef6a4f)}
+.pr.ko{opacity:.4}
+.pips{display:flex;gap:3px;grid-column:1/-1;margin-top:3px;align-items:center;font-size:max(11px,.8cqw);color:var(--soft)}
+.pip{width:max(10px,.8cqw);height:max(10px,.8cqw);border-radius:50%;border:1.5px solid var(--gold);background:transparent}
+.pip.on{background:var(--gold2)}
+.morale{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;font-size:max(12px,.9cqw);color:var(--soft);border-top:1px solid rgba(216,178,90,.3);padding-top:.4cqw}
+.morale .bar{margin-top:0}
+.morale .bar i{background:linear-gradient(90deg,#e5533f,#f2c14e,#5fcf7d)}
+.morale b{color:var(--ink)}
+#menu{position:absolute;left:47%;top:13%;z-index:9;width:15%;min-width:170px;padding:.5cqw;display:none}
+#menu.on{display:block}
+#menu .ttl{font-size:max(11px,.85cqw);color:var(--gold2);padding:2px 8px 4px;border-bottom:1px solid rgba(216,178,90,.35);margin-bottom:3px}
+.mi{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:max(40px,2.9cqw);padding:0 10px;border:0;background:transparent;text-align:left;font-size:max(15px,1.2cqw);font-weight:500;cursor:pointer;border-radius:3px}
+.mi::before{content:"◆";font-size:.6em;color:transparent;margin-right:8px}
+.mi:hover,.mi:focus-visible{background:rgba(216,178,90,.2);outline:none}
+.mi:hover::before,.mi:focus-visible::before{color:var(--gold2)}
+.mi:disabled{opacity:.35;cursor:not-allowed}
+.mi span{flex:1}
+.mi em{font-style:normal;color:var(--soft);font-size:.8em;white-space:nowrap}
+.mi[aria-pressed=true]{color:var(--gold2)}
+.boostrow{display:flex;align-items:center;gap:6px;padding:6px 10px 4px;border-top:1px solid rgba(216,178,90,.3);margin-top:3px;font-size:max(12px,.9cqw);color:var(--soft)}
+.dot{width:max(26px,2cqw);height:max(26px,2cqw);border-radius:50%;border:2px solid var(--gold);background:transparent;cursor:pointer;padding:0}
+.dot.have{background:rgba(216,178,90,.25)}.dot.use{background:var(--gold2)}
+.dot:disabled{border-color:#5a5146;cursor:not-allowed}
+.dot:focus-visible{outline:2px solid #fff}
+.hint{padding:4px 10px 2px;font-size:max(11px,.85cqw);color:var(--soft)}
+.ov{position:fixed;inset:0;background:rgba(4,3,8,.72);display:none;place-items:center;padding:14px;z-index:30}
+.ov.on{display:grid}
+.panel{background:linear-gradient(rgba(14,12,20,.96),rgba(22,18,30,.96));border:1px solid var(--gold);outline:1px solid rgba(216,178,90,.35);outline-offset:4px;color:var(--ink);padding:22px 24px;max-width:640px;width:100%;max-height:calc(100% - 28px);overflow:auto}
+.panel h2{margin:0;font:900 30px/1.15 "Noto Serif TC",serif}
+.panel .en{color:var(--gold);letter-spacing:.35em;font-size:12px;margin-bottom:10px}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--gold2);padding:1px 10px;font-size:13px;margin-bottom:8px}
+.qtext{font:900 21px/1.45 "Noto Serif TC",serif;margin:4px 0 14px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border:1px solid #4d4458;background:rgba(255,255,255,.04);cursor:pointer;font-size:17px}
+.opt:hover,.opt:focus-visible{border-color:var(--gold);background:rgba(216,178,90,.12);outline:none}
+.opt.ok{border-color:#4fc678;background:rgba(79,198,120,.2)}.opt.no{border-color:var(--red);background:rgba(224,72,59,.2)}
+.timer{height:5px;background:#3a3443;margin-top:14px;overflow:hidden}.timer i{display:block;height:100%;background:var(--gold2);width:100%}
+.fb{min-height:1.6em;margin-top:8px;font-weight:700}
+.picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.pick{border:1px solid #4d4458;background:rgba(255,255,255,.04);padding:8px 6px;cursor:pointer;text-align:center}
+.pick img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
+.pick b{display:block;font:900 17px "Noto Serif TC",serif}
+.pick span{font-size:12px;color:var(--soft)}
+.pick[aria-pressed=true]{border-color:var(--gold2);background:rgba(216,178,90,.15)}
+.pick:focus-visible{outline:2px solid var(--gold2)}
+.rules{margin:0 0 16px;padding-left:1.2em;color:#ddd5c4;font-size:15px}
+.rules li{margin-bottom:4px}
+.go{min-height:50px;width:100%;border:1px solid var(--gold2);background:linear-gradient(#7c2a20,#5a1c15);color:#fff;font:900 20px "Noto Serif TC",serif;letter-spacing:.2em;cursor:pointer}
+.go:focus-visible{outline:2px solid #fff}
+.rows{display:grid;margin:10px 0 14px}
+.rows>div{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px solid rgba(216,178,90,.25)}
+.rows span{color:var(--soft);white-space:nowrap}
+.rows b{font:900 18px "Noto Serif TC",serif;text-align:right}
+.rows .gold{color:var(--gold2)}
+.learned{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.learned i{font-style:normal;border:1px solid var(--gold);padding:0 8px;font-size:14px}
+.note{font-size:12px;color:var(--soft);margin-top:10px}
+@media(max-width:760px){
+ #game{width:100vw}
+ #stage{aspect-ratio:4/3}
+ #plist,#menu,.bossbar{position:static;width:auto;margin:8px 10px 0}
+ #plist{gap:2px;padding:6px 8px}
+ .pr .hpn{font-size:16px}
+ #menu{min-width:0;display:block}
+ #menu:not(.on){opacity:.45;pointer-events:none}
+ .mi{min-height:44px}
+ .hint{display:none}
+ .boostrow{padding:4px 10px 2px}
+ .pr{padding:1px 4px}
+ #menu .ttl{padding:2px 8px}
+ .bossbar{padding:6px 10px}
+ .order .lab{display:none}
+ .sub{max-width:92%;bottom:auto;top:17%}
+ .picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){.u .spr img,.arrow{animation:none}.u{transition:none}.num,.shard{animation-duration:.01s}.cut .band,.skillname.on,.intro.on,.quake,.slash,.dizzy i{animation:none}.slash,.spark{display:none}}
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="stage" aria-label="戰場">
+    <div class="order" id="order" aria-label="行動順序"></div>
+    <div id="units"></div>
+    <div class="sub" id="sub" aria-live="polite"><span class="who" id="sub-who"></span><span class="line" id="sub-line"></span></div>
+    <div class="banner" id="banner"></div>
+    <div class="cut" id="cut"><div class="band"><img id="cut-img" alt=""></div></div>
+    <div class="skillname" id="skn"><small id="skn-who"></small><b id="skn-name"></b><em id="skn-cy"></em></div>
+    <div class="intro" id="intro"><small>BOSS</small><b id="intro-n"></b><span id="intro-d"></span></div>
+  </div>
+  <div class="bossbar hud" id="bossbar"></div>
+  <div id="plist" class="hud" aria-label="隊伍"></div>
+  <div id="menu" class="hud" aria-label="指令"></div>
+</div>
+
+<div class="ov on" id="start" role="dialog" aria-modal="true" aria-labelledby="st-h">
+  <div class="panel">
+    <h2 id="st-h">黃風嶺之戰</h2>
+    <div class="en">CHOOSE YOUR LEADER</div>
+    <p>選一位主戰角色由你操作，另外三位交給電腦。打倒黃風怪和白骨精就勝利。</p>
+    <div class="picks" id="picks"></div>
+    <ul class="rules">
+      <li><b>攻擊</b>不用答題，打中弱點屬性會削掉一格盾。</li>
+      <li><b>招式</b>要答成語題，答對可打穿任何盾；先蓄力，蓄越多題目越難、連擊越多。</li>
+      <li>盾歸零就<b>破防</b>：妖怪暈眩、受到雙倍傷害。隊友會把最後一擊留給你。</li>
+      <li>答對提升全隊<b>士氣</b>，隊友會更強；答錯士氣下降，八戒就開始偷懶。</li>
+      <li><b>救命毫毛</b>：主角倒下的瞬間，悟空拔一根救命毫毛，立刻把主角救回、回復一半血量（每場限 1 次；悟空已倒下就不能用）。</li>
+      <li><b>答錯（含超時）</b>：妖怪立刻反擊你一下、妖氣盾回復 1 格，隊友這回合也亂了陣腳不能行動。</li>
+    </ul>
+    <button class="go" id="go">出　戰</button>
+    <p class="note">試玩版：七年級程度的成語題，數值還沒有調整平衡。</p>
+  </div>
+</div>
+
+<div class="ov" id="qov" role="dialog" aria-modal="true" aria-labelledby="q-t">
+  <div class="panel">
+    <span class="tag" id="q-tag"></span>
+    <div class="qtext" id="q-t"></div>
+    <div class="opts" id="q-o"></div>
+    <div class="timer"><i id="q-time"></i></div>
+    <div class="fb" id="q-fb" aria-live="polite"></div>
+  </div>
+</div>
+
+<div class="ov" id="end" role="dialog" aria-modal="true" aria-labelledby="end-h">
+  <div class="panel">
+    <h2 id="end-h"></h2>
+    <div class="en" id="end-en"></div>
+    <div class="rows" id="end-r"></div>
+    <button class="go" id="again">再戰一次</button>
+  </div>
+</div>
+
+<script>
+{
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?ms*.4:ms));
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+const CH={
+ wk:{n:"孫悟空",s:"悟空",e:"金",img:"art/px-wukong.webp",eye:"art/eye-wukong.webp",max:320,atk:52,skill:"如意金箍棒",cy:"火眼金睛",line:"妖怪，吃俺老孫一棒！",role:"攻擊最高，專打弱點"},
+ bj:{n:"豬八戒",s:"八戒",e:"木",img:"art/px-bajie.webp",eye:"art/eye-bajie.webp",max:380,atk:44,skill:"九齒釘耙",cy:"好吃懶做",line:"釘耙來囉，打完好開飯！",role:"血最厚，會幫隊友擋攻擊"},
+ ss:{n:"沙悟淨",s:"沙僧",e:"土",img:"art/px-shaseng.webp",eye:"art/eye-shaseng.webp",max:340,atk:40,skill:"降妖寶杖",cy:"任勞任怨",line:"降妖寶杖，鎮！",role:"穩定，會替隊友補血"},
+ bl:{n:"白龍馬",s:"龍馬",e:"水",img:"art/px-bailongma.webp",eye:"art/eye-bailongma.webp",max:290,atk:46,skill:"化身白龍",cy:"龍馬精神",line:"白龍現身，衝啊！",role:"速度快，會替主角加攻擊"}};
+const SLOT=[{l:57,b:8,h:25},{l:67,b:21,h:23},{l:77,b:7,h:25},{l:87,b:20,h:23}];
+const FOES=()=>[
+ {id:"hf",n:"黃風怪",s:"黃風怪",e:"土",g:"風",img:"art/px-huangfeng.webp",max:760,shMax:4,atk:62,pos:{l:19,b:20,h:41},head:[57,6],title:"黃風嶺的風妖",line:"哪來的和尚？先吃我一陣三昧神風！",die:"可惡……我的風……",weak:[["木",1],["水",0]],
+  lore:[{q:"黃風怪用哪一招，吹得悟空眼睛痛到流淚？",a:["三昧神風","三昧真火","紫金葫蘆","芭蕉扇"]},{q:"取經隊在哪裡遇到黃風怪？",a:["黃風嶺","火焰山","通天河","盤絲洞"]}]},
+ {id:"bg",n:"白骨精",s:"白骨精",e:"土",g:"骨",img:"art/px-baigujing.webp",max:560,shMax:3,atk:52,pos:{l:39,b:33,h:30},head:[50,2],title:"白虎嶺的妖精",line:"嘻嘻，唐僧肉我要定了。",die:"這副模樣……也被看穿了……",weak:[["金",1],["木",0]],
+  lore:[{q:"白骨精先後變成哪三種人來騙唐僧？",a:["村姑、老婦、老翁","公主、王后、國王","漁夫、樵夫、書生","和尚、道士、商人"]},{q:"是誰看穿了白骨精的變化？",a:["孫悟空","唐僧","豬八戒","沙悟淨"]}]}];
+
+const IDI=[["火眼金睛","形容眼光銳利，能識破真假。"],["好吃懶做","貪吃又懶惰。"],["任勞任怨","做事不怕辛苦，也不怕被人埋怨。"],["龍馬精神","比喻精神旺盛、充滿活力。"],["飛沙走石","沙土飛揚、石頭滾動，形容風勢極猛。"],["改頭換面","比喻只改變外表，本質不變。"],["自投羅網","比喻自己送上門，落入圈套。"],["手無寸鐵","手上沒有任何武器。"],["千絲萬縷","形容彼此關係密切而複雜。"],["如履薄冰","比喻處境危險，行事十分小心謹慎。"],["火冒三丈","形容非常生氣。"],["順手牽羊","比喻趁機順便拿走別人的東西。"],["深不可測","深得無法測量，比喻難以了解。"],["虎視眈眈","像老虎一樣兇狠地盯著，等待機會奪取。"],["得意忘形","形容高興得失去常態，忘了分寸。"]];
+const MED=[
+ {q:"這場颱風來勢洶洶，＿＿＿，路樹倒了一大片。",a:["飛沙走石","如履薄冰","深不可測","千絲萬縷"],t:"飛沙走石"},
+ {q:"他只把舊報告換了封面，內容根本沒變，不過是＿＿＿罷了。",a:["改頭換面","火眼金睛","任勞任怨","虎視眈眈"],t:"改頭換面"},
+ {q:"媽媽每天照顧全家，從不抱怨，真是＿＿＿。",a:["任勞任怨","得意忘形","好吃懶做","順手牽羊"],t:"任勞任怨"},
+ {q:"爺爺八十歲了還天天爬山，真是＿＿＿。",a:["龍馬精神","手無寸鐵","火冒三丈","自投羅網"],t:"龍馬精神"},
+ {q:"第一次上臺報告，他緊張得＿＿＿，每句話都說得很小心。",a:["如履薄冰","飛沙走石","得意忘形","深不可測"],t:"如履薄冰"},
+ {q:"通緝犯竟然自己走進警察局問路，真是＿＿＿。",a:["自投羅網","龍馬精神","千絲萬縷","任勞任怨"],t:"自投羅網"},
+ {q:"他考了一次滿分就＿＿＿，結果下次退步了。",a:["得意忘形","如履薄冰","任勞任怨","手無寸鐵"],t:"得意忘形"},
+ {q:"老師一眼就看出作業是抄的，真是＿＿＿。",a:["火眼金睛","好吃懶做","改頭換面","飛沙走石"],t:"火眼金睛"},
+ {q:"弟弟的玩具被搶走，氣得＿＿＿。",a:["火冒三丈","深不可測","龍馬精神","自投羅網"],t:"火冒三丈"},
+ {q:"這兩件事之間有＿＿＿的關係，不能分開來看。",a:["千絲萬縷","手無寸鐵","火眼金睛","虎視眈眈"],t:"千絲萬縷"}];
+const HARD=[
+ {q:"下列「」中的成語，何者使用正確？",a:["這片海洋「深不可測」，連潛水員都不敢下去","他做事「好吃懶做」，深受老闆讚賞","他「任勞任怨」地把大家罵了一頓","老鷹「得意忘形」地盯著獵物"],t:"深不可測"},
+ {q:"下列哪一個成語帶有「貶義」（說人不好）？",a:["好吃懶做","龍馬精神","任勞任怨","火眼金睛"],t:"好吃懶做"},
+ {q:"「虎視眈眈」的「眈」，正確讀音是？",a:["ㄉㄢ","ㄔㄣˊ","ㄓㄣˇ","ㄉㄢˋ"],t:"虎視眈眈"},
+ {q:"下列哪一個成語的用字完全正確？",a:["如履薄冰","如屢薄冰","火冒三仗","順手牽洋"],t:"如履薄冰"},
+ {q:"下列哪一組成語，意思最相近？",a:["改頭換面／換湯不換藥","如履薄冰／得意忘形","任勞任怨／好吃懶做","火冒三丈／心平氣和"],t:"改頭換面"},
+ {q:"「手無寸鐵」的「寸鐵」指的是什麼？",a:["很短小的武器","一寸長的鐵釘","很少的錢","鐵做的尺"],t:"手無寸鐵"},
+ {q:"下列「」中的成語，何者使用「不正確」？",a:["他「虎視眈眈」地欣賞夕陽的美景","颱風夜「飛沙走石」，大家都待在家裡","抗議的民眾「手無寸鐵」，並沒有攻擊人","他的心思「深不可測」，沒人猜得透"],t:"虎視眈眈"},
+ {q:"《西遊記》中，悟空能看穿白骨精的變化，靠的是哪一項本領？",a:["火眼金睛","七十二變","筋斗雲","身外身法"],t:"火眼金睛"}];
+
+let pools={e:[],m:[],h:[]};
+const draw=k=>{
+  if(!pools[k].length)pools[k]=shuffle(k==="e"?IDI.slice():k==="m"?MED.slice():HARD.slice());
+  const x=pools[k].pop();
+  if(k!=="e")return x;
+  const others=shuffle(IDI.filter(y=>y[0]!==x[0])).slice(0,3).map(y=>y[1]);
+  return {q:`「${x[0]}」的意思最接近哪一項？`,a:[x[1],...others],t:x[0]};
+};
+
+let party=[],foes=[],main=null,allies=[],energy=1,boost=0,morale=5,tactic="brk",round=1,target=0,stats,mainPick="wk",resolveTurn=null,cmdOn=false,cur="",menuMode="main",skipAllies=false,reviveUsed=false;
+const TAC={atk:"全力進攻",brk:"專心破盾",pro:"保護我"};
+const chips=f=>f.weak.map(([e,s])=>s?`<span class="chip" style="background:var(--${e})">${e}</span>`:'<span class="chip">？</span>').join("");
+
+/* ---------- 畫面 ---------- */
+const elOf=u=>$("u-"+u.id);
+const build=()=>{
+  const all=[...foes,...party];
+  $("units").innerHTML=all.map(u=>{const p=u.pos;return `<div class="u ${u.shMax?"foe":"pc"}" id="u-${u.id}" style="left:${p.l}%;bottom:${p.b}%;height:${p.h}%;z-index:${40-Math.round(p.b)}" ${u.shMax?`role="button" tabindex="0" aria-label="選擇目標：${u.n}"`:""}><div class="bub"></div><div class="arrow">▼</div><div class="spr"><img src="${u.img}" alt="${u.n}"></div>${u.shMax?`<div class="badge"></div><div class="dizzy" style="left:${u.head[0]}%;top:${u.head[1]}%" aria-hidden="true"><i>★</i><i>✦</i><i>★</i></div>`:""}</div>`}).join("");
+  all.forEach(u=>{const im=elOf(u).querySelector("img");im.addEventListener("error",()=>{const d=document.createElement("div");d.className="sealf";d.textContent=u.g||u.s[0];d.style.background=`var(--${u.e})`;im.replaceWith(d)},{once:true})});
+  foes.forEach((f,i)=>{const el=elOf(f);const sel=()=>{if(f.hp>0){target=i;update()}};el.addEventListener("click",sel);el.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();sel()}})});
+};
+const update=()=>{
+  if(foes[target]&&foes[target].hp<=0){const k=foes.findIndex(f=>f.hp>0);if(k>=0)target=k}
+  foes.forEach((f,i)=>{
+    const el=elOf(f);if(!el)return;
+    el.classList.toggle("broken",f.broken>0);el.classList.toggle("tg",i===target&&f.hp>0&&cmdOn);el.classList.toggle("now-ring",cur===f.id);
+    el.querySelector(".badge").innerHTML=`<span class="sh">${f.broken>0?"破":f.sh}</span>`+chips(f);
+  });
+  party.forEach(p=>{const el=elOf(p);if(!el)return;el.classList.toggle("ko",p.hp<=0);el.classList.toggle("now-ring",cur===p.id)});
+  const tf=foes[target]||foes[0];
+  if(tf)$("bossbar").innerHTML=`<div class="nm"><b>${tf.n}</b><small>${tf.id==="hf"?"BOSS":"妖怪"}</small></div><div class="bar"><i style="width:${tf.hp/tf.max*100}%"></i></div><div class="weakrow">妖氣盾 ${tf.broken>0?"<b style='color:#ff8f82'>破防中</b>":tf.sh+" / "+tf.shMax}　弱點 ${chips(tf)}</div>`;
+  $("plist").innerHTML=party.map(p=>{const r=p.hp/p.max;return `<div class="pr ${cur===p.id?"now":""} ${r<=0?"ko":r<.25?"crit":r<.5?"low":""}"><span class="n">${p===main?'<span style="color:var(--gold2)">★</span>':""}${p.s}<small>${p.e}・${p===main?"你":"電腦"}${p.id==="wk"&&!reviveUsed?'・<span style="color:var(--gold2)">毫毛×1</span>':""}</small></span><span class="hpn">${p.hp}<small> / ${p.max}</small></span><div class="bar"><i style="width:${r*100}%"></i></div>${p===main?`<div class="pips">能量 ${[1,2,3].map(i=>`<span class="pip ${i<=energy?"on":""}"></span>`).join("")}</div>`:""}</div>`}).join("")+
+    `<div class="morale">士氣<div class="bar"><i style="width:${morale*10}%"></i></div><b>${morale}</b></div><div class="morale" style="border:0;padding:0">戰術<span></span><b style="color:var(--gold2)">${TAC[tactic]}</b></div>`;
+  const ord=[main,...allies,...foes];
+  $("order").innerHTML='<span class="lab">行動順序</span>'+ord.map(u=>`<span class="pt ${u.shMax?"foe":""} ${u===main?"me":""} ${cur===u.id?"now":""} ${u.hp<=0?"out":""}" title="${u.n}"><img src="${u.img}" alt="${u.n}"></span>`).join("");
+  $("order").querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.remove(),{once:true}));
+  drawMenu();
+};
+const drawMenu=()=>{
+  const m=$("menu");m.classList.toggle("on",cmdOn);
+  const tf=foes[target];
+  const canRev=tf&&tf.weak.some(w=>!w[1])&&tf.lore.length;
+  if(menuMode==="tac"){
+    m.innerHTML=`<div class="ttl">戰術（不花回合）</div>`+Object.entries(TAC).map(([k,v])=>`<button class="mi" data-tac="${k}" aria-pressed="${k===tactic}"><span>${v}</span></button>`).join("")+`<button class="mi" data-cmd="back"><span>返回</span></button>`;
+  }else{
+    m.innerHTML=`<div class="ttl">${main?main.s:""}　目標：${tf?tf.s:""}</div>
+    <button class="mi" data-cmd="atk" ${cmdOn?"":"disabled"}><span>攻擊</span><em>不用答題</em></button>
+    <button class="mi" data-cmd="skill" ${cmdOn?"":"disabled"}><span>${main?main.skill:"招式"}</span><em>${boost?"×"+(boost+1)+" ":""}答題</em></button>
+    <button class="mi" data-cmd="rev" ${cmdOn&&canRev?"":"disabled"}><span>揭露弱點</span><em>典故題</em></button>
+    <button class="mi" data-cmd="tac" ${cmdOn?"":"disabled"}><span>戰術</span><em>▸</em></button>
+    <div class="boostrow">蓄力 ${[1,2,3].map(i=>`<button class="dot ${i<=boost?"use":i<=energy?"have":""}" data-b="${i}" aria-label="蓄力 ${i} 格" ${i>energy||!cmdOn?"disabled":""}></button>`).join("")}</div>
+    <div class="hint">點妖怪可以換目標</div>`;
+  }
+};
+let subT;
+const say=(line,who="",ms=2200)=>{$("sub-who").textContent=who;$("sub-line").textContent=line;$("sub").classList.add("on");clearTimeout(subT);subT=setTimeout(()=>$("sub").classList.remove("on"),ms)};
+const bubble=(u,t,ms=1200)=>{const b=elOf(u).querySelector(".bub");b.textContent=t;b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),ms)};
+const floatNum=(u,t,cls="")=>{const s=document.createElement("span");s.className="num "+cls;s.textContent=t;elOf(u).appendChild(s);setTimeout(()=>s.remove(),950)};
+const lunge=async u=>{const el=elOf(u),c=u.shMax?"lunge-r":"lunge-l";el.classList.add(c);await sleep(200);el.classList.remove(c)};
+/* 攻擊逐格：蓄力 wind → 出招 atk → 收招 fol；H＝該格相對站姿圖的高度比例 */
+const FR={wk:"wukong",bj:"bajie",ss:"shaseng",bl:"bailongma",hf:"huangfeng",bg:"baigujing"};
+const FH={wukong:{wind:.92,atk:.95,fol:.86},bajie:{wind:.95,atk:.88,fol:.88},shaseng:{wind:.95,atk:.85,fol:.82},bailongma:{wind:.93,atk:.95,fol:.86},huangfeng:{wind:.95,atk:.92,fol:.88},baigujing:{wind:.92,atk:.85,fol:.88}};
+const frBad=new Set();
+const frSrc=(a,k)=>`art/${k}-${FR[a.id]}.webp`;
+Object.keys(FR).forEach(id=>["wind","atk","fol"].forEach(k=>{const i=new Image();i.onerror=()=>frBad.add(k+id);i.src=`art/${k}-${FR[id]}.webp`}));
+const setFrame=(a,k)=>{
+  const el=elOf(a);if(!el)return false;const im=el.querySelector(".spr img");
+  if(k==="idle"||!FR[a.id]||frBad.has(k+a.id)){im.style.height="";im.src=a.img;return k==="idle"}
+  im.style.height=(FH[FR[a.id]][k]||1)*100+"%";im.src=frSrc(a,k);return true;
+};
+const ECOL={金:"#ffe066",木:"#7af0a0",水:"#8cd0ff",火:"#ff8a5c",土:"#f0c070"};
+const swingIn=async(a,t)=>{
+  const el=elOf(a),te=elOf(t);if(!el||!te)return;
+  const ar=el.getBoundingClientRect(),tr=te.getBoundingClientRect(),W=$("stage").clientWidth;
+  const dx=(tr.left+tr.width/2)-(ar.left+ar.width/2),dir=Math.sign(dx)||(a.shMax?1:-1);
+  el.style.setProperty("--sc",ECOL[a.e]||"#fff");el.style.zIndex=60;
+  el.style.transition="transform .2s ease-out";el.style.transform=`translateX(-50%) translateX(${-dir*W*.015}px)`;
+  el.classList.add(setFrame(a,"wind")?"posing":"windup");await sleep(230);
+  const dist=dir*Math.min(Math.abs(dx)*.45,W*.17);
+  el.style.transition="transform .13s cubic-bezier(.3,0,.2,1)";el.style.transform=`translateX(-50%) translateX(${dist}px)`;
+  el.classList.remove("windup","posing");el.classList.add("swing");
+  setFrame(a,"atk");
+  await sleep(130);
+};
+/* 多段連擊的下一下：快速收→蓄→出 */
+const reswing=async a=>{setFrame(a,"wind");await sleep(90);setFrame(a,"atk");await sleep(40)};
+const impact=(a,t,big=false)=>{
+  const te=elOf(t);if(!te)return;const col=ECOL[a.e]||"#fff";
+  const s=document.createElement("span");s.className="slash";s.style.setProperty("--sc",col);s.style.setProperty("--r",Math.round(rnd(-60,40))+"deg");te.appendChild(s);setTimeout(()=>s.remove(),330);
+  for(let i=0;i<(big?10:6);i++){const k=document.createElement("span");k.className="spark";k.style.setProperty("--sc",col);const g=Math.random()*Math.PI*2,r=rnd(30,big?110:70);k.style.setProperty("--dx",Math.cos(g)*r+"px");k.style.setProperty("--dy",Math.sin(g)*r+"px");te.appendChild(k);setTimeout(()=>k.remove(),480)}
+  te.classList.add("flash");setTimeout(()=>te.classList.remove("flash"),90);
+  if(big){const st=$("stage");st.classList.remove("quake");void st.offsetWidth;st.classList.add("quake")}
+};
+const swingOut=async a=>{
+  const el=elOf(a);if(!el)return;await sleep(60);
+  setFrame(a,"fol");await sleep(200);
+  el.style.transition="transform .26s ease-in-out";el.style.transform="";
+  await sleep(110);setFrame(a,"idle");el.classList.remove("swing");
+  await sleep(160);el.style.transition="";el.style.zIndex="";
+};
+const shake=u=>{const el=elOf(u);el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")};
+let bT;
+const banner=(t,hint=false,ms=900)=>{const b=$("banner");b.textContent=t;b.classList.toggle("hint",hint);b.classList.add("on");clearTimeout(bT);bT=setTimeout(()=>b.classList.remove("on"),ms)};
+const cutIn=async c=>{
+  const im=$("cut-img");im.onerror=()=>{im.onerror=null;im.src=c.img};im.src=c.eye;
+  $("skn-who").textContent=c.n;$("skn-name").textContent=c.skill;$("skn-cy").textContent="成語・"+c.cy;
+  $("cut").classList.add("on");$("skn").classList.add("on");say(c.line,c.n,1800);
+  await sleep(1100);$("cut").classList.remove("on");await sleep(500);$("skn").classList.remove("on");
+};
+
+/* ---------- 規則 ---------- */
+const moraleMult=()=>0.6+morale*0.08;
+const takeMult=()=>tactic==="atk"?1.2:tactic==="pro"?0.8:1;
+const setMorale=d=>{morale=clamp(morale+d,0,10);update()};
+const breakFoe=async f=>{
+  f.broken=2;update();
+  const el=elOf(f);
+  for(let i=0;i<14;i++){const s=document.createElement("span");s.className="shard";const a=Math.random()*Math.PI*2,r=rnd(50,120);s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");el.appendChild(s);setTimeout(()=>s.remove(),760)}
+  banner("BREAK　破防！");setMorale(1);await sleep(700);
+};
+const strike=async(c,f,{hits=1,mult=1,chip=false,ally=false}={})=>{
+  await swingIn(c,f);
+  for(let h=0;h<hits;h++){
+    if(f.hp<=0)break;
+    if(h>0)await reswing(c);
+    const w=f.weak.find(x=>x[0]===c.e);
+    if(w&&!w[1]){w[1]=1;bubble(f,`弱點是「${c.e}」！`)}
+    let d=c.atk*mult*(w?1.5:1)*(f.broken>0?2:1)*(c.buff||1)*rnd(.9,1.1);
+    d=Math.max(1,Math.round(d));
+    f.hp=Math.max(0,f.hp-d);
+    impact(c,f,hits>1||!!w||f.broken>0);floatNum(f,d,w?"weak":"");shake(f);
+    if(f.broken===0&&(w||chip)){
+      const floor=ally&&main.hp>0?1:0;
+      if(f.sh>floor){f.sh--;if(f.sh===0)await breakFoe(f)}
+      if(ally&&f.sh===1&&f.broken===0)banner("最後一擊交給你！",true,1300);
+    }
+    update();await sleep(hits>1?280:220);
+  }
+  await swingOut(c);
+  c.buff=1;
+  if(f.hp<=0&&!f.dead){f.dead=true;say(f.die,f.n,1800);await sleep(700);elOf(f).classList.add("down");update()}
+};
+
+/* ---------- 答題 ---------- */
+const ask=(q,label)=>new Promise(res=>{
+  const opts=shuffle(q.a.slice()),right=q.a[0];
+  $("q-tag").textContent=label;$("q-t").textContent=q.q;$("q-fb").textContent="";
+  $("q-o").innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}"></button>`).join("");
+  [...$("q-o").children].forEach((b,i)=>b.textContent=opts[i]);
+  $("qov").classList.add("on");$("q-o").firstElementChild.focus();
+  const T=15000,t0=performance.now();let done=false;
+  const tick=()=>{if(done)return;const left=1-(performance.now()-t0)/T;$("q-time").style.width=Math.max(0,left*100)+"%";if(left<=0)finish(-1);else requestAnimationFrame(tick)};
+  const finish=i=>{
+    if(done)return;done=true;
+    const ok=i>=0&&opts[i]===right;
+    [...$("q-o").children].forEach((b,k)=>{b.disabled=true;if(opts[k]===right)b.classList.add("ok");else if(k===i)b.classList.add("no")});
+    $("q-fb").textContent=ok?"答對了！":i<0?"時間到！綠色的是正確答案。":"答錯了，綠色的是正確答案。";
+    stats.asked++;if(ok)stats.right++;if(q.t)stats.learned.add(q.t);
+    setTimeout(()=>{$("qov").classList.remove("on");res(ok)},ok?700:1700);
+  };
+  $("q-o").onclick=ev=>{const b=ev.target.closest(".opt");if(b)finish(+b.dataset.i)};
+  requestAnimationFrame(tick);
+});
+
+/* ---------- 玩家回合 ---------- */
+const setCmd=on=>{cmdOn=on;if(!on)menuMode="main";update()};
+const playerTurn=()=>new Promise(r=>{resolveTurn=r;boost=0;menuMode="main";setCmd(true);const b=$("menu").querySelector(".mi:not(:disabled)");if(b)b.focus({preventScroll:true})});
+/* 答錯懲罰：目標妖怪立刻反擊主角＋妖氣盾回 1 格；本回合隊友不能行動 */
+const wrongPenalty=async f=>{
+  skipAllies=true;
+  if(!f||f.hp<=0)f=foes.find(x=>x.hp>0);if(!f||main.hp<=0)return;
+  if(f.broken>0){bubble(f,"暈眩中，無法反擊");await sleep(700);return}
+  if(f.sh<f.shMax){f.sh++;bubble(f,"妖氣盾 +1");update();await sleep(500)}
+  banner("反擊！");cur=f.id;update();
+  await swingIn(f,main);impact(f,main,true);
+  hurt(main,Math.round(f.atk*takeMult()*rnd(.85,1.15)));
+  await swingOut(f);cur=main.id;update();await sleep(300);
+};
+const act=async kind=>{
+  if(!cmdOn)return;setCmd(false);
+  const f=foes[target];
+  if(kind==="atk"){await strike(main,f)}
+  if(kind==="skill"){
+    const b=boost,tier=b<=1?"e":b===2?"m":"h";
+    const ok=await ask(draw(tier),`${main.skill}・蓄力 ${b}・${tier==="e"?"基本題":tier==="m"?"進階題":"挑戰題"}`);
+    energy-=b;boost=0;
+    if(ok){setMorale(2);await cutIn(main);await strike(main,f,{hits:b+1,mult:1.2,chip:true})}
+    else{setMorale(-2);bubble(main,"招式失敗…");say("答錯了！招式失敗、妖怪反擊，隊友這回合亂了陣腳。");await strike(main,f,{mult:.5});await wrongPenalty(f)}
+  }
+  if(kind==="rev"){
+    const q=f.lore.shift();const ok=await ask(q,`揭露${f.s}的弱點・典故題`);
+    if(ok){const w=f.weak.find(x=>!x[1]);w[1]=1;setMorale(1);bubble(f,`弱點是「${w[0]}」！`);say(`${f.s}的弱點「${w[0]}」被揭露了，隊友會專打它。`,main.n)}
+    else{setMorale(-1);say("答錯了！弱點沒有揭露、妖怪反擊，隊友這回合亂了陣腳。");await wrongPenalty(f)}
+    update();await sleep(700);
+  }
+  resolveTurn();
+};
+$("menu").addEventListener("click",ev=>{
+  const d=ev.target.closest(".dot");if(d&&cmdOn){const i=+d.dataset.b;boost=boost===i?i-1:i;drawMenu();return}
+  const t=ev.target.closest("[data-tac]");if(t){tactic=t.dataset.tac;menuMode="main";update();say(`戰術改為「${TAC[tactic]}」。`,main.n,1500);return}
+  const c=ev.target.closest("[data-cmd]");if(!c||c.disabled)return;
+  const k=c.dataset.cmd;
+  if(k==="tac"){menuMode="tac";drawMenu();return}
+  if(k==="back"){menuMode="main";drawMenu();return}
+  act(k);
+});
+
+/* ---------- 電腦隊友 ---------- */
+const pickFoe=(c,preferWeak)=>{
+  const alive=foes.filter(f=>f.hp>0);if(!alive.length)return null;
+  const br=alive.filter(f=>f.broken>0);if(br.length&&tactic!=="brk")return br[0];
+  const wk=alive.filter(f=>f.broken===0&&f.weak.some(w=>w[1]&&w[0]===c.e));
+  const pool=preferWeak&&wk.length?wk:alive;
+  return pool.slice().sort((a,b)=>a.hp-b.hp)[0];
+};
+const allyTurn=async c=>{
+  if(c.hp<=0)return;
+  c.taunt=false;
+  const m=moraleMult()*(tactic==="atk"?1.3:1);
+  if(c.id==="bj"){
+    if(Math.random()<Math.max(.05,.4-morale*.04)){bubble(c,"偷懶中…");say("八戒趁亂偷懶了一回合。士氣越高，他越認真。","",1800);await sleep(900);return}
+    if(tactic==="pro"||party.some(p=>p.hp>0&&p.hp<p.max*.35)){c.taunt=true;bubble(c,"我來擋！");say("大家躲我後面！","豬八戒",1600);update();await sleep(900);return}
+  }
+  if(c.id==="ss"){
+    const thr=tactic==="pro"?.8:.55;
+    const low=party.filter(p=>p.hp>0&&p.hp/p.max<thr).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+    if(low){const amt=Math.round(70*moraleMult());low.hp=Math.min(low.max,low.hp+amt);bubble(c,"補血！");floatNum(low,"+"+amt,"heal");update();await sleep(900);return}
+  }
+  if(c.id==="bl"&&main.hp>0&&main!==c&&(main.buff||1)===1&&round%2===1){
+    main.buff=1.3;bubble(c,"加速！");bubble(main,"攻擊提升");await sleep(900);return;
+  }
+  const f=pickFoe(c,tactic==="brk"||c.id==="wk");if(!f)return;
+  bubble(c,c.skill,900);
+  await strike(c,f,{mult:m,ally:true});
+};
+
+/* ---------- 妖怪 ---------- */
+const hurt=(p,d)=>{
+  p.hp=Math.max(0,p.hp-d);floatNum(p,d);shake(p);
+  if(p.hp<=0&&p===main&&!reviveUsed&&party.some(x=>x.id==="wk"&&(x.hp>0||x===main))){lifeHair();return}
+  if(p.hp<=0)bubble(p,"倒下了…");update();
+};
+/* 救命毫毛：悟空拔毛吹氣，主角立刻復活回一半血（每場 1 次） */
+const lifeHair=()=>{
+  reviveUsed=true;main.hp=Math.round(main.max/2);
+  const wk=party.find(x=>x.id==="wk");
+  banner("救命毫毛！");say(main.id==="wk"?"拔根毫毛，吹口仙氣——俺老孫又站起來了！":`拔根毫毛，吹口仙氣——${main.s}，起來！`,"孫悟空",2000);
+  if(wk!==main)bubble(wk,"毫毛，變！");
+  setTimeout(()=>{floatNum(main,"+"+main.hp,"heal");const el=elOf(main);if(!el)return;
+    for(let i=0;i<12;i++){const k=document.createElement("span");k.className="spark";k.style.setProperty("--sc","#ffe066");const g=Math.random()*Math.PI*2,r=rnd(30,90);k.style.setProperty("--dx",Math.cos(g)*r+"px");k.style.setProperty("--dy",Math.sin(g)*r+"px");el.appendChild(k);setTimeout(()=>k.remove(),480)}},250);
+  update();
+};
+const foeTurn=async f=>{
+  if(f.hp<=0)return;
+  if(f.broken>0){f.broken--;bubble(f,"暈眩中…");if(f.broken===0){f.sh=f.shMax;await sleep(500);bubble(f,"妖氣盾恢復！")}update();await sleep(800);return}
+  f.turns=(f.turns||0)+1;
+  const alive=party.filter(p=>p.hp>0);if(!alive.length)return;
+  if(f.id==="bg"&&!f.healed&&f.hp<f.max*.5){f.healed=true;const h=90;f.hp=Math.min(f.max,f.hp+h);f.sh=f.shMax;floatNum(f,"+"+h,"heal");banner("改頭換面！");say("換張臉，再來玩玩吧！","白骨精",1800);update();await sleep(1000);return}
+  if(f.id==="hf"&&f.turns%3===0){
+    banner("三昧神風！");say("飛沙走石，給我吹！","黃風怪",1800);await swingIn(f,alive[0]);
+    for(const p of alive){impact(f,p,true);hurt(p,Math.round(30*takeMult()*rnd(.85,1.15)))}
+    await swingOut(f);
+    await sleep(900);return;
+  }
+  const tank=alive.find(p=>p.taunt);
+  const p=tank||alive[Math.floor(Math.random()*alive.length)];
+  await swingIn(f,p);impact(f,p,true);
+  hurt(p,Math.round(f.atk*takeMult()*(tank?.7:1)*rnd(.85,1.15)));
+  await swingOut(f);await sleep(350);
+};
+
+/* ---------- 流程 ---------- */
+const over=()=>{if(foes.every(f=>f.hp<=0))return "win";if(main.hp<=0||party.every(p=>p.hp<=0))return "lose";return ""};
+const showEnd=r=>{
+  cur="";update();
+  $("end-h").textContent=r==="win"?"戰鬥勝利":"戰鬥失敗";
+  $("end-en").textContent=r==="win"?"VICTORY":"DEFEAT";
+  const pct=stats.asked?Math.round(stats.right/stats.asked*100):0;
+  const learned=[...stats.learned].map(t=>`<i>${t}</i>`).join("")||"<i>這場沒有答題</i>";
+  $("end-r").innerHTML=`<div><span>回合數</span><b>${round}</b></div><div><span>答對題數</span><b>${stats.right} / ${stats.asked}</b></div><div><span>正確率</span><b class="gold">${pct}%</b></div>`+
+   (r==="win"?`<div><span>經驗值</span><b>${500+stats.right*120}</b></div><div><span>戰利品</span><b>定風丹 ×1　白骨面具 ×1</b></div>`:`<div><span>提示</span><b style="font-size:15px">先揭露弱點，蓄力後再出招式</b></div>`)+
+   `<div style="display:grid;gap:6px"><span>這場用到的成語</span><div class="learned">${learned}</div></div>`;
+  $("end").classList.add("on");$("again").focus();
+};
+const loop=async()=>{
+  for(;;){
+    if(round>1)energy=Math.min(3,energy+1);
+    cur=main.id;update();await playerTurn();
+    let r=over();if(r)return showEnd(r);
+    const skip=skipAllies;skipAllies=false;
+    if(skip&&allies.some(c=>c.hp>0)){banner("隊友亂了陣腳！",true,1200);say("剛才答錯，隊友這回合無法行動。","",1600);await sleep(1300)}
+    else for(const c of allies){if(c.hp<=0)continue;cur=c.id;update();await sleep(250);await allyTurn(c);r=over();if(r)return showEnd(r)}
+    for(const f of foes){if(f.hp<=0)continue;cur=f.id;update();await sleep(250);await foeTurn(f);r=over();if(r)return showEnd(r)}
+    round++;
+  }
+};
+const intro=async()=>{
+  const f=foes[0];$("intro-n").textContent=f.n;$("intro-d").textContent=f.title+"　｜　招式：三昧神風";
+  $("intro").classList.add("on");say(f.line,f.n,2400);await sleep(2300);$("intro").classList.remove("on");
+  say(foes[1].line,foes[1].n,1800);await sleep(1600);
+};
+const start=async()=>{
+  const ids=Object.keys(CH);const order=[mainPick,...ids.filter(i=>i!==mainPick)];
+  party=order.map((id,i)=>({...CH[id],id,hp:CH[id].max,buff:1,taunt:false,pos:SLOT[i]}));
+  main=party[0];allies=party.slice(1);
+  foes=FOES().map(f=>({...f,hp:f.max,sh:f.shMax,broken:0,weak:f.weak.map(w=>w.slice()),lore:f.lore.slice()}));
+  energy=1;boost=0;morale=5;tactic="brk";skipAllies=false;reviveUsed=false;round=1;target=0;cur="";stats={asked:0,right:0,learned:new Set()};menuMode="main";cmdOn=false;
+  build();update();
+  $("start").classList.remove("on");$("end").classList.remove("on");
+  await intro();
+  loop();
+};
+$("picks").innerHTML=Object.entries(CH).map(([id,c])=>`<button class="pick" data-p="${id}" aria-pressed="${id===mainPick}"><img src="${c.img}" alt=""><b>${c.n}</b><span>${c.e}・${c.role}</span></button>`).join("");
+$("picks").querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.style.visibility="hidden",{once:true}));
+$("picks").addEventListener("click",ev=>{const b=ev.target.closest(".pick");if(!b)return;mainPick=b.dataset.p;document.querySelectorAll(".pick").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p===mainPick))});
+$("go").onclick=start;
+$("again").onclick=()=>{$("end").classList.remove("on");$("start").classList.add("on")};
+}
+</script>
+</body>
+</html>

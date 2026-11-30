@@ -1,0 +1,37 @@
+# 把舊戰鬥頁的樣式＋第一卷新增樣式、版面、程式組成 index.html
+import re,sys as _s
+PREVIEW=len(_s.argv)>1 and _s.argv[1]=='preview'  # 新風格（殘卷紙＋木牌）2026-11-27 已套用正式版；python build.py preview 只是另外輸出 preview.html
+old=open('src/base-battle.html',encoding='utf-8').read()
+css=re.search(r'<style>(.*?)</style>',old,re.S).group(1)
+css=css.replace('/* VOICE game:','/* 第一卷試玩　VOICE game:')
+# 內建題庫＝老師的 Excel「內建題庫.xlsx」（2026-11-27 改方針：不再用成語題庫 題庫範本.json）；沒有這個檔就是空的
+import base64,subprocess,sys,os
+builtin=base64.b64encode(open('內建題庫.xlsx','rb').read()).decode() if os.path.exists('內建題庫.xlsx') else ''
+print('內建題庫：', '內建題庫.xlsx' if builtin else '（沒有，遊戲會提示老師匯入）')
+subprocess.run([sys.executable,'make_xlsx.py'],check=True)
+xlsx=base64.b64encode(open('取經題庫範本.xlsx','rb').read()).decode()
+js=open('src/game.js',encoding='utf-8').read().replace('__BUILTIN_XLSX__',builtin).replace('__XLSX__',xlsx)
+html=f'''<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>取經八十一難</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>{css}
+{open('src/extra.css',encoding='utf-8').read()}
+{open('src/theme-scroll.css',encoding='utf-8').read()}
+{open('src/lobby.css',encoding='utf-8').read()}</style>
+</head>
+<body>
+{open('src/body.html',encoding='utf-8').read()}
+<script>
+{js}
+</script>
+</body>
+</html>
+'''
+open('preview.html' if PREVIEW else 'public/index.html','w',encoding='utf-8').write(html)
+print(len(html))

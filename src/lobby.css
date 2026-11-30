@@ -1,0 +1,200 @@
+/* ===== 大廳（2026-11-30 使用者：選單改手遊感，按鈕用 A 像素匾額；預覽頁 lobby-preview.html 定案後套用） =====
+   class 一律 lb- 開頭，避免和戰鬥畫面的 .go、.chip、.tab 等撞名 */
+#lobby{position:fixed;inset:0;z-index:26;display:none;overflow:hidden;color:#f4eedf;font-family:"Noto Sans TC",sans-serif;background:#120a05}
+#lobby.on{display:block}
+#lobby button{font:inherit;color:inherit;background:none;cursor:pointer;margin:0;box-shadow:none;min-height:0;min-width:0;letter-spacing:inherit} /* 不能寫 border:0：木牌、朱漆牌是畫在邊框上的 */
+.lb-bg{position:absolute;inset:0;background-position:center;background-size:cover;transition:background-image .3s}
+.lb-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,transparent 30%,rgba(10,5,2,.45) 100%),linear-gradient(180deg,rgba(10,5,2,.6),rgba(10,5,2,.2) 35%,rgba(10,5,2,.3) 65%,rgba(10,5,2,.88))}
+.lb-motes span{position:absolute;bottom:-10px;border-radius:50%;background:radial-gradient(#fff6c8,#f3c75a 60%,transparent 70%);opacity:0;animation:lbRise linear infinite}
+@keyframes lbRise{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}100%{transform:translate(var(--dx),-105vh);opacity:0}}
+
+/* 上方：玩家與資源 */
+.lb-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;padding:12px 18px;z-index:10}
+.lb-me{display:flex;align-items:center;gap:10px;padding:5px 16px 5px 5px;border-radius:6px;background:rgba(22,12,6,.72);border:1.5px solid rgba(216,178,90,.6);box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.lb-av{width:50px;height:50px;border-radius:50%;overflow:hidden;border:2.5px solid #d8b25a;background:radial-gradient(circle at 50% 40%,#8a3a16,#3a1606);box-shadow:0 0 10px rgba(243,213,138,.55);flex:none}
+.lb-av img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
+.lb-me b{display:block;font:900 17px "Noto Serif TC",serif;color:#f3d58a;letter-spacing:.06em}
+.lb-prog{display:flex;align-items:center;gap:6px;font-size:12px;color:#e9dcc0;white-space:nowrap}
+.lb-bar{width:110px;height:7px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.lb-bar i{display:block;height:100%;background:linear-gradient(90deg,#f3d58a,#e0883b);border-radius:9px}
+.lb-res{display:flex;gap:8px;margin-left:auto}
+.lb-chip{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 4px;border-radius:6px;background:rgba(22,12,6,.72);border:1.5px solid rgba(216,178,90,.45);font:700 15px "Noto Sans TC";white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.lb-chip img{width:30px;height:30px;object-fit:contain}
+.lb-ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:900 14px "Noto Serif TC";background:radial-gradient(#ffe7a3,#c98a2a);color:#4a2408}
+
+/* 左側卡片（木牌） */
+.lb-side{position:absolute;left:18px;top:96px;display:flex;flex-direction:column;gap:12px;z-index:10}
+.lb-ev{position:relative;width:206px;text-align:left;border-style:solid;border-color:transparent;border-width:10px 14px;border-image:url(art/btn-wood.webp) 42 75 fill/10px 14px;padding:2px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transition:transform .1s}
+.lb-ev:active{transform:translateY(2px)}
+.lb-ev small{display:block;font-size:11px;color:#d8b25a;letter-spacing:.12em}
+.lb-ev b{display:block;font:900 16px "Noto Serif TC",serif;margin:2px 0 4px}
+.lb-ev p{font-size:12px;color:#d9ccb0}
+.lb-dot{position:absolute;top:-8px;right:-10px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff3b2f;border:2px solid #fff3d6;box-shadow:0 0 6px #ff3b2f;font:700 11px/16px "Noto Sans TC";text-align:center;color:#fff}
+
+/* 中間：主角與加持神佛 */
+.lb-stage{position:absolute;left:50%;bottom:140px;transform:translateX(-50%);width:min(46vw,560px);height:min(64vh,560px);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.lb-halo{position:absolute;bottom:14%;left:50%;width:78%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,230,150,.45),rgba(255,190,80,.12) 45%,transparent 70%);animation:lbGlow 3.2s ease-in-out infinite}
+@keyframes lbGlow{50%{opacity:.6}}
+.lb-deity{position:absolute;bottom:22%;right:-6%;height:70%;opacity:.55;filter:drop-shadow(0 0 14px rgba(255,214,120,.9)) brightness(1.1);animation:lbFloat 4s ease-in-out infinite}
+@keyframes lbFloat{50%{transform:translateY(-10px)}}
+.lb-hero{position:relative;height:72%;image-rendering:pixelated;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6));animation:lbBreathe 2.6s ease-in-out infinite;cursor:pointer}
+@keyframes lbBreathe{50%{transform:translateY(-4px)}} /* 只上下浮動，不壓扁拉寬（使用者：動畫不要改變原圖比例） */
+.lb-hero.poke{animation:lbPoke .45s}
+@keyframes lbPoke{30%{transform:translateY(-14px)}}
+.lb-plat{position:absolute;bottom:2%;left:50%;width:62%;height:9%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(rgba(255,214,120,.55),rgba(255,180,60,.15) 55%,transparent 72%)}
+.lb-name{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 18px;border-radius:6px;background:rgba(22,12,6,.8);border:1.5px solid #d8b25a;font:900 15px "Noto Serif TC",serif;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.lb-name em{font-style:normal;color:#f3d58a;font-weight:600;font-size:13px;margin-left:6px}
+.lb-bub{position:absolute;top:8%;left:56%;max-width:260px;padding:8px 14px;border-radius:14px 14px 14px 2px;background:#fff8e6;color:#3a2412;font:700 14px "Noto Sans TC";box-shadow:0 3px 10px rgba(0,0,0,.4);animation:lbPop 5s ease-in-out infinite}
+@keyframes lbPop{0%,6%{opacity:0}12%,82%{opacity:1}92%,100%{opacity:0}}
+
+/* 右側：出發（朱漆匾額） */
+.lb-right{position:absolute;right:20px;bottom:140px;z-index:10}
+.lb-go{position:relative;display:block;width:300px;text-align:left;color:#fff;border-style:solid;border-color:transparent;border-width:16px 20px;border-image:url(art/btn-red.webp) 72 76 fill/16px 20px;image-rendering:pixelated;padding:4px 10px 6px;filter:drop-shadow(0 6px 0 rgba(60,8,4,.9)) drop-shadow(0 10px 12px rgba(0,0,0,.5));transition:transform .08s,filter .08s}
+.lb-go:active{transform:translateY(4px);filter:drop-shadow(0 2px 0 rgba(60,8,4,.9))}
+.lb-go small{display:block;font-size:12px;opacity:.9;letter-spacing:.12em}
+.lb-go b{display:block;font:900 30px "Noto Serif TC",serif;letter-spacing:.2em;color:#ffe7a6;text-shadow:0 2px 0 #5a0a04}
+.lb-go p{font-size:13px;margin-top:2px;padding-right:44px}
+.lb-go p em{font-style:normal;color:#ffe29a;font-weight:700}
+.lb-pulse{position:absolute;right:8px;top:50%;width:36px;height:36px;margin-top:-18px;border-radius:4px;background:#f3d58a;box-shadow:0 0 0 3px #7a3a10;color:#8e1a10;display:grid;place-items:center;font:900 18px "Noto Sans TC";animation:lbPul 1.4s ease-in-out infinite}
+@keyframes lbPul{50%{box-shadow:0 0 0 3px #7a3a10,0 0 0 9px rgba(255,226,154,.3)}}
+
+/* 底部導覽列（木牌底，選中格換朱漆牌；選中與否圖示位置完全相同） */
+.lb-nav{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;z-index:20;border-style:solid;border-color:transparent;border-width:12px 18px;border-image:url(art/btn-wood.webp) 42 75 fill/12px 18px;padding:0 2px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+.lb-tab{position:relative;width:86px;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:6px;border-style:solid;border-color:transparent;border-width:7px 6px;transition:transform .1s}
+.lb-tab:active{transform:translateY(2px)} /* 不縮放（使用者：點選時不要改變原圖比例） */
+.lb-tab[aria-current="page"]{border-image:url(art/btn-red.webp) 72 76 fill/7px 6px}
+.lb-ico{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:52px;height:46px;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+.lb-ico img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.lb-tab>span:last-child{font:900 14px "Noto Serif TC",serif;color:#cdbf9f;letter-spacing:.08em;white-space:nowrap;line-height:1.2}
+.lb-tab[aria-current="page"]>span:last-child{color:#f3d58a}
+.lb-tab .lb-dot{top:-6px;right:-2px}
+
+/* 大螢幕：介面跟著放大 */
+@media (min-width:1600px){.lb-top,.lb-side,.lb-right,.lb-nav{zoom:1.38}.lb-stage{width:min(46vw,780px);height:min(66vh,780px);bottom:196px}}
+/* 手機直式 */
+@media (max-width:760px){
+  .lb-top{padding:10px;gap:8px;flex-wrap:wrap}
+  .lb-me{padding-right:12px}.lb-av{width:42px;height:42px}.lb-me b{font-size:15px}.lb-bar{width:52px}
+  .lb-res{gap:6px}.lb-chip{height:30px;font-size:13px;padding-right:9px}.lb-chip img{width:24px;height:24px}.lb-ic{width:22px;height:22px;font-size:12px}
+  .lb-chip.lb-hm{display:none}
+  .lb-side{top:118px;left:10px;flex-direction:row;gap:8px}
+  .lb-ev{width:auto}.lb-ev p{display:none}.lb-ev b{font-size:13px;margin:0}.lb-ev small{font-size:10px}
+  .lb-stage{width:92vw;height:46vh;bottom:292px}
+  .lb-deity{right:-2%;height:64%}
+  .lb-bub{left:30%;top:7%;font-size:12px;max-width:62vw}
+  .lb-right{left:10px;right:10px;bottom:136px}
+  .lb-go{width:100%;padding:2px 8px 4px}.lb-go b{font-size:24px}
+  .lb-nav{left:8px;right:8px;transform:none;justify-content:space-between;gap:2px;padding:0}
+  .lb-tab{width:auto;flex:1;height:76px;border-width:6px 4px}.lb-ico{width:42px;height:38px;top:1px}.lb-tab>span:last-child{font-size:12px;letter-spacing:0}
+}
+@media (prefers-reduced-motion:reduce){#lobby *{animation:none!important;transition:none!important}}
+
+/* ===== 其他畫面統一風格（2026-11-30 使用者：統一風格）：一般＝木牌、選中／主要行動＝朱漆牌 ===== */
+.sfchip{border-style:solid;border-color:transparent;border-width:6px 10px;border-image:url(art/btn-wood.webp) 42 75 fill/6px 10px;background:none;box-shadow:none;image-rendering:pixelated;
+ color:#f6e7c1;text-shadow:0 1px 0 #1a0c04,0 0 3px #1a0c04;padding:0 6px 0 0;min-height:44px;transition:filter .1s,transform .1s}
+.sfchip[aria-pressed=true]{border-image:url(art/btn-red.webp) 72 76 fill/6px 10px;background:none;box-shadow:none;color:#fff3cf}
+.sfchip:hover{filter:brightness(1.15)}
+.sfchip:active{transform:translateY(1px)}
+.sfchip img{background:rgba(255,240,200,.18);border-radius:3px}
+@media(max-width:760px){.sfchip{min-height:38px;border-width:5px 8px;border-image-width:5px 8px}}
+/* 地圖下方四顆按鈕：一行放得下（2026-11-30） */
+#map .maprow .go2{white-space:nowrap;letter-spacing:0;font-size:15px;padding:0 2px}
+
+/* ===== 獨立編隊畫面（2026-11-30 使用者：大廳的編隊不要跟關卡一樣，單獨設計） ===== */
+#party{position:fixed;inset:0;z-index:27;display:none;overflow:hidden;color:#f4eedf;font-family:"Noto Sans TC",sans-serif;background:#120a05}
+#party.on{display:block}
+#party button{font:inherit;color:inherit;background:none;cursor:pointer;margin:0;box-shadow:none;min-height:0;min-width:0;letter-spacing:inherit}
+.pt-wrap{position:relative;height:100%;overflow:auto;max-width:1200px;margin:0 auto;padding:16px 20px 24px;display:flex;flex-direction:column;gap:12px}
+.pt-head{display:flex;align-items:center;gap:14px}
+.pt-head h2{margin:0;font:900 30px "Noto Serif TC",serif;color:#f3d58a;letter-spacing:.2em;text-shadow:0 2px 0 #3a1606}
+.pt-head small{color:#d9ccb0;font-size:13px}
+.pt-back{margin-left:auto;padding:0 18px;min-height:46px!important;font:900 16px "Noto Serif TC",serif;color:#f6e7c1;text-shadow:0 2px 0 #1a0c04;border-style:solid;border-color:transparent;border-width:10px 16px;border-image:url(art/btn-wood.webp) 42 75 fill/10px 16px;image-rendering:pixelated;white-space:nowrap}
+.pt-back:active,.pt-slot:active,.pt-card:not(:disabled):active,.pt-rtab:active{transform:translateY(2px)}
+/* 上方五格：主角、隊友×3、神佛 */
+.pt-slots{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr 1fr;gap:10px}
+.pt-slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px 6px;border-style:solid;border-color:transparent;border-width:10px 12px;border-image:url(art/btn-wood.webp) 42 75 fill/10px 12px;image-rendering:pixelated;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.pt-slot[aria-pressed=true]{border-image:url(art/btn-red.webp) 72 76 fill/10px 12px}
+.pt-slot .lab{font:700 12px "Noto Sans TC";color:#d8b25a;letter-spacing:.12em}
+.pt-slot[aria-pressed=true] .lab{color:#ffe29a}
+.pt-slot .pic{width:100%;height:110px;display:grid;place-items:end center}
+.pt-slot .pic img{max-width:100%;max-height:110px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+.pt-slot .pic img.flip{transform:scaleX(-1)}
+.pt-slot .nm{font:900 16px "Noto Serif TC",serif;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.pt-slot .st{font-size:12px;color:#e9dcc0;white-space:nowrap}
+.pt-slot .empty{font:900 34px "Noto Serif TC";color:rgba(243,213,138,.5)}
+.pt-crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);padding:0 10px;background:#a3301f;border:1.5px solid #f3d58a;font:900 12px/20px "Noto Serif TC";color:#fff3cf;white-space:nowrap}
+/* 中間：名單＋說明 */
+.pt-mid{display:grid;grid-template-columns:1fr 340px;gap:12px;min-height:0;flex:1}
+.pt-roster,.pt-info{background:rgba(22,12,6,.78);border:1.5px solid rgba(216,178,90,.55);padding:10px;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.pt-rtabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.pt-rtab{padding:0 12px;min-height:38px!important;font:900 14px "Noto Serif TC",serif;color:#f6e7c1;border-style:solid;border-color:transparent;border-width:7px 10px;border-image:url(art/btn-wood.webp) 42 75 fill/7px 10px;image-rendering:pixelated;white-space:nowrap}
+.pt-rtab[aria-pressed=true]{border-image:url(art/btn-red.webp) 72 76 fill/7px 10px;color:#fff3cf}
+.pt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.pt-card{position:relative;display:flex;flex-direction:column;align-items:center;padding:2px 0 4px;border-style:solid;border-color:transparent;border-width:7px 8px;border-image:url(art/btn-wood.webp) 42 75 fill/7px 8px;image-rendering:pixelated}
+.pt-card[aria-pressed=true]{border-image:url(art/btn-red.webp) 72 76 fill/7px 8px}
+.pt-card img{height:64px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.pt-card img.flip{transform:scaleX(-1)}
+.pt-card.sf img{height:64px;width:56px;object-fit:cover;object-position:50% 0}
+.pt-card b{font:900 13px "Noto Serif TC",serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pt-card small{font-size:11px;color:#e9dcc0;white-space:nowrap}
+.pt-card:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed}
+.pt-in{position:absolute;top:-6px;right:-6px;padding:0 6px;background:#2f6b2a;border:1.5px solid #f3d58a;font:700 11px/16px "Noto Sans TC";color:#fff}
+.pt-info h3{margin:0 0 4px;font:900 20px "Noto Serif TC",serif;color:#f3d58a;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pt-info .sub{font-size:13px;color:#d9ccb0;margin-bottom:6px}
+.pt-info dl{margin:0;display:grid;gap:6px}
+.pt-info dt{font:700 12px "Noto Sans TC";color:#d8b25a;letter-spacing:.1em}
+.pt-info dd{margin:0;font-size:14px;line-height:1.5}
+.pt-info dd b{color:#ffe29a}
+.pt-info .warn{color:#ff9a8a;font-weight:700}
+.pt-note{font-size:13px;color:#e9dcc0;background:rgba(22,12,6,.7);border:1px solid rgba(216,178,90,.4);padding:6px 10px;line-height:1.6}
+.pt-note .warn{color:#ff9a8a;font-weight:700}
+.pt-note b{color:#ffe29a}
+@media (min-width:1600px){.pt-wrap{zoom:1.25}}
+@media (max-width:760px){
+  .pt-wrap{padding:10px 8px 16px;gap:8px}
+  .pt-head h2{font-size:22px}.pt-head small{display:none}
+  .pt-slots{grid-template-columns:repeat(5,1fr);gap:4px}
+  .pt-slot{border-width:6px 5px;border-image-width:6px 5px;padding:2px 0 4px}
+  .pt-slot[aria-pressed=true]{border-image-width:6px 5px}
+  .pt-slot .pic{height:58px}.pt-slot .pic img{max-height:58px}
+  .pt-slot .nm{font-size:11px}.pt-slot .nm .etag{display:none}.pt-slot .st{display:none}.pt-slot .lab{font-size:10px;letter-spacing:0}
+  .pt-crown{font-size:10px;line-height:16px;top:-10px;padding:0 4px}
+  .pt-mid{grid-template-columns:1fr}
+  .pt-info{order:-1}
+  .pt-grid{grid-template-columns:repeat(3,1fr);gap:6px}
+}
+#party .pt-back{margin-left:auto} /* #party button 的 margin:0 會蓋掉靠右 */
+@media (max-width:760px){.pt-crown{display:none}} /* 手機格子太小，只留「主角」字樣 */
+/* 出發箭頭改成跟朱漆匾額同一套配色：深紅底、金色雙線框、金色箭頭（2026-11-30 使用者） */
+.lb-pulse{background:linear-gradient(#b3261a,#7e140c);color:#ffe29a;border:2px solid #f3d58a;box-shadow:inset 0 0 0 2px #7e140c,inset 0 0 0 3px rgba(243,213,138,.7);text-shadow:0 1px 0 #3a0a04;animation:lbPul2 1.4s ease-in-out infinite}
+@keyframes lbPul2{50%{box-shadow:inset 0 0 0 2px #7e140c,inset 0 0 0 3px rgba(243,213,138,.7),0 0 10px 2px rgba(255,214,120,.55)}}
+/* 出發按鈕改成和左側卡片同款木牌（2026-11-30 使用者）；箭頭也改木色金框 */
+.lb-go{border-image:url(art/btn-wood.webp) 42 75 fill/16px 20px;filter:drop-shadow(0 6px 0 rgba(26,12,4,.9)) drop-shadow(0 10px 12px rgba(0,0,0,.5))}
+.lb-go:active{filter:drop-shadow(0 2px 0 rgba(26,12,4,.9))}
+.lb-go small{color:#d8b25a;opacity:1}
+.lb-go b{color:#f3d58a;text-shadow:0 2px 0 #1a0c04}
+.lb-go p{color:#e9dcc0}
+.lb-go p em{color:#ffe29a}
+.lb-pulse{background:linear-gradient(#5a3418,#2e1808);color:#f3d58a;border:2px solid #d8b25a;box-shadow:inset 0 0 0 2px #2e1808,inset 0 0 0 3px rgba(216,178,90,.7);text-shadow:0 1px 0 #1a0c04;animation:lbPul3 1.4s ease-in-out infinite}
+@keyframes lbPul3{50%{box-shadow:inset 0 0 0 2px #2e1808,inset 0 0 0 3px rgba(216,178,90,.7),0 0 10px 2px rgba(255,214,120,.5)}}
+@media (max-width:760px){.lb-go{border-image-width:16px 20px}}
+/* 出發按鈕：拿掉三角箭頭，文字置中、上下等距（2026-11-30 使用者） */
+.lb-go{width:280px;text-align:center;padding:8px 10px 10px}
+.lb-go small{letter-spacing:.3em}
+.lb-go b{font-size:34px;letter-spacing:.5em;margin:2px 0 4px;padding-left:.5em} /* padding-left 抵掉字距造成的偏右 */
+.lb-go p{padding-right:0;font-size:13px}
+@media (max-width:760px){.lb-go{width:100%;padding:4px 8px 6px}.lb-go b{font-size:26px;margin:0 0 2px}}
+/* 左側卡片：文字置中、層次清楚（2026-11-30 使用者：置中清晰優先） */
+.lb-ev{text-align:center;padding:8px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lb-ev small{font:700 13px "Noto Sans TC";color:#e8c46a;letter-spacing:.25em;padding-left:.25em}
+.lb-ev b{font:900 22px/1.2 "Noto Serif TC",serif;color:#fff6dc;letter-spacing:.06em;margin:0;text-shadow:0 2px 0 #1a0c04}
+.lb-ev p{font-size:13px;color:#efe3c6;line-height:1.4}
+.lb-ev small::before,.lb-ev small::after{content:"";display:inline-block;width:14px;height:1px;background:rgba(232,196,106,.6);vertical-align:middle;margin:0 6px}
+@media (max-width:760px){.lb-ev{padding:3px 8px 5px;gap:1px}.lb-ev b{font-size:14px}.lb-ev small{font-size:10px;letter-spacing:.1em;padding-left:.1em}.lb-ev small::before,.lb-ev small::after{width:6px;margin:0 3px}}
+@media (max-width:760px){.lb-ev .lb-dot{top:-13px;right:-14px}}
+
+/* 音樂開關（2026-11-30） */
+.lb-mus{cursor:pointer;padding:0 12px;color:#f4eedf}
+.lb-mus:active{transform:translateY(1px)}
+.ts-mus{margin-top:6px;padding:4px 14px;border-radius:99px;border:1px solid rgba(230,215,170,.6);background:rgba(20,16,12,.55);color:#e9d7a6;font:700 13px "Noto Sans TC",sans-serif;cursor:pointer}
+@media (max-width:760px){.lb-mus{padding:0 8px}}

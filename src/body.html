@@ -1,0 +1,298 @@
+<div id="game">
+  <div id="stage" aria-label="戰場" style="background-image:url(art/bg-shuangcha.webp)">
+    <div class="order" id="order" aria-label="行動順序"></div>
+    <div id="units"></div>
+    <div id="tags" aria-hidden="false"></div>
+    <div id="bubs" aria-hidden="true"></div>
+    <div class="sub" id="sub" aria-live="polite"><span class="who" id="sub-who"></span><span class="line" id="sub-line"></span></div>
+    <div class="gourdfx" id="gourdfx" aria-hidden="true"><i class="beam"></i><img src="art/gourd.webp" alt=""></div>
+    <div class="banner" id="banner"></div>
+    <div class="sfx" id="sfx" aria-hidden="true"><img alt=""></div>
+    <div class="sfcap" id="sfcap" role="status" aria-live="polite"><b id="sfcap-t"></b><span id="sfcap-d"></span></div>
+    <div class="cut" id="cut"><div class="band"><img id="cut-img" alt=""></div></div>
+    <div class="skillname" id="skn"><small id="skn-who"></small><b id="skn-name"></b><em id="skn-cy"></em></div>
+  </div>
+  <div class="intro" id="intro" aria-live="polite"><small>BOSS</small><b id="intro-n"></b><span id="intro-d"></span><q id="intro-q"></q><em id="intro-m"></em></div>
+  <div class="bossbar hud" id="bossbar"></div>
+  <div id="plist" class="hud" aria-label="隊伍"></div>
+  <div id="menu" class="hud" aria-label="指令"></div>
+</div>
+
+<div class="ov" id="map" role="dialog" aria-modal="true" aria-labelledby="map-h">
+  <div class="panel mapp">
+    <h2 id="map-h">第一卷　長安啟程</h2>
+    <div class="vols" id="map-vols" aria-label="選擇卷"></div>
+    <div class="en">JOURNEY OF 81 TRIALS ・ VOLUME I</div>
+    <div class="prog" id="map-prog"></div>
+    <div class="stgs" id="map-list"></div>
+    <div class="maprow"><button class="go2" id="map-lobby">返回大廳</button><button class="go2" id="map-book">錯題本</button><button class="go2" id="map-help" onclick="document.getElementById('help').classList.add('on')">遊戲規則</button><button class="go2" id="map-bank" title="題庫設定（老師用）">題庫（老師）</button></div>
+    <div hidden><button id="map-dex"></button><button id="map-lab"></button><button id="map-sf"></button></div><!-- 2026-11-30 圖鑑／煉丹爐／神佛譜改由大廳導覽列進入 -->
+    <button class="lnk" id="map-reset">清除這台電腦上的紀錄</button>
+  </div>
+</div>
+
+<div class="ov" id="help" role="dialog" aria-modal="true" aria-labelledby="help-h">
+  <div class="panel">
+    <h2 id="help-h">遊戲規則</h2>
+    <ul class="rules" style="margin-top:12px">
+      <li>每關有 <b>1 隻魔王＋2 隻小妖</b>。打倒全部就勝利。</li>
+      <li>小妖有三種：<b>盾兵</b>替魔王補妖氣盾、<b>醫妖</b>替魔王補血、<b>狼兵</b>會打斷你的蓄力。先打誰，你決定。</li>
+      <li>指令和題目難度：<b>攻擊</b>答易題、<b>揭露弱點</b>答中題、<b>招式</b>答中題（蓄滿 3 格改答難題）、<b>絕技</b>答難題、<b>收服</b>答難題。</li>
+      <li><b>攻擊</b>答對才打得到，打中弱點屬性會削掉一格盾。<b>招式</b>答對可打穿任何盾，傷害也比較高。</li>
+      <li><b>蓄力</b>：先點選單下方的圓點蓄力，再選指令，會用掉那幾格能量（答錯也照扣）。<b>招式</b>：蓄幾格就多打幾下，蓄滿 3 格連打 4 下、改答難題。<b>攻擊</b>：蓄幾格就多打幾下，蓄滿 3 格改答中題。<b>揭露弱點</b>：一次看穿全部弱點，再順勢追擊蓄力的格數下。</li>
+      <li>盾歸零就<b>破防</b>：妖怪暈眩、受到雙倍傷害。隊友會把魔王的最後一格盾留給你。</li>
+      <li><b>揭露弱點</b>答中題；題庫裡如果有這隻魔王的典故題會先出（小妖的弱點一開始就看得到）。</li>
+      <li><b>答錯（含超時）</b>：妖怪立刻反擊你、妖氣盾回 1 格，隊友這回合也不能行動。</li>
+      <li><b>窩裡反</b>：收服的妖怪不會死心塌地賣命。隊上帶 1 隻，每次輪到牠行動有 15% 機會反過來打自己人；帶 2 隻是 30%，3 隻是 45%。妖怪的熟練度每多一顆星，牠的反叛率就少 5%（越熟越忠心）。</li>
+      <li><b>熟練度</b>：收服的妖怪帶上場，<b>打贏關卡時牠還站著</b>（主角用了救命毫毛也算），就累積 1 場「同行」。每 <b>10 場</b>升一顆星，最高 3 星。每多一顆星，牠的血量和攻擊 +10%、反叛率 −5%。這場倒下的妖怪不算。</li>
+      <li><b>大招預告</b>：魔王要放大招前，會先顯示「下回合：招式名」。這時打破牠的妖氣盾，或用定身符，就能打斷大招。</li>
+      <li><b>隊友被動</b>（師徒當隊友時發動）：悟空「護師心切」主角被攻擊時 20% 機率幫忙架開（每場 3 次）；八戒「天蓬元帥」開戰全隊血量 +8%；沙僧「捲簾護駕」主角血量低於 30% 時優先幫主角補血、補血量 ×1.5；白龍馬「腳力千里」開戰主角能量 +1。</li>
+      <li><b>主角被動</b>（只有當主角時發動）：悟空「火眼金睛」開戰看穿魔王全部弱點、打中弱點時傷害再 +10%；八戒「皮糙肉厚」受傷減 15%、每打倒一隻妖怪回 8% 血；沙僧「任勞任怨」士氣不低於 3、答錯被反擊的傷害減 30%；龍馬「日行千里」開戰能量多 1 格。</li>
+      <li><b>妖怪被動</b>（帶上場就發動）：寅將軍「猛虎下山」第一次攻擊傷害加倍；熊山君「山君厚皮」受傷減 25%；特處士「九牛之力」開戰全隊士氣 +1；六賊「六根擾亂」敵人攻擊有 12% 會打偏。</li>
+      <li><b>絕技</b>：能量<b>全滿（3 格）</b>才能使用，會用掉全部能量，要答對難題才發動。悟空「七十二變」分身攻擊所有敵人（每隻 2 倍傷害）、每隻削 1 格盾；八戒「鐵壁招架」2 回合內敵人只能打他、傷害剩 4 成，還會全力反打；沙僧「捲簾護體」全隊回 30% 血並鎮住所有小妖一回合；龍馬「龍馬精神」衝撞所有敵人（每隻 1.4 倍傷害）、每隻削 1 格盾、打斷大招、士氣 +2。</li>
+      <li><b>神佛鎮妖</b>：有些妖怪在原著裡是神佛的部下或坐騎。請那位神佛加持時帶牠上場，牠的反叛率只剩 <b>5%</b>：太白金星管寅將軍、熊山君、特處士；觀音菩薩管黑熊精、紅孩兒、靈感大王；靈吉菩薩管黃風怪；太上老君管銀角大王、獨角兕大王；文殊菩薩管青毛獅子怪；玉皇大帝管黃袍怪（奎木狼星）；西海龍王管鼉龍（外甥）；昴日星官管蠍子精；哪吒管牛魔王；靈吉也管虎先鋒；西海龍王也管虎力大仙；觀音也管白衣秀士、六賊；地藏王菩薩管六耳獼猴、白骨精；二郎神管九頭蟲；彌勒佛管黃眉大王（敲磬童子）；觀音也管賽太歲；昴日星官也管百眼魔君；普賢菩薩管黃牙白象；南極仙翁管白鹿國丈；托塔李天王管地湧夫人（義女）；太乙救苦天尊管九靈元聖；太陰星君管玉兔精；昴日星官也管辟寒大王（四木禽星同屬二十八宿）。</li>
+      <li><b>神佛加持</b>：打贏一卷的「卷末試煉」，就有神佛加入（大廳「神佛譜」）。出戰前在編隊畫面選一位加持主角：有數值加成、多一個<b>法術</b>指令（答中題，用完等 3 回合）。<b>士氣滿 10、能量滿 3 格</b>時可以發動<b>全隊合擊</b>（答難題，答錯只有一半威力；用掉全部能量，士氣回到 5），傷害＝魔王最大血量 25% × 職能（攻擊者 1.4）× 隊伍加成（每位站著的隊友 +5%、收服妖怪每顆星 +3%）× 弱點已揭露 1.2；不會直接打死還沒收服的魔王。加持中答對<b>中題 +1、難題 +2</b> 道行（易題不加），<b>打贏這場才算數</b>；道行到 10、30、60 學會能力，放進「靈台方寸」後換別的神佛也能帶。</li>
+      <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳用「煉丹」煉成仙丹、聚氣丹、定身符，戰鬥時從「道具・戰術」使用（每場最多 2 顆）。</li>
+      <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。回地圖練習，答對就畫掉。</li>
+      <li><b>救命毫毛</b>：隊上有悟空時，主角倒下會立刻被救回一半血（每場 1 次）。</li>
+      <li><b>魔王叫小妖</b>：場上的小妖全部被打倒（或收走）以後，魔王每 <b>2 回合</b>會再叫來 1 隻小妖（滿血、滿盾）。叫來的小妖打倒不會掉妖丹。卷末試煉沒有小妖，不會叫。</li>
+      <li><b>收服</b>：魔王血量剩 <b>20% 以下</b>時，就能按「收服」拿出紫金葫蘆。答對一題難題，就有機會把牠收進葫蘆：魔王血量越少越容易收，<b>剛到 20% 時 60%</b>、快沒血時接近 <b>80%</b>，<b>只剩 1 滴血時 85%</b>（按鈕上會顯示目前的機率）。<b>收服失敗</b>的話，魔王會掙脫並回復 5% 血量；收服的妖怪進圖鑑，也能帶上場。隊友不會搶著把還沒收服的魔王打死，但你自己的攻擊會。</li>
+    </ul>
+    <button class="go" onclick="document.getElementById('help').classList.remove('on')">知道了</button>
+  </div>
+</div>
+
+<div class="ov" id="story" role="dialog" aria-modal="true" aria-labelledby="st-who">
+  <div class="stbox">
+    <span class="who" id="st-who"></span>
+    <p id="st-t" aria-live="polite"></p>
+    <div class="strow"><button class="lnk" id="st-skip">跳過劇情</button><button class="stbtn" id="st-next">下一句 ▸</button></div>
+  </div>
+</div>
+
+<div class="ov" id="team" role="dialog" aria-modal="true" aria-labelledby="tm-h">
+  <div class="panel teamp">
+    <h2 id="tm-h"></h2>
+    <div class="en">FORM YOUR PARTY</div>
+    <p id="tm-foe" style="margin:0;color:var(--soft)"></p>
+    <h3>主角（由你操作，從師徒四人選）</h3>
+    <div class="picks" id="tm-main"></div>
+    <h3>隊友（選 3 位，電腦操作；收服的魔王也能選）</h3>
+    <div class="picks" id="tm-ally"></div>
+    <h3>神佛加持（主角）</h3>
+    <div class="sfpick" id="tm-sf"></div>
+    <div class="tmnote" id="tm-note"></div>
+    <div class="tmbtns"><button class="go2" id="tm-back" data-back>返回地圖</button><button class="go" id="tm-go">出　戰</button></div>
+  </div>
+</div>
+
+<div class="ov" id="qov" role="dialog" aria-modal="true" aria-labelledby="q-t">
+  <div class="panel">
+    <span class="tag" id="q-tag"></span>
+    <div class="qtext" id="q-t"></div>
+    <div class="opts" id="q-o"></div>
+    <div class="timer"><i id="q-time"></i></div>
+    <div class="fb" id="q-fb" aria-live="polite"></div>
+    <div class="qx" id="q-x" hidden><b>正確答案：<span id="q-xa"></span></b><p id="q-xt"></p><button class="go" id="q-ok">已理解</button></div>
+  </div>
+</div>
+
+<div class="ov" id="end" role="dialog" aria-modal="true" aria-labelledby="end-h">
+  <div class="panel">
+    <h2 id="end-h"></h2>
+    <div class="en" id="end-en"></div>
+    <div class="rows" id="end-r"></div>
+    <div id="end-btns"></div>
+  </div>
+</div>
+
+<div class="ov" id="catch" role="dialog" aria-modal="true" aria-labelledby="catch-n">
+  <div class="panel catchp">
+    <div class="en" id="catch-en">CAPTURED</div>
+    <img id="catch-img" alt="">
+    <h2><span id="catch-v">收服</span> <span id="catch-n"></span>！</h2>
+    <p id="catch-d"></p>
+    <button class="go" id="catch-ok">太好了</button>
+  </div>
+</div>
+
+<div class="ov" id="book" role="dialog" aria-modal="true" aria-labelledby="book-h">
+  <div class="panel dexp">
+    <h2 id="book-h">錯題本</h2>
+    <div class="en">MISTAKE NOTEBOOK ・ <span id="book-n"></span> 題</div>
+    <p style="margin:4px 0 0;color:var(--soft)">答錯的題目會自動收進來。練習時答對就畫掉，每畫掉一題得到 1 顆妖丹。</p>
+    <div class="bkl" id="book-list"></div>
+    <button class="go" id="book-go">開始練習（一次最多 10 題）</button>
+    <button class="go2" id="book-close" data-back>返回地圖</button>
+  </div>
+</div>
+
+<div class="ov" id="lab" role="dialog" aria-modal="true" aria-labelledby="lab-h">
+  <div class="panel dexp">
+    <h2 id="lab-h">煉丹爐</h2>
+    <div class="en">ALCHEMY FURNACE ・ 妖丹 <span id="lab-dan"></span> 顆</div>
+    <p style="margin:4px 0 0;color:var(--soft)">打倒小妖得 1 顆妖丹、打倒魔王得 3 顆、用葫蘆收服再多 2 顆。煉丹時要答對一題才掌握得住火候。每場戰鬥最多用 2 顆丹藥。</p>
+    <div class="bkl" id="lab-list"></div>
+    <button class="go2" id="lab-close" data-back>返回地圖</button>
+  </div>
+</div>
+
+<div class="ov" id="bankov" role="dialog" aria-modal="true" aria-labelledby="bk-h">
+  <div class="panel dexp">
+    <h2 id="bk-h">題庫設定</h2>
+    <div class="en">QUESTION BANK ・ FOR TEACHERS</div>
+    <p class="bkinfo" id="bk-info"></p>
+    <div class="bkhelp">
+      <b>Excel 格式和「題庫轉換器」範本相同</b>：題號、題目、選項A～D、答案、解析、單元、題型、難易度、出處、狀態。<br>
+      <b>難易度對應的攻擊方式</b>
+      <ul>
+        <li><b>易</b>：攻擊、煉丹爐</li>
+        <li><b>中</b>（沒填也算中）：揭露弱點、招式（蓄力 0～2 格）</li>
+        <li><b>難</b>：招式蓄滿 3 格、絕技（七十二變等）、收服</li>
+        <li><b>典故</b>（可不填）：題型填「典故」、單元填魔王名字；揭露這隻魔王的弱點時會優先出</li>
+      </ul>
+      <p>步驟：①下載題庫範本 → ②用 Excel 修改或加題 → ③在下方匯入。</p>
+    </div>
+    <button class="go2" id="bk-dl">① 下載題庫範本（Excel）</button>
+    <div class="bkmode">匯入方式：
+      <label><input type="radio" name="bk-mode" value="add" checked> 加入（和內建題目一起出）</label>
+      <label><input type="radio" name="bk-mode" value="replace"> 取代（只出匯入的題目）</label>
+    </div>
+    <label class="go2 bkfile">③ 選擇 Excel 題庫檔匯入<input type="file" id="bk-file" accept=".xlsx,.xls,.json"></label>
+    <details class="bkpaste"><summary>或是從 Excel 複製題目（連同表頭那一列）貼上</summary>
+      <textarea id="bk-text" rows="6" placeholder="在 Excel 選取表頭和題目 → 複製 → 貼在這裡"></textarea>
+      <button class="go2" id="bk-paste">匯入貼上的內容</button>
+    </details>
+    <div class="bkmsg" id="bk-msg" aria-live="polite"></div>
+    <button class="lnk" id="bk-reset">還原成內建題庫</button>
+    <p class="note">題庫只存在這台電腦的瀏覽器裡。之後接上帳號系統，就能由老師統一設定全班的題庫。</p>
+    <button class="go2" id="bk-close" data-back>返回地圖</button>
+  </div>
+</div>
+
+<div class="ov" id="coach" role="dialog" aria-modal="true" aria-labelledby="co-t">
+  <div class="panel coachp">
+    <div class="en">TUTORIAL ・ 新手教學</div>
+    <h2 id="co-t"></h2>
+    <p id="co-d"></p>
+    <button class="go" id="co-ok">知道了</button>
+    <button class="lnk" id="co-skip">跳過所有教學</button>
+  </div>
+</div>
+
+<div class="ov" id="buffov" role="dialog" aria-modal="true" aria-labelledby="buff-h">
+  <div class="panel buffp">
+    <h2 id="buff-h">目前的加成狀態</h2>
+    <div class="en">STATUS</div>
+    <div class="bufflist" id="buff-list"></div>
+    <button class="go" id="buff-close">回到戰鬥</button>
+  </div>
+</div>
+
+<div class="ov" id="sfov" role="dialog" aria-modal="true" aria-labelledby="sf-h">
+  <div class="panel sfp">
+    <h2 id="sf-h">神佛譜</h2>
+    <div class="en">CELESTIAL BLESSINGS</div>
+    <div class="sftabs" role="tablist" aria-label="神佛譜分頁">
+      <button class="sftab" role="tab" id="sft-pu" aria-controls="sfp-pu" aria-selected="true">神佛</button><button class="sftab" role="tab" id="sft-det" aria-controls="sfp-det" aria-selected="false" tabindex="-1">加持詳情</button><button class="sftab" role="tab" id="sft-wx" aria-controls="sfp-wx" aria-selected="false" tabindex="-1">靈台方寸</button>
+    </div>
+    <section id="sfp-pu" role="tabpanel" aria-labelledby="sft-pu">
+      <div class="sfgrid" id="sf-grid"></div>
+      <p class="note">打贏一卷的「卷末試煉」，那一卷幫過唐僧的神佛就會加入。神佛是請來加持的，不進妖怪圖鑑。</p>
+    </section>
+    <section id="sfp-det" role="tabpanel" aria-labelledby="sft-det" hidden>
+      <div class="sfdetw">
+        <div class="sfdet">
+          <div class="sfbig"><div class="win"><img id="sf-img" alt=""></div><img class="frm" src="art/frame-shenfo.webp" alt=""></div>
+          <div><h3 id="sf-n"></h3><div class="sffrom" id="sf-from"></div><div class="sfrows" id="sf-rows"></div></div>
+        </div>
+        <div>
+          <strong>道行</strong>　<span id="sf-dao"></span>
+          <div class="sfbar" id="sf-bar"></div>
+          <div class="sfabil" id="sf-abil"></div>
+          <button class="go" id="sf-eq">請這位神佛加持</button>
+        </div>
+      </div>
+    </section>
+    <section id="sfp-wx" role="tabpanel" aria-labelledby="sft-wx" hidden>
+      <div class="sfwx">慧根 <span class="sfpips" id="sf-pips"></span><b id="sf-wxn"></b></div>
+      <div class="sfslots" id="sf-slots"></div>
+      <p class="note">學會的能力勾起來才有效，換別的神佛加持也能帶。慧根上限＝通關之證數量 × 2。</p>
+    </section>
+    <div class="sfmsg" id="sf-msg" role="status" aria-live="polite"></div>
+    <button class="go2" id="sf-close" data-back>返回地圖</button>
+  </div>
+</div>
+
+<div class="ov" id="dex" role="dialog" aria-modal="true" aria-labelledby="dex-h">
+  <div class="panel dexp">
+    <h2 id="dex-h">妖怪圖鑑</h2>
+    <div class="en">BESTIARY ・ VOLUME I</div>
+    <div class="dexl" id="dex-list"></div>
+    <p class="note">小妖不收服。紀錄只存在這台電腦的瀏覽器裡。</p>
+    <button class="go2" id="dex-close" data-back>返回地圖</button>
+  </div>
+</div>
+
+<!-- 大廳（2026-11-30 使用者：選單改手遊感，A 像素匾額） -->
+<div id="lobby" role="region" aria-label="大廳">
+  <div class="lb-bg" id="lb-bg"></div>
+  <div class="lb-motes" id="lb-motes" aria-hidden="true"></div>
+  <header class="lb-top">
+    <div class="lb-me"><div class="lb-av"><img id="lb-av" alt=""></div><div><b>取經人</b><div class="lb-prog"><span id="lb-nan"></span><span class="lb-bar"><i id="lb-bar"></i></span></div></div></div>
+    <div class="lb-res">
+      <div class="lb-chip" title="妖丹"><img src="art/gourd.webp" alt="妖丹"><span id="lb-dan"></span></div>
+      <div class="lb-chip"><span class="lb-ic" aria-hidden="true">妖</span><span id="lb-cap"></span></div>
+      <div class="lb-chip lb-hm"><span class="lb-ic" aria-hidden="true">佛</span><span id="lb-sf"></span></div>
+      <button class="lb-chip lb-mus" data-bgm type="button" title="切換音樂（鍵盤 M）">♪ 音樂：開</button>
+    </div>
+  </header>
+  <aside class="lb-side">
+    <button class="lb-ev" id="lb-book"><small>錯題本</small><b id="lb-book-b"></b><p>再練一次，記得更牢</p></button>
+    <button class="lb-ev" id="lb-help"><small>遊戲規則</small><b>怎麼玩？</b><p>指令、收服、神佛加持</p></button>
+  </aside>
+  <section class="lb-stage">
+    <div class="lb-halo"></div>
+    <img class="lb-deity" id="lb-deity" alt="">
+    <img class="lb-hero" id="lb-hero" alt="">
+    <div class="lb-plat"></div>
+    <div class="lb-bub" id="lb-bub" aria-live="polite"></div>
+    <div class="lb-name" id="lb-name"></div>
+  </section>
+  <div class="lb-right"><button class="lb-go" id="lb-go"><small id="lb-go-s"></small><b>出　發</b><p id="lb-go-p"></p></button></div>
+  <nav class="lb-nav" aria-label="主選單">
+    <button class="lb-tab" aria-current="page" data-go="lobby"><span class="lb-ico"><img id="lb-tab-av" alt=""></span><span>大廳</span></button>
+    <button class="lb-tab" data-go="map"><span class="lb-ico"><img id="lb-tab-map" alt=""></span><span>取經路</span></button>
+    <button class="lb-tab" data-go="team"><span class="lb-ico"><img src="art/px-bajie.webp" alt=""></span><span>編隊</span></button>
+    <button class="lb-tab" data-go="lab"><span class="lb-ico"><img src="art/gourd.webp" alt="" style="object-fit:contain;padding:3px"></span><span>煉丹</span></button>
+    <button class="lb-tab" data-go="sf"><span class="lb-ico"><img src="art/sf-guanyin.webp" alt=""></span><span>神佛譜</span></button>
+    <button class="lb-tab" data-go="dex"><span class="lb-ico"><img src="art/px-niumo.webp" alt=""></span><span>圖鑑</span></button>
+  </nav>
+</div>
+
+<!-- 獨立編隊畫面（2026-11-30） -->
+<div id="party" role="dialog" aria-modal="true" aria-labelledby="pt-h">
+  <div class="lb-bg" id="pt-bg"></div>
+  <div class="pt-wrap">
+    <header class="pt-head"><h2 id="pt-h">編隊</h2><small>先點上方格子選位置，再從名單挑人；會自動記住</small><button class="pt-back" id="pt-back">返回大廳</button></header>
+    <section class="pt-slots" id="pt-slots" aria-label="目前陣容"></section>
+    <div class="pt-mid">
+      <section class="pt-roster" aria-label="名單"><div class="pt-rtabs" id="pt-rt"></div><div class="pt-grid" id="pt-grid"></div></section>
+      <aside class="pt-info" id="pt-info" aria-live="polite"></aside>
+    </div>
+    <div class="pt-note" id="pt-note"></div>
+  </div>
+</div>
+
+<div id="titlescr" class="on" role="dialog" aria-modal="true" aria-labelledby="ts-h">
+  <div class="ts-art" aria-hidden="true"></div>
+  <div class="ts-fog" aria-hidden="true"></div>
+  <div class="ts-box">
+    <small class="ts-pre">西遊記 × 題庫收妖</small>
+    <h1 id="ts-h">取經八十一難</h1>
+    <div class="ts-en">JOURNEY OF EIGHTY-ONE TRIALS</div>
+    <button class="ts-go" id="ts-go">開始取經</button>
+    <div class="ts-note" id="ts-note"></div>
+    <button class="ts-mus" data-bgm type="button">♪ 音樂：開</button>
+  </div>
+</div>

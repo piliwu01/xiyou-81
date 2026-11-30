@@ -1,0 +1,86 @@
+
+/* ===== 新風格預覽（2026-11-27）：所有面板改用 Codex 畫的像素殘卷紙、按鈕改像素木牌／朱漆牌、戰鬥指令改木牌 =====
+   2026-11-27 使用者看過預覽後同意套用到正式版。 */
+
+/* --- 紙張面板：九宮格拉伸，四邊撕紋不變形，任何長寬比都能用 --- */
+.panel:not(.mapp),.stbox{
+ --ink:#2a1c0e;--gold:#7a5a30;--gold2:#9c2b1b;--soft:#5a4428;--red:#a3301f;
+ color:var(--ink);outline:0;background:none;box-shadow:none;
+ border-style:solid;border-color:transparent;border-width:40px 42px;
+ border-image:url(art/scroll-px-wide.webp) 96 98 fill/40px 42px stretch;
+ padding:12px 14px;
+ filter:drop-shadow(0 12px 24px rgba(0,0,0,.6));
+ scrollbar-color:#8a6a40 transparent;scrollbar-width:thin}
+.coachp{border-color:transparent}
+.panel:not(.mapp) h2,.stbox .who{color:#24170a}
+.panel:not(.mapp) .en{color:rgba(90,60,30,.65)}
+.coachp .en{color:#1f6f78}
+.coachp p,.catchp p,.rules,.dx p,.bk p,.lb p,.review p,.bkhelp{color:#3a2a18}
+.review p b{color:var(--ink)}
+.bk em,.review em,.bkmsg .good{color:#2f6b2a}
+.review>span,.bkmsg .bad{color:#a3301f!important}
+.dx,.bk,.lb,.pick,.opt{border:1px solid rgba(90,55,20,.45);background:rgba(255,248,225,.38);color:var(--ink)}
+.pick[aria-pressed=true]{border-color:#a3301f;background:rgba(163,48,31,.14);box-shadow:inset 0 0 0 2px rgba(163,48,31,.5)}
+.pick span{color:var(--soft)}
+.dx.no img{filter:brightness(0) opacity(.35)}
+.opt:hover,.opt:focus-visible{border-color:#a3301f;background:rgba(163,48,31,.1)}
+.opt.ok{border-color:#2f8a4a;background:rgba(47,138,74,.22)}
+.opt.no{border-color:#a3301f;background:rgba(163,48,31,.2)}
+.tag{border-color:rgba(90,55,20,.55);color:#a3301f}
+.timer{background:rgba(90,55,20,.25)}
+.timer i{background:#a3301f}
+.rows>div{border-bottom-color:rgba(90,55,20,.3)}
+.rows span{color:var(--soft)}
+.learned i{border-color:rgba(90,55,20,.5)}
+.bkinfo{border-color:rgba(90,55,20,.4)}
+.bkpaste textarea{background:rgba(255,248,225,.6);color:var(--ink);border-color:rgba(90,55,20,.45)}
+.review{border-top-color:rgba(90,55,20,.35)}
+.review p{border-bottom-color:rgba(90,55,20,.2)}
+.teamp h3{color:#9c2b1b}
+.catchp img{filter:drop-shadow(0 0 14px rgba(255,200,90,.7))}
+.stbox{border-width:30px 34px;border-image-width:30px 34px;padding:6px 10px 4px}
+.stbox .who{border-bottom-color:rgba(90,55,20,.5)}
+.stbox .who.nar{color:var(--soft)}
+.panel:not(.mapp) .lnk,.stbox .lnk{color:var(--soft)}
+
+/* --- 按鈕：一般＝像素木牌、主要＝朱漆牌（地圖選單同款） --- */
+.panel:not(.mapp) .go2,.panel .go,.stbtn{border-style:solid;border-color:transparent;background:none;box-shadow:none;image-rendering:pixelated;
+ color:#f6e7c1;text-shadow:0 2px 0 #1a0c04,0 0 3px #1a0c04;font-family:"Noto Serif TC",serif;font-weight:900;transition:filter .12s,transform .12s}
+.panel:not(.mapp) .go2{min-height:52px;border-width:11px 20px;border-image:url(art/btn-wood.webp) 42 75 fill/11px 20px;padding:0 4px}
+.panel .go,.stbtn{min-height:58px;border-width:13px 16px;border-image:url(art/btn-red.webp) 72 76 fill/13px 16px;color:#fff3cf;text-shadow:0 2px 0 #3a0a04,0 0 4px #3a0a04}
+.stbtn{min-height:50px;border-width:11px 14px;border-image-width:11px 14px;padding:0 14px}
+.lb .go2{min-height:46px}
+.panel:not(.mapp) .go2:hover,.panel .go:hover,.stbtn:hover{filter:brightness(1.15);background:none;transform:translateY(-1px)}
+.panel:not(.mapp) .go2:active,.panel .go:active,.stbtn:active{filter:brightness(.92);transform:translateY(1px)}
+.panel:not(.mapp) .go2:focus-visible,.panel .go:focus-visible,.stbtn:focus-visible{background:none;outline:2px solid #a3301f;outline-offset:2px}
+.panel .go:disabled,.panel:not(.mapp) .go2:disabled{opacity:.5;filter:grayscale(.6);transform:none}
+
+/* --- 戰鬥指令選單：每個指令一塊像素木牌 --- */
+#menu{background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;row-gap:3px}
+#menu .mi{border-style:solid;border-color:transparent;border-width:7px 12px;border-image:url(art/btn-wood.webp) 42 75 fill/7px 12px;background:none;
+ image-rendering:pixelated;color:#f6e7c1;border-radius:0;min-height:44px;transition:filter .1s,transform .1s}
+#menu .mi::before{display:none}
+#menu .mi em{color:#e8cf95}
+#menu .mi:hover,#menu .mi:focus-visible{background:none;filter:brightness(1.2);transform:translateX(3px);outline:none}
+#menu .mi:focus-visible{outline:2px solid #f2c14e;outline-offset:1px}
+#menu .mi:disabled{filter:grayscale(.75) brightness(.8);opacity:.85;transform:none}
+#menu .mi[aria-pressed=true],#menu .mi.gourd:not(:disabled){border-image-source:url(art/btn-red.webp);border-image-slice:72 76 fill}
+#menu .mi.gourd:not(:disabled){background:none}
+#menu .ttl{background:rgba(12,9,6,.55);border:0;padding:3px 8px}
+#menu .boostrow{background:rgba(12,9,6,.55);border:0}
+
+@media(max-width:760px){
+ .panel:not(.mapp){border-width:26px 24px;border-image-width:26px 24px;padding:8px 6px}
+ .stbox{border-width:22px 22px;border-image-width:22px 22px}
+ #menu .mi{min-height:42px;border-width:6px 10px;border-image-width:6px 10px}
+}
+@media(prefers-reduced-motion:reduce){#menu .mi,.panel .go,.panel .go2,.stbtn{transition:none}}
+
+/* 紙面上看不清的淺色字（2026-11-27 使用者：藍色字很不清楚）→ 改深色 */
+.panel .pvline{color:#1f5e33;font-weight:600}
+.panel .pvline b{color:#8a2b10}
+.panel .betray{color:#a3301f;font-weight:600}
+.panel .betray b{color:#7a1508}
+.panel .warn{color:#a3301f;font-weight:700}
+.panel .bkmsg .good,.panel .bk em,.panel .review em{color:#1f6b33}
+.panel .tipx,.panel .dxs{color:#9c2b1b}

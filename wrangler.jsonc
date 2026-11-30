@@ -1,0 +1,10 @@
+{
+  // 取經八十一難：純靜態網站（紀錄存在玩家瀏覽器，不需要資料庫）
+  "name": "xiyou-81",
+  "compatibility_date": "2026-10-20",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application"
+  }
+}
