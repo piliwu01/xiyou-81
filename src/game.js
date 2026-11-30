@@ -11,8 +11,10 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 /* ---------- 存檔（只存在這台電腦的瀏覽器） ---------- */
 const SAVE_KEY="xiyou-ch1-v1";
 const save=(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){return {}}})();
-save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
-save.wrong=save.wrong||{};save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
+const saveDefaults=()=>{save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
+  save.wrong=save.wrong||{};save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
+  save.sf=save.sf||{eq:"",dao:{},on:[]};save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{}}; /* stat、wlog：給老師看的答題統計 */
+saveDefaults();
 /* ---------- 配樂（2026-11-30 使用者用 Suno 生成 13 首，music/<場景>.mp3）：換畫面淡出淡入；開／小聲／關三段，記在這台電腦 ---------- */
 const BGM_KEY="xiyou-bgm",BGM_LV=[0.7,0.3,0],BGM_TXT=["開","小聲","關"];
 let bgmKey="",bgmEl=null,storyMood="";
@@ -31,7 +33,39 @@ const bgmCycle=()=>{const i=BGM_LV.indexOf(bgmVol());bgmSet(BGM_LV[(i<0?0:i+1)%3
 const bgmUnlock=()=>{if(bgmEl&&bgmEl.paused&&bgmVol()>0)bgmEl.play().then(()=>bgmFade(bgmEl,bgmVol(),900)).catch(()=>{})};
 document.addEventListener("pointerdown",bgmUnlock,true);document.addEventListener("keydown",bgmUnlock,true);
 document.addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){bgmCycle()}}); /* 鍵盤 M：切換音樂 */
-const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}};
+const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}cloudDirty()};
+/* ---------- 帳號與雲端存檔（2026-11-30 使用者：像題靈一樣用學生帳號；共用題靈帳號） ----------
+   cloud.on：這個網址有後端（正式站）；Claude Artifact、本機檔案開啟時沒有後端 → 照舊存在這台電腦。
+   進度：persist 後 20 秒內合併成一次上傳；打完一場、離開頁面時立刻上傳（省資料庫寫入次數）。 */
+const cloud={on:false,user:null,version:0,timer:0,busy:false,again:false};
+async function api(path,opt={}){
+  const r=await fetch("/api"+path,{method:opt.method||"GET",credentials:"same-origin",headers:opt.body?{"Content-Type":"application/json"}:{},body:opt.body?JSON.stringify(opt.body):undefined,keepalive:!!opt.keepalive});
+  let d={};try{d=await r.json()}catch(e){}
+  if(!r.ok&&r.status!==409)throw Object.assign(Error(d.error||"連線失敗，請稍後再試。"),{status:r.status});
+  return Object.assign(d,{_status:r.status})}
+function cloudReady(){return cloud.on&&cloud.user&&!cloud.user.mustChange}
+function cloudDirty(){if(!cloudReady())return;clearTimeout(cloud.timer);cloud.timer=setTimeout(()=>cloudSave(),20000)}
+function saveSummary(){return {nan:nanDone(),caught:Object.keys(save.caught).filter(k=>save.caught[k]).length,sf:Object.keys(SF).filter(sfOpen).length,asked:save.stat.asked,right:save.stat.right}}
+/* 兩台裝置都玩過：星等取高、收服取聯集、妖丹取多，其餘以這台為準 */
+function mergeSave(remote,local){
+  const m=JSON.parse(JSON.stringify(local)),R=remote||{},mx=(a,b)=>{for(const k in b)a[k]=Math.max(a[k]||0,b[k]||0)};
+  mx(m.cleared,R.cleared||{});for(const k in R.caught||{})if(R.caught[k])m.caught[k]=true;mx(m.bond,R.bond||{});
+  m.dan=Math.max(m.dan||0,R.dan||0);if(R.sf)mx(m.sf.dao,R.sf.dao||{});
+  m.wrong=Object.assign({},R.wrong||{},m.wrong);m.tut=Object.assign({},R.tut||{},m.tut);
+  for(const k in R.wlog||{})if(!m.wlog[k]||m.wlog[k].n<R.wlog[k].n)m.wlog[k]=R.wlog[k];
+  m.stat={asked:Math.max(m.stat.asked,(R.stat||{}).asked||0),right:Math.max(m.stat.right,(R.stat||{}).right||0)};
+  return m}
+async function cloudSave(keepalive=false){
+  if(!cloudReady())return;clearTimeout(cloud.timer);
+  if(cloud.busy){cloud.again=true;return}cloud.busy=true;
+  try{
+    let r=await api("/save",{method:"PUT",body:{data:save,version:cloud.version,summary:saveSummary()},keepalive});
+    if(r._status===409&&r.save){const m=mergeSave(r.save.data,save);Object.keys(save).forEach(k=>delete save[k]);Object.assign(save,m);saveDefaults();cloud.version=r.save.version;
+      r=await api("/save",{method:"PUT",body:{data:save,version:cloud.version,summary:saveSummary()},keepalive})}
+    if(r.version)cloud.version=r.version;
+  }catch(e){if(e.status===401){cloud.user=null}console.warn("雲端存檔失敗",e)}
+  finally{cloud.busy=false;if(cloud.again){cloud.again=false;cloudDirty()}}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&cloudReady())cloudSave(true)});
 /* 熟練度（2026-11-27 改）：收服的妖怪帶上場、打贏關卡時牠還站著（主角用了救命毫毛也算），就累積 1 場；每 10 場 +1 星，最高 3 星 */
 const BOND_PER=10;
 const bondN=cy=>save.bond[cy]||0;
@@ -476,7 +510,8 @@ const draw=k=>{
 
 /* ---------- 錯題本 ---------- */
 const wkey=q=>q.q+"｜"+q.a[0];
-const addWrong=q=>{if(q.noBook)return;const k=wkey(q),w=save.wrong[k]||{q:q.q,a:q.a.slice(),t:q.t||"",x:q.x||"",miss:0};w.miss++;w.at=Date.now();save.wrong[k]=w;persist()};
+const addWrong=q=>{if(q.noBook)return;{const k=wkey(q),L=save.wlog,o=L[k]||{q:q.q,a:q.a[0],n:0};o.n++;delete L[k];L[k]=o;const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}
+  const k=wkey(q),w=save.wrong[k]||{q:q.q,a:q.a.slice(),t:q.t||"",x:q.x||"",miss:0};w.miss++;w.at=Date.now();save.wrong[k]=w;persist()};
 const explain=q=>q.x||"";
 
 /* ---------- 師徒絕技（每位主角一招，答對基本題才發動，用完要等 3 回合） ---------- */
@@ -1387,6 +1422,7 @@ const endBattle=r=>{
   if(r==="win")party.filter(p=>p.kind==="mon"&&p.hp>0).forEach(p=>{const before=mstStars(p.cy);save.bond[p.cy]=bondN(p.cy)+1;bondUp.push({n:p.n,cy:p.cy,up:mstStars(p.cy)>before})});
   const bondLost=r==="win"?party.filter(p=>p.kind==="mon"&&p.hp<=0).map(p=>p.n):[];
   sfSettle(r==="win");
+  save.stat.asked+=stats.asked;save.stat.right+=stats.right;setTimeout(()=>cloudSave(),300);
   save.dan+=stats.dan;persist();
   lastResult={r,stars};bgm(r==="win"?"win":"lose");
   $("end-h").textContent=r==="win"?"戰鬥勝利":"戰鬥失敗";
@@ -1466,7 +1502,7 @@ const nextStage=()=>{
 const LB_AV={wk:"av-wukong",bj:"av-bajie",ss:"av-shaseng",bl:"av-bailongma"};
 let lbLines=[],lbLi=0;
 const openLobby=()=>{
-  setRet("lobby");stage=null;bgm("lobby");
+  setRet("lobby");stage=null;bgm("lobby");$("lb-who").textContent=cloudReady()?cloud.user.displayName:"取經人";applyRoleUI();
   const n=nanDone(),nx=nextStage(),m=CH[pickMain]||CH.wk,mk=CH[pickMain]?pickMain:"wk",eq=save.sf&&save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";
   const capN=Object.keys(BOSS).filter(k=>save.caught[k]).length,sfN=Object.keys(SF).filter(sfOpen).length,wn=Object.keys(save.wrong||{}).length;
   $("lb-bg").style.backgroundImage=`url(${nx?nx.bg:"art/bg-huaguo.webp"})`;
@@ -1862,6 +1898,113 @@ $("lab-list").addEventListener("click",async ev=>{
 $("dex-close").onclick=()=>{$("dex").classList.remove("on");goBack()};
 $("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};save.caught={};save.mastery={};save.bond={};save.wrong={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};persist();openMap()}};
 
+/* ---------- 帳號畫面與老師專區（2026-11-30） ---------- */
+const twTime=ms=>ms?new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—";
+const applyRoleUI=()=>{
+  const u=cloudReady()?cloud.user:null;
+  $("lb-tch").hidden=!(u&&u.role==="teacher");
+  $("map-bank").hidden=!!(u&&u.role!=="teacher");   /* 學生不需要題庫設定 */
+  $("map-reset").hidden=!!u;                          /* 雲端存檔時不提供「清除這台電腦的紀錄」 */
+  $("lb-me").classList.toggle("lb-click",!!u);$("lb-me").title=u?"帳號：修改密碼、登出":"";
+};
+const applyCloud=me=>{
+  cloud.user=me.user;
+  Object.keys(save).forEach(k=>delete save[k]);
+  if(me.save){Object.assign(save,me.save.data);cloud.version=me.save.version}else cloud.version=0;
+  saveDefaults();try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}
+  pickMain=save.lastMain||"wk";pickAllies=save.lastAllies||["bj","ss","bl"];
+  if(me.bank){try{localStorage.setItem(BANK_KEY,JSON.stringify({mode:"replace",data:me.bank.data,at:me.bank.updatedAt,cloud:me.bank.className||"全部班級"}))}catch(e){}loadBank()}
+  applyRoleUI();
+};
+const cloudInit=(async()=>{
+  if(FAST)return;
+  try{const me=await api("/me");cloud.on=true;if(me.user){if(me.user.mustChange)cloud.user=me.user;else applyCloud(me)}}
+  catch(e){if(e.status===401)cloud.on=true}   /* 其他錯誤（沒有後端）＝離線模式 */
+})();
+/* 登入／改密碼：mode = login | pwforce（第一次登入必改）| pw（自己想改，可取消） */
+let acctDone=null;
+const openAcct=mode=>new Promise(res=>{acctDone=res;acctMode(mode)});
+const acctMode=mode=>{const lg=mode==="login";
+  $("ac-h").textContent=lg?"登入取經":"修改密碼";$("ac-login").hidden=!lg;$("ac-pw").hidden=lg;$("ac-cancel").hidden=mode!=="pw";
+  const min=cloud.user&&cloud.user.role==="teacher"?12:8;
+  $("ac-sub").textContent=lg?"帳號密碼和「題靈冒險」相同":mode==="pwforce"?`第一次登入，請設定自己的新密碼（至少 ${min} 個字）`:`新密碼至少 ${min} 個字；兩個遊戲的密碼會一起改`;
+  $("ac-cur-l").hidden=mode==="pwforce";$("ac-msg").textContent="";
+  ["ac-pass","ac-new","ac-new2"].forEach(i=>$(i).value="");if(mode==="pw")$("ac-cur").value="";
+  $("acct").classList.add("on");setTimeout(()=>$(lg?"ac-user":mode==="pw"?"ac-cur":"ac-new").focus(),50);
+};
+const acctClose=ok=>{$("acct").classList.remove("on");const f=acctDone;acctDone=null;f&&f(ok)};
+$("ac-login").onsubmit=async e=>{e.preventDefault();const m=$("ac-msg");m.textContent="登入中……";
+  try{await api("/login",{method:"POST",body:{username:$("ac-user").value,password:$("ac-pass").value}});
+    const me=await api("/me");
+    if(me.user.mustChange){cloud.user=me.user;const typed=$("ac-pass").value;acctMode("pwforce");$("ac-cur").value=typed;return}  /* 同一個視窗切換成改密碼，等改好才算登入完成 */
+    applyCloud(me);acctClose(true)}
+  catch(err){m.textContent=err.message}};
+$("ac-pw").onsubmit=async e=>{e.preventDefault();const m=$("ac-msg"),n1=$("ac-new").value,min=cloud.user&&cloud.user.role==="teacher"?12:8;
+  if(n1!==$("ac-new2").value){m.textContent="兩次輸入的新密碼不一樣。";return}
+  if(n1.length<min){m.textContent=`新密碼至少要 ${min} 個字。`;return}
+  m.textContent="儲存中……";
+  try{await api("/password",{method:"POST",body:{currentPassword:$("ac-cur").value,password:n1}});
+    const me=await api("/me");const first=!cloudReady();if(first)applyCloud(me);else cloud.user=me.user;m.textContent="";acctClose(true);
+    if(!first)story([["","密碼改好了！下次登入題靈和取經都用新密碼。"]])}
+  catch(err){m.textContent=err.message}};
+$("ac-cancel").onclick=()=>acctClose(false);
+/* 大廳左上角：帳號資訊 */
+$("lb-me").addEventListener("click",()=>{if(!cloudReady())return;const u=cloud.user;
+  $("ap-rows").innerHTML=[["姓名",u.displayName],["班級",u.className||"（未分班）"],["帳號",u.username],["身分",u.role==="teacher"?"老師":"學生"],["進度","存在雲端，換電腦登入也接得上"]].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join("");
+  $("acctp").classList.add("on")});
+$("ap-close").onclick=()=>$("acctp").classList.remove("on");
+$("ap-pw").onclick=async()=>{$("acctp").classList.remove("on");await openAcct("pw")};
+$("ap-out").onclick=async()=>{if(!confirm("要登出嗎？進度已經存在雲端。"))return;
+  await cloudSave();try{await api("/logout",{method:"POST"})}catch(e){}
+  try{localStorage.removeItem(SAVE_KEY);if((JSON.parse(localStorage.getItem(BANK_KEY))||{}).cloud)localStorage.removeItem(BANK_KEY)}catch(e){}  /* 共用電腦：不留下這位學生的紀錄 */
+  location.reload()};
+
+/* 老師專區 */
+let tcTab=1,tcData=null,tcClasses=null;
+const tcLoad=async()=>{const cls=$("tc-cls").value;$("tc-msg").textContent="讀取中……";
+  try{tcData=await api("/admin/overview?class="+encodeURIComponent(cls));$("tc-msg").textContent="";tcDraw()}catch(e){$("tc-msg").textContent=e.message}};
+const tcDraw=()=>{
+  ["tc-t1","tc-t2","tc-t3"].forEach((id,i)=>$(id).setAttribute("aria-pressed",String(tcTab===i+1)));
+  const S=(tcData&&tcData.students)||[],cls=$("tc-cls").value;
+  $("tc-info").textContent=tcData?`共 ${S.length} 人，${S.filter(s=>s.updatedAt).length} 人玩過`:"";
+  let h="";
+  if(tcTab===1){
+    h=S.length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>帳號</th><th>姓名</th><th>進度</th><th>收服</th><th>神佛</th><th>最近遊玩</th><th></th></tr></thead><tbody>${S.map(s=>`<tr><td>${esc(s.username)}</td><td>${esc(s.name)}${s.mustChange?'<small class="tc-tag">還沒改密碼</small>':""}</td><td class="tc-nw"><span class="tc-bar2"><i style="width:${s.nan/81*100}%"></i></span>${s.nan}／81 難</td><td>${s.caught}</td><td>${s.sf}</td><td class="tc-nw">${twTime(s.updatedAt)}</td><td><button class="go2 tc-rs" data-id="${esc(s.id)}" data-n="${esc(s.name)}">重設密碼</button></td></tr>`).join("")}</tbody></table></div>`:"<p>這個班級沒有學生帳號。學生帳號請在題靈的老師頁建立。</p>";
+  }else if(tcTab===2){
+    const rows=S.filter(s=>s.asked).sort((a,b)=>a.right/a.asked-b.right/b.asked);
+    h=`<h3>每位學生（答對率低的排前面）</h3>`+(rows.length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>姓名</th><th>答題數</th><th>答對</th><th>答對率</th></tr></thead><tbody>${rows.map(s=>{const p=Math.round(s.right/s.asked*100);return `<tr><td>${esc(s.name)}</td><td>${s.asked}</td><td>${s.right}</td><td class="${p<60?"tc-low":""}">${p}%</td></tr>`}).join("")}</tbody></table></div>`:"<p>還沒有學生在戰鬥中答過題。</p>")+
+      `<h3>全班最常答錯的題目</h3>`+((tcData&&tcData.topWrong||[]).length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>題目</th><th>正解</th><th>答錯人數</th><th>答錯次數</th></tr></thead><tbody>${tcData.topWrong.map(w=>`<tr><td class="tc-q">${esc(w.q)}</td><td>${esc(w.a)}</td><td>${w.people}</td><td>${w.n}</td></tr>`).join("")}</tbody></table></div>`:"<p>還沒有答錯紀錄。</p>");
+  }else{
+    const bk=(tcClasses&&tcClasses.banks)||[],own=bk.find(b=>b.class_name===cls&&cls!==""),all=bk.find(b=>b.class_name==="");
+    h=`<div class="tc-bank"><p>這個班級現在用的題庫：<b>${own?`班級專屬「${esc(own.title)}」（${twTime(own.updated_at)} 上傳）`:all?`全部班級共用「${esc(all.title)}」（${twTime(all.updated_at)} 上傳）`:"還沒有上傳題庫，學生點關卡會看到提示"}</b></p>
+      <p>Excel 格式和遊戲的「題庫範本」相同（地圖的「題庫（老師）」可以下載範本）。學生下次登入就會換成新題庫。</p>
+      <div class="ac-btns">${cls?`<label class="go2 bkfile">上傳給「${esc(cls)}」<input type="file" id="tc-f1" accept=".xlsx"></label>`:""}
+      <label class="go2 bkfile">上傳給全部班級<input type="file" id="tc-f2" accept=".xlsx"></label>
+      ${own?'<button class="go2" id="tc-del">刪除這班的專屬題庫</button>':""}</div></div>`;
+  }
+  $("tc-body").innerHTML=h;
+  $("tc-body").querySelectorAll(".tc-rs").forEach(b=>b.onclick=async()=>{if(!confirm(`要重設「${b.dataset.n}」的密碼嗎？題靈和取經會一起改。`))return;
+    try{const r=await api("/admin/reset",{method:"POST",body:{userId:b.dataset.id}});$("tc-msg").innerHTML=`「${esc(b.dataset.n)}」的臨時密碼：<b class="tc-pw">${esc(r.password)}</b>　請抄給學生，第一次登入要改成自己的密碼。`;tcData=await api("/admin/overview?class="+encodeURIComponent(cls));tcDraw2()}catch(e){$("tc-msg").textContent=e.message}});
+  const up=async(inp,className)=>{const f=inp.files[0];inp.value="";if(!f)return;$("tc-msg").textContent="讀取中……";
+    try{const r=rowsToBank(await readXlsx(await f.arrayBuffer()));if(!r.found||!(r.data.題目||[]).length){$("tc-msg").textContent="沒有讀到題目，請用題庫範本的格式。";return}
+      const err=checkBank(r.data);if(err.length){$("tc-msg").textContent="題庫有地方要修正："+err.slice(0,3).join("；");return}
+      const res=await api("/admin/bank",{method:"POST",body:{className,title:f.name.replace(/\.xlsx$/i,""),data:r.data}});
+      tcClasses=await api("/admin/classes");tcDraw();$("tc-msg").textContent=`上傳成功：${res.count} 題，給${className?"「"+className+"」":"全部班級"}。`}
+    catch(e){$("tc-msg").textContent="上傳失敗："+e.message}};
+  if($("tc-f1"))$("tc-f1").onchange=e=>up(e.target,cls);
+  if($("tc-f2"))$("tc-f2").onchange=e=>up(e.target,"");
+  if($("tc-del"))$("tc-del").onclick=async()=>{if(!confirm("刪除後這班會改用全部班級共用的題庫，確定嗎？"))return;await api("/admin/bank-delete",{method:"POST",body:{className:cls}});tcClasses=await api("/admin/classes");tcDraw()};
+};
+const tcDraw2=()=>{const m=$("tc-msg").innerHTML;tcDraw();$("tc-msg").innerHTML=m};  /* 重畫表格但保留臨時密碼訊息 */
+const openTch=async()=>{leaveLobby();bgm("menu");$("tch").classList.add("on");$("tc-msg").textContent="讀取中……";$("tc-body").innerHTML="";
+  try{tcClasses=await api("/admin/classes");
+    $("tc-cls").innerHTML=tcClasses.classes.map(c=>`<option value="${esc(c.class_name)}">${esc(c.class_name||"（未分班）")}（${c.n} 人）</option>`).join("");
+    await tcLoad()}catch(e){$("tc-msg").textContent=e.message}};
+$("lb-tch").onclick=openTch;
+$("tc-cls").onchange=tcLoad;
+["tc-t1","tc-t2","tc-t3"].forEach((id,i)=>$(id).onclick=()=>{tcTab=i+1;tcDraw()});
+$("tc-close").onclick=()=>{$("tch").classList.remove("on");openLobby()};
+
 /* ---------- 登入（標題）畫面 ---------- */
 const openTitle=()=>{
   bgm("title");
@@ -1869,8 +2012,13 @@ const openTitle=()=>{
   $("ts-go").textContent=n?"繼續取經":"開始取經";
   $("ts-note").textContent=n?`已走過 ${n} / 81 難　｜　紀錄存在這台電腦`:"紀錄會存在這台電腦，下次打開接著玩";
   ts.classList.add("on");$("ts-go").focus({preventScroll:true});
-  let gone=false;const go=()=>{if(gone)return;gone=true;document.removeEventListener("keydown",key);ts.classList.add("out");setTimeout(()=>{ts.classList.remove("on","out")},FAST?0:450);openLobby()};
-  const key=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
+  cloudInit.then(()=>{if(!cloud.on)return;const u=cloudReady()?cloud.user:null;
+    $("ts-note").textContent=u?`${u.displayName}，已走過 ${nanDone()} / 81 難　｜　進度存在雲端`:"請用「題靈冒險」的帳號登入";$("ts-go").textContent=u&&nanDone()?"繼續取經":"開始取經"});
+  let gone=false;const go=async()=>{if(gone)return;gone=true;
+    await cloudInit;
+    if(cloud.on&&!cloudReady()){await openAcct(cloud.user&&cloud.user.mustChange?"pwforce":"login");if(!cloudReady()){gone=false;return}}
+    document.removeEventListener("keydown",key);ts.classList.add("out");setTimeout(()=>{ts.classList.remove("on","out")},FAST?0:450);openLobby()};
+  const key=e=>{if($("acct").classList.contains("on"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
   $("ts-go").onclick=go;document.addEventListener("keydown",key);
 };
 if(FAST){$("titlescr").classList.remove("on");openMap()}else openTitle();

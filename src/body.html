@@ -239,7 +239,7 @@
   <div class="lb-bg" id="lb-bg"></div>
   <div class="lb-motes" id="lb-motes" aria-hidden="true"></div>
   <header class="lb-top">
-    <div class="lb-me"><div class="lb-av"><img id="lb-av" alt=""></div><div><b>取經人</b><div class="lb-prog"><span id="lb-nan"></span><span class="lb-bar"><i id="lb-bar"></i></span></div></div></div>
+    <div class="lb-me" id="lb-me"><div class="lb-av"><img id="lb-av" alt=""></div><div><b id="lb-who">取經人</b><div class="lb-prog"><span id="lb-nan"></span><span class="lb-bar"><i id="lb-bar"></i></span></div></div></div>
     <div class="lb-res">
       <div class="lb-chip" title="妖丹"><img src="art/gourd.webp" alt="妖丹"><span id="lb-dan"></span></div>
       <div class="lb-chip"><span class="lb-ic" aria-hidden="true">妖</span><span id="lb-cap"></span></div>
@@ -250,6 +250,7 @@
   <aside class="lb-side">
     <button class="lb-ev" id="lb-book"><small>錯題本</small><b id="lb-book-b"></b><p>再練一次，記得更牢</p></button>
     <button class="lb-ev" id="lb-help"><small>遊戲規則</small><b>怎麼玩？</b><p>指令、收服、神佛加持</p></button>
+    <button class="lb-ev" id="lb-tch" hidden><small>老師</small><b>老師專區</b><p>進度、答題統計、題庫</p></button>
   </aside>
   <section class="lb-stage">
     <div class="lb-halo"></div>
@@ -268,6 +269,49 @@
     <button class="lb-tab" data-go="sf"><span class="lb-ico"><img src="art/sf-guanyin.webp" alt=""></span><span>神佛譜</span></button>
     <button class="lb-tab" data-go="dex"><span class="lb-ico"><img src="art/px-niumo.webp" alt=""></span><span>圖鑑</span></button>
   </nav>
+</div>
+
+<!-- 帳號（2026-11-30）：登入、第一次改密碼、帳號資訊 -->
+<div class="ov" id="acct" role="dialog" aria-modal="true" aria-labelledby="ac-h">
+  <div class="panel acp">
+    <h2 id="ac-h">登入取經</h2>
+    <div class="en">SIGN IN</div>
+    <p class="ac-sub" id="ac-sub">帳號密碼和「題靈冒險」相同</p>
+    <form id="ac-login" class="ac-form" autocomplete="on">
+      <label>帳號<input id="ac-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>密碼<input id="ac-pass" name="password" type="password" autocomplete="current-password" required></label>
+      <button class="go" type="submit" id="ac-go">登　入</button>
+    </form>
+    <form id="ac-pw" class="ac-form" hidden>
+      <label id="ac-cur-l">目前密碼<input id="ac-cur" type="password" autocomplete="current-password"></label>
+      <label>新密碼<input id="ac-new" type="password" autocomplete="new-password" required></label>
+      <label>再輸入一次新密碼<input id="ac-new2" type="password" autocomplete="new-password" required></label>
+      <button class="go" type="submit">確認修改</button>
+    </form>
+    <p class="ac-msg" id="ac-msg" aria-live="polite"></p>
+    <button class="go2" id="ac-cancel" type="button" hidden>返回</button>
+  </div>
+</div>
+<div class="ov" id="acctp" role="dialog" aria-modal="true" aria-labelledby="ap-h">
+  <div class="panel acp">
+    <h2 id="ap-h">帳號</h2>
+    <div class="en">ACCOUNT</div>
+    <div class="rows" id="ap-rows"></div>
+    <div class="ac-btns"><button class="go2" id="ap-pw">修改密碼</button><button class="go2" id="ap-out">登　出</button></div>
+    <button class="go2" id="ap-close">返回大廳</button>
+  </div>
+</div>
+<!-- 老師專區（2026-11-30）：全班進度、答題統計、班級題庫、重設密碼 -->
+<div class="ov" id="tch" role="dialog" aria-modal="true" aria-labelledby="tc-h">
+  <div class="panel tchp">
+    <h2 id="tc-h">老師專區</h2>
+    <div class="en">FOR TEACHERS</div>
+    <div class="tc-bar"><label>班級 <select id="tc-cls"></select></label><span id="tc-info"></span></div>
+    <div class="vols" role="tablist"><button class="vt" id="tc-t1" aria-pressed="true">全班進度</button><button class="vt" id="tc-t2" aria-pressed="false">答題統計</button><button class="vt" id="tc-t3" aria-pressed="false">班級題庫</button></div>
+    <div class="tc-body" id="tc-body"></div>
+    <p class="ac-msg" id="tc-msg" aria-live="polite"></p>
+    <button class="go2" id="tc-close">返回大廳</button>
+  </div>
 </div>
 
 <!-- 獨立編隊畫面（2026-11-30） -->
