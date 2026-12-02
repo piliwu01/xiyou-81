@@ -748,6 +748,78 @@ button{font:inherit;color:inherit}
 .sub.one{max-width:96%;white-space:nowrap}
 .sub.one .who{display:none}
 
+/* ===== 遊戲規則分頁（2026-12-02 使用者看過預覽後套用）：9 頁、木牌分頁＋朱漆牌選中、大字內文、現有美術當插圖 ===== */
+#help .panel.hp{max-width:1120px;width:100%;height:min(860px,calc(100dvh - 28px));display:flex;flex-direction:column;overflow:hidden;padding:6px 14px}
+.hp-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hp-head h2{margin:0;font-size:clamp(24px,2.2vw,32px)}
+.hp-head .cnt{font:900 16px "Noto Serif TC",serif;color:#7a5a30}
+.hp-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:6px 2px 4px;margin:4px 0 6px;border-bottom:2px solid rgba(90,55,20,.35);flex:none}
+.hp-tabs button{flex:none;font-family:"Noto Serif TC",serif;font-weight:900;font-size:16px;color:#f6e7c1;text-shadow:0 2px 0 #1a0c04,0 0 3px #1a0c04;background:none;border-style:solid;border-color:transparent;border-width:9px 14px;border-image:url(art/btn-wood.webp) 42 75 fill/9px 14px;image-rendering:pixelated;min-height:44px;padding:0 2px;cursor:pointer;white-space:nowrap}
+.hp-tabs button span{font-size:.8em;opacity:.8;margin-right:3px}
+.hp-tabs button[aria-selected=true]{border-image-source:url(art/btn-red.webp);border-image-slice:72 76 fill;color:#fff3cf}
+.hp-tabs button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.hp-page{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:clamp(180px,24%,260px) minmax(0,1fr);gap:20px;align-items:start;padding:6px 4px 8px;scrollbar-color:#8a6a40 transparent}
+.hp-page>figure{margin:0;position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hp-page figcaption{font:900 15px "Noto Serif TC",serif;color:#7a5a30;text-align:center}
+.hp-page h3{margin:0 0 8px;font:900 clamp(22px,2vw,28px) "Noto Serif TC",serif;color:#9c2b1b}
+.hp-text{font-size:clamp(17px,1.35vw,20px);line-height:1.75;color:#2a1c0e}
+.hp-text ul{margin:0;padding-left:1.2em}.hp-text li{margin:0 0 .55em}
+.hp-text b{color:#8a2414}
+.hp-big{width:100%;max-height:240px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.hp-scene{position:relative;width:100%;aspect-ratio:4/3;background:center/cover;border:3px solid #5a3a1a;border-radius:4px;overflow:hidden}
+.hp-scene img{position:absolute;bottom:4%;image-rendering:pixelated}
+.hp-scene .b{left:0;height:66%}.hp-scene .m1{left:50%;height:30%;bottom:34%}.hp-scene .m2{left:56%;height:30%;bottom:3%}.hp-scene .m3{left:76%;height:30%;bottom:20%}
+.hp-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.hp-trio figure{margin:0;text-align:center}.hp-trio img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}.hp-trio b{font:900 16px "Noto Serif TC",serif;color:#8a2414}
+.hp-four{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.hp-four img{width:100%;border-radius:50%;border:3px solid #7a5a30;background:#3a2615}
+.hp-sf{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}.hp-sf img{width:100%;image-rendering:pixelated}
+.hp-items{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.hp-items i{display:block;aspect-ratio:1;background:#23170f url(art/items-atlas.png) calc(var(--x)*100%/6) center/700% auto no-repeat;image-rendering:pixelated;border-radius:6px;border:2px solid #7a5a30}
+.hp-stars{font-size:clamp(48px,5vw,72px);color:#c9961e;text-shadow:0 3px 0 #5a3a1a;letter-spacing:.05em}
+.hp-ts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding:8px 10px;background:rgba(255,248,225,.45);border:1px solid rgba(90,55,20,.4);border-radius:4px}
+.hp-ts img{width:clamp(48px,5vw,68px);flex:none}.hp-ts p{margin:0 0 0 6px;flex:1 1 220px;min-width:0}
+.hp-tb{border-collapse:collapse;margin:0 0 12px;width:100%;max-width:620px}
+.hp-tb th,.hp-tb td{text-align:left;padding:.35em .6em;border-bottom:1px dashed rgba(90,55,20,.45)}
+.hp-tb th{font:900 .85em "Noto Serif TC",serif;color:#5a4428;border-bottom:2px solid rgba(90,55,20,.55)}
+.hp-note{margin:0 0 10px}
+.hp-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hp-cards section{background:rgba(255,248,225,.45);border:1px solid rgba(90,55,20,.4);padding:8px 12px;border-radius:4px}
+.hp-cards h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:900 1.1em "Noto Serif TC",serif;color:#24170a}
+.hp-cards h4 img{width:40px;border-radius:50%;border:2px solid #7a5a30}
+.hp-cards p{margin:0 0 .35em;font-size:.92em;line-height:1.6}
+.hp-kin{margin-top:6px;background:rgba(255,248,225,.4);border:1px solid rgba(90,55,20,.4);padding:4px 12px}
+.hp-kin summary{cursor:pointer;font:900 1em "Noto Serif TC",serif;color:#9c2b1b;min-height:40px;display:flex;align-items:center}
+.hp-kin dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:4px 0 8px;font-size:.92em}
+.hp-kin dt{font-weight:900;color:#5a4428}.hp-kin dd{margin:0}
+.hp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;border-top:2px solid rgba(90,55,20,.35);flex:none}
+.hp-foot .go2{min-width:120px}
+.hp-foot .go{min-width:140px;margin:0}
+@media (max-width:760px){
+ #help{padding:4px}
+ #help .panel.hp{border-width:26px 22px;border-image-width:26px 22px;padding:2px 4px;height:calc(100dvh - 8px)}
+ .hp-tabs button{font-size:15px;border-width:8px 11px;border-image-width:8px 11px;min-height:42px}
+ .hp-page{grid-template-columns:1fr;gap:8px}
+ .hp-page>figure{position:static;flex-direction:row;justify-content:center}
+ .hp-page>figure>*:first-child{max-width:min(240px,60vw);max-height:130px}
+ .hp-big{max-height:120px;width:auto}
+ .hp-scene{width:200px}.hp-trio,.hp-four,.hp-sf,.hp-items{width:220px}
+ .hp-four,.hp-items{grid-template-columns:repeat(4,1fr)}
+ .hp-page figcaption{display:none}
+ .hp-text{font-size:17px;line-height:1.7}
+ .hp-cards{grid-template-columns:1fr}
+ .hp-foot .go2,.hp-foot .go{min-width:0;flex:1;font-size:15px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #help{padding:2px}
+ #help .panel.hp{border-width:18px 22px;border-image-width:18px 22px;padding:0 6px;height:calc(100dvh - 4px)}
+ .hp-head h2{font-size:20px}
+ .hp-tabs{margin:2px 0}.hp-tabs button{min-height:36px;font-size:14px;border-width:6px 10px;border-image-width:6px 10px}
+ .hp-page{grid-template-columns:150px minmax(0,1fr);gap:12px}
+ .hp-page figcaption{display:none}
+ .hp-text{font-size:16px;line-height:1.6}
+ .hp-foot .go2,.hp-foot .go{min-height:40px;border-width:8px 14px;border-image-width:8px 14px;font-size:14px}
+}
+
 
 /* ===== 新風格預覽（2026-11-27）：所有面板改用 Codex 畫的像素殘卷紙、按鈕改像素木牌／朱漆牌、戰鬥指令改木牌 =====
    2026-11-27 使用者看過預覽後同意套用到正式版。 */
@@ -1371,44 +1443,17 @@ button{font:inherit;color:inherit}
     <div class="en">JOURNEY OF 81 TRIALS ・ VOLUME I</div>
     <div class="prog" id="map-prog"></div>
     <div class="stgs" id="map-list"></div>
-    <div class="maprow"><button class="go2" id="map-lobby">返回大廳</button><button class="go2" id="map-book">錯題本</button><button class="go2" id="map-help" onclick="document.getElementById('help').classList.add('on')">遊戲規則</button><button class="go2" id="map-bank" title="題庫設定（老師用）">題庫（老師）</button></div>
+    <div class="maprow"><button class="go2" id="map-lobby">返回大廳</button><button class="go2" id="map-book">錯題本</button><button class="go2" id="map-help">遊戲規則</button><button class="go2" id="map-bank" title="題庫設定（老師用）">題庫（老師）</button></div>
     <div hidden><button id="map-dex"></button><button id="map-lab"></button><button id="map-sf"></button></div><!-- 2026-11-30 圖鑑／煉丹爐／神佛譜改由大廳導覽列進入 -->
     <button class="lnk" id="map-reset">清除這台電腦上的紀錄</button>
   </div>
 </div>
 
 <div class="ov" id="help" role="dialog" aria-modal="true" aria-labelledby="help-h">
-  <div class="panel">
-    <h2 id="help-h">遊戲規則</h2>
-    <ul class="rules" style="margin-top:12px">
-      <li>一般關卡有 <b>1 隻魔王＋3 隻小妖</b>；卷末試煉有 <b>2 隻魔王、沒有小妖</b>，而且不能收服。打倒或收走全部敵人就勝利。</li>
-      <li><b>隊伍成長</b>：每往後一卷，隊伍血量與攻擊乘上 <b>1.2 倍（增加 20%）</b>；第 2 卷是第 1 卷的 1.2 倍，第 3 卷是 1.44 倍。重玩前卷時依該卷倍率計算。</li>
-      <li>小妖有三種：<b>盾兵</b>替魔王補妖氣盾、<b>醫妖</b>替魔王補血、<b>狼兵</b>會打斷你的蓄力。先打誰，你決定。</li>
-      <li>指令和題目難度：<b>攻擊</b>答易題（蓄滿 3 格改答中題）、<b>揭露弱點</b>與<b>神佛法術</b>答中題、<b>招式</b>答中題（蓄滿 3 格改答難題）、<b>絕技</b>、<b>收服</b>與<b>全隊合擊</b>答難題。指定難度沒有題目時，會借用其他難度。</li>
-      <li><b>攻擊</b>答對才打得到，打中弱點屬性會削掉一格盾。<b>招式</b>答對可打穿任何盾，傷害也比較高。</li>
-      <li><b>蓄力</b>：先點選單下方的圓點蓄力，再選指令，會用掉那幾格能量（答錯也照扣）。<b>招式</b>：蓄幾格就多打幾下，蓄滿 3 格連打 4 下、改答難題。<b>攻擊</b>：蓄幾格就多打幾下，蓄滿 3 格改答中題。<b>揭露弱點</b>：一次看穿全部弱點，再順勢追擊蓄力的格數下。</li>
-      <li>盾歸零就<b>破防</b>：妖怪暈眩、受到雙倍傷害。隊友會把魔王的最後一格盾留給你。</li>
-      <li><b>揭露弱點</b>答中題；題庫裡如果有這隻魔王的典故題會先出（小妖的弱點一開始就看得到）。</li>
-      <li><b>答錯（含超時）</b>：妖怪立刻反擊你、妖氣盾回 1 格，隊友這回合也不能行動。</li>
-      <li><b>窩裡反</b>：收服的妖怪不會死心塌地賣命。隊上帶 1 隻，每次輪到牠行動有 15% 機會反過來打自己人；帶 2 隻是 30%，3 隻是 45%。妖怪的熟練度每多一顆星，牠的反叛率就少 5%（越熟越忠心）。</li>
-      <li><b>熟練度</b>：收服的妖怪帶上場，<b>打贏關卡時牠還站著</b>（主角用了救命毫毛也算），就累積 1 場「同行」。每 <b>10 場</b>升一顆星，最高 3 星。每多一顆星，牠的血量和攻擊 +10%、反叛率 −5%。這場倒下的妖怪不算。</li>
-      <li><b>大招預告</b>：魔王要放大招前，會先顯示「下回合：招式名」。這時打破牠的妖氣盾，或用定身符，就能打斷大招。</li>
-      <li><b>隊友被動</b>（師徒當隊友時發動）：悟空「護師心切」主角被攻擊時 20% 機率幫忙架開（每場 3 次）；八戒「天蓬元帥」開戰全隊血量 +8%；沙僧一般補血回 20% 最大血量，「捲簾護駕」在主角血量低於 40% 時優先救援、回復主角 30% 最大血量；白龍馬「腳力千里」開戰主角能量 +1。</li>
-      <li><b>主角被動</b>（只有當主角時發動）：悟空「火眼金睛」開戰看穿魔王全部弱點、打中弱點時傷害再 +10%；八戒「皮糙肉厚」受傷減 15%、每打倒一隻妖怪回 8% 血；沙僧「任勞任怨」士氣不低於 3、答錯被反擊的傷害減 30%，每回合答對中題或難題，替血量比例最低的存活隊員補 5% 最大血量（最多 1 次）；龍馬「乘風破陣」開戰能量多 1 格；自己答對後以攻擊、招式或絕技讓魔王破防或打斷大招，回 1 格能量（每回合最多 1 次，上限 3 格；隊友、小妖、法術與合擊不計）。「踏浪突襲」攻擊蓄力中的魔王，整招額外削 1 格盾。</li>
-      <li><b>妖怪被動</b>（帶上場就發動）：寅將軍「猛虎下山」第一次攻擊傷害加倍；熊山君「山君厚皮」受傷減 25%；特處士「九牛之力」開戰全隊士氣 +1；六賊「六根擾亂」敵人攻擊有 12% 會打偏。</li>
-      <li><b>絕技</b>：能量<b>全滿（3 格）</b>才能使用，會用掉全部能量，要答對難題才發動。悟空「七十二變」分身攻擊所有敵人（每隻 2 倍傷害）、每隻削 1 格盾；八戒「鐵壁招架」2 回合內敵人只能打他、傷害剩 4 成，還會全力反打；沙僧「捲簾護體」全隊回 40% 最大血量，並在含施放當回合的 2 回合內減傷 15%；龍馬「龍馬精神」衝撞所有敵人（每隻 1.4 倍傷害）、每隻削 1 格盾、打斷大招、士氣 +2。</li>
-      <li><b>主角天賦</b>：第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點，舊進度自動補足。到「編隊」選主角再按「天賦」，戰技、護持、本命各有 3 層，依序花 1／2／3 點；每位主角各自記住配點，可免費退還或重置。只有當場主角生效，戰鬥中不能改配點。</li>
-      <li><b>神佛鎮妖</b>：有些妖怪在原著裡是神佛的部下或坐騎。請那位神佛加持時帶牠上場，牠的反叛率最高 <b>5%</b>：太白金星管寅將軍、熊山君、特處士；觀音菩薩管黑熊精、紅孩兒、靈感大王；靈吉菩薩管黃風怪；太上老君管銀角大王、獨角兕大王；文殊菩薩管青毛獅子怪；玉皇大帝管黃袍怪（奎木狼星）；西海龍王管鼉龍（外甥）；昴日星官管蠍子精；哪吒管牛魔王；靈吉也管虎先鋒；西海龍王也管虎力大仙；觀音也管白衣秀士、六賊；地藏王菩薩管六耳獼猴、白骨精；二郎神管九頭蟲；彌勒佛管黃眉大王（敲磬童子）；觀音也管賽太歲；昴日星官也管百眼魔君；普賢菩薩管黃牙白象；南極仙翁管白鹿國丈；托塔李天王管地湧夫人（義女）；太乙救苦天尊管九靈元聖；太陰星君管玉兔精；昴日星官也管辟寒大王（四木禽星同屬二十八宿）。</li>
-      <li><b>神佛加持</b>：打贏一卷的「卷末試煉」，就有神佛加入（大廳「神佛譜」）。出戰前在編隊畫面選一位加持主角：有數值加成、多一個<b>法術</b>指令（答中題，用完等 3 回合）。<b>士氣滿 10、能量滿 3 格</b>時可以發動<b>全隊合擊</b>（答難題，答錯只有一半威力；用掉全部能量，士氣回到 5；太白金星與太乙救苦天尊加持時回到 8），傷害＝魔王最大血量 25% × 職能（攻擊者 1.4）× 隊伍加成（每位站著的隊友 +5%、收服妖怪每顆星 +3%）× 弱點已揭露 1.2；不會直接打死還沒收服的魔王。加持中答對<b>中題 +1、難題 +2</b> 道行（易題不加），<b>打贏這場才算數</b>；道行到 10、30、60 學會能力，放進「靈台方寸」後換別的神佛也能帶。</li>
-      <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳用「煉丹」答題換取九種道具；答錯不扣妖丹。每種最多持有 5 件，戰鬥中從「道具・戰術」使用，共用每場 2 次機會，裝備「八卦爐」後 3 次；使用會花掉主角本回合。人參果補全隊 30% 血、不復活；芭蕉扇吹離所有小妖、不影響魔王、不掉妖丹，魔王之後仍能再召喚。這兩種每場各限用 1 次，仍計入共用次數。定風丹有效時也會保護合擊後的士氣下降。</li>
-      <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。回地圖練習，答對就畫掉。</li>
-      <li><b>救命毫毛</b>：悟空仍能施救時，主角倒下會立刻回復一半血，每場 1 次；裝備「八九玄功」後 2 次，裝備「韋陀天尊」後沒帶悟空也能用。用過任何 1 次，就不符合「全隊未使用復活」的評星條件。</li>
-      <li><b>三星條件</b>：打贏、答對率 80% 以上、全隊未使用復活，各得 1 星。主角或隊友只要實際復活過，這場就拿不到復活條件的星；包含救命毫毛、楊柳甘露、觀音「救苦」與太乙「慈航」。只有補血、沒救起倒下隊員的施法，或保住 1 滴血的效果，不算復活。</li>
-      <li><b>持續回合與技能範圍</b>：持續效果含施放當回合，標示 2 回合就涵蓋當回合與下一回合。雙魔王試煉中，開場看穿弱點及削魔王盾會影響兩隻；單體法術與合擊優先影響選中的魔王。減傷、架開與閃避同樣適用敵方大招及答錯反擊；八戒鐵壁會把全體攻擊擋成只命中八戒一次。</li>
-      <li><b>魔王叫小妖</b>：場上的小妖全部被打倒（或收走）以後，魔王每 <b>2 回合</b>會再叫來 1 隻小妖（滿血、滿盾）。叫來的小妖打倒不會掉妖丹。卷末試煉沒有小妖，不會叫。</li>
-      <li><b>收服</b>：魔王血量剩 <b>20% 以下</b>時，就能按「收服」拿出紫金葫蘆。答對一題難題，就有機會把牠收進葫蘆：魔王血量越少越容易收，<b>剛到 20% 時 60%</b>、快沒血時接近 <b>80%</b>，<b>只剩 1 滴血時 85%</b>（按鈕上會顯示目前的機率）。<b>收服失敗</b>的話，魔王會掙脫並回復 5% 血量；收服的妖怪進圖鑑，也能帶上場。隊友不會搶著把還沒收服的魔王打死，但你自己的攻擊會。</li>
-    </ul>
-    <button class="go" onclick="document.getElementById('help').classList.remove('on')">知道了</button>
+  <div class="panel hp"><div class="hp-head"><h2 id="help-h">遊戲規則</h2><span class="cnt" id="hp-cnt"></span></div>
+    <div class="hp-tabs" id="hp-tabs" role="tablist" aria-label="規則分頁"></div>
+    <div class="hp-page" id="hp-page" role="tabpanel" tabindex="0"></div>
+    <div class="hp-foot"><button class="go2" type="button" id="hp-prev">上一頁</button><button class="go2" type="button" id="hp-next">下一頁</button><button class="go" type="button" id="hp-close">知道了</button></div>
   </div>
 </div>
 
@@ -2141,7 +2186,7 @@ const bossAtk=n=>BAL.bossAtk*(1+BAL.atkGrow*(n-1));
    難度對應：易＝攻擊（蓄力 0～2 格）、煉丹；中＝攻擊蓄滿 3 格、揭露弱點（優先用老師匯入的典故題）、招式（蓄力 0～2 格）、神佛法術；難＝招式蓄滿 3 格、絕技、紫金葫蘆收服、全隊合擊。錯題練習使用原錯題，不限難度；缺題時依 draw 的順序借用其他難度。 */
 let DEFAULT_BANK={};
 const BUILTIN_XLSX=""; /* 空字串＝還沒放老師的題庫 */
-const XLSX_TEMPLATE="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";
+const XLSX_TEMPLATE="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";
 const LV={"基本":"e","進階":"m","挑戰":"h"};
 const BANK_KEY="xiyou-bank-v1";
 let EASY=[],MED=[],HARD=[],LORE={},bankInfo={};
@@ -3471,7 +3516,98 @@ document.querySelectorAll("[data-bgm]").forEach(b=>b.onclick=e=>{e.stopPropagati
 $("lb-hero").onclick=()=>{const h=$("lb-hero");h.classList.remove("poke");void h.offsetWidth;h.classList.add("poke");lbLi=(lbLi+1)%lbLines.length;const b=$("lb-bub");b.textContent=lbLines[lbLi];b.style.animation="none";void b.offsetWidth;b.style.animation=""};
 $("lb-go").onclick=async()=>{const nx=nextStage();leaveLobby();if(!nx){openMap();return}await goStage(nx)};
 $("lb-book").onclick=()=>{leaveLobby();openBook()};
-$("lb-help").onclick=()=>$("help").classList.add("on");
+/* ===== 遊戲規則：分頁說明（2026-12-02）。點分頁、上一頁／下一頁、左右鍵或手機左右滑切換 ===== */
+const HELP_PAGES=[
+{t:"怎麼過關",art:`<div class="hp-scene" style="background-image:url(art/bg-shuangcha.webp)"><img class="b" src="art/px-dujiao.webp" alt=""><img class="m1" src="art/px-pangolin.webp" alt=""><img class="m2" src="art/px-fox.webp" alt=""><img class="m3" src="art/px-wolf.webp" alt=""></div><figcaption>1 隻魔王＋3 隻小妖</figcaption>`,
+ body:`<ul>
+ <li><b>一般關卡</b>：1 隻魔王＋3 隻小妖。<b>卷末試煉</b>：2 隻魔王、沒有小妖，而且不能收服。</li>
+ <li>打倒或收走<b>全部敵人</b>就勝利；<b>主角倒下</b>就失敗。</li>
+ <li>每個指令都要<b>答對一題</b>才會發動。</li>
+ <li><b>答錯（含超時）</b>：妖怪立刻反擊你、妖氣盾回 1 格，隊友這回合也不能行動。</li>
+ <li><b>隊伍成長</b>：每往後一卷，隊伍血量與攻擊乘上 <b>1.2 倍</b>；第 3 卷是第 1 卷的 1.44 倍。重玩前卷時依該卷倍率計算。</li>
+ </ul>
+ <div class="hp-ts"><img src="art/ts-happy.webp" alt=""><img src="art/ts-frown.webp" alt=""><img src="art/ts-sweat.webp" alt=""><img src="art/ts-cry.webp" alt=""><p>右上角的<b>師父</b>會看隊員倒下幾人，換成開心、皺眉、冒冷汗、大哭的表情。</p></div>`},
+{t:"指令題目",art:`<img class="hp-big" src="art/atk-wukong.webp" alt=""><figcaption>答對才出招</figcaption>`,
+ body:`<table class="hp-tb"><thead><tr><th>指令</th><th>題目</th></tr></thead><tbody>
+ <tr><td><b>攻擊</b></td><td>易題（蓄滿 3 格改中題）</td></tr>
+ <tr><td><b>揭露弱點</b>、<b>神佛法術</b></td><td>中題</td></tr>
+ <tr><td><b>招式</b></td><td>中題（蓄滿 3 格改難題）</td></tr>
+ <tr><td><b>絕技</b>、<b>收服</b>、<b>全隊合擊</b></td><td>難題</td></tr></tbody></table>
+ <ul>
+ <li>指定難度沒有題目時，會借用其他難度。</li>
+ <li><b>攻擊</b>打中弱點屬性，會削掉一格妖氣盾。<b>招式</b>可以打穿任何盾，傷害也比較高。</li>
+ <li><b>揭露弱點</b>：一次看穿魔王全部弱點；題庫裡有這隻魔王的典故題會先出。小妖的弱點一開始就看得到。</li>
+ </ul>`},
+{t:"蓄力破防",art:`<img class="hp-big" src="art/fx-brk.webp" alt=""><figcaption>盾歸零就破防</figcaption>`,
+ body:`<ul>
+ <li><b>蓄力</b>：先點選單下方的圓點，再選指令，會用掉那幾格能量（答錯也照扣）。</li>
+ <li><b>攻擊</b>蓄幾格就多打幾下，蓄滿 3 格改答中題。<b>招式</b>蓄幾格就多打幾下，蓄滿 3 格連打 4 下、改答難題。<b>揭露弱點</b>看穿弱點後，再追擊蓄力的格數下。</li>
+ <li><b>破防</b>：妖氣盾歸零，妖怪會暈眩、受到雙倍傷害。隊友會把魔王的最後一格盾留給你。</li>
+ <li><b>大招預告</b>：魔王要放大招前會顯示「下回合：招式名」。這時打破牠的盾，或用定身符，就能打斷大招。</li>
+ </ul>`},
+{t:"小妖魔王",art:`<div class="hp-trio"><figure><img src="art/px-pangolin.webp" alt=""><b>盾兵</b></figure><figure><img src="art/px-fox.webp" alt=""><b>醫妖</b></figure><figure><img src="art/px-wolf.webp" alt=""><b>狼兵</b></figure></div>`,
+ body:`<ul>
+ <li><b>盾兵</b>替魔王補妖氣盾，<b>醫妖</b>替魔王補血，<b>狼兵</b>會打斷你的蓄力。先打誰，你決定。</li>
+ <li><b>魔王叫小妖</b>：場上的小妖全部被打倒（或收走）以後，魔王每 <b>2 回合</b>會再叫來 1 隻小妖（滿血、滿盾）。</li>
+ <li>叫來的小妖打倒<b>不會掉妖丹</b>。卷末試煉沒有小妖，也不會叫。</li>
+ </ul>`},
+{t:"師徒四人",art:`<div class="hp-four"><img src="art/av-wukong.webp" alt=""><img src="art/av-bajie.webp" alt=""><img src="art/av-shaseng.webp" alt=""><img src="art/av-bailongma.webp" alt=""></div><figcaption>主角、隊友各有被動</figcaption>`,
+ body:`<p class="hp-note"><b>主角被動</b>只有當主角時發動；<b>隊友被動</b>當隊友時發動；<b>絕技</b>要能量全滿 3 格、答對難題，會用掉全部能量。</p>
+ <div class="hp-cards">
+ <section><h4><img src="art/av-wukong.webp" alt="">悟空</h4><p><b>主角「火眼金睛」</b>開戰看穿魔王全部弱點，打中弱點傷害再 +10%。</p><p><b>隊友「護師心切」</b>主角被攻擊時 20% 機率幫忙架開（每場 3 次）。</p><p><b>絕技「七十二變」</b>分身攻擊所有敵人（每隻 2 倍傷害）、每隻削 1 格盾。</p></section>
+ <section><h4><img src="art/av-bajie.webp" alt="">八戒</h4><p><b>主角「皮糙肉厚」</b>受傷減 15%，每打倒一隻妖怪回 8% 血。</p><p><b>隊友「天蓬元帥」</b>開戰全隊血量 +8%。</p><p><b>絕技「鐵壁招架」</b>2 回合內敵人只能打他、傷害剩 4 成，還會全力反打。</p></section>
+ <section><h4><img src="art/av-shaseng.webp" alt="">沙僧</h4><p><b>主角「任勞任怨」</b>士氣不低於 3、答錯被反擊傷害減 30%；每回合答對中題或難題，替血量比例最低的隊員補 5% 最大血量（最多 1 次）。</p><p><b>隊友</b>一般補血回 20%；「捲簾護駕」主角血量低於 40% 時優先救援，回 30%。</p><p><b>絕技「捲簾護體」</b>全隊回 40% 最大血量，含當回合 2 回合減傷 15%。</p></section>
+ <section><h4><img src="art/av-bailongma.webp" alt="">龍馬</h4><p><b>主角「乘風破陣」</b>開戰能量多 1 格；自己答對後用攻擊、招式或絕技讓魔王破防或打斷大招，回 1 格能量（每回合最多 1 次）。「踏浪突襲」攻擊蓄力中的魔王，額外削 1 格盾。</p><p><b>隊友「腳力千里」</b>開戰主角能量 +1。</p><p><b>絕技「龍馬精神」</b>衝撞所有敵人（每隻 1.4 倍傷害）、每隻削 1 格盾、打斷大招、士氣 +2。</p></section>
+ </div>`},
+{t:"收服妖怪",art:`<img class="hp-big" src="art/gourd.webp" alt=""><figcaption>紫金葫蘆</figcaption>`,
+ body:`<ul>
+ <li><b>收服</b>：魔王血量剩 <b>20% 以下</b>，就能按「收服」拿出紫金葫蘆，答對一題難題就有機會收進葫蘆。</li>
+ <li>魔王血量越少越容易收：剛到 20% 時 <b>60%</b>、快沒血時接近 <b>80%</b>、只剩 1 滴血時 <b>85%</b>（按鈕上會顯示機率）。<b>失敗</b>時魔王會掙脫並回復 5% 血。</li>
+ <li>隊友不會搶著打死還沒收服的魔王，但你自己的攻擊會。</li>
+ <li><b>熟練度</b>：收服的妖怪帶上場，打贏時牠還站著，就累積 1 場「同行」；每 <b>10 場</b>升一顆星，最高 3 星。每顆星血量和攻擊 +10%。</li>
+ <li><b>窩裡反</b>：隊上帶 1 隻妖怪，每次輪到牠有 15% 機會打自己人；2 隻 30%、3 隻 45%。每顆星反叛率少 5%。</li>
+ <li><b>妖怪被動</b>：帶上場就發動，例如寅將軍「猛虎下山」第一次攻擊傷害加倍、熊山君「山君厚皮」受傷減 25%。</li>
+ </ul>`},
+{t:"神佛加持",art:`<div class="hp-sf"><img src="art/sf-taibai.webp" alt=""><img src="art/sf-guanyin.webp" alt=""></div><figcaption>打贏卷末試煉就有神佛加入</figcaption>`,
+ body:`<ul>
+ <li><b>神佛加持</b>：打贏一卷的卷末試煉，就有神佛加入（大廳「神佛譜」）。出戰前在編隊畫面選一位：有數值加成，多一個<b>法術</b>指令（答中題，用完等 3 回合）。</li>
+ <li><b>全隊合擊</b>：士氣滿 10、能量滿 3 格時可發動，答難題（答錯只有一半威力）；用掉全部能量，士氣回到 5（太白金星、太乙救苦天尊加持時回到 8）。傷害＝魔王最大血量 25% × 職能（攻擊者 1.4）× 隊伍加成（每位站著的隊友 +5%、收服妖怪每顆星 +3%）× 弱點已揭露 1.2；不會直接打死還沒收服的魔王。</li>
+ <li><b>道行</b>：加持中答對中題 +1、難題 +2（易題不加），打贏這場才算數；到 10、30、60 學會能力，放進「靈台方寸」後換別的神佛也能帶。</li>
+ <li><b>神佛鎮妖</b>：帶著鎮得住牠的神佛，這隻妖怪的反叛率最高只有 <b>5%</b>。</li>
+ </ul>
+ <details class="hp-kin"><summary>看全部鎮妖關係</summary><dl>
+ <dt>太白金星</dt><dd>寅將軍、熊山君、特處士</dd><dt>觀音菩薩</dt><dd>黑熊精、紅孩兒、靈感大王、白衣秀士、六賊、賽太歲</dd><dt>靈吉菩薩</dt><dd>黃風怪、虎先鋒</dd><dt>太上老君</dt><dd>銀角大王、獨角兕大王</dd><dt>文殊菩薩</dt><dd>青毛獅子怪</dd><dt>玉皇大帝</dt><dd>黃袍怪（奎木狼星）</dd><dt>西海龍王</dt><dd>鼉龍（外甥）、虎力大仙</dd><dt>昴日星官</dt><dd>蠍子精、百眼魔君、辟寒大王（四木禽星同屬二十八宿）</dd><dt>哪吒</dt><dd>牛魔王</dd><dt>地藏王菩薩</dt><dd>六耳獼猴、白骨精</dd><dt>二郎神</dt><dd>九頭蟲</dd><dt>彌勒佛</dt><dd>黃眉大王（敲磬童子）</dd><dt>普賢菩薩</dt><dd>黃牙白象</dd><dt>南極仙翁</dt><dd>白鹿國丈</dd><dt>托塔李天王</dt><dd>地湧夫人（義女）</dd><dt>太乙救苦天尊</dt><dd>九靈元聖</dd><dt>太陰星君</dt><dd>玉兔精</dd>
+ </dl></details>`},
+{t:"道具成長",art:`<div class="hp-items"><i style="--x:0"></i><i style="--x:1"></i><i style="--x:2"></i><i style="--x:3"></i></div><figcaption>煉丹爐換道具</figcaption>`,
+ body:`<ul>
+ <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳用「煉丹」答題換九種道具；答錯不扣妖丹。每種最多 5 件。</li>
+ <li>戰鬥中從「道具・戰術」使用，共用<b>每場 2 次</b>（裝備「八卦爐」後 3 次），使用會花掉主角這回合。人參果補全隊 30% 血、不復活；芭蕉扇吹離所有小妖、不掉妖丹。這兩種每場各限 1 次。定風丹有效時也會保護合擊後的士氣下降。</li>
+ <li><b>救命毫毛</b>：悟空還能施救時，主角倒下會立刻回復一半血，每場 1 次；裝備「八九玄功」後 2 次，裝備「韋陀天尊」後沒帶悟空也能用。</li>
+ <li><b>主角天賦</b>：第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。到「編隊」選主角再按「天賦」，戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置。只有當場主角生效。</li>
+ </ul>`},
+{t:"評星細節",art:`<div class="hp-stars">★★★</div><figcaption>三個條件各得 1 星</figcaption>`,
+ body:`<ul>
+ <li><b>三星條件</b>：打贏、答對率 80% 以上、全隊未使用復活，各得 1 星。</li>
+ <li>主角或隊友只要實際復活過，就拿不到復活那顆星（包含救命毫毛、楊柳甘露、觀音「救苦」、太乙「慈航」）。只有補血、沒救起倒下隊員，或保住 1 滴血的效果，不算復活。</li>
+ <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。回地圖練習，答對就畫掉。</li>
+ <li><b>持續回合</b>：持續效果含施放當回合，標示 2 回合就是當回合加下一回合。</li>
+ <li><b>雙魔王試煉</b>：開場看穿弱點及削魔王盾會影響兩隻；單體法術與合擊優先影響選中的魔王。減傷、架開與閃避也適用魔王大招與答錯反擊；八戒鐵壁會把全體攻擊擋成只打中八戒一次。</li>
+ </ul>`}];
+let helpCur=0;
+const showHelp=i=>{helpCur=Math.max(0,Math.min(HELP_PAGES.length-1,i));const p=HELP_PAGES[helpCur],pg=$("hp-page");
+  pg.innerHTML=`<figure>${p.art}</figure><div class="hp-text"><h3>${p.t}</h3>${p.body}</div>`;pg.scrollTop=0;pg.setAttribute("aria-labelledby","hp-t"+helpCur);
+  $("hp-tabs").querySelectorAll("button").forEach((b,j)=>{b.setAttribute("aria-selected",j===helpCur);b.tabIndex=j===helpCur?0:-1;if(j===helpCur&&$("help").classList.contains("on"))b.scrollIntoView({block:"nearest",inline:"center"})});
+  $("hp-cnt").textContent=`${helpCur+1}／${HELP_PAGES.length}`;$("hp-prev").disabled=helpCur===0;$("hp-next").disabled=helpCur===HELP_PAGES.length-1};
+const openHelp=()=>{$("help").classList.add("on");showHelp(helpCur)};
+$("hp-tabs").innerHTML=HELP_PAGES.map((p,i)=>`<button type="button" role="tab" id="hp-t${i}" aria-controls="hp-page" data-i="${i}"><span>${i+1}</span>${p.t}</button>`).join("");
+$("hp-tabs").onclick=e=>{const b=e.target.closest("button");if(b)showHelp(+b.dataset.i)};
+$("hp-prev").onclick=()=>showHelp(helpCur-1);$("hp-next").onclick=()=>showHelp(helpCur+1);$("hp-close").onclick=()=>$("help").classList.remove("on");
+$("help").addEventListener("keydown",e=>{if(e.target.closest("summary"))return;if(e.key==="ArrowRight"){showHelp(helpCur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){showHelp(helpCur-1);e.preventDefault()}});
+{let tx=null,ty=0;$("help").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+ $("help").addEventListener("touchend",e=>{if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;if(e.target.closest(".hp-tabs"))return;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)showHelp(helpCur+(dx<0?1:-1))})}
+showHelp(0);
+$("map-help").onclick=openHelp;
+$("lb-help").onclick=openHelp;
 document.querySelectorAll(".lb-tab").forEach(t=>t.onclick=async()=>{const g=t.dataset.go;if(g==="lobby")return;
   document.querySelectorAll(".lb-tab").forEach(x=>x.removeAttribute("aria-current"));t.setAttribute("aria-current","page");
   leaveLobby();

@@ -543,3 +543,75 @@
 /* 一行字幕（2026-11-29）：開戰被動說明不換行，字太長由程式縮小 */
 .sub.one{max-width:96%;white-space:nowrap}
 .sub.one .who{display:none}
+
+/* ===== 遊戲規則分頁（2026-12-02 使用者看過預覽後套用）：9 頁、木牌分頁＋朱漆牌選中、大字內文、現有美術當插圖 ===== */
+#help .panel.hp{max-width:1120px;width:100%;height:min(860px,calc(100dvh - 28px));display:flex;flex-direction:column;overflow:hidden;padding:6px 14px}
+.hp-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hp-head h2{margin:0;font-size:clamp(24px,2.2vw,32px)}
+.hp-head .cnt{font:900 16px "Noto Serif TC",serif;color:#7a5a30}
+.hp-tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:6px 2px 4px;margin:4px 0 6px;border-bottom:2px solid rgba(90,55,20,.35);flex:none}
+.hp-tabs button{flex:none;font-family:"Noto Serif TC",serif;font-weight:900;font-size:16px;color:#f6e7c1;text-shadow:0 2px 0 #1a0c04,0 0 3px #1a0c04;background:none;border-style:solid;border-color:transparent;border-width:9px 14px;border-image:url(art/btn-wood.webp) 42 75 fill/9px 14px;image-rendering:pixelated;min-height:44px;padding:0 2px;cursor:pointer;white-space:nowrap}
+.hp-tabs button span{font-size:.8em;opacity:.8;margin-right:3px}
+.hp-tabs button[aria-selected=true]{border-image-source:url(art/btn-red.webp);border-image-slice:72 76 fill;color:#fff3cf}
+.hp-tabs button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.hp-page{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:clamp(180px,24%,260px) minmax(0,1fr);gap:20px;align-items:start;padding:6px 4px 8px;scrollbar-color:#8a6a40 transparent}
+.hp-page>figure{margin:0;position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.hp-page figcaption{font:900 15px "Noto Serif TC",serif;color:#7a5a30;text-align:center}
+.hp-page h3{margin:0 0 8px;font:900 clamp(22px,2vw,28px) "Noto Serif TC",serif;color:#9c2b1b}
+.hp-text{font-size:clamp(17px,1.35vw,20px);line-height:1.75;color:#2a1c0e}
+.hp-text ul{margin:0;padding-left:1.2em}.hp-text li{margin:0 0 .55em}
+.hp-text b{color:#8a2414}
+.hp-big{width:100%;max-height:240px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.hp-scene{position:relative;width:100%;aspect-ratio:4/3;background:center/cover;border:3px solid #5a3a1a;border-radius:4px;overflow:hidden}
+.hp-scene img{position:absolute;bottom:4%;image-rendering:pixelated}
+.hp-scene .b{left:0;height:66%}.hp-scene .m1{left:50%;height:30%;bottom:34%}.hp-scene .m2{left:56%;height:30%;bottom:3%}.hp-scene .m3{left:76%;height:30%;bottom:20%}
+.hp-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.hp-trio figure{margin:0;text-align:center}.hp-trio img{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated}.hp-trio b{font:900 16px "Noto Serif TC",serif;color:#8a2414}
+.hp-four{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.hp-four img{width:100%;border-radius:50%;border:3px solid #7a5a30;background:#3a2615}
+.hp-sf{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}.hp-sf img{width:100%;image-rendering:pixelated}
+.hp-items{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.hp-items i{display:block;aspect-ratio:1;background:#23170f url(art/items-atlas.png) calc(var(--x)*100%/6) center/700% auto no-repeat;image-rendering:pixelated;border-radius:6px;border:2px solid #7a5a30}
+.hp-stars{font-size:clamp(48px,5vw,72px);color:#c9961e;text-shadow:0 3px 0 #5a3a1a;letter-spacing:.05em}
+.hp-ts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding:8px 10px;background:rgba(255,248,225,.45);border:1px solid rgba(90,55,20,.4);border-radius:4px}
+.hp-ts img{width:clamp(48px,5vw,68px);flex:none}.hp-ts p{margin:0 0 0 6px;flex:1 1 220px;min-width:0}
+.hp-tb{border-collapse:collapse;margin:0 0 12px;width:100%;max-width:620px}
+.hp-tb th,.hp-tb td{text-align:left;padding:.35em .6em;border-bottom:1px dashed rgba(90,55,20,.45)}
+.hp-tb th{font:900 .85em "Noto Serif TC",serif;color:#5a4428;border-bottom:2px solid rgba(90,55,20,.55)}
+.hp-note{margin:0 0 10px}
+.hp-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hp-cards section{background:rgba(255,248,225,.45);border:1px solid rgba(90,55,20,.4);padding:8px 12px;border-radius:4px}
+.hp-cards h4{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:900 1.1em "Noto Serif TC",serif;color:#24170a}
+.hp-cards h4 img{width:40px;border-radius:50%;border:2px solid #7a5a30}
+.hp-cards p{margin:0 0 .35em;font-size:.92em;line-height:1.6}
+.hp-kin{margin-top:6px;background:rgba(255,248,225,.4);border:1px solid rgba(90,55,20,.4);padding:4px 12px}
+.hp-kin summary{cursor:pointer;font:900 1em "Noto Serif TC",serif;color:#9c2b1b;min-height:40px;display:flex;align-items:center}
+.hp-kin dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:4px 0 8px;font-size:.92em}
+.hp-kin dt{font-weight:900;color:#5a4428}.hp-kin dd{margin:0}
+.hp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;border-top:2px solid rgba(90,55,20,.35);flex:none}
+.hp-foot .go2{min-width:120px}
+.hp-foot .go{min-width:140px;margin:0}
+@media (max-width:760px){
+ #help{padding:4px}
+ #help .panel.hp{border-width:26px 22px;border-image-width:26px 22px;padding:2px 4px;height:calc(100dvh - 8px)}
+ .hp-tabs button{font-size:15px;border-width:8px 11px;border-image-width:8px 11px;min-height:42px}
+ .hp-page{grid-template-columns:1fr;gap:8px}
+ .hp-page>figure{position:static;flex-direction:row;justify-content:center}
+ .hp-page>figure>*:first-child{max-width:min(240px,60vw);max-height:130px}
+ .hp-big{max-height:120px;width:auto}
+ .hp-scene{width:200px}.hp-trio,.hp-four,.hp-sf,.hp-items{width:220px}
+ .hp-four,.hp-items{grid-template-columns:repeat(4,1fr)}
+ .hp-page figcaption{display:none}
+ .hp-text{font-size:17px;line-height:1.7}
+ .hp-cards{grid-template-columns:1fr}
+ .hp-foot .go2,.hp-foot .go{min-width:0;flex:1;font-size:15px}
+}
+@media (max-height:500px) and (orientation:landscape){
+ #help{padding:2px}
+ #help .panel.hp{border-width:18px 22px;border-image-width:18px 22px;padding:0 6px;height:calc(100dvh - 4px)}
+ .hp-head h2{font-size:20px}
+ .hp-tabs{margin:2px 0}.hp-tabs button{min-height:36px;font-size:14px;border-width:6px 10px;border-image-width:6px 10px}
+ .hp-page{grid-template-columns:150px minmax(0,1fr);gap:12px}
+ .hp-page figcaption{display:none}
+ .hp-text{font-size:16px;line-height:1.6}
+ .hp-foot .go2,.hp-foot .go{min-height:40px;border-width:8px 14px;border-image-width:8px 14px;font-size:14px}
+}

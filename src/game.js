@@ -1748,7 +1748,98 @@ document.querySelectorAll("[data-bgm]").forEach(b=>b.onclick=e=>{e.stopPropagati
 $("lb-hero").onclick=()=>{const h=$("lb-hero");h.classList.remove("poke");void h.offsetWidth;h.classList.add("poke");lbLi=(lbLi+1)%lbLines.length;const b=$("lb-bub");b.textContent=lbLines[lbLi];b.style.animation="none";void b.offsetWidth;b.style.animation=""};
 $("lb-go").onclick=async()=>{const nx=nextStage();leaveLobby();if(!nx){openMap();return}await goStage(nx)};
 $("lb-book").onclick=()=>{leaveLobby();openBook()};
-$("lb-help").onclick=()=>$("help").classList.add("on");
+/* ===== 遊戲規則：分頁說明（2026-12-02）。點分頁、上一頁／下一頁、左右鍵或手機左右滑切換 ===== */
+const HELP_PAGES=[
+{t:"怎麼過關",art:`<div class="hp-scene" style="background-image:url(art/bg-shuangcha.webp)"><img class="b" src="art/px-dujiao.webp" alt=""><img class="m1" src="art/px-pangolin.webp" alt=""><img class="m2" src="art/px-fox.webp" alt=""><img class="m3" src="art/px-wolf.webp" alt=""></div><figcaption>1 隻魔王＋3 隻小妖</figcaption>`,
+ body:`<ul>
+ <li><b>一般關卡</b>：1 隻魔王＋3 隻小妖。<b>卷末試煉</b>：2 隻魔王、沒有小妖，而且不能收服。</li>
+ <li>打倒或收走<b>全部敵人</b>就勝利；<b>主角倒下</b>就失敗。</li>
+ <li>每個指令都要<b>答對一題</b>才會發動。</li>
+ <li><b>答錯（含超時）</b>：妖怪立刻反擊你、妖氣盾回 1 格，隊友這回合也不能行動。</li>
+ <li><b>隊伍成長</b>：每往後一卷，隊伍血量與攻擊乘上 <b>1.2 倍</b>；第 3 卷是第 1 卷的 1.44 倍。重玩前卷時依該卷倍率計算。</li>
+ </ul>
+ <div class="hp-ts"><img src="art/ts-happy.webp" alt=""><img src="art/ts-frown.webp" alt=""><img src="art/ts-sweat.webp" alt=""><img src="art/ts-cry.webp" alt=""><p>右上角的<b>師父</b>會看隊員倒下幾人，換成開心、皺眉、冒冷汗、大哭的表情。</p></div>`},
+{t:"指令題目",art:`<img class="hp-big" src="art/atk-wukong.webp" alt=""><figcaption>答對才出招</figcaption>`,
+ body:`<table class="hp-tb"><thead><tr><th>指令</th><th>題目</th></tr></thead><tbody>
+ <tr><td><b>攻擊</b></td><td>易題（蓄滿 3 格改中題）</td></tr>
+ <tr><td><b>揭露弱點</b>、<b>神佛法術</b></td><td>中題</td></tr>
+ <tr><td><b>招式</b></td><td>中題（蓄滿 3 格改難題）</td></tr>
+ <tr><td><b>絕技</b>、<b>收服</b>、<b>全隊合擊</b></td><td>難題</td></tr></tbody></table>
+ <ul>
+ <li>指定難度沒有題目時，會借用其他難度。</li>
+ <li><b>攻擊</b>打中弱點屬性，會削掉一格妖氣盾。<b>招式</b>可以打穿任何盾，傷害也比較高。</li>
+ <li><b>揭露弱點</b>：一次看穿魔王全部弱點；題庫裡有這隻魔王的典故題會先出。小妖的弱點一開始就看得到。</li>
+ </ul>`},
+{t:"蓄力破防",art:`<img class="hp-big" src="art/fx-brk.webp" alt=""><figcaption>盾歸零就破防</figcaption>`,
+ body:`<ul>
+ <li><b>蓄力</b>：先點選單下方的圓點，再選指令，會用掉那幾格能量（答錯也照扣）。</li>
+ <li><b>攻擊</b>蓄幾格就多打幾下，蓄滿 3 格改答中題。<b>招式</b>蓄幾格就多打幾下，蓄滿 3 格連打 4 下、改答難題。<b>揭露弱點</b>看穿弱點後，再追擊蓄力的格數下。</li>
+ <li><b>破防</b>：妖氣盾歸零，妖怪會暈眩、受到雙倍傷害。隊友會把魔王的最後一格盾留給你。</li>
+ <li><b>大招預告</b>：魔王要放大招前會顯示「下回合：招式名」。這時打破牠的盾，或用定身符，就能打斷大招。</li>
+ </ul>`},
+{t:"小妖魔王",art:`<div class="hp-trio"><figure><img src="art/px-pangolin.webp" alt=""><b>盾兵</b></figure><figure><img src="art/px-fox.webp" alt=""><b>醫妖</b></figure><figure><img src="art/px-wolf.webp" alt=""><b>狼兵</b></figure></div>`,
+ body:`<ul>
+ <li><b>盾兵</b>替魔王補妖氣盾，<b>醫妖</b>替魔王補血，<b>狼兵</b>會打斷你的蓄力。先打誰，你決定。</li>
+ <li><b>魔王叫小妖</b>：場上的小妖全部被打倒（或收走）以後，魔王每 <b>2 回合</b>會再叫來 1 隻小妖（滿血、滿盾）。</li>
+ <li>叫來的小妖打倒<b>不會掉妖丹</b>。卷末試煉沒有小妖，也不會叫。</li>
+ </ul>`},
+{t:"師徒四人",art:`<div class="hp-four"><img src="art/av-wukong.webp" alt=""><img src="art/av-bajie.webp" alt=""><img src="art/av-shaseng.webp" alt=""><img src="art/av-bailongma.webp" alt=""></div><figcaption>主角、隊友各有被動</figcaption>`,
+ body:`<p class="hp-note"><b>主角被動</b>只有當主角時發動；<b>隊友被動</b>當隊友時發動；<b>絕技</b>要能量全滿 3 格、答對難題，會用掉全部能量。</p>
+ <div class="hp-cards">
+ <section><h4><img src="art/av-wukong.webp" alt="">悟空</h4><p><b>主角「火眼金睛」</b>開戰看穿魔王全部弱點，打中弱點傷害再 +10%。</p><p><b>隊友「護師心切」</b>主角被攻擊時 20% 機率幫忙架開（每場 3 次）。</p><p><b>絕技「七十二變」</b>分身攻擊所有敵人（每隻 2 倍傷害）、每隻削 1 格盾。</p></section>
+ <section><h4><img src="art/av-bajie.webp" alt="">八戒</h4><p><b>主角「皮糙肉厚」</b>受傷減 15%，每打倒一隻妖怪回 8% 血。</p><p><b>隊友「天蓬元帥」</b>開戰全隊血量 +8%。</p><p><b>絕技「鐵壁招架」</b>2 回合內敵人只能打他、傷害剩 4 成，還會全力反打。</p></section>
+ <section><h4><img src="art/av-shaseng.webp" alt="">沙僧</h4><p><b>主角「任勞任怨」</b>士氣不低於 3、答錯被反擊傷害減 30%；每回合答對中題或難題，替血量比例最低的隊員補 5% 最大血量（最多 1 次）。</p><p><b>隊友</b>一般補血回 20%；「捲簾護駕」主角血量低於 40% 時優先救援，回 30%。</p><p><b>絕技「捲簾護體」</b>全隊回 40% 最大血量，含當回合 2 回合減傷 15%。</p></section>
+ <section><h4><img src="art/av-bailongma.webp" alt="">龍馬</h4><p><b>主角「乘風破陣」</b>開戰能量多 1 格；自己答對後用攻擊、招式或絕技讓魔王破防或打斷大招，回 1 格能量（每回合最多 1 次）。「踏浪突襲」攻擊蓄力中的魔王，額外削 1 格盾。</p><p><b>隊友「腳力千里」</b>開戰主角能量 +1。</p><p><b>絕技「龍馬精神」</b>衝撞所有敵人（每隻 1.4 倍傷害）、每隻削 1 格盾、打斷大招、士氣 +2。</p></section>
+ </div>`},
+{t:"收服妖怪",art:`<img class="hp-big" src="art/gourd.webp" alt=""><figcaption>紫金葫蘆</figcaption>`,
+ body:`<ul>
+ <li><b>收服</b>：魔王血量剩 <b>20% 以下</b>，就能按「收服」拿出紫金葫蘆，答對一題難題就有機會收進葫蘆。</li>
+ <li>魔王血量越少越容易收：剛到 20% 時 <b>60%</b>、快沒血時接近 <b>80%</b>、只剩 1 滴血時 <b>85%</b>（按鈕上會顯示機率）。<b>失敗</b>時魔王會掙脫並回復 5% 血。</li>
+ <li>隊友不會搶著打死還沒收服的魔王，但你自己的攻擊會。</li>
+ <li><b>熟練度</b>：收服的妖怪帶上場，打贏時牠還站著，就累積 1 場「同行」；每 <b>10 場</b>升一顆星，最高 3 星。每顆星血量和攻擊 +10%。</li>
+ <li><b>窩裡反</b>：隊上帶 1 隻妖怪，每次輪到牠有 15% 機會打自己人；2 隻 30%、3 隻 45%。每顆星反叛率少 5%。</li>
+ <li><b>妖怪被動</b>：帶上場就發動，例如寅將軍「猛虎下山」第一次攻擊傷害加倍、熊山君「山君厚皮」受傷減 25%。</li>
+ </ul>`},
+{t:"神佛加持",art:`<div class="hp-sf"><img src="art/sf-taibai.webp" alt=""><img src="art/sf-guanyin.webp" alt=""></div><figcaption>打贏卷末試煉就有神佛加入</figcaption>`,
+ body:`<ul>
+ <li><b>神佛加持</b>：打贏一卷的卷末試煉，就有神佛加入（大廳「神佛譜」）。出戰前在編隊畫面選一位：有數值加成，多一個<b>法術</b>指令（答中題，用完等 3 回合）。</li>
+ <li><b>全隊合擊</b>：士氣滿 10、能量滿 3 格時可發動，答難題（答錯只有一半威力）；用掉全部能量，士氣回到 5（太白金星、太乙救苦天尊加持時回到 8）。傷害＝魔王最大血量 25% × 職能（攻擊者 1.4）× 隊伍加成（每位站著的隊友 +5%、收服妖怪每顆星 +3%）× 弱點已揭露 1.2；不會直接打死還沒收服的魔王。</li>
+ <li><b>道行</b>：加持中答對中題 +1、難題 +2（易題不加），打贏這場才算數；到 10、30、60 學會能力，放進「靈台方寸」後換別的神佛也能帶。</li>
+ <li><b>神佛鎮妖</b>：帶著鎮得住牠的神佛，這隻妖怪的反叛率最高只有 <b>5%</b>。</li>
+ </ul>
+ <details class="hp-kin"><summary>看全部鎮妖關係</summary><dl>
+ <dt>太白金星</dt><dd>寅將軍、熊山君、特處士</dd><dt>觀音菩薩</dt><dd>黑熊精、紅孩兒、靈感大王、白衣秀士、六賊、賽太歲</dd><dt>靈吉菩薩</dt><dd>黃風怪、虎先鋒</dd><dt>太上老君</dt><dd>銀角大王、獨角兕大王</dd><dt>文殊菩薩</dt><dd>青毛獅子怪</dd><dt>玉皇大帝</dt><dd>黃袍怪（奎木狼星）</dd><dt>西海龍王</dt><dd>鼉龍（外甥）、虎力大仙</dd><dt>昴日星官</dt><dd>蠍子精、百眼魔君、辟寒大王（四木禽星同屬二十八宿）</dd><dt>哪吒</dt><dd>牛魔王</dd><dt>地藏王菩薩</dt><dd>六耳獼猴、白骨精</dd><dt>二郎神</dt><dd>九頭蟲</dd><dt>彌勒佛</dt><dd>黃眉大王（敲磬童子）</dd><dt>普賢菩薩</dt><dd>黃牙白象</dd><dt>南極仙翁</dt><dd>白鹿國丈</dd><dt>托塔李天王</dt><dd>地湧夫人（義女）</dd><dt>太乙救苦天尊</dt><dd>九靈元聖</dd><dt>太陰星君</dt><dd>玉兔精</dd>
+ </dl></details>`},
+{t:"道具成長",art:`<div class="hp-items"><i style="--x:0"></i><i style="--x:1"></i><i style="--x:2"></i><i style="--x:3"></i></div><figcaption>煉丹爐換道具</figcaption>`,
+ body:`<ul>
+ <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳用「煉丹」答題換九種道具；答錯不扣妖丹。每種最多 5 件。</li>
+ <li>戰鬥中從「道具・戰術」使用，共用<b>每場 2 次</b>（裝備「八卦爐」後 3 次），使用會花掉主角這回合。人參果補全隊 30% 血、不復活；芭蕉扇吹離所有小妖、不掉妖丹。這兩種每場各限 1 次。定風丹有效時也會保護合擊後的士氣下降。</li>
+ <li><b>救命毫毛</b>：悟空還能施救時，主角倒下會立刻回復一半血，每場 1 次；裝備「八九玄功」後 2 次，裝備「韋陀天尊」後沒帶悟空也能用。</li>
+ <li><b>主角天賦</b>：第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。到「編隊」選主角再按「天賦」，戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置。只有當場主角生效。</li>
+ </ul>`},
+{t:"評星細節",art:`<div class="hp-stars">★★★</div><figcaption>三個條件各得 1 星</figcaption>`,
+ body:`<ul>
+ <li><b>三星條件</b>：打贏、答對率 80% 以上、全隊未使用復活，各得 1 星。</li>
+ <li>主角或隊友只要實際復活過，就拿不到復活那顆星（包含救命毫毛、楊柳甘露、觀音「救苦」、太乙「慈航」）。只有補血、沒救起倒下隊員，或保住 1 滴血的效果，不算復活。</li>
+ <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。回地圖練習，答對就畫掉。</li>
+ <li><b>持續回合</b>：持續效果含施放當回合，標示 2 回合就是當回合加下一回合。</li>
+ <li><b>雙魔王試煉</b>：開場看穿弱點及削魔王盾會影響兩隻；單體法術與合擊優先影響選中的魔王。減傷、架開與閃避也適用魔王大招與答錯反擊；八戒鐵壁會把全體攻擊擋成只打中八戒一次。</li>
+ </ul>`}];
+let helpCur=0;
+const showHelp=i=>{helpCur=Math.max(0,Math.min(HELP_PAGES.length-1,i));const p=HELP_PAGES[helpCur],pg=$("hp-page");
+  pg.innerHTML=`<figure>${p.art}</figure><div class="hp-text"><h3>${p.t}</h3>${p.body}</div>`;pg.scrollTop=0;pg.setAttribute("aria-labelledby","hp-t"+helpCur);
+  $("hp-tabs").querySelectorAll("button").forEach((b,j)=>{b.setAttribute("aria-selected",j===helpCur);b.tabIndex=j===helpCur?0:-1;if(j===helpCur&&$("help").classList.contains("on"))b.scrollIntoView({block:"nearest",inline:"center"})});
+  $("hp-cnt").textContent=`${helpCur+1}／${HELP_PAGES.length}`;$("hp-prev").disabled=helpCur===0;$("hp-next").disabled=helpCur===HELP_PAGES.length-1};
+const openHelp=()=>{$("help").classList.add("on");showHelp(helpCur)};
+$("hp-tabs").innerHTML=HELP_PAGES.map((p,i)=>`<button type="button" role="tab" id="hp-t${i}" aria-controls="hp-page" data-i="${i}"><span>${i+1}</span>${p.t}</button>`).join("");
+$("hp-tabs").onclick=e=>{const b=e.target.closest("button");if(b)showHelp(+b.dataset.i)};
+$("hp-prev").onclick=()=>showHelp(helpCur-1);$("hp-next").onclick=()=>showHelp(helpCur+1);$("hp-close").onclick=()=>$("help").classList.remove("on");
+$("help").addEventListener("keydown",e=>{if(e.target.closest("summary"))return;if(e.key==="ArrowRight"){showHelp(helpCur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){showHelp(helpCur-1);e.preventDefault()}});
+{let tx=null,ty=0;$("help").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+ $("help").addEventListener("touchend",e=>{if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;if(e.target.closest(".hp-tabs"))return;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)showHelp(helpCur+(dx<0?1:-1))})}
+showHelp(0);
+$("map-help").onclick=openHelp;
+$("lb-help").onclick=openHelp;
 document.querySelectorAll(".lb-tab").forEach(t=>t.onclick=async()=>{const g=t.dataset.go;if(g==="lobby")return;
   document.querySelectorAll(".lb-tab").forEach(x=>x.removeAttribute("aria-current"));t.setAttribute("aria-current","page");
   leaveLobby();
