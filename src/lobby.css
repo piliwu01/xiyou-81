@@ -241,3 +241,10 @@
 .tchp .vt[aria-pressed="true"]{border-image:url(art/btn-red.webp) 72 76 fill/9px 14px;color:#fff3cf}
 .tchp .vols{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .tc-tbl td{white-space:nowrap}.tc-tbl td.tc-q{white-space:normal} /* 手機：表格左右滑動，名字不擠成多行 */
+
+/* 名牌旁「帳號・登出」小標（2026-12-02）：讓學生看得到登出入口；點名牌開帳號視窗 */
+.lb-whorow{display:flex;align-items:center;gap:8px;min-width:0}
+.lb-acct{flex:none;font:700 11px/1 "Noto Sans TC",sans-serif;color:#2a1607;background:#e8c46a;border:1px solid #f6dc95;border-radius:3px;padding:3px 6px;letter-spacing:.06em;white-space:nowrap}
+.lb-me.lb-click:hover .lb-acct{background:#f3d58a}
+.lb-me.lb-click:focus-visible{outline:2px solid #fff1a9;outline-offset:2px}
+@media (max-width:760px){.lb-acct{font-size:10px;padding:2px 4px}.lb-whorow{gap:5px}}

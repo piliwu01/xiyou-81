@@ -2183,6 +2183,8 @@ const applyRoleUI=()=>{
   $("map-bank").hidden=!!(u&&u.role!=="teacher");   /* 學生不需要題庫設定 */
   $("map-reset").hidden=!!u;                          /* 雲端存檔時不提供「清除這台電腦的紀錄」 */
   $("lb-me").classList.toggle("lb-click",!!u);$("lb-me").title=u?"帳號：修改密碼、登出":"";
+  /* 2026-12-02 使用者找不到登出：登入時在名字旁顯示「帳號・登出」小標，名牌可用鍵盤操作 */
+  $("lb-acct").hidden=!u;if(u){$("lb-me").setAttribute("role","button");$("lb-me").tabIndex=0;$("lb-me").setAttribute("aria-label",u.displayName+"，開啟帳號：修改密碼、登出")}else{$("lb-me").removeAttribute("role");$("lb-me").removeAttribute("tabindex");$("lb-me").removeAttribute("aria-label")}
 };
 const applyCloud=me=>{
   cloud.user=me.user;
@@ -2229,6 +2231,7 @@ $("ac-cancel").onclick=()=>acctClose(false);
 $("lb-me").addEventListener("click",()=>{if(!cloudReady())return;const u=cloud.user;
   $("ap-rows").innerHTML=[["姓名",u.displayName],["班級",u.className||"（未分班）"],["帳號",u.username],["身分",u.role==="teacher"?"老師":"學生"],["進度","存在雲端，換電腦登入也接得上"]].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join("");
   $("acctp").classList.add("on")});
+$("lb-me").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&$("lb-me").classList.contains("lb-click")){e.preventDefault();$("lb-me").click()}});
 $("ap-close").onclick=()=>$("acctp").classList.remove("on");
 $("ap-pw").onclick=async()=>{$("acctp").classList.remove("on");await openAcct("pw")};
 $("ap-out").onclick=async()=>{if(!confirm("要登出嗎？進度已經存在雲端。"))return;
