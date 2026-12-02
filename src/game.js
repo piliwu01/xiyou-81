@@ -834,6 +834,13 @@ const build=()=>{
   all.forEach(u=>{const im=elOf(u).querySelector("img");im.addEventListener("error",()=>{const d=document.createElement("div");d.className="sealf";d.textContent=u.s[0];d.style.background=`var(--${u.e})`;im.replaceWith(d)},{once:true})});
   foes.forEach((f,i)=>{const el=elOf(f);const sel=()=>{if(f.hp>0){target=i;update()}};el.addEventListener("click",sel);el.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();sel()}})});
 };
+/* 唐僧表情：依倒下的隊員數換表情，換表情時從 3 句台詞隨機挑 1 句（2026-12-02） */
+const TS_FACE=["happy","frown","sweat","cry"];
+const TS_LINES=[["妖怪|算什麼！","有徒兒在，|不怕！","好徒兒，|靠你們了"],["徒兒|小心啊…","這妖怪|不好惹…","阿彌陀佛…"],["徒兒|快想辦法！","貧僧|腿都軟了…","撐住、|撐住啊！"],["徒弟救我！","嗚嗚…|快救為師！","為師|要被吃了！"]]; /* 「|」是語意斷點：只在這裡換行 */
+let tsMood=-1,tsLine="";
+const tsFace=()=>{const d=Math.min(3,party.filter(p=>p.hp<=0).length);
+  if(d!==tsMood){tsMood=d;tsLine=TS_LINES[d][Math.floor(Math.random()*TS_LINES[d].length)]}
+  return `<div class="tsface d${d}"><img src="art/ts-${TS_FACE[d]}.webp" alt="唐僧"><q>${tsLine.split("|").map(t=>`<span>${t}</span>`).join("")}</q></div>`};
 const update=()=>{
   if(inBattle&&bgmKey==="battle"){const b=foes.find(f=>f.boss);if(b&&b.hp>0&&b.hp<=b.max*.5)bgm("boss")} /* 魔王剩一半血：換魔王戰配樂 */
   if(foes[target]&&foes[target].hp<=0){const k=foes.findIndex(f=>f.hp>0);if(k>=0)target=k}
@@ -842,10 +849,11 @@ const update=()=>{
     el.classList.toggle("broken",f.broken>0);el.classList.toggle("tg",i===target&&f.hp>0&&cmdOn);el.classList.toggle("now-ring",cur===f.id);
     const tg=$("t-"+f.id);tg.innerHTML=`<span class="sh">${f.broken>0?"破":f.sh}</span>`+chips(f)+hpx(f)+(f.charging?'<span class="warnchip" title="下回合放大招">⚠</span>':"");tg.classList.toggle("broken",f.broken>0);tg.classList.toggle("gone",!!f.dead);
   });
-  party.forEach(p=>{const el=elOf(p);if(!el)return;{const tg=$("t-"+p.id);tg.innerHTML=hpx(p);tg.classList.toggle("ko",p.hp<=0)}el.classList.toggle("ko",p.hp<=0);el.classList.toggle("now-ring",cur===p.id)});
+  party.forEach(p=>{const el=elOf(p);if(!el)return;{const tg=$("t-"+p.id);tg.innerHTML=`<span class="chip" style="background:var(--${p.e})">${p.e}</span>`+hpx(p);tg.classList.toggle("ko",p.hp<=0)}el.classList.toggle("ko",p.hp<=0);el.classList.toggle("now-ring",cur===p.id)});
   const tf=foes[target]||foes[0];
   if(tf)$("bossbar").innerHTML=`<div class="nm"><b>${tf.n}</b><small>${tf.boss?"BOSS":tf.role}</small></div><div class="bar"><i style="width:${tf.hp/tf.max*100}%"></i></div><div class="weakrow">妖氣盾 ${tf.broken>0?"<b style='color:#ff8f82'>破防中</b>":tf.sh+" / "+tf.shMax}　弱點 ${chips(tf)}${tf.charging?`<span class="warn">⚠ 下回合：${tf.sp.name}</span>`:""}${tf.tip?`<span class="tipx">${tf.tip}</span>`:""}</div>`;
-  $("plist").innerHTML=party.map(p=>{const r=p.hp/p.max;return `<div class="pr ${cur===p.id?"now":""} ${r<=0?"ko":r<.25?"crit":r<.5?"low":""}"><span class="n">${p===main?'<span style="color:var(--gold2)">★</span>':""}${p.s}<small>${etag(p.e)}・${p===main?"你":p.kind==="mon"?p.type:"電腦"}${p.id==="wk"&&hairLeft()>0?`・<span style="color:var(--gold2)">毫毛×${hairLeft()}</span>`:""}</small></span><span class="hpn">${p.hp}<small> / ${p.max}</small></span><div class="bar"><i style="width:${r*100}%"></i></div>${p===main?`<div class="pips">能量 ${[1,2,3].map(i=>`<span class="pip ${i<=energy?"on":""}"></span>`).join("")}</div>`:""}</div>`}).join("")+
+  $("plist").style.setProperty("--n",party.length);$("plist").style.setProperty("--n2",Math.ceil(party.length/2));
+  $("plist").innerHTML=tsFace()+party.map(p=>{const r=p.hp/p.max;return `<div class="pr ${cur===p.id?"now":""} ${r<=0?"ko":r<.25?"crit":r<.5?"low":""}"><span class="n">${p===main?'<span style="color:var(--gold2)">★</span>':""}${p.s}<small>${p===main?"你":p.kind==="mon"?p.type:"電腦"}${p.id==="wk"&&hairLeft()>0?`・<span style="color:var(--gold2)">毫毛×${hairLeft()}</span>`:""}</small></span><span class="hpn">${p.hp}<small> / ${p.max}</small></span><div class="bar"><i style="width:${r*100}%"></i></div>${p===main?`<div class="pips">能量 ${[1,2,3].map(i=>`<span class="pip ${i<=energy?"on":""}"></span>`).join("")}</div>`:""}</div>`}).join("")+
     `<div class="morale">士氣<div class="bar"><i style="width:${morale*10}%"></i></div><b>${morale}</b></div><div class="morale" style="border:0;padding:0">戰術<span></span><b style="color:var(--gold2)">${TAC[tactic]}</b></div><button class="buffbtn" type="button">查看加成狀態</button>`;
   const ord=[main,...allies,...foes];
   $("order").innerHTML='<span class="lab">行動順序</span>'+ord.map(u=>`<span class="pt ${u.shMax?"foe":""} ${u===main?"me":""} ${cur===u.id?"now":""} ${u.hp<=0?"out":""}" title="${u.n}"><img src="${u.img}" alt="${u.n}"></span>`).join("");

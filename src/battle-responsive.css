@@ -104,3 +104,29 @@
 
 /* 觸控裝置：蓄力圓點外觀不變，只用透明延伸區把可點範圍加大到約 42px 高（2026-12-02）。 */
 @media (pointer:coarse){#menu .dot{position:relative}#menu .dot::after{content:"";position:absolute;inset:-9px -3px}}
+/* 唐僧表情與台詞：右側隊伍面板左欄；隊員屬性改顯示在角色頭上的血量牌（2026-12-02） */
+#tags .hpt{align-items:center;gap:3px}
+#tags .hpt .chip{flex:none;width:clamp(16px,1.8vw,26px);height:clamp(16px,1.8vw,26px);font-size:clamp(10px,1.1vw,16px)}
+#plist{grid-template-columns:clamp(72px,32%,140px) minmax(0,1fr);align-items:center}
+#plist .pr{grid-column:2}
+#plist .morale,#plist .buffbtn{grid-column:1/-1}
+.tsface{grid-column:1;grid-row:1/span var(--n,4);align-self:center;min-width:0;display:flex;flex-direction:column;align-items:center}
+.tsface img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+.tsface q{quotes:none;position:relative;display:block;max-width:100%;margin-top:4px;padding:2px 6px;border-radius:8px;background:#fbf6ea;color:#1b1712;
+ font:700 clamp(11px,.85vw,14px)/1.25 "Noto Sans TC",sans-serif;text-align:center;text-shadow:none;letter-spacing:0;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.tsface q::before{content:"";position:absolute;left:50%;top:-5px;transform:translateX(-50%);border:5px solid transparent;border-top:0;border-bottom-color:#fbf6ea}
+.tsface q span{display:inline-block;white-space:nowrap;text-shadow:none} /* 每段台詞不拆開，只在段落之間換行 */
+.tsface.d3 q{background:#ffe1d6;color:#7a1c10}.tsface.d3 q::before{border-bottom-color:#ffe1d6}
+@media (max-width:1100px) and (orientation:portrait){
+ #plist{grid-template-columns:clamp(60px,19vw,90px) repeat(2,minmax(0,1fr))}
+ #plist .pr{grid-column:auto}
+ .tsface{grid-row:1/span var(--n2,2)}
+ .tsface q{font-size:10px;padding:1px 3px}
+}
+@media (orientation:landscape) and (max-height:600px){
+ #tags .hpt .chip{width:14px;height:14px;font-size:9px}
+ #plist{grid-template-columns:clamp(44px,9vw,64px) repeat(2,minmax(0,1fr))}
+ #plist .pr{grid-column:auto}
+ .tsface{grid-row:1/span var(--n2,2)}
+ .tsface q{font-size:9px;padding:1px 2px;margin-top:2px}
+}
