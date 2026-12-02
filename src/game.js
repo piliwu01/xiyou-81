@@ -2298,5 +2298,10 @@ const openTitle=()=>{
   const key=e=>{if($("acct").classList.contains("on"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
   $("ts-go").onclick=go;document.addEventListener("keydown",key);
 };
-if(FAST){$("titlescr").classList.remove("on");openMap()}else openTitle();
+/* 從班級活動頁「返回大廳」（?go=lobby）：已登入或離線模式直接回大廳，不再停在登入畫面；未登入才照常顯示標題（2026-12-02） */
+const GO_LOBBY=/[?&]go=lobby(&|$)/.test(location.search);
+if(GO_LOBBY)history.replaceState(null,"",location.pathname);
+if(FAST){$("titlescr").classList.remove("on");openMap()}
+else if(GO_LOBBY)cloudInit.then(()=>{if(!cloud.on||cloudReady()){$("titlescr").classList.remove("on");openLobby()}else openTitle()});
+else openTitle();
 }

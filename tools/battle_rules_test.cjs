@@ -10,7 +10,9 @@ function fixture(){
   context.window=context;context.Math=Object.create(Math);context.Math.random=()=>.5;vm.createContext(context);
   let code=source.replaceAll("__BUILTIN_XLSX__","");
   for(const name of [...visual,'ask'])code=code.replace(new RegExp(`const ${name}=`),`let ${name}=`);
-  const init='if(FAST){$("titlescr").classList.remove("on");openMap()}else openTitle();';
+  // 開場區塊（含 2026-12-02 的 ?go=lobby 分支）整段替換成測試掛鉤。
+  const initStart=code.indexOf('if(FAST){$("titlescr").classList.remove("on");openMap()}'),initEnd=code.indexOf('else openTitle();',initStart)+'else openTitle();'.length;
+  const init=initStart>=0&&initEnd>initStart?code.slice(initStart,initEnd):'(找不到開場區塊)';
   assert(code.includes(init));
   code=code.replace(init,`globalThis.run=code=>eval(code);${visual.map(n=>`${n}=()=>Promise.resolve();`).join('')}ask=async()=>true;`);
   vm.runInContext(code,context);

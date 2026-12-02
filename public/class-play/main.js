@@ -60,6 +60,7 @@ function table(head,rows){
   for(const values of rows){
     const row=body.insertRow();
     for(const value of values)row.append(node('td',String(value)));
+    if(values.some(v=>String(v).endsWith('（你）')))row.className='me';
   }
   return t;
 }
@@ -267,7 +268,8 @@ function renderRaid(){
       chooser.onchange=()=>action('role',{role:chooser.value});
       const label=node('label','出戰角色 ');label.append(chooser);root.append(label,node('p','等老師開戰後即可答題。'));
     }else {
-      root.append(button('技能 '+mine.energy+'／4 · '+roles[mine.role][2],()=>action('skill'),!mine.skillReady||room.status!=='active'));
+      const skill=button('技能 '+mine.energy+'／4',()=>action('skill'),!mine.skillReady||room.status!=='active');
+      skill.className='skill';skill.append(node('small',roles[mine.role][2]));root.append(skill);
       if(mine.question||mine.feedback){
         const q=node('div',undefined,'question');
         if(mine.question){
