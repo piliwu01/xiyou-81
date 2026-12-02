@@ -26,17 +26,15 @@ button{font:inherit;color:inherit}
 #stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.55));pointer-events:none;z-index:1}
 .hud{background:var(--hud);border:1px solid rgba(216,178,90,.45);border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
 .u{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:3;transition:transform .2s,opacity .5s,filter .4s}
-.u .spr{height:100%;flex:none;display:block}
-.u .spr img{height:100%;width:auto;display:block;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.u .spr{height:100%;flex:none;display:flex;align-items:flex-end;justify-content:center}
+.u .spr img{height:100%;width:auto;display:block;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
 .u::after{content:"";position:absolute;bottom:-2%;left:50%;width:70%;height:7%;transform:translateX(-50%);background:radial-gradient(rgba(0,0,0,.5),transparent 70%);z-index:-1}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
-.u:nth-of-type(2) .spr img{animation-delay:.6s}.u:nth-of-type(3) .spr img{animation-delay:1.2s}.u:nth-of-type(4) .spr img{animation-delay:1.8s}
 .foe{cursor:pointer}
 .sealf{height:100%;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;font:900 3cqw "Noto Serif TC",serif;color:#fff;background:var(--土)}
 .lunge-l{transform:translateX(-50%) translateX(-6cqw)}.lunge-r{transform:translateX(-50%) translateX(6cqw)}
 .hit .spr{animation:shake .3s}
 .u.windup .spr img,.u.posing .spr img,.u.swing .spr img{animation:none}
-.u.windup .spr img{transform:scaleX(.92) scaleY(1.05);transform-origin:50% 100%;transition:transform .15s}
+.u.windup .spr img{transform:none;transition:filter .15s}
 .u.swing .spr img{filter:drop-shadow(0 0 6px var(--sc,#fff)) drop-shadow(0 0 1px rgba(0,0,0,.6))}
 .u.flash .spr img{filter:brightness(2.6) saturate(.2)}
 .slash{position:absolute;left:50%;top:48%;width:85%;aspect-ratio:1;border-radius:50%;border:max(5px,.55cqw) solid transparent;border-top-color:var(--sc);border-right-color:var(--sc);transform:translate(-50%,-50%) rotate(var(--r)) scale(.35);opacity:0;animation:slash .3s ease-out forwards;z-index:7;pointer-events:none;filter:drop-shadow(0 0 8px var(--sc))}

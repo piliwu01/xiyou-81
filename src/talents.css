@@ -1,0 +1,62 @@
+/* 沿用卷軸與木牌，只從編隊主角資訊進入天賦。 */
+#party .tl-entry{width:100%;margin-top:14px;min-height:48px;font-size:18px;white-space:normal}
+#party .tl-entry-note{font-size:13px;color:#e9dcc0;line-height:1.5;margin:8px 0 0}
+#talentov{z-index:40;padding:12px}
+#talentov .talent-panel{display:flex;flex-direction:column;max-width:1240px;width:100%;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:hidden;min-height:0;padding:8px 12px}
+.tl-head{display:flex;align-items:center;gap:14px;flex:none;padding-bottom:12px;border-bottom:1px solid rgba(90,55,20,.3)}
+.tl-head>img{width:64px;height:70px;object-fit:contain;image-rendering:pixelated}
+.tl-head>div{flex:1}
+#talentov .tl-head h2{font-size:28px;line-height:1.4}
+.tl-head p{margin:4px 0 0;font-size:17px;font-weight:700;color:#7b2617}
+#tl-count{word-break:keep-all}
+#talentov .go2{font-size:16px;line-height:1.4;cursor:pointer;white-space:normal}
+.tl-head .go2{flex:none;width:150px}
+.tl-body{overflow:auto;overscroll-behavior:contain;min-height:0;padding:12px 4px 16px;scrollbar-width:thin;scrollbar-gutter:stable}
+.tl-rule{font-size:15px;line-height:1.7;margin:0 0 8px;color:#5a4428}
+#tl-preview{font-size:15px;line-height:1.7;color:#255b35;margin:0 0 16px;font-weight:700}
+.tl-branches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.tl-branch{display:flex;flex-direction:column;padding:14px;border:1px solid rgba(90,55,20,.4);background:rgba(255,248,225,.2)}
+.tl-branch h3{display:flex;justify-content:space-between;align-items:center;margin:0;color:#7b2617;font:900 24px/1.4 "Noto Serif TC",serif}
+.tl-branch h3 small{font:500 14px/1.4 "Noto Sans TC",sans-serif;color:#5a4428}
+.tl-branch>p{font-size:14px;min-height:22px;margin:4px 0 14px;color:#5a4428}
+.tl-branch ol{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.tl-node{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;justify-content:stretch;align-content:stretch;gap:0;min-height:var(--tl-card-height,0px);padding:12px;border:1px solid rgba(90,55,20,.3);background:rgba(255,248,225,.25)}
+.tl-node.learned{border-color:#367144;background:rgba(68,127,67,.1)}
+.tl-node-head{display:flex;gap:12px;align-items:center;min-height:64px}
+.tl-icon{width:64px;height:64px;flex:none;object-fit:contain;image-rendering:pixelated}
+.tl-label{flex:1}
+.tl-node-head span{display:block;color:#6a5135;font-size:13px;margin-bottom:4px}
+.tl-node-head b{font:900 20px/1.5 "Noto Serif TC",serif;color:#2a1c0e}
+.tl-node p{font-size:16px;line-height:1.7;margin:8px 0 12px;overflow-wrap:anywhere}
+#talentov .tl-learn,#talentov .tl-refund{width:100%;min-height:44px}
+#talentov .tl-learn:disabled{opacity:.7;color:#f6e7c1}
+.tl-refund{margin-top:auto}
+.tl-branch ol{margin-bottom:14px}
+.tl-footer{display:flex;gap:12px;align-items:center;flex:none;border-top:1px solid rgba(90,55,20,.3);padding-top:10px}
+.tl-footer p{flex:1;font-size:14px;line-height:1.5;margin:0;color:#255b35}
+.tl-footer .go2{width:230px;flex:none}
+@media(max-width:900px){
+ .tl-branches{grid-template-columns:minmax(0,1fr)}
+ #talentov .talent-panel{padding:6px}
+ .tl-head{gap:8px;flex-wrap:wrap}
+ .tl-head>img{width:46px;height:54px}
+ #talentov .tl-head h2{font-size:23px}
+ .tl-head p{font-size:15px}
+ .tl-head .go2{width:100%;min-height:44px}
+ .tl-footer{flex-wrap:wrap}
+ .tl-footer p{flex:1 0 100%}
+ .tl-footer p:empty{display:none}
+ .tl-footer .go2{width:100%;min-height:44px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #talentov .talent-panel{border-width:14px;border-image-width:14px;padding:4px 8px;max-height:calc(100dvh - 16px)}
+ #talentov{padding:8px}
+ .tl-head{padding-bottom:6px;flex-wrap:nowrap}
+ .tl-head>img{height:40px;width:36px}
+ #talentov .tl-head h2{font-size:20px}
+ .tl-head p{font-size:13px;margin:0}
+ .tl-head .go2{width:130px;font-size:14px}
+ .tl-footer{padding-top:6px;flex-wrap:nowrap}
+ .tl-footer p{flex:1}
+ .tl-footer .go2{width:200px;font-size:14px}
+}

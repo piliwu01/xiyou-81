@@ -1,0 +1,33 @@
+{
+  "firstStatus": 200,
+  "firstCached": false,
+  "answer": "1. 這題在考「成語『逆水行舟，不進則退』的寓意」——它想讓你了解持續努力的重要性。  \n2. 想像在坡道上推自行車，若不一直踩踏板，車子會因重力而往下滑；同理，學習不持續投入，就會被「退步」的力量拉回。  \n3. 「休息越久進步越快」是錯的，因為過長的休息會讓原有的學習成果淡化，沒有持續的努力反而會失去原有的優勢。  \n4. 記憶訣竅：逆水划船，腳踏不止，才能不被水流帶走。   (不持續努力就可能退步)",
+  "secondStatus": 200,
+  "secondCached": true,
+  "sameText": true,
+  "usage": [
+    {
+      "count": 1
+    }
+  ],
+  "before": [
+    {
+      "total": 30
+    }
+  ],
+  "after": [
+    {
+      "total": 30,
+      "ownTestAccounts": 0,
+      "allTestAccounts": 0
+    }
+  ],
+  "cleanup": [
+    {
+      "cache": 0,
+      "usage": 0,
+      "bank": 0,
+      "sessions": 0
+    }
+  ]
+}

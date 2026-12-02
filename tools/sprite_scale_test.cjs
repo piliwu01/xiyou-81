@@ -1,0 +1,16 @@
+// 真實原碼的尺寸回歸；DOM 幾何與完整出招另以瀏覽器檢查。
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const prefix=fs.readFileSync('tools/battle_rules_test.cjs','utf8').split('const pc=')[0];
+const fixture=new Function('require',prefix+'\nreturn fixture;')(require);
+let passed=0;
+function test(name,fn){fn();passed++;console.log('PASS '+name)}
+function setup(){const c=fixture();c.sprite={src:'art/px-yin.webp',naturalWidth:716,naturalHeight:460,style:{height:'92%'},getAttribute(){return this.src}};c.run(`f={id:'f',img:'art/px-yin.webp',fr:'yin',shMax:3,pos:{l:18,b:24,h:40,w:26}};$('stage').clientWidth=1366;$('stage').clientHeight=768;elOf(f).querySelector=()=>sprite;`);return c}
+test('動作切換不再覆寫高度倍率',()=>{const c=setup();for(const frame of ['wind','atk','fol','idle']){c.run(`setFrame(f,'${frame}')`);assert.equal(c.sprite.style.height,'')}});
+test('站姿基準不受攻擊圖寬高污染',()=>{const c=setup();c.run('fitBattleUnit(f,sprite)');const before=c.run('elOf(f).style.height');c.run("setFrame(f,'atk')");c.sprite.naturalWidth=758;c.run('fitBattleUnit(f,sprite)');assert.equal(c.run('elOf(f).style.height'),before);c.run("setFrame(f,'idle')");c.sprite.naturalWidth=716;c.run('fitBattleUnit(f,sprite)');assert.equal(c.run('elOf(f).style.height'),before)});
+test('攻擊中視窗縮放使用站姿比例，回站姿後尺寸一致',()=>{const c=setup();c.run('fitBattleUnit(f,sprite)');c.run("setFrame(f,'atk');$('stage').clientWidth=390;$('stage').clientHeight=273");c.sprite.naturalWidth=758;c.run('fitBattleUnit(f,sprite)');const during=c.run('elOf(f).style.height');c.run("setFrame(f,'idle')");c.sprite.naturalWidth=716;c.run('fitBattleUnit(f,sprite)');assert.equal(c.run('elOf(f).style.height'),during)});
+test('多次出招與返回不累積縮放',()=>{const c=setup();c.run('fitBattleUnit(f,sprite)');const before=c.run('elOf(f).style.height');for(let i=0;i<20;i++){c.run("setFrame(f,'atk')");c.sprite.naturalWidth=758;c.run('fitBattleUnit(f,sprite)');c.run("setFrame(f,'idle')");c.sprite.naturalWidth=716;c.run('fitBattleUnit(f,sprite)')}assert.equal(c.run('elOf(f).style.height'),before)});
+test('不同角色的站姿比例各自快取',()=>{const c=setup();c.run('fitBattleUnit(f,sprite)');const before=c.run('elOf(f).style.height');c.run("other={id:'o',img:'art/px-xiong.webp',pos:f.pos};sprite.src=other.img");c.sprite.naturalWidth=499;c.run('fitBattleUnit(other,sprite)');c.run("sprite.src='art/atk-yin.webp'");c.sprite.naturalWidth=758;c.run('fitBattleUnit(f,sprite)');assert.equal(c.run('elOf(f).style.height'),before)});
+test('缺少動作素材回站姿且不擠壓圖片',()=>{const c=setup();c.run("frBad.add('windyin');setFrame(f,'wind')");assert.equal(c.sprite.src,'art/px-yin.webp');assert.equal(c.sprite.style.height,'')});
+test('重排保留攻擊位移與前景層次',()=>{const c=setup();c.run("elOf(f).style.transform='translateX(-50%) translateX(100px)';elOf(f).classList.contains=k=>k==='swing';fitBattleUnit(f,sprite)");assert.equal(c.run('elOf(f).style.transform'),'translateX(-50%) translateX(100px)');assert.equal(c.run('elOf(f).style.zIndex'),90)});
+test('圖片尚未載入時不以攻擊圖比例當站姿，並另載站姿',()=>{const c=setup();c.sprite.src='art/atk-yin.webp';c.sprite.naturalWidth=758;c.run('fitBattleUnit(f,sprite)');assert.equal(c.run("idleSpriteBases.get(f.img).image.src"),'art/px-yin.webp');assert.equal(c.run('idleSpriteBases.get(f.img).ratio'),0)});
+console.log(`\n${passed} 項動作尺寸測試通過`);

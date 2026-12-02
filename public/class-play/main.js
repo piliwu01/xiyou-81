@@ -1,0 +1,332 @@
+const element=id=>document.getElementById(id);
+const root=element('content');
+const roles={
+  wk:['悟空','wukong','下次答對追加 40 傷害'],
+  bj:['八戒','bajie','抵擋下一次反擊的一半傷害'],
+  ss:['沙悟淨','shaseng','回復最多 8 點護持'],
+  bl:['白龍馬','bailongma','額外削減 2 層妖氣盾']
+};
+const bosses={xiong:'熊山君',huangfeng:'黃風怪',honghai:'紅孩兒',niumo:'牛魔王'};
+const animals={yin:'寅將軍',xiong:'熊山君',te:'特處士',liuzei:'六賊',bai:'白衣秀士',heixiong:'黑熊精',hu:'虎先鋒',huangfeng:'黃風怪',baigu:'白骨精',huangpao:'黃袍怪',yinjiao:'銀角大王',qingshi:'青毛獅子怪',honghai:'紅孩兒',tuolong:'鼉龍',huli:'虎力大仙',linggan:'靈感大王',dujiao:'獨角兕大王',xiezi:'蠍子精',liuer:'六耳獼猴',niumo:'牛魔王',jiutou:'九頭蟲',huangmei:'黃眉大王',saitaisui:'賽太歲',baiyan:'百眼魔君',baixiang:'黃牙白象',dapeng:'大鵬金翅鵰',bailu:'白鹿國丈',laoshu:'地湧夫人',baozi:'南山大王',jiuling:'九靈元聖',xiniu:'辟寒大王',yutu:'玉兔精'};
+const tabs={weekCorrect:'本週勤學',weekAccuracy:'本週精準',totalCorrect:'累計勤學',totalAccuracy:'累計精準'};
+const pages={hero:'英雄榜',capture:'收服榜',raid:'共同討伐'};
+const status={waiting:'等待集結',active:'討伐中',paused:'老師暫停中',won:'討伐成功',lost:'護持耗盡',timeout:'時間到',cancelled:'老師已結束'};
+const requested=new URLSearchParams(location.search).get('view');
+let view=Object.hasOwn(pages,requested)?requested:'hero',tab='weekCorrect';
+let user,cls,room,boards,busy=false,version=0,signature='',socket,connected=false,refreshTimer,refreshing=false,refreshPending=false;
+let offset=0,lastEvent=0,nextRequested=false,dismissed=null,pendingRequest=null;
+const teacher=()=>user?.role==='teacher';
+const report=msg=>{element('status').textContent=msg;};
+function node(tag,text,css){
+  const el=document.createElement(tag);
+  if(text!==undefined)el.textContent=text;
+  if(css)el.className=css;
+  return el;
+}
+function button(text,fn,disabled=false,pressed){
+  const b=node('button',text);b.type='button';b.disabled=disabled;b.onclick=fn;
+  if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));
+  return b;
+}
+function input(name,type,value){
+  const i=node('input');i.name=name;i.type=type;i.value=value;
+  if(type==='text')i.autocomplete='off';
+  return i;
+}
+function select(name,choices,value){
+  const s=node('select');s.name=name;
+  for(const [key,label] of Object.entries(choices))s.add(new Option(label,key,false,key===value));
+  return s;
+}
+function form(fields,label,action){
+  const f=node('form',undefined,'form');
+  for(const [name,field] of fields){const l=node('label',name);l.append(field);f.append(l);}
+  const submit=node('button',label,'primary');submit.disabled=busy;f.append(submit);
+  f.onsubmit=e=>{e.preventDefault();action(Object.fromEntries(new FormData(f)));};
+  return f;
+}
+async function api(path,body){
+  const url=new URL('../api/'+path,location.href);
+  if(teacher()&&cls)url.searchParams.set('class',cls);
+  const res=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||'暫時無法連線。');
+  return data;
+}
+function table(head,rows){
+  const t=node('table'),header=t.createTHead().insertRow();
+  for(const value of head)header.append(node('th',value));
+  const body=t.createTBody();
+  for(const values of rows){
+    const row=body.insertRow();
+    for(const value of values)row.append(node('td',String(value)));
+  }
+  return t;
+}
+const subtitle=()=>node('h2',cls+' '+pages[view]);
+function renderBoard(){
+  root.replaceChildren(subtitle());
+  if(view==='capture'){
+    const label=x=>x.count+'／'+boards.total;
+    root.append(node('p','依收服的不同妖怪種類排名，同數並列。'));
+    if(boards.top.length)root.append(table(['名次','同學','收服種類'],boards.top.map(x=>[x.rank,x.name+(x.me?'（你）':''),label(x)])));
+    else root.append(node('p','這個班還沒有收服紀錄。'));
+    if(!teacher()){
+      root.append(node('p',boards.mine?'我的名次 · 第 '+boards.mine.rank+' 名 · '+label(boards.mine):'已收服 0／'+boards.total,'mine'));
+      const details=node('details'),gallery=node('div',undefined,'gallery');
+      details.append(node('summary','查看我的收服圖鑑'),gallery);
+      for(const [id,name] of Object.entries(animals)){
+        const known=boards.own.includes(id),card=node('div');
+        const image=node('img');image.src='../art/px-'+id+'.webp';image.alt='';image.loading='lazy';
+        if(!known)image.className='unknown';
+        card.append(image,node('span',known?name:'尚未收服'));gallery.append(card);
+      }
+      root.append(details);
+    }
+    return;
+  }
+  const sub=node('div',undefined,'actions');
+  for(const [id,label] of Object.entries(tabs))sub.append(button(label,()=>{tab=id;renderBoard();},false,tab===id));
+  const current=boards.boards[tab],precision=tab.endsWith('Accuracy'),minimum=tab.startsWith('week')?30:100;
+  root.append(sub,node('p',precision?'依答對率排名，至少有效作答 '+minimum+' 題。':'依有效答對題數排名。'));
+  if(current.top.length)root.append(table(['名次','同學','答對／作答','答對率'],current.top.map(x=>[x.rank,x.name+(x.me?'（你）':''),x.right+'／'+x.count,Math.round(x.right/x.count*1000)/10+'%'])));
+  else root.append(node('p','目前還沒有人達到上榜條件。'));
+  if(!teacher()){
+    root.append(node('p',current.mine?'我的名次 · 第 '+current.mine.rank+' 名':'目前未上榜','mine'));
+    root.append(button('領取上週參與獎',async e=>{
+      e.currentTarget.disabled=true;
+      try{const r=await api('class/claim',{});report(r.awarded?'已領取 3 顆妖丹。':'上週尚未達標，或獎勵已領取。');}
+      catch(error){report(error.message);}finally{const b=[...root.querySelectorAll('button')].find(x=>x.textContent==='領取上週參與獎');if(b)b.disabled=false;}
+    }));
+  }
+  if(boards.lastCorrect.length||boards.lastAccuracy.length){
+    const last=node('details');last.append(node('summary','上週榮譽榜'));
+    for(const [name,list] of [['勤學',boards.lastCorrect],['精準',boards.lastAccuracy]]){
+      last.append(node('h3',name),...list.map(x=>node('p','第 '+x.rank+' 名 · '+x.name)));
+    }
+    root.append(last);
+  }
+}
+async function load(){
+  const token=++version;
+  disconnect();
+  report('');
+  root.replaceChildren();
+  if(!cls){report('請先選擇班級。');return;}
+  if(view==='raid'){
+    room=null;signature='';lastEvent=0;nextRequested=false;
+    await refresh(token);
+    return;
+  }
+  try{
+    const data=await api('class/'+view);
+    if(token!==version)return;
+    boards=data;renderBoard();
+  }catch(error){if(token===version)report(error.message);}
+}
+function disconnect(){
+  if(socket){socket.onclose=null;socket.close();socket=null;}
+  connected=false;clearTimeout(refreshTimer);
+}
+function reconnect(){
+  if(socket||!room||!['waiting','active','paused'].includes(room.status))return;
+  const url=new URL('../api/class/raid/socket',location.href);
+  url.protocol=location.protocol==='https:'?'wss:':'ws:';
+  if(teacher())url.searchParams.set('class',cls);
+  const ws=new WebSocket(url);
+  socket=ws;
+  ws.onopen=()=>{if(socket===ws)connected=true;};
+  ws.onmessage=()=>{if(socket===ws){connected=true;schedule(350);}};
+  ws.onclose=()=>{if(socket===ws){connected=false;socket=null;schedule(1500);}};
+}
+function schedule(ms){
+  clearTimeout(refreshTimer);
+  if(view==='raid')refreshTimer=setTimeout(()=>refresh(version),ms);
+}
+async function refresh(token){
+  if(refreshing){refreshPending=true;return;}
+  refreshing=true;
+  try{
+    const data=await api('class/raid/state');
+    if(token===version&&!busy)accept(data.room);
+  }catch(error){if(token===version)report(error.message);}
+  finally{
+    refreshing=false;
+    if(view==='raid'){
+      schedule(refreshPending?100:connected?8000:2000);
+      refreshPending=false;
+    }
+  }
+}
+async function action(name,data={}){
+  if(busy)return;
+  const token=version;busy=true;
+  try{
+    report('');
+    const payload={code:room?.code,...data};
+    const key=JSON.stringify([cls,name,payload]);
+    if(pendingRequest?.key!==key)pendingRequest={key,id:crypto.randomUUID()};
+    const result=await api('class/raid/'+name,{...payload,requestId:pendingRequest.id});
+    pendingRequest=null;
+    if(token===version)accept(result.room);
+  }catch(error){if(token===version)report(error.message);}
+  finally{busy=false;if(token===version)schedule(500);}
+}
+function accept(next){
+  if(next?.code===dismissed)next=null;
+  if(room&&next&&(next.created<room.created||next.code===room.code&&next.revision<room.revision))return;
+  if(next)offset=next.serverNow-Date.now();
+  if(room?.code!==next?.code){lastEvent=0;disconnect();}
+  room=next;
+  const nextSignature=JSON.stringify(next&&{...next,serverNow:0});
+  if(nextSignature!==signature){
+    signature=nextSignature;
+    renderRaid();
+  }
+  reconnect();
+  if(room?.status==='active'&&room.me&&!room.me.question&&!room.me.feedback&&!nextRequested){
+    nextRequested=true;
+    setTimeout(async()=>{try{if(view==='raid'&&room?.status==='active'&&!room.me?.question&&!room.me?.feedback)await action('next');}finally{nextRequested=false;schedule(500);}},100);
+  }
+}
+function meters(){
+  const values=[['魔王血量',room.hp,room.maxHp],['唐僧護持',room.guard,100],['妖氣盾',room.shield,room.maxShield]];
+  const group=node('div',undefined,'meters');
+  for(const [label,value,max] of values){
+    const item=node('div',label),bar=node('progress');
+    bar.max=Math.max(1,max);bar.value=value;
+    item.append(node('b',value+'／'+max),bar);group.append(item);
+  }
+  return group;
+}
+function figure(name,art,boss=false){
+  const wrap=node('div',undefined,boss?'figure boss':'figure');
+  const img=node('img');img.src='../art/px-'+art+'.webp';img.alt='';
+  wrap.append(img,node('span',name));wrap.title=name;
+  return wrap;
+}
+function showFormation(parent){
+  let arena=parent.querySelector('.arena');
+  if(!arena){arena=node('div',undefined,'arena');parent.append(arena);}
+  const formation=node('div',undefined,'formation'),team=node('div',undefined,'team');
+  const cols=innerWidth<=620?6:8;
+  team.style.setProperty('--cols',cols);
+  team.style.setProperty('--rows',Math.max(1,Math.ceil(room.members.length/cols)));
+  for(const member of room.members){
+    const card=figure(member.name,roles[member.role][1]);
+    if(lastEvent&&room.events.some(x=>x.id>lastEvent&&x.actor===member.id))card.classList.add('strike');
+    team.append(card);
+  }
+  formation.append(figure(bosses[room.boss],room.boss,true),team);
+  arena.replaceChildren(formation);
+  lastEvent=room.events.at(-1)?.id||0;
+  return arena;
+}
+function renderRaid(){
+  const previouslyFocused=root.contains(document.activeElement)?document.activeElement?.textContent:null;
+  const oldArena=root.querySelector('.arena');
+  root.replaceChildren(subtitle());
+  if(!room||!['waiting','active','paused'].includes(room.status)&&teacher()){
+    if(teacher()){
+      const hp=input('hp','number','');hp.placeholder='依人數自動計算';hp.min=1;hp.max=100000;
+      const minutes=input('minutes','number','10');minutes.min=3;minutes.max=20;minutes.required=true;
+      if(room)root.append(results());
+      root.append(form([['魔王',select('boss',bosses,'xiong')],['時間（分鐘）',minutes],['魔王血量',hp]],'開啟討伐房',x=>action('create',x)));
+    }else{
+      const code=input('code','text','');code.required=true;code.maxLength=6;code.minLength=6;
+      root.append(form([['房間碼',code]],'加入討伐',x=>action('join',{code:x.code.trim().toUpperCase()})));
+    }
+    return;
+  }
+  root.append(node('p','房號 '+room.code+' · '+status[room.status]+' · '+room.members.length+' 人 · '+room.bankTitle));
+  if(!['waiting','active','paused'].includes(room.status)){
+    root.append(results(),button('加入下一場',()=>{dismissed=room.code;room=null;signature='';disconnect();renderRaid();schedule(30000);}));
+    return;
+  }
+  if(room.status!=='waiting'){
+    const clock=node('p');clock.id='raid-clock';root.append(clock,meters());tick();
+  }
+  if(room.warning)root.append(node('p','大招預告 · 合擊 '+room.combo+'／'+room.comboNeed,'mine'));
+  if(teacher()){
+    const controls=node('div',undefined,'actions');
+    if(room.host){
+      const command=room.status==='waiting'?'start':room.status==='active'?'pause':'resume';
+      controls.append(button({start:'開始討伐',pause:'暫停',resume:'繼續'}[command],()=>action(command),command==='start'&&!room.members.length),
+        button('結束討伐',()=>{if(confirm('要結束這場討伐嗎？'))action('end');}));
+    }
+    controls.append(button('全螢幕投影',()=>{const main=document.querySelector('main');if(document.fullscreenElement)document.exitFullscreen();else main.requestFullscreen().catch(()=>report('此瀏覽器無法切換全螢幕。'));}));
+    root.append(controls);
+    if(oldArena)root.append(oldArena);
+    showFormation(root);
+    if(room.events.length)root.append(node('p',room.events.at(-1).message));
+  }else {
+    const mine=room.me;
+    if(room.status==='waiting'){
+      const list=Object.fromEntries(Object.entries(roles).map(([id,r])=>[id,r[0]+' · '+r[2]]));
+      const chooser=select('role',list,mine.role);
+      chooser.onchange=()=>action('role',{role:chooser.value});
+      const label=node('label','出戰角色 ');label.append(chooser);root.append(label,node('p','等老師開戰後即可答題。'));
+    }else {
+      root.append(button('技能 '+mine.energy+'／4 · '+roles[mine.role][2],()=>action('skill'),!mine.skillReady||room.status!=='active'));
+      if(mine.question||mine.feedback){
+        const q=node('div',undefined,'question');
+        if(mine.question){
+          const clock=node('b');clock.id='question-clock';
+          q.append(clock,node('h3',mine.question.text));
+          const options=node('div',undefined,'options');
+          for(const choice of mine.question.options)options.append(button(choice,()=>action('answer',{id:mine.question.id,choice}),room.status!=='active'));
+          q.append(options);root.append(q);tick();
+        }else {
+          q.append(node('h3',mine.feedback.text),node('p',(mine.feedback.correct?'答對了。':'正確答案是「'+mine.feedback.answer+'」。')+'\n'+(mine.feedback.explanation||'（這題沒有附解析）'),'feedback'),
+            button('已理解・下一題',()=>action('next'),room.status!=='active'));
+          root.append(q);
+        }
+      }
+    }
+  }
+  if(previouslyFocused){const match=[...root.querySelectorAll('button,select')].find(x=>!x.disabled&&x.textContent===previouslyFocused);match?.focus({preventScroll:true});}
+}
+function results(){
+  const box=node('section');
+  box.append(node('h3',status[room.status]),table(['同學','傷害','修復','保護','削盾','答對／作答'],
+    room.members.map(x=>[x.name,x.damage,x.heal,x.protect,x.chip,x.asked===undefined?'—':x.right+'／'+x.asked])));
+  if(teacher()&&room.wrong?.length){
+    box.append(node('h3','全班常錯題'),...room.wrong.map(x=>node('p',x.text+'（'+x.count+' 次）')));
+  }
+  if(room.me&&room.status!=='cancelled')box.append(node('p','符合參與門檻時會自動結算妖丹，每天最多 3 場。'));
+  return box;
+}
+function tick(){
+  if(!room||view!=='raid'||!room.ends)return;
+  const now=room.pausedAt||Date.now()+offset;
+  const seconds=Math.max(0,Math.ceil((room.ends-now)/1000));
+  const clock=element('raid-clock'),questionClock=element('question-clock');
+  if(clock)clock.textContent='剩餘 '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+(room.status==='paused'?'（暫停）':'');
+  if(questionClock&&room.me?.question)questionClock.textContent='本題剩餘 '+Math.max(0,Math.ceil((room.me.question.deadline-now)/1000))+' 秒';
+}
+window.addEventListener('resize',()=>{if(view==='raid'&&teacher()&&root.querySelector('.arena'))showFormation(root);});
+window.addEventListener('pagehide',disconnect);
+window.addEventListener('pageshow',e=>{if(e.persisted&&view==='raid')schedule(0);});
+setInterval(tick,300);
+async function init(){
+  try{
+    ({user}=await api('me'));
+    if(!user||user.mustChange)throw new Error('請先回大廳登入並完成帳號設定。');
+    if(teacher()){
+      const {classes}=await api('admin/classes');
+      const control=element('class');
+      for(const {class_name:name} of classes)if(name)control.add(new Option(name,name));
+      cls=control.value;control.onchange=()=>{cls=control.value;load();};
+      element('class-field').hidden=false;
+    }else cls=user.className;
+    for(const [id,label] of Object.entries(pages)){
+      const pick=button(label,()=>{
+        view=id;for(const b of element('nav').children)b.setAttribute('aria-pressed',String(b===pick));
+        history.replaceState(null,'','?view='+id);load();
+      },false,id===view);
+      element('nav').append(pick);
+    }
+    await load();
+  }catch(error){report(error.message);}
+}
+init();

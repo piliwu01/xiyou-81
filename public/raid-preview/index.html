@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>取經八十一難｜班級功能預覽</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#22140e url("../art/bg-shuangcha.webp") center/cover fixed;color:#342015;font:17px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:24px auto;padding:clamp(14px,4vw,46px);background:#f8e5bd;border:4px double #a57538;box-shadow:0 12px 45px #0009}
+h1,h2,p{margin:0 0 .6em}header p,small{color:#60442c}button,select{font:inherit;padding:.55em .8em;border:1px solid #8b653e;border-radius:5px;background:#fff2d7;color:#412611}button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #ad360b;outline-offset:2px}
+nav,.controls{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}nav button{flex:1 1 auto;background:#51270e;color:#fff0c6;border:3px double #d0a359}button[aria-pressed=true]{background:#8e2617;color:#fff4d1}section[hidden],div[hidden]{display:none}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.55em .35em;border-bottom:1px solid #d8be94}th:last-child,td:last-child{text-align:right}.mine,.notice{padding:.65em;background:#f1d6a2;margin-top:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.card{text-align:center;border:1px solid #c6a16b;padding:9px;background:#fff2d7}.card img{display:block;width:100%;height:90px;object-fit:contain}
+.arena{position:relative;width:100%;min-height:420px;aspect-ratio:16/9;background:#745039 url("battlefield.png") center bottom/cover;isolation:isolate;color:white;overflow:hidden}
+.formation{position:absolute;inset:38% 2% 4% 2%;display:grid;grid-template-columns:21% minmax(0,1fr);gap:2%;align-items:stretch}
+.arena img{width:100%;min-width:0;min-height:0;object-fit:contain;object-position:center bottom;display:block}
+.boss{display:grid;grid-template-rows:minmax(0,1fr) auto;align-self:center;height:83%;text-align:center}.boss img{height:100%}
+.team{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:3px 4px;list-style:none;padding:0;margin:0;min-height:0}
+.member{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:end;justify-items:center}.member img{height:100%}
+.arena-name{display:block;max-width:100%;padding:0 4px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#ffefcc;background:#281910e8;font-size:clamp(10px,1.2vw,14px);line-height:1.3}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.meters b{display:block}.meters div{padding:6px;background:#f1d6a2}progress{width:100%;accent-color:#852417}.question{background:#fff2d7;padding:14px}.answers{display:grid;gap:8px;grid-template-columns:1fr 1fr}.answers button{text-align:left}.voice{min-height:2em}
+@media(max-width:620px){main{margin:0 auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.arena{min-height:340px}.formation{inset-inline:1%;grid-template-columns:16% minmax(0,1fr);gap:1%}.team{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:2px}.arena-name{padding:0 1px}.meters{font-size:14px}.answers{grid-template-columns:1fr}td,th{font-size:15px}}
+</style>
+<main>
+<header><h1>取經八十一難</h1><p>班級功能預覽 · 示範資料</p></header>
+<nav aria-label="班級功能"><button data-page="hero">英雄榜</button><button data-page="capture">收服榜</button><button data-page="raid">共同討伐</button></nav>
+<section id="hero"><h2>英雄榜</h2><div class="controls" id="boards"></div><p id="rule"></p><table><thead><tr><th>名次</th><th>同學</th><th id="metric"></th></tr></thead><tbody id="rank"></tbody></table><p id="mine" class="mine"></p></section>
+<section id="capture" hidden><h2>收服榜</h2><p>依收服的不同妖怪種類排名，收服數相同則並列。</p><table><thead><tr><th>名次</th><th>同學</th><th>收服種類</th></tr></thead><tbody><tr><td>1</td><td>松風</td><td>24／32</td></tr><tr><td>2</td><td>小竹（你）</td><td>18／32</td></tr><tr><td>2</td><td>青禾</td><td>18／32</td></tr></tbody></table><details class="mine"><summary>查看我的圖鑑（節錄）</summary><div class="grid"><div class="card"><img src="../art/px-xiong.webp" alt="">熊山君 · 已收服</div><div class="card"><img src="../art/px-yin.webp" alt="">寅將軍 · 已收服</div><div class="card"><img src="../art/px-niumo.webp" alt="" style="filter:brightness(.18) grayscale(1)">尚未收服</div></div></details></section>
+<section id="raid" hidden><h2>共同討伐</h2><div class="controls"><button data-view="teacher">老師投影</button><button data-view="student">學生答題</button><button id="reset">重設示範</button></div>
+<p id="room"></p><div class="meters"><div>魔王血量<b id="hp"></b><progress id="hpbar" max="2400"></progress></div><div>唐僧護持<b id="guard"></b><progress id="guardbar" max="100"></progress></div><div>妖氣盾<b id="shield"></b><progress id="shieldbar" max="6"></progress></div></div>
+<div id="teacher"><div class="controls"><label>出戰人數 <select id="crowd"><option value="4">4 人</option><option value="15">15 人</option><option value="30" selected>30 人</option></select></label><button id="start">開始討伐</button><button id="pause">暫停</button><button id="counter">模擬魔王反擊</button></div><div class="arena"><div class="formation"><div class="boss"><img src="../art/px-xiong.webp" alt=""><span class="arena-name">熊山君</span></div><ol class="team" id="team" aria-label="出戰學生"></ol></div></div></div>
+<div id="student" hidden><div class="controls"><label>出戰角色 <select id="role"></select></label><button id="skill">使用技能</button></div><div class="question" id="question" hidden><h3 id="prompt"></h3><div class="answers" id="answers"></div><p id="feedback" role="status"></p><button id="next" hidden>已理解・下一題</button></div></div>
+<p class="notice voice" id="notice" role="status"></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function switchButtons(key,value){
+  document.querySelectorAll('[data-'+key+']').forEach(b=>{
+    const active=b.dataset[key]===value;
+    b.setAttribute('aria-pressed',String(active));
+    if(key==='page'||key==='view')$(b.dataset[key]).hidden=!active;
+  });
+}
+document.querySelectorAll('[data-page],[data-view]').forEach(b=>b.onclick=()=>{
+  const key=b.dataset.page?'page':'view';switchButtons(key,b.dataset[key]);
+});
+switchButtons('page','hero');switchButtons('view','teacher');
+const students=[{name:'松風',week:[45,39],total:[140,119]},{name:'小竹（你）',week:[35,33],total:[109,100]},{name:'青禾',week:[31,26],total:[105,92]}];
+function board(period,accuracy,button){
+  $('boards').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  const minimum=period==='week'?30:100;
+  const rows=students.map(s=>({name:s.name,count:s[period][0],right:s[period][1],rate:s[period][1]/s[period][0]})).filter(s=>!accuracy||s.count>=minimum);
+  rows.sort((a,b)=>accuracy?b.rate-a.rate||b.right-a.right:b.right-a.right||b.rate-a.rate);
+  $('rule').textContent=accuracy?'依正確率排序，至少作答 '+minimum+' 題。':'依答對題數排序。';
+  $('metric').textContent=accuracy?'答對率':'答對題數';
+  $('rank').replaceChildren(...rows.map((s,i)=>{
+    const row=document.createElement('tr');
+    [i+1,s.name,accuracy?Math.round(s.rate*100)+'%':s.right+' 題'].forEach(value=>{row.insertCell().textContent=value;});
+    return row;
+  }));
+  $('mine').textContent='我的名次 · 第 '+(rows.findIndex(s=>s.name.includes('你'))+1)+' 名';
+}
+for(const [period,prefix] of [['week','本週'],['total','累計']]){
+  for(const [accuracy,label] of [[false,'勤學'],[true,'精準']]){
+    const b=document.createElement('button');b.textContent=prefix+label;b.onclick=()=>board(period,accuracy,b);$('boards').append(b);
+  }
+}
+$('boards').firstElementChild.click();
+const roles=[
+  ['悟空','wukong','下次答對追加 40 傷害'],
+  ['八戒','bajie','抵擋下次反擊的 50% 傷害'],
+  ['沙悟淨','shaseng','恢復最多 8 點護持'],
+  ['白龍馬','bailongma','額外削除 2 層妖氣盾']
+];
+roles.forEach(([name],i)=>$('role').add(new Option(name,i)));
+const sampleNames='小竹 青禾 松風 冬陽 溪石 秋楓 芝蘭 若水 望舒 晨星 南山 雲帆 清泉 江蘺 飛白 遠山 山茶 林溪 月川 小滿 墨竹 流螢 丹楓 春芽 夏荷 霜葉 雁行 白露 晴嵐 秋實'.split(' ');
+function drawTeam(count){
+  const members=sampleNames.slice(0,count).map((name,i)=>{
+    const role=roles[i===0?Number($('role').value):i%roles.length];
+    const member=document.createElement('li'),art=document.createElement('img'),label=document.createElement('span');
+    member.className='member';member.title=name+' · '+role[0];
+    art.src='../art/px-'+role[1]+'.webp';art.alt=role[0];
+    label.className='arena-name';label.textContent=name;
+    member.append(art,label);return member;
+  });
+  $('team').replaceChildren(...members);
+}
+const questions=[
+  ['「三人行，必有我師焉」主要提醒我們什麼？',['留意別人的長處，虛心學習','只向最好的朋友請教','讀書需要三人一組','老師只能有一位'],0,'與人相處時，可以學習對方的長處，也能從對方的缺點反省自己。'],
+  ['「溫故而知新」中的「故」指什麼？',['故鄉','已學過的知識','緣故','故意'],1,'「溫故」是溫習已學過的知識，藉此獲得新的理解。']
+];
+let state;
+function reset(){
+  const count=Number($('crowd').value),maxHp=count*600,maxShield=Math.max(6,Math.ceil(count/4));
+  state={phase:'waiting',count,maxHp,maxShield,hp:maxHp,guard:100,shield:maxShield,energy:0,index:0,answered:false,boost:false,protect:false,notice:'開始後可切到學生答題，試按一個答案。'};
+  drawTeam(count);
+  drawQuestion();render();
+}
+function render(){
+  const labels={waiting:'等待集結',active:'討伐中',paused:'老師暫停中',won:'討伐成功',lost:'護持耗盡'};
+  $('room').textContent='房號 X8Q6KP · '+state.count+' 人 · '+labels[state.phase];
+  for(const [key,max] of [['hp',state.maxHp],['guard',100],['shield',state.maxShield]]){
+    $(key).textContent=state[key]+'／'+max;$(key+'bar').max=max;$(key+'bar').value=state[key];
+  }
+  $('notice').textContent=state.notice;
+  $('start').disabled=state.phase!=='waiting';
+  $('pause').disabled=!['active','paused'].includes(state.phase);
+  $('counter').disabled=state.phase!=='active';
+  $('pause').textContent=state.phase==='paused'?'繼續':'暫停';
+  $('role').disabled=state.phase!=='waiting';
+  $('crowd').disabled=state.phase!=='waiting';
+  $('question').hidden=!['active','paused'].includes(state.phase);
+  $('answers').querySelectorAll('button').forEach(b=>b.disabled=state.phase!=='active'||state.answered);
+  $('next').disabled=state.phase!=='active';
+  const role=Number($('role').value);
+  $('skill').textContent='技能 '+state.energy+'／4 · '+roles[role][2];
+  $('skill').disabled=state.phase!=='active'||state.energy<4||(role===0&&state.boost)||(role===1&&state.protect)||(role===2&&state.guard===100)||(role===3&&state.shield===0);
+}
+function drawQuestion(){
+  const [prompt,options,right,explanation]=questions[state.index%questions.length];
+  $('prompt').textContent=prompt;$('feedback').textContent='';$('next').hidden=true;
+  $('answers').replaceChildren(...options.map((option,i)=>{
+    const button=document.createElement('button');button.textContent=option;
+    button.onclick=()=>{
+      if(state.phase!=='active'||state.answered)return;
+      state.answered=true;
+      if(i===right){
+        const damage=(state.shield===0?50:25)+(state.boost?40:0);
+        state.hp=Math.max(0,state.hp-damage);state.shield=Math.max(0,state.shield-1);state.boost=false;state.energy=Math.min(4,state.energy+1);
+        state.notice=roles[Number($('role').value)][0]+'造成 '+damage+' 點傷害。';
+        $('team').firstElementChild.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(0)'}],matchMedia('(prefers-reduced-motion:reduce)').matches?0:280);
+        if(!state.hp)state.phase='won';
+      }
+      $('feedback').textContent=(i===right?'答對了。':'正確答案是「'+options[right]+'」。')+explanation;
+      $('next').hidden=false;render();
+    };return button;
+  }));
+}
+$('start').onclick=()=>{state.phase='active';state.notice='討伐開始。切到學生答題可試出招。';render();};
+$('pause').onclick=()=>{state.phase=state.phase==='paused'?'active':'paused';state.notice=state.phase==='paused'?'老師正在講解。':'討伐繼續。';render();};
+$('counter').onclick=()=>{
+  const damage=state.protect?5:10;
+  state.guard=Math.max(0,state.guard-damage);state.protect=false;
+  if(!state.guard)state.phase='lost';
+  state.notice='魔王反擊，唐僧護持減少 '+damage+' 點。';render();
+};
+$('role').onchange=()=>{drawTeam(state.count);render();};
+$('crowd').onchange=reset;
+$('next').onclick=()=>{state.index++;state.answered=false;drawQuestion();render();};
+$('reset').onclick=reset;
+$('skill').onclick=()=>{
+  const role=Number($('role').value);
+  if(role===0)state.boost=true;
+  if(role===1)state.protect=true;
+  if(role===2)state.guard=Math.min(100,state.guard+8);
+  if(role===3)state.shield=Math.max(0,state.shield-2);
+  state.energy=0;state.notice=roles[role][2]+'。';render();
+};
+reset();
+</script>
+</html>
+

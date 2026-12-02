@@ -3,13 +3,20 @@
 《西遊記》八十一難改編的答題收妖 RPG。正式網址：https://xiyou-81.piliwu.workers.dev　GitHub（公開）：piliwu01/xiyou-81
 姊妹專案：題靈冒險 `D:\chinese-raid-online`（共用資料庫與學生帳號）。
 
+## Claude／Codex 共同編輯入口
+
+- 接手先讀 [共同編輯交接](docs/共同編輯交接.md)，再讀本檔與 [README](README.md)。交接文件整理最近改動、正式部署版本、驗證結果與注意事項。
+- 修改前先看 `git status`／相關檔案的 `git diff`；目前工作區含已部署但尚未提交的成果與新檔，不能當作廢棄修改清除或還原。不要覆蓋另一位協作者尚未完成的內容。
+- 每次完成改動，在 README 與對應 `docs/` 補上原因、主要檔案、測試結果、限制與部署狀態，並更新交接入口的最新摘要。明確區分「本機完成」與「已部署」。
+- 最新正式部署為文件待辦補完（2026-12-02），版本 `83e46846-d41f-45e7-b2e8-3b5d8f97ab56`。後續部署請同步更新交接文件。
+
 使用者是國中國文老師，非工程師。**全程用繁體中文回覆**（進度小句、wrap_up、結尾說明都是中文，長任務尾聲最容易忘），白話說明，中文與英文／數字之間加半形空格，日期用台北時間。做這類工作時使用 `novel-rpg-maker`（小說RPG製作）技能，裡面有完整流程與參考文件。
 
 ## 架構
 - `src/game.js`：全部遊戲邏輯與資料（CH 主角、BOSS 魔王、MINI 小妖、STAGES 關卡、VOLS 卷、SF 神佛、SF_KIN 鎮妖、MPASSIVE 妖怪被動、BETRAY_LINE、BAL 數值、TRIAL／TRIAL_V 試煉）。存檔物件 `save`，`saveDefaults()` 補預設值，`persist()` 存本機並排程雲端存檔。
 - `src/body.html`、`src/extra.css`、`src/theme-scroll.css`（殘卷紙／木牌主題）、`src/lobby.css`（大廳、編隊、帳號、老師專區；class 前綴 `lb-`、`pt-`、`ac-`、`tc-`）、`src/base-battle.html`（戰鬥基礎樣式）。
 - `python build.py` → 產生 `public/index.html`（會先跑 make_xlsx.py 產生並嵌入題庫範本）。改完 `src/` 一定要重建再測。
-- `public/art/`（圖，全部 webp）、`public/music/<場景>.mp3`（13 首 Suno 配樂：title、lobby、map、menu、story、story-tense、battle、boss、trial、win、catch、lose、ending）。
+- `public/art/`（圖，主要為 webp，天賦與道具另有 png）、`public/music/<場景>.mp3`（13 首 Suno 配樂：title、lobby、map、menu、story、story-tense、battle、boss、trial、win、catch、lose、ending）。
 - 後端 `server/worker.js`（Cloudflare Worker，/api/*）＋`server/auth.js`（照抄題靈的密碼雜湊與登入憑證，只改 cookie 名 `xiyou81_session`）。
 - 美術原圖與 Codex 生圖腳本在 `D:\chinese-raid-online\work\xiyou-art\`（ch1～ch8.sh、shenfo*.sh、fx.sh…；去背 `pixel/cut.py`）。`D:\chinese-raid-online\work\xiyou-ch1\` 是舊工作區，**不要再改那裡**。
 

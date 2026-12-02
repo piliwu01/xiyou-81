@@ -1,0 +1,44 @@
+{
+  "method": "actual game code, headless, full four heroes roster; not browser or human play",
+  "sourceHash": "2c56d779875a49b529fae6a9cf0ff6343e38d09438e3644790567fe38cada3fb",
+  "N": 80,
+  "policy": "standard",
+  "rows": [
+    {
+      "hero": "ss",
+      "scenario": "第 32 關／韋陀",
+      "id": 32,
+      "sf": "weituo",
+      "p": 0.6,
+      "n": 80,
+      "policy": "standard",
+      "wins": 61,
+      "winRate": 0.7625,
+      "avgWinRounds": 31.4,
+      "avgAllRounds": 31.2,
+      "actualRightRate": 0.569,
+      "avgHair": 0.36,
+      "avgHealEvents": 61.5,
+      "avgNominalHeal": 12386.1,
+      "errors": []
+    },
+    {
+      "hero": "ss",
+      "scenario": "第 8 卷試煉／韋陀",
+      "id": "t8",
+      "sf": "weituo",
+      "p": 0.6,
+      "n": 80,
+      "policy": "standard",
+      "wins": 60,
+      "winRate": 0.75,
+      "avgWinRounds": 25,
+      "avgAllRounds": 24.4,
+      "actualRightRate": 0.55,
+      "avgHair": 0.36,
+      "avgHealEvents": 44.9,
+      "avgNominalHeal": 8522.1,
+      "errors": []
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+[
+  {
+    "policy": "standard",
+    "p": 0.6,
+    "hero": "wk",
+    "n": 120,
+    "none": 45,
+    "war": 48,
+    "guard": 48,
+    "self": 43,
+    "mixed": 48
+  },
+  {
+    "policy": "standard",
+    "p": 0.6,
+    "hero": "bj",
+    "n": 120,
+    "none": 49,
+    "war": 62,
+    "guard": 58,
+    "self": 58,
+    "mixed": 61
+  },
+  {
+    "policy": "standard",
+    "p": 0.6,
+    "hero": "ss",
+    "n": 120,
+    "none": 76,
+    "war": 77,
+    "guard": 81,
+    "self": 79,
+    "mixed": 81
+  },
+  {
+    "policy": "standard",
+    "p": 0.6,
+    "hero": "bl",
+    "n": 120,
+    "none": 55,
+    "war": 63,
+    "guard": 63,
+    "self": 62,
+    "mixed": 62
+  },
+  {
+    "policy": "standard",
+    "p": 0.85,
+    "hero": "wk",
+    "n": 120,
+    "none": 111,
+    "war": 113,
+    "guard": 115,
+    "self": 112,
+    "mixed": 113
+  },
+  {
+    "policy": "standard",
+    "p": 0.85,
+    "hero": "bj",
+    "n": 120,
+    "none": 118,
+    "war": 118,
+    "guard": 118,
+    "self": 116,
+    "mixed": 118
+  },
+  {
+    "policy": "standard",
+    "p": 0.85,
+    "hero": "ss",
+    "n": 120,
+    "none": 115,
+    "war": 115,
+    "guard": 115,
+    "self": 115,
+    "mixed": 115
+  },
+  {
+    "policy": "standard",
+    "p": 0.85,
+    "hero": "bl",
+    "n": 120,
+    "none": 117,
+    "war": 117,
+    "guard": 117,
+    "self": 118,
+    "mixed": 117
+  },
+  {
+    "policy": "adaptive",
+    "p": 0.6,
+    "hero": "wk",
+    "n": 120,
+    "none": 45,
+    "war": 55,
+    "guard": 56,
+    "self": 59,
+    "mixed": 61
+  },
+  {
+    "policy": "adaptive",
+    "p": 0.6,
+    "hero": "bj",
+    "n": 120,
+    "none": 61,
+    "war": 62,
+    "guard": 62,
+    "self": 58,
+    "mixed": 62
+  },
+  {
+    "policy": "adaptive",
+    "p": 0.6,
+    "hero": "ss",
+    "n": 120,
+    "none": 76,
+    "war": 78,
+    "guard": 78,
+    "self": 79,
+    "mixed": 80
+  },
+  {
+    "policy": "adaptive",
+    "p": 0.6,
+    "hero": "bl",
+    "n": 120,
+    "none": 67,
+    "war": 67,
+    "guard": 67,
+    "self": 70,
+    "mixed": 66
+  },
+  {
+    "policy": "adaptive",
+    "p": 0.85,
+    "hero": "wk",
+    "n": 120,
+    "none": 112,
+    "war": 116,
+    "guard": 117,
+    "self": 117,
+    "mixed": 117
+  },
+  {
+    "policy": "adaptive",
+    "p": 0.85,
+    "hero": "bj",
+    "n": 120,
+    "none": 116,
+    "war": 117,
+    "guard": 117,
+    "self": 117,
+    "mixed": 116
+  },
+  {
+    "policy": "adaptive",
+    "p": 0.85,
+    "hero": "ss",
+    "n": 120,
+    "none": 117,
+    "war": 117,
+    "guard": 116,
+    "self": 117,
+    "mixed": 116
+  },
+  {
+    "policy": "adaptive",
+    "p": 0.85,
+    "hero": "bl",
+    "n": 120,
+    "none": 118,
+    "war": 117,
+    "guard": 118,
+    "self": 117,
+    "mixed": 117
+  }
+]

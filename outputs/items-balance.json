@@ -1,0 +1,367 @@
+{
+  "method": "實際原碼、略過畫面音效；固定四主角、無神佛、最多使用一件；同種子對照；非真人勝率預測",
+  "battles": 1600,
+  "errors": 0,
+  "rows": [
+    {
+      "id": 4,
+      "hero": "wk",
+      "item": "none",
+      "battles": 40,
+      "wins": 25,
+      "uses": 0,
+      "avgRounds": 9.3
+    },
+    {
+      "id": 4,
+      "hero": "wk",
+      "item": "peach",
+      "battles": 40,
+      "wins": 22,
+      "uses": 40,
+      "avgRounds": 9.7
+    },
+    {
+      "id": 4,
+      "hero": "wk",
+      "item": "sleep",
+      "battles": 40,
+      "wins": 28,
+      "uses": 40,
+      "avgRounds": 10.2
+    },
+    {
+      "id": 4,
+      "hero": "wk",
+      "item": "needle",
+      "battles": 40,
+      "wins": 26,
+      "uses": 40,
+      "avgRounds": 10.3
+    },
+    {
+      "id": 4,
+      "hero": "wk",
+      "item": "wind",
+      "battles": 40,
+      "wins": 18,
+      "uses": 40,
+      "avgRounds": 9.9
+    },
+    {
+      "id": 4,
+      "hero": "bj",
+      "item": "none",
+      "battles": 40,
+      "wins": 22,
+      "uses": 0,
+      "avgRounds": 13.4
+    },
+    {
+      "id": 4,
+      "hero": "bj",
+      "item": "peach",
+      "battles": 40,
+      "wins": 30,
+      "uses": 40,
+      "avgRounds": 15.1
+    },
+    {
+      "id": 4,
+      "hero": "bj",
+      "item": "sleep",
+      "battles": 40,
+      "wins": 26,
+      "uses": 40,
+      "avgRounds": 15
+    },
+    {
+      "id": 4,
+      "hero": "bj",
+      "item": "needle",
+      "battles": 40,
+      "wins": 29,
+      "uses": 40,
+      "avgRounds": 14.8
+    },
+    {
+      "id": 4,
+      "hero": "bj",
+      "item": "wind",
+      "battles": 40,
+      "wins": 28,
+      "uses": 40,
+      "avgRounds": 13.9
+    },
+    {
+      "id": 4,
+      "hero": "ss",
+      "item": "none",
+      "battles": 40,
+      "wins": 27,
+      "uses": 0,
+      "avgRounds": 15.6
+    },
+    {
+      "id": 4,
+      "hero": "ss",
+      "item": "peach",
+      "battles": 40,
+      "wins": 27,
+      "uses": 40,
+      "avgRounds": 13.1
+    },
+    {
+      "id": 4,
+      "hero": "ss",
+      "item": "sleep",
+      "battles": 40,
+      "wins": 33,
+      "uses": 40,
+      "avgRounds": 14.6
+    },
+    {
+      "id": 4,
+      "hero": "ss",
+      "item": "needle",
+      "battles": 40,
+      "wins": 32,
+      "uses": 40,
+      "avgRounds": 14.5
+    },
+    {
+      "id": 4,
+      "hero": "ss",
+      "item": "wind",
+      "battles": 40,
+      "wins": 28,
+      "uses": 40,
+      "avgRounds": 13.6
+    },
+    {
+      "id": 4,
+      "hero": "bl",
+      "item": "none",
+      "battles": 40,
+      "wins": 24,
+      "uses": 0,
+      "avgRounds": 13.5
+    },
+    {
+      "id": 4,
+      "hero": "bl",
+      "item": "peach",
+      "battles": 40,
+      "wins": 26,
+      "uses": 40,
+      "avgRounds": 12.8
+    },
+    {
+      "id": 4,
+      "hero": "bl",
+      "item": "sleep",
+      "battles": 40,
+      "wins": 27,
+      "uses": 40,
+      "avgRounds": 14.4
+    },
+    {
+      "id": 4,
+      "hero": "bl",
+      "item": "needle",
+      "battles": 40,
+      "wins": 24,
+      "uses": 40,
+      "avgRounds": 13.6
+    },
+    {
+      "id": 4,
+      "hero": "bl",
+      "item": "wind",
+      "battles": 40,
+      "wins": 21,
+      "uses": 40,
+      "avgRounds": 12.1
+    },
+    {
+      "id": 32,
+      "hero": "wk",
+      "item": "none",
+      "battles": 40,
+      "wins": 15,
+      "uses": 0,
+      "avgRounds": 14.7
+    },
+    {
+      "id": 32,
+      "hero": "wk",
+      "item": "peach",
+      "battles": 40,
+      "wins": 30,
+      "uses": 40,
+      "avgRounds": 15.2
+    },
+    {
+      "id": 32,
+      "hero": "wk",
+      "item": "sleep",
+      "battles": 40,
+      "wins": 21,
+      "uses": 40,
+      "avgRounds": 13.4
+    },
+    {
+      "id": 32,
+      "hero": "wk",
+      "item": "needle",
+      "battles": 40,
+      "wins": 17,
+      "uses": 40,
+      "avgRounds": 14.3
+    },
+    {
+      "id": 32,
+      "hero": "wk",
+      "item": "wind",
+      "battles": 40,
+      "wins": 23,
+      "uses": 40,
+      "avgRounds": 14
+    },
+    {
+      "id": 32,
+      "hero": "bj",
+      "item": "none",
+      "battles": 40,
+      "wins": 30,
+      "uses": 0,
+      "avgRounds": 22.9
+    },
+    {
+      "id": 32,
+      "hero": "bj",
+      "item": "peach",
+      "battles": 40,
+      "wins": 23,
+      "uses": 40,
+      "avgRounds": 22.6
+    },
+    {
+      "id": 32,
+      "hero": "bj",
+      "item": "sleep",
+      "battles": 40,
+      "wins": 25,
+      "uses": 40,
+      "avgRounds": 25
+    },
+    {
+      "id": 32,
+      "hero": "bj",
+      "item": "needle",
+      "battles": 40,
+      "wins": 28,
+      "uses": 40,
+      "avgRounds": 23.1
+    },
+    {
+      "id": 32,
+      "hero": "bj",
+      "item": "wind",
+      "battles": 40,
+      "wins": 28,
+      "uses": 40,
+      "avgRounds": 24.1
+    },
+    {
+      "id": 32,
+      "hero": "ss",
+      "item": "none",
+      "battles": 40,
+      "wins": 29,
+      "uses": 0,
+      "avgRounds": 21.8
+    },
+    {
+      "id": 32,
+      "hero": "ss",
+      "item": "peach",
+      "battles": 40,
+      "wins": 30,
+      "uses": 40,
+      "avgRounds": 21.1
+    },
+    {
+      "id": 32,
+      "hero": "ss",
+      "item": "sleep",
+      "battles": 40,
+      "wins": 25,
+      "uses": 40,
+      "avgRounds": 21
+    },
+    {
+      "id": 32,
+      "hero": "ss",
+      "item": "needle",
+      "battles": 40,
+      "wins": 22,
+      "uses": 40,
+      "avgRounds": 20.7
+    },
+    {
+      "id": 32,
+      "hero": "ss",
+      "item": "wind",
+      "battles": 40,
+      "wins": 27,
+      "uses": 40,
+      "avgRounds": 21.5
+    },
+    {
+      "id": 32,
+      "hero": "bl",
+      "item": "none",
+      "battles": 40,
+      "wins": 24,
+      "uses": 0,
+      "avgRounds": 15.4
+    },
+    {
+      "id": 32,
+      "hero": "bl",
+      "item": "peach",
+      "battles": 40,
+      "wins": 20,
+      "uses": 40,
+      "avgRounds": 17.8
+    },
+    {
+      "id": 32,
+      "hero": "bl",
+      "item": "sleep",
+      "battles": 40,
+      "wins": 22,
+      "uses": 40,
+      "avgRounds": 17.5
+    },
+    {
+      "id": 32,
+      "hero": "bl",
+      "item": "needle",
+      "battles": 40,
+      "wins": 28,
+      "uses": 40,
+      "avgRounds": 17.4
+    },
+    {
+      "id": 32,
+      "hero": "bl",
+      "item": "wind",
+      "battles": 40,
+      "wins": 28,
+      "uses": 40,
+      "avgRounds": 17.6
+    }
+  ]
+}

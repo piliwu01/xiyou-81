@@ -1,0 +1,127 @@
+import {sha} from './auth.js';
+
+export const roles = ['wk','bj','ss','bl'];
+export const raidBosses = {
+  xiong: {name:'熊山君',skill:'熊掌震地'},
+  huangfeng: {name:'黃風怪',skill:'三昧神風'},
+  honghai: {name:'紅孩兒',skill:'三昧真火'},
+  niumo: {name:'牛魔王',skill:'火牛衝陣'}
+};
+const monsters = ('yin xiong te liuzei bai heixiong hu huangfeng baigu huangpao yinjiao qingshi honghai tuolong huli linggan dujiao xiezi liuer niumo jiutou huangmei saitaisui baiyan baixiang dapeng bailu laoshu baozi jiuling xiniu yutu').split(' ');
+export function reject(message,status=400){throw Object.assign(new Error(message),{status});}
+export const dayOf = time => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(time);
+export function mondayOf(day,offset=0){
+  const date = new Date(day+'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7+offset);
+  return date.toISOString().slice(0,10);
+}
+export async function bankFor(db,cls){
+  const row = await db.prepare("SELECT title,data,updated_at FROM xiyou_banks WHERE class_name IN (?, '') ORDER BY class_name DESC LIMIT 1").bind(cls).first();
+  if(!row)return null;
+  const parsed=JSON.parse(row.data);
+  const source=[...(parsed.題目||[]),...Object.values(parsed.典故||{}).flat()];
+  const questions=[];
+  const seen=new Set();
+  for(const q of source){
+    if(!q||!Array.isArray(q.錯誤選項))continue;
+    const text=String(q.題目||'').trim(),answer=String(q.答案||'').trim();
+    const options=[...new Set([answer,...q.錯誤選項.map(x=>String(x).trim())].filter(Boolean))];
+    if(!text||!answer||options.length<2||options.length>6)continue;
+    const key=JSON.stringify([text,options.slice().sort()]);
+    if(seen.has(key))continue;
+    seen.add(key);
+    questions.push({text,answer,options,explanation:String(q.解析||'').trim(),key});
+  }
+  return {title:row.title,version:row.updated_at,questions};
+}
+export async function recordAnswer(db,{cls,id,day,key,version,correct}){
+  const fingerprint=await sha(JSON.stringify([version,key]));
+  await db.prepare('INSERT OR IGNORE INTO xiyou_rank_answers VALUES(?,?,?,?,?)').bind(cls,id,day,fingerprint,+correct).run();
+}
+function board(rows,kind,minimum,me){
+  const compare=kind==='capture'?(a,b)=>b.count-a.count:kind==='accuracy'
+    ?(a,b)=>b.right*a.count-a.right*b.count||b.right-a.right
+    :(a,b)=>b.right-a.right||b.right*a.count-a.right*b.count;
+  const list=rows.filter(x=>kind==='capture'?x.count>0:kind==='accuracy'?x.count>=minimum:x.right>0).sort(compare);
+  let rank=0;
+  const ranked=list.map((row,i)=>{
+    if(!i||compare(list[i-1],row)!==0)rank=i+1;
+    const {id,...entry}=row;return {...entry,rank,me:id===me};
+  });
+  return {top:ranked.filter(x=>x.rank<=10),mine:ranked.find(x=>x.me)||null};
+}
+async function rankings(db,cls,user,kind,now){
+  const me=user.role==='student'?user.id:null;
+  if(kind==='capture'){
+    const {results}=await db.prepare("SELECT u.id,u.display_name name,p.data FROM users u LEFT JOIN xiyou_progress p ON p.user_id=u.id WHERE u.role='student' AND u.class_name=? ORDER BY u.id").bind(cls).all();
+    let own=[];
+    const rows=results.map(({data,...row})=>{
+      let caught={};try{caught=JSON.parse(data||'{}')?.caught||{}}catch{}
+      const ids=monsters.filter(key=>Object.hasOwn(caught,key)&&Boolean(caught[key]));
+      if(row.id===me)own=ids;
+      return {...row,count:ids.length};
+    });
+    return {className:cls,total:monsters.length,own,...board(rows,'capture',0,me)};
+  }
+  const week=mondayOf(dayOf(now)),last=mondayOf(week,-7);
+  const {results}=await db.prepare(`SELECT u.id,u.display_name name,
+    COUNT(a.day) AS total_n,coalesce(SUM(a.correct),0) AS total_r,
+    COUNT(CASE WHEN a.day>=? THEN 1 END) AS week_n,coalesce(SUM(CASE WHEN a.day>=? THEN a.correct END),0) AS week_r,
+    COUNT(CASE WHEN a.day>=? AND a.day<? THEN 1 END) AS last_n,
+    coalesce(SUM(CASE WHEN a.day>=? AND a.day<? THEN a.correct END),0) AS last_r
+    FROM users u LEFT JOIN xiyou_rank_answers a ON a.user_id=u.id AND a.class_name=u.class_name
+    WHERE u.role='student' AND u.class_name=? GROUP BY u.id ORDER BY u.id`).bind(week,week,last,week,last,week,cls).all();
+  const rows=period=>results.map(x=>({id:x.id,name:x.name,count:x[period+'_n'],right:x[period+'_r']}));
+  return {className:cls,week,boards:{
+    weekCorrect:board(rows('week'),'correct',0,me),weekAccuracy:board(rows('week'),'accuracy',30,me),
+    totalCorrect:board(rows('total'),'correct',0,me),totalAccuracy:board(rows('total'),'accuracy',100,me)
+  },lastCorrect:board(rows('last'),'correct',0,me).top.filter(x=>x.rank<=3),
+    lastAccuracy:board(rows('last'),'accuracy',30,me).top.filter(x=>x.rank<=3)};
+}
+export async function classPlay(env,user,path,method,body,url,req){
+  const db=env.DB,teacher=user.role==='teacher';
+  if(!teacher&&user.role!=='student')reject('此功能限師生帳號。',403);
+  const cls=teacher?String(url.searchParams.get('class')||body.className||'').trim():user.class_name;
+  if(!cls||cls.length>40)reject('請先選擇班級。',403);
+  const now=Date.now(),day=dayOf(now);
+  if(path==='/class/hero'&&method==='GET')return rankings(db,cls,user,'hero',now);
+  if(path==='/class/capture'&&method==='GET')return rankings(db,cls,user,'capture',now);
+  if(path==='/class/answer'&&method==='POST'&&!teacher){
+    const bank=await bankFor(db,cls);
+    if(!bank||body.version!==bank.version||!Array.isArray(body.options)||body.options.length>6)return {counted:false};
+    const key=JSON.stringify([body.question,body.options.slice().sort()]);
+    const q=bank.questions.find(x=>x.key===key);
+    if(!q||!(body.choice===null||q.options.includes(body.choice)))return {counted:false};
+    await recordAnswer(db,{cls,id:user.id,day,key,version:bank.version,correct:q.answer===body.choice});
+    return {counted:true};
+  }
+  if(path==='/class/claim'&&method==='POST'&&!teacher){
+    const week=mondayOf(day,-7),until=mondayOf(day);
+    const result=await db.prepare(`INSERT OR IGNORE INTO xiyou_class_awards
+      SELECT ?, 'week', ?, ?, 3 FROM xiyou_rank_answers WHERE user_id=? AND class_name=? AND day>=? AND day<?
+      GROUP BY user_id HAVING COUNT(*)>=30 AND SUM(correct)>=10`).bind(user.id,week,day,user.id,cls,week,until).run();
+    return {awarded:!!result.meta.changes};
+  }
+  if(path.startsWith('/class/raid/')){
+    const action=path.slice('/class/raid/'.length);
+    const allowedGet=['state','socket'];
+    const allowedPost=['create','join','start','pause','resume','end','role','next','answer','skill'];
+    if(!(method==='GET'?allowedGet:method==='POST'?allowedPost:[]).includes(action))reject('無效的討伐操作。',404);
+    if(['create','start','pause','resume','end'].includes(action)&&!teacher)reject('只有老師能操作。',403);
+    if(['join','role','next','answer','skill'].includes(action)&&teacher)reject('此操作限學生。',403);
+    if(action==='socket'&&req.headers.get('Origin')!==url.origin)reject('無法建立跨網站連線。',403);
+    const stub=env.XIYOU_RAID.get(env.XIYOU_RAID.idFromName(cls));
+    const context={id:user.id,name:user.display_name,teacher,cls};
+    if(action==='socket')return stub.fetch('https://room/socket',{headers:{Upgrade:'websocket','X-Player':encodeURIComponent(JSON.stringify(context))}});
+    let bank;
+    if(action==='create'){
+      const valid=await db.prepare("SELECT 1 FROM users WHERE role='student' AND class_name=? LIMIT 1").bind(cls).first();
+      if(!valid)reject('這個班級沒有學生。',404);
+      bank=await bankFor(db,cls);
+      if(!bank?.questions.length)reject('請先發布這班的題庫。',409);
+      if(new TextEncoder().encode(JSON.stringify(bank)).length>1000000)reject('討伐題庫過大，請先縮小題庫。',413);
+    }
+    return stub.fetch('https://room/'+action,{method:'POST',body:JSON.stringify({context,input:body,bank})});
+  }
+  reject('找不到班級功能。',404);
+}

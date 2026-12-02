@@ -1,0 +1,254 @@
+import {dayOf,raidBosses,recordAnswer,reject,roles} from './class-play.js';
+
+const live = room => ['waiting','active','paused'].includes(room?.status);
+const shuffle = values => {
+  const copy=[...values];
+  for(let i=copy.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [copy[i],copy[j]]=[copy[j],copy[i]];
+  }
+  return copy;
+};
+const key = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
+const events = (room,message,actor=null) => {
+  room.sequence++;
+  room.events.push({id:room.sequence,message,actor});
+  if(room.events.length>35)room.events.shift();
+};
+function endRoom(room,status,now){
+  room.status=status;
+  room.finished=now;
+  if(status!=='cancelled'){
+    for(const [id,m] of Object.entries(room.members)){
+      if(m.asked>=5&&m.right>=1)room.outbox.push({award:true,id,roomId:room.id,day:dayOf(now),amount:status==='won'?5:2});
+    }
+  }
+}
+function settleQuestion(room,id,m,choice,now){
+  const question=m.question,source=room.bank.questions[question.index];
+  const correct=now<question.deadline&&source.answer===choice;
+  m.question=null;
+  m.feedback={id:question.id,correct,answer:source.answer,explanation:source.explanation,text:source.text};
+  m.asked++;
+  room.outbox.push({id,cls:room.cls,day:dayOf(now),key:source.key,version:room.bank.version,correct});
+  if(!correct){room.wrong[question.index]=(room.wrong[question.index]||0)+1;return;}
+  m.right++; m.energy=Math.min(4,m.energy+1);
+  const damage=Math.min(room.hp,(room.breakUntil>now?50:25)+(m.boost?40:0));
+  m.boost=false; m.damage+=damage; room.hp-=damage;
+  events(room,m.name+' 造成 '+damage+' 點傷害',id);
+  chip(room,m,1,now);
+  if(room.hp===0){endRoom(room,'won',now);return;}
+  if(room.warning){
+    if(!room.combo.includes(id))room.combo.push(id);
+    if(room.combo.length>=Math.max(2,Math.ceil(room.players/4))){
+      room.warning=false;room.interrupted=true;events(room,'師兄弟合擊！大招已打斷');
+    }
+  }
+}
+function chip(room,m,amount,now){
+  const damage=Math.min(room.shield,amount);
+  m.chip+=damage;
+  room.shield-=damage;
+  if(damage&&room.shield===0){
+    room.breakUntil=now+8000;events(room,'妖氣盾破裂，8 秒內基本傷害加倍');
+  }
+}
+function advance(room,now){
+  if(room.status==='waiting'&&now>=room.created+1800000){endRoom(room,'cancelled',now);return true;}
+  if(room.status!=='active')return false;
+  let changed=false;
+  while(room.status==='active'){
+    const expiring=Object.entries(room.members).filter(([,m])=>m.question).sort((a,b)=>a[1].question.deadline-b[1].question.deadline);
+    const expiry=expiring[0]?.[1].question.deadline??Infinity;
+    const warnAt=room.strike%3===0&&!room.warning&&!room.interrupted?room.attackAt-5000:Infinity;
+    const at=Math.min(room.ends,room.attackAt,room.breakUntil||Infinity,expiry,warnAt);
+    if(at>now)break;
+    changed=true;
+    if(at===room.ends){endRoom(room,'timeout',at);break;}
+    if(at===room.attackAt){
+      if(!room.interrupted){
+        const base=room.strike%3===0?18:10;
+        const reduced=room.protector?base/2:0;
+        const damage=Math.min(room.guard,base-reduced);
+        if(room.protector)room.members[room.protector].protect+=Math.min(room.guard,base)-damage;
+        room.protector=null;room.guard-=damage;
+        events(room,'魔王反擊，唐僧護持 −'+damage);
+      }
+      room.warning=false;room.interrupted=false;room.combo=[];
+      room.attackAt+=30000;room.strike++;
+      if(room.guard===0){endRoom(room,'lost',at);break;}
+    }else if(at===warnAt){
+      room.warning=true;events(room,raidBosses[room.boss].skill+'即將發動');
+    }else if(at===room.breakUntil){
+      room.breakUntil=0;room.shield=room.maxShield;
+    }else{
+      const [id,member]=expiring[0];
+      settleQuestion(room,id,member,null,at);
+    }
+  }
+  return changed;
+}
+function beginQuestion(room,m,now){
+  if(m.question)return;
+  if(!m.order||m.cursor>=m.order.length){
+    m.order=shuffle(room.bank.questions.map((_,i)=>i));
+    m.cursor=0;
+  }
+  const index=m.order[m.cursor++];
+  m.feedback=null;
+  m.question={index,id:crypto.randomUUID(),options:shuffle(room.bank.questions[index].options),deadline:now+30000};
+}
+function snapshot(room,context){
+  if(!room||(!context.teacher&&!Object.hasOwn(room.members,context.id)))return {room:null};
+  const entries=Object.entries(room.members);
+  const m=room.members[context.id],q=m?.question;
+  const view={code:room.code,created:room.created,revision:room.revision||0,status:room.status,boss:room.boss,bankTitle:room.bank.title,
+    hp:room.hp,maxHp:room.maxHp,guard:room.guard,shield:room.shield,maxShield:room.maxShield,
+    ends:room.ends||null,warning:room.warning,combo:room.combo?.length||0,
+    comboNeed:Math.max(2,Math.ceil((room.players||entries.length)/4)),pausedAt:room.pausedAt,
+    serverNow:Date.now(),events:room.events,host:room.host===context.id,
+    members:entries.map(([id,x])=>({id,name:x.name,role:x.role,
+      ...(!live(room)?{damage:x.damage,heal:x.heal,protect:x.protect,chip:x.chip}:{}),
+      ...(!live(room)&&(context.teacher||id===context.id)?{asked:x.asked,right:x.right}:{})})),
+    me:m?{role:m.role,energy:m.energy,feedback:m.feedback,
+      skillReady:m.energy>=4&&canSkill(room,m),
+      question:q?{id:q.id,text:room.bank.questions[q.index].text,options:q.options,deadline:q.deadline}:null}:null};
+  if(context.teacher&&!live(room))view.wrong=Object.entries(room.wrong).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([index,count])=>({text:room.bank.questions[index].text,count}));
+  return {room:view};
+}
+const canSkill=(room,m)=>m.role==='wk'?!m.boost:m.role==='bj'?!room.protector:m.role==='ss'?room.guard<100:room.shield>0;
+
+export class XiyouRaid {
+  constructor(state,env){this.state=state;this.env=env;this.queue=Promise.resolve();}
+  locked(callback){
+    const result=this.queue.then(callback);
+    this.queue=result.catch(()=>{});
+    return result;
+  }
+  async flush(){
+    const room=await this.state.storage.get('room');
+    if(!room?.outbox.length)return;
+    while(room.outbox.length){
+      const job=room.outbox[0];
+      if(job.award){
+        await this.env.DB.prepare(`INSERT OR IGNORE INTO xiyou_class_awards
+          SELECT ?, 'raid', ?, ?, ? WHERE
+          (SELECT COUNT(*) FROM xiyou_class_awards WHERE user_id=? AND kind='raid' AND day=?)<3`)
+          .bind(job.id,job.roomId,job.day,job.amount,job.id,job.day).run();
+      }else await recordAnswer(this.env.DB,job);
+      room.outbox.shift();
+      await this.state.storage.put('room',room);
+    }
+  }
+  async save(room){
+    room.revision=(room.revision||0)+1;
+    await this.state.storage.put('room',room);
+    if(room.outbox.length){
+      try{await this.flush();}catch(error){console.error('xiyou raid outbox',error.message);}
+    }
+    await this.schedule(await this.state.storage.get('room'));
+    for(const socket of this.state.getWebSockets()){
+      try{socket.send('refresh');}catch{socket.close(1011);}
+    }
+  }
+  async schedule(room){
+    if(room.outbox.length){await this.state.storage.setAlarm(Date.now()+2000);return;}
+    if(room.status==='waiting'){await this.state.storage.setAlarm(room.created+1800000);return;}
+    if(room.status!=='active'){await this.state.storage.deleteAlarm();return;}
+    const warnAt=room.strike%3===0&&!room.warning&&!room.interrupted?room.attackAt-5000:Infinity;
+    const next=Math.min(room.ends,room.attackAt,room.breakUntil||Infinity,warnAt,...Object.values(room.members).map(m=>m.question?.deadline||Infinity));
+    await this.state.storage.setAlarm(Math.max(Date.now()+1,next));
+  }
+  alarm(){
+    return this.locked(async()=>{
+      const room=await this.state.storage.get('room');
+      if(!room)return;
+      if(advance(room,Date.now())||room.outbox.length)await this.save(room);
+      else await this.schedule(room);
+    });
+  }
+  async fetch(req){
+    try{return await this.locked(()=>this.handle(req));}
+    catch(error){
+      if(!error.status)console.error('xiyou raid',error.message);
+      return Response.json({error:error.status?error.message:'討伐服務暫時無法完成。'},{status:error.status||500});
+    }
+  }
+  async handle(req){
+    const action=new URL(req.url).pathname.slice(1);
+    let room=await this.state.storage.get('room');
+    if(action==='socket'){
+      const context=JSON.parse(decodeURIComponent(req.headers.get('X-Player')));
+      if(!room||!(context.teacher||Object.hasOwn(room.members,context.id)))reject('請先加入討伐。',403);
+      const pair=new WebSocketPair();
+      this.state.acceptWebSocket(pair[1]);
+      pair[1].send('refresh');
+      return new Response(null,{status:101,webSocket:pair[0]});
+    }
+    const {context,input,bank}=await req.json(),now=Date.now();
+    if(room&&advance(room,now))await this.save(room);
+    if(action==='state')return Response.json(snapshot(room,context));
+    if(action==='create'){
+      if(room?.outbox.length){
+        await this.flush();room=await this.state.storage.get('room');
+      }
+      if(live(room))reject('本班仍有一場討伐進行中。',409);
+      const minutes=Number(input.minutes),custom=Number(input.hp||0);
+      if(!Number.isInteger(minutes)||minutes<3||minutes>20||!Number.isInteger(custom)||custom<0||custom>100000||!Object.hasOwn(raidBosses,input.boss))reject('請確認魔王、討伐時間與血量。');
+      room={id:crypto.randomUUID(),code:key(),cls:context.cls,host:context.id,created:now,status:'waiting',bank,boss:input.boss,
+        minutes,custom,guard:100,hp:0,maxHp:0,shield:0,maxShield:0,members:{},events:[],sequence:0,outbox:[],wrong:{},requests:{}};
+    }else{
+      if(!room||input.code!==room.code)reject('房間碼不符，請確認班級與房號。',404);
+      const id=context.id,m=Object.hasOwn(room.members,id)?room.members[id]:null;
+      if(input.requestId&&room.requests?.[id]?.includes(input.requestId))return Response.json(snapshot(room,context));
+      if(action==='join'){
+        if(!m){
+          if(room.status!=='waiting')reject('討伐已開始。',409);
+          if(Object.keys(room.members).length>=60)reject('房間已滿。',409);
+          room.members[id]={name:context.name,role:'wk',energy:0,asked:0,right:0,damage:0,heal:0,protect:0,chip:0};
+        }
+      }else if(context.teacher){
+        if(room.host!==id)reject('只有開房老師可以控制討伐。',403);
+        if(action==='start'&&room.status==='waiting'){
+          room.players=Object.keys(room.members).length;
+          if(!room.players)reject('至少需要一位學生加入。');
+          room.status='active';room.ends=now+room.minutes*60000;room.attackAt=now+30000;room.strike=1;
+          room.maxHp=room.hp=room.custom||room.players*600;
+          room.maxShield=room.shield=Math.min(15,Math.max(6,Math.ceil(room.players/4)));
+          room.combo=[];events(room,'討伐開始');
+        }else if(action==='pause'&&room.status==='active'){
+          room.status='paused';room.pausedAt=now;
+        }else if(action==='resume'&&room.status==='paused'){
+          const delay=now-room.pausedAt;
+          room.ends+=delay;room.attackAt+=delay;if(room.breakUntil)room.breakUntil+=delay;
+          for(const player of Object.values(room.members))if(player.question)player.question.deadline+=delay;
+          room.pausedAt=null;room.status='active';
+        }else if(action==='end'&&live(room))endRoom(room,'cancelled',now);
+        else reject('房間目前不能執行這項操作。',409);
+      }else{
+        if(!m)reject('請先加入討伐。',403);
+        if(action==='role'&&room.status==='waiting'&&roles.includes(input.role))m.role=input.role;
+        else if(action==='answer'&&m.feedback?.id===input.id)return Response.json(snapshot(room,context));
+        else if(room.status==='active'){
+          if(action==='next')beginQuestion(room,m,now);
+          else if(action==='answer'&&m.question&&m.question.id===input.id&&m.question.options.includes(input.choice))
+            settleQuestion(room,id,m,input.choice,now);
+          else if(action==='skill'&&m.energy>=4&&canSkill(room,m)){
+            m.energy-=4;
+            if(m.role==='wk')m.boost=true;
+            if(m.role==='bj')room.protector=id;
+            if(m.role==='ss'){const heal=Math.min(8,100-room.guard);room.guard+=heal;m.heal+=heal;}
+            if(m.role==='bl')chip(room,m,2,now);
+            events(room,m.name+' 發動技能',id);
+          }else reject('目前無法執行這項操作。',409);
+        }else reject('目前無法執行這項操作。',409);
+      }
+    }
+    if(typeof input.requestId==='string'&&input.requestId.length<=48){
+      room.requests??={};
+      room.requests[context.id]=[...(room.requests[context.id]||[]).slice(-15),input.requestId];
+    }
+    await this.save(room);
+    return Response.json(snapshot(room,context),{headers:{'Cache-Control':'no-store'}});
+  }
+}

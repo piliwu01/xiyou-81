@@ -1,0 +1,223 @@
+{
+  "method": "實際原碼、略過畫面音效；固定四主角、無神佛、最多使用一件；同種子對照；非真人勝率預測",
+  "battles": 960,
+  "errors": 0,
+  "rows": [
+    {
+      "id": 4,
+      "hero": "wk",
+      "item": "none",
+      "battles": 40,
+      "wins": 25,
+      "uses": 0,
+      "avgRounds": 9.3
+    },
+    {
+      "id": 4,
+      "hero": "wk",
+      "item": "ginseng",
+      "battles": 40,
+      "wins": 25,
+      "uses": 40,
+      "avgRounds": 10
+    },
+    {
+      "id": 4,
+      "hero": "wk",
+      "item": "fan",
+      "battles": 40,
+      "wins": 30,
+      "uses": 40,
+      "avgRounds": 9.5
+    },
+    {
+      "id": 4,
+      "hero": "bj",
+      "item": "none",
+      "battles": 40,
+      "wins": 22,
+      "uses": 0,
+      "avgRounds": 13.4
+    },
+    {
+      "id": 4,
+      "hero": "bj",
+      "item": "ginseng",
+      "battles": 40,
+      "wins": 29,
+      "uses": 40,
+      "avgRounds": 14.9
+    },
+    {
+      "id": 4,
+      "hero": "bj",
+      "item": "fan",
+      "battles": 40,
+      "wins": 33,
+      "uses": 40,
+      "avgRounds": 13.3
+    },
+    {
+      "id": 4,
+      "hero": "ss",
+      "item": "none",
+      "battles": 40,
+      "wins": 27,
+      "uses": 0,
+      "avgRounds": 15.6
+    },
+    {
+      "id": 4,
+      "hero": "ss",
+      "item": "ginseng",
+      "battles": 40,
+      "wins": 30,
+      "uses": 40,
+      "avgRounds": 14
+    },
+    {
+      "id": 4,
+      "hero": "ss",
+      "item": "fan",
+      "battles": 40,
+      "wins": 35,
+      "uses": 40,
+      "avgRounds": 13.6
+    },
+    {
+      "id": 4,
+      "hero": "bl",
+      "item": "none",
+      "battles": 40,
+      "wins": 24,
+      "uses": 0,
+      "avgRounds": 13.5
+    },
+    {
+      "id": 4,
+      "hero": "bl",
+      "item": "ginseng",
+      "battles": 40,
+      "wins": 25,
+      "uses": 40,
+      "avgRounds": 12.7
+    },
+    {
+      "id": 4,
+      "hero": "bl",
+      "item": "fan",
+      "battles": 40,
+      "wins": 34,
+      "uses": 40,
+      "avgRounds": 11.2
+    },
+    {
+      "id": 32,
+      "hero": "wk",
+      "item": "none",
+      "battles": 40,
+      "wins": 15,
+      "uses": 0,
+      "avgRounds": 14.7
+    },
+    {
+      "id": 32,
+      "hero": "wk",
+      "item": "ginseng",
+      "battles": 40,
+      "wins": 27,
+      "uses": 40,
+      "avgRounds": 13.9
+    },
+    {
+      "id": 32,
+      "hero": "wk",
+      "item": "fan",
+      "battles": 40,
+      "wins": 29,
+      "uses": 40,
+      "avgRounds": 15.2
+    },
+    {
+      "id": 32,
+      "hero": "bj",
+      "item": "none",
+      "battles": 40,
+      "wins": 30,
+      "uses": 0,
+      "avgRounds": 22.9
+    },
+    {
+      "id": 32,
+      "hero": "bj",
+      "item": "ginseng",
+      "battles": 40,
+      "wins": 29,
+      "uses": 40,
+      "avgRounds": 22.4
+    },
+    {
+      "id": 32,
+      "hero": "bj",
+      "item": "fan",
+      "battles": 40,
+      "wins": 31,
+      "uses": 40,
+      "avgRounds": 24.2
+    },
+    {
+      "id": 32,
+      "hero": "ss",
+      "item": "none",
+      "battles": 40,
+      "wins": 29,
+      "uses": 0,
+      "avgRounds": 21.8
+    },
+    {
+      "id": 32,
+      "hero": "ss",
+      "item": "ginseng",
+      "battles": 40,
+      "wins": 31,
+      "uses": 40,
+      "avgRounds": 21.5
+    },
+    {
+      "id": 32,
+      "hero": "ss",
+      "item": "fan",
+      "battles": 40,
+      "wins": 30,
+      "uses": 40,
+      "avgRounds": 18.6
+    },
+    {
+      "id": 32,
+      "hero": "bl",
+      "item": "none",
+      "battles": 40,
+      "wins": 24,
+      "uses": 0,
+      "avgRounds": 15.4
+    },
+    {
+      "id": 32,
+      "hero": "bl",
+      "item": "ginseng",
+      "battles": 40,
+      "wins": 24,
+      "uses": 40,
+      "avgRounds": 18.3
+    },
+    {
+      "id": 32,
+      "hero": "bl",
+      "item": "fan",
+      "battles": 40,
+      "wins": 29,
+      "uses": 40,
+      "avgRounds": 15.9
+    }
+  ]
+}

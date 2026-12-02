@@ -1,6 +1,9 @@
 // 取經八十一難 後端（2026-11-30）：共用題靈的 D1（users／sessions／login_limits），自己的表 xiyou_progress、xiyou_banks。
-// 遊戲邏輯都在前端（單機遊戲），後端只負責：登入、存讀進度、班級題庫、老師專區。
+// 遊戲邏輯都在前端（單機遊戲），後端負責登入、存讀進度、班級題庫、老師專區與 AI 小老師。
 import {hashPassword,checkPassword,validatePassword,newSession,getUser,visibleUser,sha,cookie,tempPassword} from './auth.js';
+import {explain} from './ai.js';
+import {classPlay} from './class-play.js';
+export {XiyouRaid} from './class-raid.js';
 
 const json=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}});
 const fail=(message,status=400)=>{throw Object.assign(Error(message),{status})};
@@ -47,10 +50,19 @@ async function route(req,env){
   return json({user:visibleUser(user),save:await progressOf(db,user.id),bank:await classBank(db,user.class_name)});
  }
  if(user.must_change)fail('請先更改初始密碼。',403);
+ if(path.startsWith('/class/')){
+  const result=await classPlay(env,user,path,req.method,body,url,req);
+  return result instanceof Response?result:json(result);
+ }
+ if(path==='/ai/explain'&&req.method==='POST')return json(await explain(env,user,body));
 
  // 存進度：version 不符代表另一台裝置先存過 → 回傳雲端版本讓前端合併
  if(path==='/save'&&req.method==='PUT'){
   const data=body.data;if(!data||typeof data!=='object')fail('進度格式錯誤。');
+  const award=await db.prepare('SELECT coalesce(SUM(amount),0) AS total FROM xiyou_class_awards WHERE user_id=?').bind(user.id).first();
+  const total=award.total,seen=int(data.classDan,total);
+  data.dan=int(data.dan,1e9)+total-seen;
+  data.classDan=total;
   const text=JSON.stringify(data);if(text.length>400000)fail('進度資料太大。',413);
   const s=body.summary||{},now=Date.now(),ver=int(body.version,1e9);
   const cols=[int(s.nan,81),int(s.caught,999),int(s.sf,99),int(s.asked,1e7),int(s.right,1e7)];
@@ -58,7 +70,7 @@ async function route(req,env){
    ON CONFLICT(user_id) DO UPDATE SET version=version+1,data=excluded.data,nan=excluded.nan,caught=excluded.caught,sf=excluded.sf,asked=excluded.asked,right_n=excluded.right_n,updated_at=excluded.updated_at
    WHERE xiyou_progress.version=? RETURNING version`).bind(user.id,text,...cols,now,ver).first();
   if(!r)return json({conflict:true,save:await progressOf(db,user.id)},409);
-  return json({version:r.version,updatedAt:now});
+  return json({version:r.version,updatedAt:now,classDan:total});
  }
  if(path==='/bank'&&req.method==='GET')return json({bank:await classBank(db,user.class_name)});
 

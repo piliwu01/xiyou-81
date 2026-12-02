@@ -179,6 +179,27 @@
 .lb b{font:900 18px "Noto Serif TC",serif;color:var(--gold2)}
 .lb .go2{margin:0;width:auto;padding:0 14px;white-space:nowrap}
 .lb .go2:disabled{opacity:.4;cursor:not-allowed}
+/* 仙品採同尺寸卡片，固定圖示列與底部按鈕；手機保持單欄易讀。 */
+#lab .panel{display:flex;flex-direction:column;width:100%;max-width:1120px;max-height:calc(100dvh - 32px);overflow:hidden;min-width:0}
+#lab .panel>h2,#lab .panel>.en,#lab .item-intro,#lab-close{flex-shrink:0}
+#lab .item-intro{margin:4px 0;color:var(--soft);font-size:14px;line-height:1.7}
+#lab-list{display:block;min-height:0;max-height:none;overflow:auto;padding:2px 4px}
+#lab-list .item-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:12px}
+#lab .item-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:14px;min-width:0}
+.item-icon{display:inline-block;flex:none;width:64px;height:64px;background:#23170f var(--item-sheet,url(art/items-atlas.png)) var(--item-x) center/var(--item-size,700%) auto no-repeat;image-rendering:pixelated;border-radius:6px;vertical-align:middle}
+.item-head{display:flex;align-items:center;gap:12px;min-height:64px}
+.item-head small{display:block;margin-top:5px;font-size:13px}
+#lab .item-card p{margin:0;color:var(--ink);font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+#lab .item-card .item-lore{font-size:13px;color:var(--soft);border-top:1px solid #ad8f5c66;padding-top:8px}
+.item-lore small{display:block;font-size:11px;margin-top:4px}
+#lab .item-card .go2{margin-top:auto;width:100%;min-height:46px;font-size:15px;white-space:normal;padding:4px}
+#menu .mi.item-use>span{flex:1 1 0%;min-width:0;white-space:normal;line-height:1.25;text-align:left;overflow-wrap:anywhere}
+#menu .item-use .item-icon{width:24px;height:24px;margin-right:5px}
+#menu .item-use small{display:block;font:400 11px/1.45 "Noto Sans TC",sans-serif;white-space:normal;margin-top:3px;color:#f0dcaf}
+#menu .mi.item-use{flex-wrap:nowrap;padding-top:4px;padding-bottom:4px}
+@media(max-width:900px){#lab-list .item-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){#lab-list .item-grid{grid-template-columns:minmax(0,1fr)}#lab .panel{padding:8px;max-width:100%}#lab .item-intro{font-size:12px}#lab-h{font-size:24px}}
+@media(max-height:500px){#lab .panel{border-width:12px 18px;border-image-width:12px 18px;padding:6px 10px}#lab-h{font-size:22px}#lab .en{font-size:10px;margin-bottom:3px}#lab .item-intro{font-size:11px;line-height:1.4}#lab-list{margin:4px 0}#lab-close{min-height:42px}}
 .review{display:grid;gap:4px;border-top:1px solid rgba(216,178,90,.35);padding-top:8px}
 .review>span{color:#ff8f82!important}
 .review p{margin:0;padding:6px 0;border-bottom:1px dashed rgba(255,255,255,.12);font-size:14px;color:#ddd5c4}
@@ -331,6 +352,13 @@
 .qx b{font:900 17px "Noto Serif TC",serif;color:#1f6b33}
 .qx p{margin:6px 0 10px;font-size:16px;line-height:1.65;white-space:pre-line}
 .qx .go{margin-top:4px}
+.ai-tutor{margin:12px 0;padding-top:12px;border-top:1px solid rgba(90,60,30,.3);overflow-wrap:anywhere}
+.ai-tutor[hidden],#q-ai-answer[hidden]{display:none}
+.panel .ai-tutor .go2{width:100%;font-size:16px;line-height:1.4;min-height:48px;white-space:normal}
+.ai-tutor #q-ai-status{font-size:14px;color:#7a251b;margin:6px 0}
+.ai-tutor #q-ai-status:empty{display:none}
+.ai-tutor #q-ai-text{font-size:16px;line-height:1.7;white-space:pre-wrap;color:#2a1c0e}
+.ai-tutor small{font-size:12px;color:#5a4428;line-height:1.5}
 
 /* 卷末試煉與通關之證 */
 .mapp .stg.trial{border-top:2px solid rgba(156,43,27,.55);background:rgba(156,43,27,.07)}
