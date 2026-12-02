@@ -415,7 +415,7 @@ const bossAtk=n=>BAL.bossAtk*(1+BAL.atkGrow*(n-1));
 /* ---------- 題庫 ---------- */
 /* ---------- 題庫：內建題庫（老師的 Excel「內建題庫.xlsx」，建置時嵌入）＋老師在這台電腦匯入的題庫 ----------
    2026-11-27 使用者改方針：拿掉成語元素，所有題目都來自老師自己的題庫（不再有成語自動出題、內建成語題、內建典故題）。
-   難度對應：易＝攻擊（蓄力 0～2 格）、煉丹；中＝攻擊蓄滿 3 格、揭露弱點（優先用老師匯入的典故題）、招式（蓄力 0～2 格）、神佛法術；難＝招式蓄滿 3 格、絕技、紫金葫蘆收服、全隊合擊。錯題練習使用原錯題，不限難度；缺題時依 draw 的順序借用其他難度。 */
+   難度對應：易＝攻擊（蓄力 0～2 格）；中＝攻擊蓄滿 3 格、揭露弱點（優先用老師匯入的典故題）、招式（蓄力 0～2 格）、神佛法術；難＝招式蓄滿 3 格、絕技、紫金葫蘆收服、全隊合擊。錯題練習使用原錯題，不限難度；缺題時依 draw 的順序借用其他難度。 */
 let DEFAULT_BANK={};
 const BUILTIN_XLSX="__BUILTIN_XLSX__"; /* 空字串＝還沒放老師的題庫 */
 const XLSX_TEMPLATE="__XLSX__";
@@ -599,7 +599,7 @@ const MPASSIVE={
 const hasMon=k=>party.some(p=>p.mid===k&&p.hp>0);
 const healPct=r=>party.filter(p=>p.hp>0).forEach(p=>{const h=Math.round(p.max*r);if(p.hp<p.max){p.hp=Math.min(p.max,p.hp+h);floatNum(p,"+"+h,"heal")}});
 
-/* ---------- 煉丹爐：答題換取道具，戰鬥中每場共用 2 次 ---------- */
+/* ---------- 煉丹爐：用妖丹購買道具（2026-12-02 起不用答題），戰鬥中每場共用 2 次 ---------- */
 const PILLS={
  xian:{n:"九轉仙丹",cost:3,icon:0,d:"血量比例最低的存活隊員回復 50% 血量"},
  qi:{n:"聚氣丹",cost:3,icon:1,d:"主角能量立刻補滿"},
@@ -1472,7 +1472,7 @@ const TUT={
  charge:{t:"魔王在蓄力大招",d:"下回合魔王會放大招！這回合打破牠的妖氣盾、使用絕技（龍馬）或定身符，就能打斷。"},
  full:{t:"能量滿了：絕技",d:"能量 3 格全滿時，可以使用主角的「絕技」，效果很強，但會用掉全部能量，而且要答對難題。",sel:'[data-cmd="spc"]'},
  gourd:{t:"收服魔王",d:"魔王的血量不到兩成了！按「收服」拿出紫金葫蘆，答對一題難題就有機會把牠收進葫蘆，之後能帶上場當隊友。",sel:'[data-cmd="gourd"]'},
- map:{t:"打完第一關了！",d:"回到大廳後，可以看「妖怪圖鑑」、練習「錯題本」，也可以用打怪得到的妖丹去「煉丹爐」答題換取道具。"},
+ map:{t:"打完第一關了！",d:"回到大廳後，可以看「妖怪圖鑑」、練習「錯題本」，也可以用打怪得到的妖丹去「煉丹爐」購買道具。"},
  /* 神佛加持教學（2026-11-27）：any＝不限第一關 */
  sfteam:{any:1,t:"神佛來助陣了！",d:"打贏卷末試煉，有神佛加入了。在下面的「神佛加持」點一位神佛，祂就會加持主角：有數值加成，戰鬥中多一個「法術」指令。不想加持就選「不加持」。"},
  sfspell:{any:1,t:"神佛的法術",d:"選單多了一個法術（就是加持神佛的招式）。要答一題中題，答對就發動；用完要等 3 回合才能再用。",sel:'[data-cmd="sf"]'},
@@ -1810,9 +1810,9 @@ const HELP_PAGES=[
  <details class="hp-kin"><summary>看全部鎮妖關係</summary><dl>
  <dt>太白金星</dt><dd>寅將軍、熊山君、特處士</dd><dt>觀音菩薩</dt><dd>黑熊精、紅孩兒、靈感大王、白衣秀士、六賊、賽太歲</dd><dt>靈吉菩薩</dt><dd>黃風怪、虎先鋒</dd><dt>太上老君</dt><dd>銀角大王、獨角兕大王</dd><dt>文殊菩薩</dt><dd>青毛獅子怪</dd><dt>玉皇大帝</dt><dd>黃袍怪（奎木狼星）</dd><dt>西海龍王</dt><dd>鼉龍（外甥）、虎力大仙</dd><dt>昴日星官</dt><dd>蠍子精、百眼魔君、辟寒大王（四木禽星同屬二十八宿）</dd><dt>哪吒</dt><dd>牛魔王</dd><dt>地藏王菩薩</dt><dd>六耳獼猴、白骨精</dd><dt>二郎神</dt><dd>九頭蟲</dd><dt>彌勒佛</dt><dd>黃眉大王（敲磬童子）</dd><dt>普賢菩薩</dt><dd>黃牙白象</dd><dt>南極仙翁</dt><dd>白鹿國丈</dd><dt>托塔李天王</dt><dd>地湧夫人（義女）</dd><dt>太乙救苦天尊</dt><dd>九靈元聖</dd><dt>太陰星君</dt><dd>玉兔精</dd>
  </dl></details>`},
-{t:"道具成長",art:`<div class="hp-items"><i style="--x:0"></i><i style="--x:1"></i><i style="--x:2"></i><i style="--x:3"></i></div><figcaption>煉丹爐換道具</figcaption>`,
+{t:"道具成長",art:`<div class="hp-items"><i style="--x:0"></i><i style="--x:1"></i><i style="--x:2"></i><i style="--x:3"></i></div><figcaption>妖丹買道具</figcaption>`,
  body:`<ul>
- <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳用「煉丹」答題換九種道具；答錯不扣妖丹。每種最多 5 件。</li>
+ <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳到「煉丹」直接購買九種道具，每種最多 5 件。</li>
  <li>戰鬥中從「道具・戰術」使用，共用<b>每場 2 次</b>（裝備「八卦爐」後 3 次），使用會花掉主角這回合。人參果補全隊 30% 血、不復活；芭蕉扇吹離所有小妖、不掉妖丹。這兩種每場各限 1 次。定風丹有效時也會保護合擊後的士氣下降。</li>
  <li><b>救命毫毛</b>：悟空還能施救時，主角倒下會立刻回復一半血，每場 1 次；裝備「八九玄功」後 2 次，裝備「韋陀天尊」後沒帶悟空也能用。</li>
  <li><b>主角天賦</b>：第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。到「編隊」選主角再按「天賦」，戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置。只有當場主角生效。</li>
@@ -1821,7 +1821,7 @@ const HELP_PAGES=[
  body:`<ul>
  <li><b>三星條件</b>：打贏、答對率 80% 以上、全隊未使用復活，各得 1 星。</li>
  <li>主角或隊友只要實際復活過，就拿不到復活那顆星（包含救命毫毛、楊柳甘露、觀音「救苦」、太乙「慈航」）。只有補血、沒救起倒下隊員，或保住 1 滴血的效果，不算復活。</li>
- <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。回地圖練習，答對就畫掉。</li>
+ <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。到錯題本練習，答對就畫掉，每題得 <b>2 顆妖丹</b>；一輪全部答對再加 <b>3 顆</b>。</li>
  <li><b>持續回合</b>：持續效果含施放當回合，標示 2 回合就是當回合加下一回合。</li>
  <li><b>雙魔王試煉</b>：開場看穿弱點及削魔王盾會影響兩隻；單體法術與合擊優先影響選中的魔王。減傷、架開與閃避也適用魔王大招與答錯反擊；八戒鐵壁會把全體攻擊擋成只打中八戒一次。</li>
  </ul>`}];
@@ -2205,12 +2205,15 @@ const openBook=()=>{bgm("menu");
 };
 $("map-book").onclick=()=>{$("map").classList.remove("on");openBook()};
 $("book-close").onclick=()=>{$("book").classList.remove("on");goBack()};
+/* 錯題本獎勵（2026-12-02 使用者決定）：每畫掉一題 2 顆妖丹，一輪全部答對再加 3 顆 */
+const BOOK_DAN=2,BOOK_PERFECT=3;
 $("book-go").onclick=async()=>{
   $("book").classList.remove("on");stats=null;
   const list=shuffle(Object.entries(save.wrong)).slice(0,10);let fixed=0;
   for(const [k,w] of list){const ok=await ask({q:w.q,a:w.a,t:w.t,x:w.x,noBook:true},"錯題練習・答對就從錯題本畫掉");
-    if(ok){delete save.wrong[k];fixed++;save.dan+=1}else{w.miss++}persist()}
-  await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到妖丹 ${fixed} 顆。${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);
+    if(ok){delete save.wrong[k];fixed++;save.dan+=BOOK_DAN}else{w.miss++}persist()}
+  const perfect=list.length>0&&fixed===list.length;if(perfect){save.dan+=BOOK_PERFECT;persist()} /* 2026-12-02：一輪全部答對再加獎勵 */
+  await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到妖丹 ${fixed*BOOK_DAN} 顆${perfect?`；全部答對，再加 ${BOOK_PERFECT} 顆！`:"。"}${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);
   openBook();
 };
 /* 題庫設定（老師用） */
@@ -2256,20 +2259,18 @@ $("bk-dl").onclick=async()=>{
 
 /* 煉丹爐 */
 const openLab=()=>{bgm("menu");
-  $("lab-dan").textContent=save.dan;
-  $("lab-list").innerHTML='<div class="item-grid">'+Object.entries(PILLS).map(([k,v])=>{const n=save.items[k]||0;return `<div class="lb item-card"><div class="item-head">${pillIcon(v)}<div><b>${v.n}</b><small>持有 ${n} / ${PILL_MAX}</small></div></div><p>${v.d}</p>${v.lore?`<p class="item-lore">${v.lore}<small>戰鬥效果為遊戲改編</small></p>`:'<p class="item-lore">取經路上的常備補給</p>'}<button class="go2 lbgo" data-k="${k}" ${save.dan>=pillCost(v)&&n<PILL_MAX?"":"disabled"}>${n>=PILL_MAX?'已達上限':`答題換取・妖丹 ${pillCost(v)}`}</button></div>`}).join("")+'</div>';
+  $("lab-dan").textContent=save.dan;$("lab-msg").textContent="";
+  $("lab-list").innerHTML='<div class="item-grid">'+Object.entries(PILLS).map(([k,v])=>{const n=save.items[k]||0;return `<div class="lb item-card"><div class="item-head">${pillIcon(v)}<div><b>${v.n}</b><small>持有 ${n} / ${PILL_MAX}</small></div></div><p>${v.d}</p>${v.lore?`<p class="item-lore">${v.lore}<small>戰鬥效果為遊戲改編</small></p>`:'<p class="item-lore">取經路上的常備補給</p>'}<button class="go2 lbgo" data-k="${k}" ${save.dan>=pillCost(v)&&n<PILL_MAX?"":"disabled"}>${n>=PILL_MAX?'已達上限':`購買・妖丹 ${pillCost(v)}`}</button></div>`}).join("")+'</div>';
   $("lab").classList.add("on");$("lab-close").focus();
 };
 $("map-lab").onclick=()=>{$("map").classList.remove("on");openLab()};
 $("lab-close").onclick=()=>{$("lab").classList.remove("on");goBack()};
-$("lab-list").addEventListener("click",async ev=>{
-  const b=ev.target.closest(".lbgo");if(!b||b.disabled)return;const k=b.dataset.k,v=PILLS[k];if(!v||save.dan<pillCost(v)||(save.items[k]||0)>=PILL_MAX)return;
-  $("lab").classList.remove("on");stats=null;
-  if(bankEmpty()){await story([["","還沒有題庫，沒辦法換取道具。請老師先到「題庫設定」匯入題庫。"]]);openLab();return}
-  const cost=pillCost(v),ok=await ask(draw("e"),`換取${v.n}・答對易題才能取得`);
-  if(ok&&save.dan>=cost&&(save.items[k]||0)<PILL_MAX){save.dan-=cost;save.items[k]=(save.items[k]||0)+1;persist();await story([["",`取得一件${v.n}！戰鬥時從「道具・戰術」使用。`]])}
-  else await story([["",ok?"妖丹或庫存已變動，這次沒有扣除妖丹。":"尚未答對，妖丹沒有損失，再試一次吧。"]]);
-  openLab();
+$("lab-list").addEventListener("click",ev=>{ /* 2026-12-02 使用者決定：取消答題，直接用妖丹購買 */
+  const b=ev.target.closest(".lbgo");if(!b||b.disabled)return;const k=b.dataset.k,v=PILLS[k];if(!v)return;const cost=pillCost(v);
+  if(save.dan<cost||(save.items[k]||0)>=PILL_MAX)return;
+  save.dan-=cost;save.items[k]=(save.items[k]||0)+1;persist();
+  openLab();$("lab-msg").textContent=`買到一件${v.n}（花 ${cost} 顆妖丹）！戰鬥時從「道具・戰術」使用。`;
+  const nb=$("lab-list").querySelector(`.lbgo[data-k="${k}"]`);(nb&&!nb.disabled?nb:$("lab-close")).focus();
 });
 $("dex-close").onclick=()=>{$("dex").classList.remove("on");goBack()};
 $("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};save.caught={};save.mastery={};save.bond={};save.wrong={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};

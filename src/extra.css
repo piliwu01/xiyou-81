@@ -615,3 +615,6 @@
  .hp-text{font-size:16px;line-height:1.6}
  .hp-foot .go2,.hp-foot .go{min-height:40px;border-width:8px 14px;border-image-width:8px 14px;font-size:14px}
 }
+
+/* 煉丹爐購買結果（2026-12-02）：空白時不佔位置 */
+.lab-msg{margin:4px 0 0;font-weight:700;color:#7a2214;min-height:0}.lab-msg:empty{display:none}

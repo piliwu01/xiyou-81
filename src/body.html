@@ -109,7 +109,7 @@
   <div class="panel dexp">
     <h2 id="book-h">錯題本</h2>
     <div class="en">MISTAKE NOTEBOOK ・ <span id="book-n"></span> 題</div>
-    <p style="margin:4px 0 0;color:var(--soft)">答錯的題目會自動收進來。練習時答對就畫掉，每畫掉一題得到 1 顆妖丹。</p>
+    <p style="margin:4px 0 0;color:var(--soft)">答錯的題目會自動收進來。練習時答對就畫掉，每畫掉一題得到 2 顆妖丹；一輪全部答對再加 3 顆。</p>
     <div class="bkl" id="book-list"></div>
     <button class="go" id="book-go">開始練習（一次最多 10 題）</button>
     <button class="go2" id="book-close" data-back>返回地圖</button>
@@ -120,7 +120,8 @@
   <div class="panel dexp">
     <h2 id="lab-h">煉丹爐・仙品補給</h2>
     <div class="en">ALCHEMY FURNACE ・ 妖丹 <span id="lab-dan"></span> 顆</div>
-    <p class="item-intro">打倒小妖得 1 顆妖丹、打倒魔王得 3 顆、用葫蘆收服再多 2 顆（召回小妖不掉落）。答對一題易題才能換取道具，答錯不扣妖丹。每種最多持有 5 件；每場共用 2 次道具機會，裝備「八卦爐」後 3 次，使用會花掉主角本回合。人參果、芭蕉扇每場各限用 1 次，仍計入共用次數；芭蕉扇為一次借用。</p>
+    <p class="item-intro">打倒小妖得 1 顆妖丹、打倒魔王得 3 顆、用葫蘆收服再多 2 顆（召回小妖不掉落）。用妖丹直接購買道具。每種最多持有 5 件；每場共用 2 次道具機會，裝備「八卦爐」後 3 次，使用會花掉主角本回合。人參果、芭蕉扇每場各限用 1 次，仍計入共用次數；芭蕉扇為一次借用。</p>
+    <p class="lab-msg" id="lab-msg" role="status" aria-live="polite"></p>
     <div class="bkl" id="lab-list"><div class="item-grid"></div></div>
     <button class="go2" id="lab-close" data-back>返回地圖</button>
   </div>
@@ -135,7 +136,7 @@
       <b>Excel 格式和「題庫轉換器」範本相同</b>：題號、題目、選項A～D、答案、解析、單元、題型、難易度、出處、狀態。<br>
       <b>難易度對應的攻擊方式</b>
       <ul>
-        <li><b>易</b>：攻擊（蓄力 0～2 格）、煉丹爐</li>
+        <li><b>易</b>：攻擊（蓄力 0～2 格）</li>
         <li><b>中</b>（沒填也算中）：攻擊蓄滿 3 格、揭露弱點、招式（蓄力 0～2 格）、神佛法術</li>
         <li><b>難</b>：招式蓄滿 3 格、絕技（七十二變等）、收服、全隊合擊</li>
         <li><b>典故</b>（可不填）：題型填「典故」、單元填魔王名字；揭露這隻魔王的弱點時會優先出</li>
