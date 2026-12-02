@@ -650,11 +650,11 @@ const SF={
   ab:[["煉丹","煉丹爐每件道具少花 1 顆妖丹"],["金丹","開戰主角能量 +1"],["八卦爐","每場可以多用 1 次道具"]]},
  wenshu:{n:"文殊菩薩",r:"dis",vol:3,from:"第三卷通關（烏雞國收青毛獅子）",bonus:"所有敵人攻擊 −10%",
   sp:["智慧劍光","所有小妖停一回合，魔王妖氣盾 −2"],ult:"合擊後所有敵人停一回合",
-  ab:[["獅吼","開戰時所有小妖妖氣盾 −1"],["智慧","答錯時，隊友有一半機率不會亂了陣腳"],["降伏","停住（暈眩）的敵人受到的傷害 +20%"]]},
+  ab:[["獅吼","開戰時所有小妖妖氣盾 −1"],["智慧","答錯時，隊友有四分之一機率不會亂了陣腳"],["降伏","停住（暈眩）的敵人受到的傷害 +20%"]]},
  lijing:{n:"托塔李天王",r:"brk",vol:4,from:"第四卷通關（借天罡刀收紅孩兒）",bonus:"主角攻擊 +5%；主角打中時 30% 機率多削 1 格妖氣盾",
   sp:["照妖寶塔","目標妖氣盾 −2（盾破就破防），再用寶塔砸一下"],ult:"合擊後削光全場妖氣盾",
   ab:[["照妖","開戰時看穿魔王一個弱點"],["鎮妖","盾兵補盾有一半機率失敗"],["天兵壓陣","破防的暈眩多 1 回合"]]},
- nezha:{n:"哪吒三太子",r:"atk",vol:4,from:"第四卷通關（隨李天王借出天罡刀）",bonus:"主角攻擊 +12%",
+ nezha:{n:"哪吒三太子",r:"atk",vol:4,from:"第四卷通關（隨李天王借出天罡刀）",bonus:"主角攻擊 +12%、全隊血量 +10%",
   sp:["乾坤圈","對目標連打 2 下，每下 1.4 倍傷害"],ult:"合擊傷害 ×1.4（威力最高）",
   ab:[["火尖槍","對小妖的傷害 +20%"],["混天綾","每場第一次被魔王大招打中，傷害 −50%"],["三頭六臂","主角攻擊後 20% 機率再追擊一下"]]},
  /* 2026-11-27 使用者要求加入：玉帝（管黃袍怪＝奎木狼）、西海龍王（管鼉龍＝外甥） */
@@ -672,7 +672,7 @@ const SF={
   sp:["諦聽辨真","看穿所有敵人的全部弱點，一隻魔王的下一次攻擊打偏，全隊回 20% 血"],ult:"合擊後一隻魔王停一回合",
   ab:[["善聆","揭露弱點答對時，主角能量 +1"],["超度","打倒妖怪時，主角回復 10% 血"],["諦聽示警","魔王放大招時，30% 機率全隊提前躲開"]]},
  /* 第六卷：祭賽國二郎神（哮天犬咬九頭蟲）、小雷音寺韋陀護法 */
- erlang:{n:"二郎神",r:"atk",vol:6,from:"第六卷通關（哮天犬咬下九頭蟲一顆頭）",bonus:"主角攻擊 +15%",
+ erlang:{n:"二郎神",r:"atk",vol:6,from:"第六卷通關（哮天犬咬下九頭蟲一顆頭）",bonus:"主角攻擊 +15%、全隊血量 +10%",
   sp:["天眼神光","對目標造成 2.5 倍傷害（打中弱點再 ×1.5）"],ult:"合擊傷害 ×1.4（威力最高）",
   ab:[["天眼","打中弱點時傷害再 +15%"],["哮天犬","主角攻擊或招式後，25% 機率哮天犬追咬一口"],["八九玄功","救命毫毛每場可以用 2 次"]]},
  weituo:{n:"韋陀護法",r:"def",vol:6,from:"第六卷通關（佛門護法，一路護持取經人）",bonus:"全隊血量 +15%；全隊受到的傷害 −8%",
@@ -1124,7 +1124,7 @@ const setCmd=on=>{cmdOn=on;if(!on)menuMode="main";update()};
 const playerTurn=()=>new Promise(r=>{party.forEach(p=>{p.guard=Math.max(0,(p.guard||0)-1);if(!p.guard)p.counter=false});resolveTurn=r;boost=0;menuMode="main";setCmd(true);const b=$("menu").querySelector(".mi:not(:disabled)");if(b)b.focus({preventScroll:true})});
 /* 答錯懲罰：目標妖怪立刻反擊主角＋妖氣盾回 1 格；本回合隊友不能行動 */
 const wrongPenalty=async f=>{
-  skipAllies=!(abOn("wenshu-1")&&Math.random()<.5);if(!skipAllies)bubble(main,"智慧：隊友沒亂");await coach("wrong");
+  skipAllies=!(abOn("wenshu-1")&&Math.random()<.25); /* 2026-12-03 平衡：.5→.25 */if(!skipAllies)bubble(main,"智慧：隊友沒亂");await coach("wrong");
   if(!f||f.hp<=0)f=foes.find(x=>x.hp>0);if(!f||main.hp<=0)return;
   if(f.broken>0){bubble(f,"暈眩中，無法反擊");await sleep(700);return}
   if(f.sh<f.shMax&&!abOn("mile-1")){f.sh++;bubble(f,"妖氣盾 +1");update();await sleep(500)}
@@ -1607,14 +1607,14 @@ const startBattle=async()=>{
     if(sfNow==="laojun"){morale=Math.min(10,morale+1);party.forEach(p=>p.atk=Math.round(p.atk*1.12))} /* 2026-11-27 自動對戰後加強支援型 */
     if(sfNow==="guanyin")party.forEach(p=>{p.max=Math.round(p.max*1.1);p.hp=p.max});
     if(sfNow==="lijing")main.atk=Math.round(main.atk*1.05);
-    if(sfNow==="erlang")main.atk=Math.round(main.atk*1.15);
+    if(sfNow==="erlang"){main.atk=Math.round(main.atk*1.15);party.forEach(p=>{p.max=Math.round(p.max*1.1);p.hp=p.max})} /* 2026-12-03 平衡：加全隊血量 +10% */
     if(sfNow==="puxian")for(const f of foes)await openingShield(f);
     if(sfNow==="taiyi"){morale=Math.min(10,morale+2);energy=Math.min(3,energy+1);party.forEach(p=>p.atk=Math.round(p.atk*1.05))}
     if(sfNow==="juling")main.atk=Math.round(main.atk*1.08);
     if(sfNow==="taiyin")foes.forEach(f=>{f.atk=Math.round(f.atk*.88);if(f.sp&&f.sp.dmg)f.sp={...f.sp,dmg:Math.round(f.sp.dmg*.88)}});
     if(sfNow==="nanji")party.forEach(p=>{p.max=Math.round(p.max*1.1);p.hp=p.max});
     if(sfNow==="weituo")party.forEach(p=>{p.max=Math.round(p.max*1.15);p.hp=p.max});
-    if(sfNow==="nezha")main.atk=Math.round(main.atk*1.12);
+    if(sfNow==="nezha"){main.atk=Math.round(main.atk*1.12);party.forEach(p=>{p.max=Math.round(p.max*1.1);p.hp=p.max})} /* 2026-12-03 平衡：加全隊血量 +10% */
     if(sfNow==="wenshu")foes.forEach(f=>{f.atk=Math.round(f.atk*.9);if(f.sp&&f.sp.dmg)f.sp={...f.sp,dmg:Math.round(f.sp.dmg*.9)}});
     /* 靈吉魔王攻擊 −10%、地藏所有敵人攻擊 −10% */
     if(sfNow==="lingji")foes.filter(f=>f.boss).forEach(f=>{f.atk=Math.round(f.atk*.9);if(f.sp&&f.sp.dmg)f.sp={...f.sp,dmg:Math.round(f.sp.dmg*.9)}});

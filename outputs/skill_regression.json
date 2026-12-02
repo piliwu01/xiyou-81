@@ -2,7 +2,7 @@
   "method": "actual game code, headless full battles; not human play",
   "N": 3,
   "total": 336,
-  "wins": 317,
+  "wins": 319,
   "failures": [],
   "coverage": {
     "主角/wk": {
@@ -168,18 +168,18 @@
     "神佛/wenshu": {
       "used": {
         "sf": 19,
-        "skill": 14,
+        "skill": 15,
         "ult": 6,
         "atk": 3,
-        "spc": 1,
+        "spc": 3,
         "skill+蓄力": 12
       },
       "ok": {
-        "sf": 12,
-        "skill": 10,
+        "sf": 11,
+        "skill": 11,
         "ult": 6,
         "atk": 3,
-        "spc": 1,
+        "spc": 2,
         "skill+蓄力": 11
       },
       "caught": 0
@@ -204,16 +204,16 @@
     },
     "神佛/nezha": {
       "used": {
-        "sf": 24,
+        "sf": 23,
         "skill": 22,
-        "skill+蓄力": 21,
-        "ult": 1
+        "skill+蓄力": 19,
+        "ult": 3
       },
       "ok": {
         "sf": 16,
-        "skill": 13,
-        "skill+蓄力": 12,
-        "ult": 1
+        "skill": 16,
+        "skill+蓄力": 9,
+        "ult": 3
       },
       "caught": 0
     },
@@ -297,17 +297,19 @@
     },
     "神佛/erlang": {
       "used": {
-        "sf": 29,
-        "skill": 24,
-        "skill+蓄力": 24,
+        "sf": 32,
+        "skill": 27,
+        "skill+蓄力": 25,
         "ult": 3,
+        "spc": 1,
         "atk": 1
       },
       "ok": {
-        "sf": 21,
-        "skill": 17,
-        "skill+蓄力": 13,
+        "sf": 23,
+        "skill": 19,
+        "skill+蓄力": 15,
         "ult": 3,
+        "spc": 1,
         "atk": 1
       },
       "caught": 0
@@ -1374,12 +1376,12 @@
     {
       "tag": "神佛/wenshu/第17關/#1",
       "result": "win",
-      "round": 7
+      "round": 9
     },
     {
       "tag": "神佛/wenshu/第17關/#2",
       "result": "win",
-      "round": 11
+      "round": 12
     },
     {
       "tag": "神佛/wenshu/第17關/#3",
@@ -1444,22 +1446,22 @@
     {
       "tag": "神佛/nezha/第17關/#3",
       "result": "win",
-      "round": 12
+      "round": 14
     },
     {
       "tag": "神佛/nezha/第t8關/#1",
       "result": "win",
-      "round": 12
+      "round": 9
     },
     {
       "tag": "神佛/nezha/第t8關/#2",
-      "result": "lose",
-      "round": 11
+      "result": "win",
+      "round": 10
     },
     {
       "tag": "神佛/nezha/第t8關/#3",
       "result": "win",
-      "round": 13
+      "round": 14
     },
     {
       "tag": "神佛/yudi/第17關/#1",
@@ -1589,12 +1591,12 @@
     {
       "tag": "神佛/erlang/第17關/#2",
       "result": "win",
-      "round": 16
+      "round": 19
     },
     {
       "tag": "神佛/erlang/第17關/#3",
-      "result": "lose",
-      "round": 14
+      "result": "win",
+      "round": 16
     },
     {
       "tag": "神佛/erlang/第t8關/#1",
@@ -1604,7 +1606,7 @@
     {
       "tag": "神佛/erlang/第t8關/#2",
       "result": "win",
-      "round": 13
+      "round": 16
     },
     {
       "tag": "神佛/erlang/第t8關/#3",
