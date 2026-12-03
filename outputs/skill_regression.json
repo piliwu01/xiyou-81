@@ -2,25 +2,25 @@
   "method": "actual game code, headless full battles; not human play",
   "N": 3,
   "total": 336,
-  "wins": 320,
+  "wins": 323,
   "failures": [],
   "coverage": {
     "主角/wk": {
       "used": {
-        "atk": 29,
-        "skill": 22,
-        "spc": 25,
-        "gourd": 3,
+        "atk": 26,
+        "skill": 19,
+        "spc": 24,
+        "gourd": 7,
         "atk+蓄力": 5
       },
       "ok": {
-        "atk": 27,
-        "skill": 18,
-        "spc": 11,
+        "atk": 24,
+        "skill": 14,
+        "spc": 9,
         "gourd": 3,
         "atk+蓄力": 5
       },
-      "caught": 3
+      "caught": 2
     },
     "主角/bj": {
       "used": {
@@ -67,58 +67,58 @@
     "主角/bl": {
       "used": {
         "rev": 14,
-        "spc": 21,
+        "spc": 24,
         "skill+蓄力": 4,
-        "gourd": 9,
+        "gourd": 8,
         "atk+蓄力": 5,
-        "atk": 10,
-        "skill": 10
+        "atk": 13,
+        "skill": 17
       },
       "ok": {
         "rev": 9,
         "spc": 10,
         "skill+蓄力": 4,
-        "gourd": 4,
+        "gourd": 3,
         "atk+蓄力": 4,
-        "atk": 9,
-        "skill": 10
+        "atk": 11,
+        "skill": 15
       },
       "caught": 3
     },
     "神佛/taibai": {
       "used": {
-        "sf": 18,
+        "sf": 17,
         "ult": 10,
-        "atk+蓄力": 6,
+        "atk+蓄力": 7,
         "atk": 1,
         "spc": 5,
-        "skill+蓄力": 7,
-        "skill": 2
+        "skill+蓄力": 6,
+        "skill": 1
       },
       "ok": {
         "sf": 14,
         "ult": 8,
         "atk": 1,
+        "atk+蓄力": 5,
         "spc": 3,
-        "atk+蓄力": 4,
-        "skill+蓄力": 6,
-        "skill": 2
+        "skill+蓄力": 5,
+        "skill": 1
       },
       "caught": 0
     },
     "神佛/guanyin": {
       "used": {
-        "sf": 31,
-        "skill": 27,
+        "sf": 30,
+        "skill": 26,
         "skill+蓄力": 18,
         "ult": 4,
         "spc": 6,
         "atk": 3
       },
       "ok": {
-        "skill": 19,
+        "skill": 18,
         "skill+蓄力": 12,
-        "sf": 25,
+        "sf": 22,
         "ult": 4,
         "atk": 2,
         "spc": 3
@@ -129,129 +129,129 @@
       "used": {
         "sf": 27,
         "skill": 17,
-        "skill+蓄力": 12,
+        "skill+蓄力": 13,
         "ult": 6,
-        "spc": 10,
+        "spc": 7,
         "atk": 7
       },
       "ok": {
-        "sf": 19,
-        "skill+蓄力": 9,
-        "skill": 13,
+        "sf": 17,
+        "skill+蓄力": 10,
+        "skill": 12,
         "ult": 6,
-        "atk": 6,
-        "spc": 4
+        "atk": 5,
+        "spc": 3
       },
       "caught": 0
     },
     "神佛/laojun": {
       "used": {
-        "sf": 19,
-        "skill": 10,
+        "sf": 21,
+        "skill": 11,
         "ult": 5,
-        "spc": 11,
-        "skill+蓄力": 7,
-        "atk+蓄力": 1,
-        "atk": 3
-      },
-      "ok": {
-        "sf": 12,
-        "skill": 7,
-        "ult": 5,
-        "spc": 4,
-        "skill+蓄力": 5,
+        "spc": 12,
+        "skill+蓄力": 9,
         "atk+蓄力": 1,
         "atk": 2
+      },
+      "ok": {
+        "sf": 13,
+        "skill": 7,
+        "ult": 5,
+        "spc": 7,
+        "skill+蓄力": 6,
+        "atk+蓄力": 1,
+        "atk": 1
       },
       "caught": 0
     },
     "神佛/wenshu": {
       "used": {
-        "sf": 19,
+        "sf": 18,
         "skill": 15,
-        "ult": 6,
-        "atk": 3,
-        "spc": 3,
+        "ult": 5,
+        "atk": 2,
+        "spc": 2,
         "skill+蓄力": 12
       },
       "ok": {
-        "sf": 11,
+        "sf": 12,
         "skill": 11,
-        "ult": 6,
-        "atk": 3,
-        "spc": 2,
+        "ult": 5,
+        "atk": 2,
+        "spc": 1,
         "skill+蓄力": 11
       },
       "caught": 0
     },
     "神佛/lijing": {
       "used": {
-        "sf": 19,
-        "skill": 14,
-        "skill+蓄力": 13,
-        "ult": 5,
+        "sf": 20,
+        "skill": 15,
+        "skill+蓄力": 16,
+        "ult": 4,
         "atk": 2,
         "spc": 1
       },
       "ok": {
         "sf": 17,
-        "skill+蓄力": 9,
-        "skill": 13,
-        "ult": 5,
+        "skill+蓄力": 11,
+        "skill": 12,
+        "ult": 4,
         "atk": 2
       },
       "caught": 0
     },
     "神佛/nezha": {
       "used": {
-        "sf": 23,
-        "skill": 22,
-        "skill+蓄力": 19,
-        "ult": 3
+        "sf": 25,
+        "skill": 24,
+        "skill+蓄力": 21,
+        "ult": 2
       },
       "ok": {
-        "sf": 16,
-        "skill": 16,
-        "skill+蓄力": 9,
-        "ult": 3
+        "sf": 18,
+        "skill": 14,
+        "skill+蓄力": 11,
+        "ult": 2
       },
       "caught": 0
     },
     "神佛/yudi": {
       "used": {
         "sf": 31,
-        "skill": 26,
-        "skill+蓄力": 22,
+        "skill": 27,
+        "skill+蓄力": 24,
         "ult": 4,
-        "atk": 3,
-        "spc": 5
+        "atk": 1,
+        "spc": 2
       },
       "ok": {
-        "skill": 18,
-        "sf": 22,
-        "skill+蓄力": 15,
+        "skill": 20,
+        "sf": 21,
+        "skill+蓄力": 14,
         "ult": 4,
-        "atk": 3,
-        "spc": 2
+        "atk": 1,
+        "spc": 1
       },
       "caught": 0
     },
     "神佛/longwang": {
       "used": {
-        "sf": 25,
-        "skill": 20,
-        "skill+蓄力": 17,
-        "ult": 4,
-        "spc": 3,
+        "sf": 26,
+        "skill": 22,
+        "skill+蓄力": 20,
+        "ult": 3,
+        "spc": 2,
         "atk+蓄力": 1,
         "atk": 1
       },
       "ok": {
-        "sf": 20,
-        "skill": 16,
-        "skill+蓄力": 10,
-        "ult": 4,
-        "spc": 3,
+        "sf": 22,
+        "skill": 15,
+        "skill+蓄力": 12,
+        "ult": 3,
+        "spc": 2,
         "atk+蓄力": 1,
         "atk": 1
       },
@@ -259,17 +259,17 @@
     },
     "神佛/maori": {
       "used": {
-        "sf": 19,
-        "skill": 17,
+        "sf": 21,
+        "skill": 18,
         "skill+蓄力": 14,
         "ult": 5,
         "atk": 1,
-        "spc": 1
+        "spc": 2
       },
       "ok": {
-        "sf": 11,
+        "sf": 12,
         "skill": 10,
-        "skill+蓄力": 9,
+        "skill+蓄力": 10,
         "ult": 5,
         "atk": 1,
         "spc": 1
@@ -278,18 +278,18 @@
     },
     "神佛/dizang": {
       "used": {
-        "sf": 27,
-        "skill": 25,
-        "skill+蓄力": 23,
-        "ult": 3,
+        "sf": 26,
+        "skill": 24,
+        "skill+蓄力": 22,
+        "ult": 2,
         "atk": 1,
         "spc": 1
       },
       "ok": {
-        "sf": 22,
-        "skill": 14,
+        "sf": 21,
+        "skill": 15,
         "skill+蓄力": 16,
-        "ult": 3,
+        "ult": 2,
         "atk": 1,
         "spc": 1
       },
@@ -297,36 +297,34 @@
     },
     "神佛/erlang": {
       "used": {
-        "sf": 32,
-        "skill": 27,
-        "skill+蓄力": 25,
-        "ult": 3,
-        "spc": 1,
+        "sf": 29,
+        "skill": 23,
+        "skill+蓄力": 23,
+        "ult": 4,
         "atk": 1
       },
       "ok": {
-        "sf": 23,
-        "skill": 19,
-        "skill+蓄力": 15,
-        "ult": 3,
-        "spc": 1,
+        "sf": 22,
+        "skill": 17,
+        "skill+蓄力": 14,
+        "ult": 4,
         "atk": 1
       },
       "caught": 0
     },
     "神佛/weituo": {
       "used": {
-        "sf": 25,
-        "skill": 21,
-        "skill+蓄力": 21,
+        "sf": 30,
+        "skill": 27,
+        "skill+蓄力": 27,
         "ult": 2,
         "atk": 3,
         "spc": 2
       },
       "ok": {
-        "sf": 18,
-        "skill": 13,
-        "skill+蓄力": 14,
+        "sf": 22,
+        "skill": 16,
+        "skill+蓄力": 18,
         "ult": 2,
         "spc": 2,
         "atk": 2
@@ -335,26 +333,27 @@
     },
     "神佛/mile": {
       "used": {
-        "sf": 20,
-        "skill": 12,
-        "skill+蓄力": 11,
-        "ult": 11,
-        "atk": 4,
-        "spc": 2
+        "sf": 18,
+        "skill": 10,
+        "skill+蓄力": 9,
+        "ult": 8,
+        "spc": 3,
+        "atk": 4
       },
       "ok": {
-        "skill": 10,
-        "sf": 15,
-        "skill+蓄力": 8,
-        "ult": 9,
-        "atk": 3
+        "skill": 8,
+        "sf": 14,
+        "ult": 8,
+        "atk": 4,
+        "skill+蓄力": 7,
+        "spc": 1
       },
       "caught": 0
     },
     "神佛/puxian": {
       "used": {
         "sf": 21,
-        "skill": 11,
+        "skill": 10,
         "ult": 6,
         "atk": 7,
         "spc": 10,
@@ -362,7 +361,7 @@
       },
       "ok": {
         "sf": 15,
-        "skill": 8,
+        "skill": 7,
         "ult": 6,
         "atk": 6,
         "spc": 8,
@@ -372,76 +371,77 @@
     },
     "神佛/nanji": {
       "used": {
-        "sf": 32,
-        "skill": 23,
-        "skill+蓄力": 19,
+        "sf": 26,
+        "skill": 19,
+        "skill+蓄力": 16,
         "ult": 5,
-        "spc": 8,
-        "atk": 6
+        "spc": 5,
+        "atk": 5
       },
       "ok": {
-        "sf": 21,
-        "skill": 15,
-        "skill+蓄力": 13,
+        "sf": 19,
+        "skill": 12,
+        "skill+蓄力": 12,
         "ult": 5,
         "spc": 4,
-        "atk": 5
+        "atk": 4
       },
       "caught": 0
     },
     "神佛/taiyi": {
       "used": {
-        "sf": 19,
-        "ult": 12,
+        "sf": 22,
+        "ult": 10,
         "atk+蓄力": 7,
+        "spc": 4,
+        "skill+蓄力": 9,
+        "skill": 5,
+        "atk": 2
+      },
+      "ok": {
+        "sf": 16,
+        "ult": 8,
+        "atk+蓄力": 5,
         "spc": 3,
         "skill+蓄力": 7,
         "skill": 3,
-        "atk": 1
-      },
-      "ok": {
-        "sf": 15,
-        "ult": 10,
-        "atk+蓄力": 6,
-        "spc": 2,
-        "skill+蓄力": 6,
-        "skill": 1,
         "atk": 1
       },
       "caught": 0
     },
     "神佛/taiyin": {
       "used": {
-        "sf": 30,
-        "skill": 26,
-        "skill+蓄力": 25,
-        "ult": 3,
+        "sf": 35,
+        "skill": 31,
+        "skill+蓄力": 29,
+        "ult": 2,
         "atk": 2,
         "spc": 2
       },
       "ok": {
-        "sf": 22,
-        "skill+蓄力": 17,
-        "skill": 14,
-        "ult": 3,
-        "atk": 2
+        "sf": 28,
+        "skill+蓄力": 15,
+        "skill": 16,
+        "ult": 2,
+        "atk": 1,
+        "spc": 1
       },
       "caught": 0
     },
     "神佛/juling": {
       "used": {
-        "sf": 15,
-        "skill": 10,
-        "skill+蓄力": 7,
-        "ult": 5,
+        "sf": 20,
+        "skill": 13,
+        "skill+蓄力": 9,
+        "ult": 6,
         "atk": 3,
         "spc": 3
       },
       "ok": {
-        "sf": 11,
-        "skill": 7,
-        "skill+蓄力": 6,
-        "ult": 5,
+        "sf": 13,
+        "skill": 11,
+        "skill+蓄力": 5,
+        "ult": 6,
         "atk": 3,
         "spc": 3
       },
@@ -449,18 +449,18 @@
     },
     "神佛/sitian": {
       "used": {
-        "sf": 27,
-        "skill": 22,
-        "skill+蓄力": 22,
-        "ult": 3,
+        "sf": 38,
+        "skill": 35,
+        "skill+蓄力": 34,
+        "ult": 4,
         "atk": 2,
         "spc": 2
       },
       "ok": {
-        "sf": 19,
-        "skill": 16,
-        "skill+蓄力": 14,
-        "ult": 3,
+        "sf": 26,
+        "skill": 27,
+        "skill+蓄力": 17,
+        "ult": 4,
         "spc": 2,
         "atk": 1
       },
@@ -1135,8 +1135,8 @@
     },
     {
       "tag": "主角/wk/第17關/#2",
-      "result": "win",
-      "round": 13
+      "result": "lose",
+      "round": 20
     },
     {
       "tag": "主角/wk/第17關/#3",
@@ -1145,18 +1145,18 @@
     },
     {
       "tag": "主角/wk/第t8關/#1",
-      "result": "lose",
-      "round": 25
+      "result": "win",
+      "round": 15
     },
     {
       "tag": "主角/wk/第t8關/#2",
-      "result": "win",
-      "round": 14
+      "result": "lose",
+      "round": 15
     },
     {
       "tag": "主角/wk/第t8關/#3",
       "result": "lose",
-      "round": 17
+      "round": 16
     },
     {
       "tag": "主角/bj/第17關/#1",
@@ -1226,7 +1226,7 @@
     {
       "tag": "主角/bl/第17關/#2",
       "result": "win",
-      "round": 20
+      "round": 28
     },
     {
       "tag": "主角/bl/第17關/#3",
@@ -1241,17 +1241,17 @@
     {
       "tag": "主角/bl/第t8關/#2",
       "result": "win",
-      "round": 9
+      "round": 10
     },
     {
       "tag": "主角/bl/第t8關/#3",
       "result": "lose",
-      "round": 9
+      "round": 12
     },
     {
       "tag": "神佛/taibai/第17關/#1",
       "result": "win",
-      "round": 13
+      "round": 12
     },
     {
       "tag": "神佛/taibai/第17關/#2",
@@ -1276,7 +1276,7 @@
     {
       "tag": "神佛/taibai/第t8關/#3",
       "result": "win",
-      "round": 12
+      "round": 11
     },
     {
       "tag": "神佛/guanyin/第17關/#1",
@@ -1286,7 +1286,7 @@
     {
       "tag": "神佛/guanyin/第17關/#2",
       "result": "win",
-      "round": 20
+      "round": 18
     },
     {
       "tag": "神佛/guanyin/第17關/#3",
@@ -1316,7 +1316,7 @@
     {
       "tag": "神佛/lingji/第17關/#2",
       "result": "win",
-      "round": 15
+      "round": 14
     },
     {
       "tag": "神佛/lingji/第17關/#3",
@@ -1326,7 +1326,7 @@
     {
       "tag": "神佛/lingji/第t8關/#1",
       "result": "win",
-      "round": 16
+      "round": 14
     },
     {
       "tag": "神佛/lingji/第t8關/#2",
@@ -1336,7 +1336,7 @@
     {
       "tag": "神佛/lingji/第t8關/#3",
       "result": "win",
-      "round": 13
+      "round": 14
     },
     {
       "tag": "神佛/laojun/第17關/#1",
@@ -1351,17 +1351,17 @@
     {
       "tag": "神佛/laojun/第17關/#3",
       "result": "lose",
-      "round": 6
+      "round": 10
     },
     {
       "tag": "神佛/laojun/第t8關/#1",
       "result": "win",
-      "round": 22
+      "round": 18
     },
     {
       "tag": "神佛/laojun/第t8關/#2",
-      "result": "lose",
-      "round": 7
+      "result": "win",
+      "round": 12
     },
     {
       "tag": "神佛/laojun/第t8關/#3",
@@ -1376,7 +1376,7 @@
     {
       "tag": "神佛/wenshu/第17關/#2",
       "result": "win",
-      "round": 12
+      "round": 8
     },
     {
       "tag": "神佛/wenshu/第17關/#3",
@@ -1401,7 +1401,7 @@
     {
       "tag": "神佛/lijing/第17關/#1",
       "result": "win",
-      "round": 14
+      "round": 15
     },
     {
       "tag": "神佛/lijing/第17關/#2",
@@ -1411,7 +1411,7 @@
     {
       "tag": "神佛/lijing/第17關/#3",
       "result": "win",
-      "round": 7
+      "round": 10
     },
     {
       "tag": "神佛/lijing/第t8關/#1",
@@ -1436,12 +1436,12 @@
     {
       "tag": "神佛/nezha/第17關/#2",
       "result": "win",
-      "round": 11
+      "round": 10
     },
     {
       "tag": "神佛/nezha/第17關/#3",
       "result": "win",
-      "round": 14
+      "round": 11
     },
     {
       "tag": "神佛/nezha/第t8關/#1",
@@ -1451,7 +1451,7 @@
     {
       "tag": "神佛/nezha/第t8關/#2",
       "result": "win",
-      "round": 10
+      "round": 19
     },
     {
       "tag": "神佛/nezha/第t8關/#3",
@@ -1461,17 +1461,17 @@
     {
       "tag": "神佛/yudi/第17關/#1",
       "result": "win",
-      "round": 20
+      "round": 26
     },
     {
       "tag": "神佛/yudi/第17關/#2",
       "result": "win",
-      "round": 15
+      "round": 14
     },
     {
       "tag": "神佛/yudi/第17關/#3",
       "result": "win",
-      "round": 10
+      "round": 9
     },
     {
       "tag": "神佛/yudi/第t8關/#1",
@@ -1481,12 +1481,12 @@
     {
       "tag": "神佛/yudi/第t8關/#2",
       "result": "win",
-      "round": 18
+      "round": 9
     },
     {
       "tag": "神佛/yudi/第t8關/#3",
       "result": "win",
-      "round": 16
+      "round": 19
     },
     {
       "tag": "神佛/longwang/第17關/#1",
@@ -1496,7 +1496,7 @@
     {
       "tag": "神佛/longwang/第17關/#2",
       "result": "win",
-      "round": 11
+      "round": 12
     },
     {
       "tag": "神佛/longwang/第17關/#3",
@@ -1506,7 +1506,7 @@
     {
       "tag": "神佛/longwang/第t8關/#1",
       "result": "win",
-      "round": 17
+      "round": 16
     },
     {
       "tag": "神佛/longwang/第t8關/#2",
@@ -1516,7 +1516,7 @@
     {
       "tag": "神佛/longwang/第t8關/#3",
       "result": "win",
-      "round": 11
+      "round": 15
     },
     {
       "tag": "神佛/maori/第17關/#1",
@@ -1526,11 +1526,11 @@
     {
       "tag": "神佛/maori/第17關/#2",
       "result": "win",
-      "round": 12
+      "round": 16
     },
     {
       "tag": "神佛/maori/第17關/#3",
-      "result": "lose",
+      "result": "win",
       "round": 14
     },
     {
@@ -1556,12 +1556,12 @@
     {
       "tag": "神佛/dizang/第17關/#2",
       "result": "win",
-      "round": 15
+      "round": 14
     },
     {
       "tag": "神佛/dizang/第17關/#3",
       "result": "win",
-      "round": 12
+      "round": 11
     },
     {
       "tag": "神佛/dizang/第t8關/#1",
@@ -1576,22 +1576,22 @@
     {
       "tag": "神佛/dizang/第t8關/#3",
       "result": "win",
-      "round": 18
+      "round": 16
     },
     {
       "tag": "神佛/erlang/第17關/#1",
       "result": "win",
-      "round": 18
+      "round": 13
     },
     {
       "tag": "神佛/erlang/第17關/#2",
       "result": "win",
-      "round": 19
+      "round": 17
     },
     {
       "tag": "神佛/erlang/第17關/#3",
       "result": "win",
-      "round": 16
+      "round": 17
     },
     {
       "tag": "神佛/erlang/第t8關/#1",
@@ -1601,7 +1601,7 @@
     {
       "tag": "神佛/erlang/第t8關/#2",
       "result": "win",
-      "round": 16
+      "round": 13
     },
     {
       "tag": "神佛/erlang/第t8關/#3",
@@ -1616,12 +1616,12 @@
     {
       "tag": "神佛/weituo/第17關/#2",
       "result": "win",
-      "round": 14
+      "round": 12
     },
     {
       "tag": "神佛/weituo/第17關/#3",
-      "result": "lose",
-      "round": 10
+      "result": "win",
+      "round": 29
     },
     {
       "tag": "神佛/weituo/第t8關/#1",
@@ -1641,7 +1641,7 @@
     {
       "tag": "神佛/mile/第17關/#1",
       "result": "win",
-      "round": 10
+      "round": 13
     },
     {
       "tag": "神佛/mile/第17關/#2",
@@ -1656,7 +1656,7 @@
     {
       "tag": "神佛/mile/第t8關/#1",
       "result": "win",
-      "round": 21
+      "round": 12
     },
     {
       "tag": "神佛/mile/第t8關/#2",
@@ -1666,7 +1666,7 @@
     {
       "tag": "神佛/mile/第t8關/#3",
       "result": "win",
-      "round": 9
+      "round": 7
     },
     {
       "tag": "神佛/puxian/第17關/#1",
@@ -1676,7 +1676,7 @@
     {
       "tag": "神佛/puxian/第17關/#2",
       "result": "win",
-      "round": 8
+      "round": 7
     },
     {
       "tag": "神佛/puxian/第17關/#3",
@@ -1711,12 +1711,12 @@
     {
       "tag": "神佛/nanji/第17關/#3",
       "result": "win",
-      "round": 24
+      "round": 17
     },
     {
       "tag": "神佛/nanji/第t8關/#1",
       "result": "win",
-      "round": 20
+      "round": 13
     },
     {
       "tag": "神佛/nanji/第t8關/#2",
@@ -1726,7 +1726,7 @@
     {
       "tag": "神佛/nanji/第t8關/#3",
       "result": "win",
-      "round": 12
+      "round": 9
     },
     {
       "tag": "神佛/taiyi/第17關/#1",
@@ -1736,7 +1736,7 @@
     {
       "tag": "神佛/taiyi/第17關/#2",
       "result": "win",
-      "round": 11
+      "round": 19
     },
     {
       "tag": "神佛/taiyi/第17關/#3",
@@ -1751,7 +1751,7 @@
     {
       "tag": "神佛/taiyi/第t8關/#2",
       "result": "win",
-      "round": 11
+      "round": 10
     },
     {
       "tag": "神佛/taiyi/第t8關/#3",
@@ -1771,17 +1771,17 @@
     {
       "tag": "神佛/taiyin/第17關/#3",
       "result": "win",
-      "round": 21
+      "round": 30
     },
     {
       "tag": "神佛/taiyin/第t8關/#1",
       "result": "win",
-      "round": 12
+      "round": 15
     },
     {
       "tag": "神佛/taiyin/第t8關/#2",
       "result": "win",
-      "round": 22
+      "round": 23
     },
     {
       "tag": "神佛/taiyin/第t8關/#3",
@@ -1796,12 +1796,12 @@
     {
       "tag": "神佛/juling/第17關/#2",
       "result": "win",
-      "round": 9
+      "round": 10
     },
     {
       "tag": "神佛/juling/第17關/#3",
       "result": "lose",
-      "round": 6
+      "round": 16
     },
     {
       "tag": "神佛/juling/第t8關/#1",
@@ -1821,7 +1821,7 @@
     {
       "tag": "神佛/sitian/第17關/#1",
       "result": "win",
-      "round": 22
+      "round": 21
     },
     {
       "tag": "神佛/sitian/第17關/#2",
@@ -1830,13 +1830,13 @@
     },
     {
       "tag": "神佛/sitian/第17關/#3",
-      "result": "lose",
-      "round": 10
+      "result": "win",
+      "round": 36
     },
     {
       "tag": "神佛/sitian/第t8關/#1",
       "result": "win",
-      "round": 15
+      "round": 27
     },
     {
       "tag": "神佛/sitian/第t8關/#2",

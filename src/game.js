@@ -551,10 +551,10 @@ const SPC={
 const SPC_COST=3;
 /* 主角被動：只有擔任主角（玩家操作）時才發動 */
 const PASSIVE={
- wk:{n:"火眼金睛",d:"開戰時看穿魔王全部弱點；打中弱點時傷害再 +10%"},
+ wk:{n:"火眼金睛",d:"開戰時看穿魔王全部弱點；打中弱點時傷害再 +10%；最大血量 +20%"},
  bj:{n:"皮糙肉厚",d:"受到的傷害減少 15%；每打倒一隻妖怪回復 8% 血量"},
  ss:{n:"任勞任怨",d:"全隊士氣不會低於 3；答錯反擊傷害減少 30%；答對中題或難題，替血量比例最低的存活隊員回復 5% 最大血量（每回合最多 1 次）"},
- bl:{n:"乘風破陣",d:"開戰時能量多 1 格；自己答對後以攻擊、招式或絕技讓魔王破防或打斷大招，回復 1 格能量（每回合最多 1 次，上限 3 格）。踏浪突襲攻擊蓄力中的魔王時，整招額外削 1 格盾"}};
+ bl:{n:"乘風破陣",d:"開戰時能量多 1 格、最大血量 +10%；自己答對後以攻擊、招式或絕技讓魔王破防或打斷大招，回復 1 格能量（每回合最多 1 次，上限 3 格）。踏浪突襲攻擊蓄力中的魔王時，整招額外削 1 格盾"}};
 const isMain=id=>main&&main.id===id;
 /* 師徒當隊友時的被動（2026-11-28 使用者要求；當主角時不發動，改用上面的主角被動） */
 const ALLYPV={
@@ -1567,6 +1567,8 @@ const startBattle=async()=>{
   energy=1;boost=0;morale=5;tactic="brk";skipAllies=false;reviveUsed=false;round=1;target=0;cur="";stats={asked:0,right:0,learned:new Set(),wrongs:[],dan:0,pills:0,pillUses:{},revives:0,reviveSources:{}};menuMode="main";cmdOn=false;
   build();update();
   if(isMain("bl"))energy=2;
+  /* 2026-12-03 平衡：悟空當主角最大血量 +20%、白龍馬 +10%（答對率低時兩位最容易先倒） */
+  if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
   $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:bf.n;$("intro-d").textContent=bf2?`卷末試煉　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
   /* 開場介紹放在戰場上方的空白處，台詞與小妖說明一起放進去，不用字幕（字幕會壓到角色） */

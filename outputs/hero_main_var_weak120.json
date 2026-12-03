@@ -1,0 +1,48 @@
+{
+  "method": "actual game code, headless, 4 heroes, each as main; no talents, no monsters; p85/p60 no SF, p60sf taibai (vol1 none); not human play",
+  "N": 30,
+  "SETS": [
+    "p60",
+    "p60sf"
+  ],
+  "rows": [
+    {
+      "hero": "wk",
+      "bySet": {
+        "p60": {
+          "win": 0.432,
+          "n": 1200,
+          "rounds": 10.7,
+          "hpLeft": 0.524,
+          "byVol": {
+            "1": 0.493,
+            "2": 0.507,
+            "3": 0.413,
+            "4": 0.427,
+            "5": 0.387,
+            "6": 0.36,
+            "7": 0.487,
+            "8": 0.38
+          }
+        },
+        "p60sf": {
+          "win": 0.668,
+          "n": 1200,
+          "rounds": 9.5,
+          "hpLeft": 0.68,
+          "byVol": {
+            "1": 0.493,
+            "2": 0.707,
+            "3": 0.693,
+            "4": 0.72,
+            "5": 0.7,
+            "6": 0.693,
+            "7": 0.687,
+            "8": 0.653
+          }
+        }
+      }
+    }
+  ],
+  "errors": []
+}
