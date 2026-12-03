@@ -6,7 +6,7 @@ const roles={
   ss:['沙悟淨','shaseng','回復最多 8 點護持'],
   bl:['白龍馬','bailongma','額外削減 2 層妖氣盾']
 };
-const bosses={xiong:'熊山君',huangfeng:'黃風怪',honghai:'紅孩兒',niumo:'牛魔王'};
+const bosses={xiong:'熊山君',huangfeng:'黃風怪',honghai:'紅孩兒',niumo:'牛魔王',baigu:'白骨精',yinjiao:'銀角大王',liuer:'六耳獼猴',huangmei:'黃眉大王',dapeng:'大鵬金翅鵰',jiuling:'九靈元聖'};
 const animals={yin:'寅將軍',xiong:'熊山君',te:'特處士',liuzei:'六賊',bai:'白衣秀士',heixiong:'黑熊精',hu:'虎先鋒',huangfeng:'黃風怪',baigu:'白骨精',huangpao:'黃袍怪',yinjiao:'銀角大王',qingshi:'青毛獅子怪',honghai:'紅孩兒',tuolong:'鼉龍',huli:'虎力大仙',linggan:'靈感大王',dujiao:'獨角兕大王',xiezi:'蠍子精',liuer:'六耳獼猴',niumo:'牛魔王',jiutou:'九頭蟲',huangmei:'黃眉大王',saitaisui:'賽太歲',baiyan:'百眼魔君',baixiang:'黃牙白象',dapeng:'大鵬金翅鵰',bailu:'白鹿國丈',laoshu:'地湧夫人',baozi:'南山大王',jiuling:'九靈元聖',xiniu:'辟寒大王',yutu:'玉兔精'};
 const tabs={weekCorrect:'本週勤學',weekAccuracy:'本週精準',totalCorrect:'累計勤學',totalAccuracy:'累計精準'};
 const pages={hero:'英雄榜',capture:'收服榜',raid:'共同討伐'};

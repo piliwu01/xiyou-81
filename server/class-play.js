@@ -5,7 +5,13 @@ export const raidBosses = {
   xiong: {name:'熊山君',skill:'熊掌震地'},
   huangfeng: {name:'黃風怪',skill:'三昧神風'},
   honghai: {name:'紅孩兒',skill:'三昧真火'},
-  niumo: {name:'牛魔王',skill:'火牛衝陣'}
+  niumo: {name:'牛魔王',skill:'火牛衝陣'},
+  baigu: {name:'白骨精',skill:'屍魔三變'},
+  yinjiao: {name:'銀角大王',skill:'移山壓頂'},
+  liuer: {name:'六耳獼猴',skill:'真假難辨'},
+  huangmei: {name:'黃眉大王',skill:'人種袋'},
+  dapeng: {name:'大鵬金翅鵰',skill:'陰陽二氣瓶'},
+  jiuling: {name:'九靈元聖',skill:'九頭銜人'}
 };
 const monsters = ('yin xiong te liuzei bai heixiong hu huangfeng baigu huangpao yinjiao qingshi honghai tuolong huli linggan dujiao xiezi liuer niumo jiutou huangmei saitaisui baiyan baixiang dapeng bailu laoshu baozi jiuling xiniu yutu').split(' ');
 export function reject(message,status=400){throw Object.assign(new Error(message),{status});}
