@@ -249,3 +249,23 @@
 .lb-me.lb-click:focus-visible{outline:2px solid #fff1a9;outline-offset:2px}
 @media (max-width:760px){.lb-acct{font-size:10px;padding:2px 4px}.lb-whorow{gap:5px}}
 .tc-qimg{display:block;max-width:140px;max-height:90px;margin-bottom:4px;border:1px solid #8a6a40;background:#fff}
+
+/* ===== 統一面板框：C 金軸掛軸（2026-12-03）=====
+   大面板 panel-scroll（上下紅金畫軸）、小牌 panel-plate（左右畫軸）；-t 為半透明版（戰鬥中看得到背景）。
+   用 !important 是為了蓋過 battle-responsive.css 各斷點的 padding／背景。 */
+.lb-me,.lb-chip,.lb-name,.pt-note{background:none!important;border-radius:0!important;box-shadow:none!important;border-style:solid!important;border-color:transparent!important;border-width:11px 20px!important;border-image:url(art/panel-plate.webp) 55 100 fill!important}
+.pt-roster,.pt-info{background:none!important;box-shadow:none!important;border-style:solid!important;border-color:transparent!important;border-width:30px 16px!important;border-image:url(art/panel-scroll.webp) 135 70 fill!important;padding:4px!important}
+.lb-nav{border-width:20px 12px!important;border-image:url(art/panel-scroll.webp) 135 70 fill!important}
+/* 頂端小格子：框細一點、圖示縮小，高度跟著內容走（圖示不凸出框外） */
+.lb-chip{height:auto!important;min-height:36px;border-width:8px 16px!important}
+.lb-chip img{width:26px!important;height:26px!important}
+#plist.hud{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important;box-shadow:none!important;border-style:solid!important;border-color:transparent!important;border-width:30px 16px!important;border-image:url(art/panel-scroll-t.webp) 135 70 fill!important;padding:2px 4px!important}
+.bossbar.hud{background:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important;box-shadow:none!important;border-style:solid!important;border-color:transparent!important;border-width:11px 20px!important;border-image:url(art/panel-plate-t.webp) 55 100 fill!important;padding:2px 6px!important}
+/* 窄螢幕、矮螢幕：框改細，避免把小格子裡的字擠掉 */
+@media (max-width:760px),(max-height:520px){
+  .lb-me,.lb-chip,.lb-name,.pt-note,.bossbar.hud{border-width:6px 12px!important}
+  .lb-chip{min-height:30px}
+  .lb-chip img{width:22px!important;height:22px!important}
+  .pt-roster,.pt-info,#plist.hud{border-width:16px 9px!important}
+  .lb-nav{border-width:12px 8px!important}
+}
