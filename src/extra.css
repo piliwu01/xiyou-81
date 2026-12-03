@@ -316,17 +316,15 @@
 @keyframes subwait{50%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.sub.wait::after{animation:none}}
 
-/* ===== 登入（標題）畫面：主視覺由 Codex 繪製 art/title-wide.webp、title-tall.webp（2026-11-27） ===== */
+/* ===== 登入（標題）畫面：主視覺由 Codex 繪製 art/title-scroll-wide.webp、title-scroll-tall.webp（2026-11-27；2026-12-03 換成「取經長卷・熱血插畫」，標題移到圖上方預留的霧帶） ===== */
 #titlescr{position:fixed;inset:0;z-index:60;display:none;overflow:hidden;background:#1b1712;color:#f3ead6}
 #titlescr.on{display:block}
 #titlescr.out{animation:tsout .45s ease forwards}
 @keyframes tsout{to{opacity:0}}
-.ts-art{position:absolute;inset:0;background:url(art/title-wide.webp) center 30%/cover no-repeat;transform-origin:50% 35%;animation:tsdrift 24s ease-in-out infinite alternate}
+.ts-art{position:absolute;inset:0;background:url(art/title-scroll-wide.webp) center 30%/cover no-repeat;transform-origin:50% 35%;animation:tsdrift 24s ease-in-out infinite alternate}
 @keyframes tsdrift{from{transform:scale(1)}to{transform:scale(1.025)}}
-.ts-fog{position:absolute;inset:0;background:
- radial-gradient(ellipse 60% 38% at 50% 74%,rgba(30,24,18,.72),transparent 75%),
- linear-gradient(transparent 52%,rgba(20,16,12,.55) 80%,rgba(14,11,8,.9));pointer-events:none}
-.ts-box{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);width:min(92vw,760px);text-align:center;display:grid;justify-items:center;gap:6px}
+.ts-fog{position:absolute;inset:0;background:radial-gradient(ellipse 46% 27% at 50% 26%,rgba(30,24,18,.55),transparent 75%);pointer-events:none}
+.ts-box{position:absolute;left:50%;top:7%;transform:translateX(-50%);width:min(92vw,760px);text-align:center;display:grid;justify-items:center;gap:6px}
 .ts-pre{font:700 clamp(13px,1.2vw,18px) "Noto Serif TC",serif;letter-spacing:.5em;color:#e9d7a6;text-shadow:0 2px 6px #000}
 #ts-h{margin:0;font:900 clamp(46px,7vw,112px)/1.05 "Noto Serif TC",serif;letter-spacing:.12em;
  background:linear-gradient(#ffffff 15%,#d9d4cc 45%,#8d8780 60%,#e8e3da 75%,#b8b1a6);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -338,11 +336,19 @@
 .ts-go:active{transform:translateY(1px)}
 .ts-go:focus-visible{outline:2px solid #f2c14e;outline-offset:4px}
 @keyframes tsglow{50%{filter:brightness(1.18) drop-shadow(0 0 10px rgba(255,190,90,.6))}}
-.ts-note{font-size:13px;color:#d8cdb4;text-shadow:0 1px 3px #000;margin-top:4px}
-@media(max-width:760px){
- .ts-art{background-image:url(art/title-tall.webp);background-position:center top}
- .ts-box{bottom:6%}
- #ts-h{letter-spacing:.06em}
+.ts-note{font-size:13px;color:#e9dcbd;text-shadow:0 1px 3px #000;margin-top:4px;background:rgba(20,16,12,.6);padding:2px 12px;border-radius:99px}
+.ts-note:empty{display:none}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ .ts-art{background-image:url(art/title-scroll-tall.webp);background-position:center top}
+ .ts-fog{background:radial-gradient(ellipse 70% 20% at 50% 42%,rgba(30,24,18,.5),transparent 75%)}
+ .ts-box{top:33%}
+}
+@media(max-width:760px){#ts-h{letter-spacing:.06em}}
+@media(max-height:520px) and (orientation:landscape){
+ .ts-box{top:4%;gap:2px}
+ #ts-h{font-size:clamp(34px,10vh,56px)}
+ .ts-en{margin-bottom:6px}
+ .ts-go{min-height:48px;font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){.ts-art,.ts-go{animation:none}#titlescr.out{animation:none}}
 .ts-pre{text-shadow:0 0 4px #000,0 0 8px #000,0 2px 2px #000}
