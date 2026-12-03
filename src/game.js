@@ -1784,8 +1784,10 @@ const unlocked=i=>{if(i===0)return true;const s=STAGES[i],pv=STAGES[i-1];if(!sav
 const volOpen=v=>{const i=STAGES.findIndex(s=>s.vol===v);return i>=0&&unlocked(i)};
 let mapVol=1;
 const nanDone=()=>STAGES.reduce((n,s)=>n+(save.cleared[s.id]?s.nan[1]-s.nan[0]+1:0),0);
-const trialRow=v=>{const op=trialOpen(v),st=sealOf(v);
-  return `<button class="stg trial" data-trial="${v}" ${op?"":"disabled"}><span class="nan">卷末</span><b>卷末試煉</b><span class="bn">${op?"隨機 2 隻本卷魔王・打贏得通關之證":"本卷關卡全部過關後開放"}</span><span class="st">${op?(st?"★".repeat(st)+"☆".repeat(3-st):"☆☆☆"):"🔒"}</span></button>`};
+const MAP_POS=[[12,58],[31,60],[50,61],[69,55],[88,49]]; /* 長卷 map-scroll.webp 路上的五個空地（左、上 %） */
+const mapSeals=(op,st)=>op?`<span class="mseals" role="img" aria-label="${st} / 3 顆星">${[0,1,2].map(i=>`<i class="${i<st?"on":""}"></i>`).join("")}</span>`:'<span class="mseals" aria-label="未開放"></span>';
+const trialRow=(v,pos=[88,49],canCur=false)=>{const op=trialOpen(v),st=sealOf(v),cur=canCur&&op&&!st;
+  return `<button class="stg trial${cur?" cur":""}" data-trial="${v}" ${op?"":"disabled"} style="left:${pos[0]}%;top:${pos[1]}%" title="${op?"隨機 2 隻本卷魔王・打贏得通關之證":"本卷關卡全部過關後開放"}"><span class="mnode trial${op?"":" lock"}"><i>試</i></span><span class="nan">卷末</span><b>卷末試煉</b><span class="bn">${op?"隨機兩隻本卷魔王":"全部過關後開放"}</span>${mapSeals(op,st)}</button>`};
 /* ---------- 大廳（2026-11-30）：返回按鈕依「從哪裡打開」回大廳或地圖 ---------- */
 let retHub="map";
 const setRet=h=>{retHub=h;document.querySelectorAll("[data-back]").forEach(b=>b.textContent=h==="lobby"?"返回大廳":"返回地圖")};
@@ -2027,10 +2029,13 @@ const openMap=()=>{setRet("map");bgm("map");
   if(stage)mapVol=stage.vol;
   $("map-h").innerHTML=`第${"一二三四五六七八九"[mapVol-1]}卷　${VOLS[mapVol]}${sealOf(mapVol)?'<span class="seal" title="已取得通關之證">通關</span>':""}`;
   $("map-vols").innerHTML=Object.keys(VOLS).map(Number).map(v=>`<button class="vt" data-v="${v}" aria-pressed="${v===mapVol}" ${volOpen(v)?"":"disabled"}>第${"一二三四五六七八九"[v-1]}卷${volOpen(v)?(sealOf(v)?" ✓":""):" 🔒"}</button>`).join("");
-  $("map-list").innerHTML=STAGES.map((s,i)=>{if(s.vol!==mapVol)return "";const b=BOSS[s.boss],st=save.cleared[s.id]||0,op=unlocked(i);
-    return `<button class="stg" data-i="${i}" ${op?"":"disabled"}><span class="nan">第 ${s.nan[0]===s.nan[1]?s.nan[0]:s.nan[0]+"～"+s.nan[1]} 難</span><b>${s.name}</b><span class="bn">${op?b.n:"？？？"}${save.caught[s.boss]?"　<em>已收服</em>":""}</span><span class="st">${op?"★".repeat(st)+"☆".repeat(3-st):"🔒"}</span></button>`}).join("")+trialRow(mapVol);
+  /* 2026-12-03 山水長卷：關卡依序放在長卷路上的五個位置（%），三顆星改成三個紅印；目前要打的那關有金色箭頭 */
+  let k=0,curSet=false;
+  $("map-list").innerHTML=STAGES.map((s,i)=>{if(s.vol!==mapVol)return "";const b=BOSS[s.boss],st=save.cleared[s.id]||0,op=unlocked(i),[x,y]=MAP_POS[Math.min(k++,MAP_POS.length-1)],cur=op&&!st&&!curSet;if(cur)curSet=true;
+    return `<button class="stg${cur?" cur":""}" data-i="${i}" ${op?"":"disabled"} style="left:${x}%;top:${y}%"><span class="mnode${op?"":" lock"}">${op?`<img src="${b.img}" alt="">`:""}</span><span class="nan">第 ${s.nan[0]===s.nan[1]?s.nan[0]:s.nan[0]+"～"+s.nan[1]} 難</span><b>${s.name}</b><span class="bn">${op?b.n:"？？？"}</span>${mapSeals(op,st)}</button>`}).join("")+trialRow(mapVol,MAP_POS[Math.min(k,MAP_POS.length-1)],!curSet);
   $("map").classList.add("on");
   const f=$("map-list").querySelector(".stg:not(:disabled)");if(f)f.focus({preventScroll:true});
+  const w=$("map-wrap"),c=$("map-list").querySelector(".cur");w.scrollLeft=c&&w.scrollWidth>w.clientWidth?Math.max(0,c.offsetLeft-w.clientWidth/2):0; /* 手機上長卷可左右捲：捲到目前那關 */
 };
 $("map-vols").addEventListener("click",ev=>{const b=ev.target.closest(".vt");if(!b||b.disabled)return;mapVol=+b.dataset.v;stage=null;openMap()});
 $("map-list").addEventListener("click",async ev=>{
@@ -2483,6 +2488,27 @@ const openTitle=()=>{
 };
 /* 從班級活動頁「返回大廳」（?go=lobby）：已登入或離線模式直接回大廳，不再停在登入畫面；未登入才照常顯示標題（2026-12-02） */
 const GO_LOBBY=/[?&]go=lobby(&|$)/.test(location.search);
+/* ---------- 2026-12-03 水墨轉場：大廳、編隊、地圖等畫面打開時，用墨跡形狀暈開（答題畫面不套，避免拖慢作答） ---------- */
+if(typeof MutationObserver!=="undefined"){const els=[...document.querySelectorAll(".ov"),$("lobby"),$("party")].filter(e=>e&&e.id!=="qov");
+  const was=new Map(els.map(e=>[e,e.classList.contains("on")]));
+  const mo=new MutationObserver(ms=>ms.forEach(m=>{const e=m.target,on=e.classList.contains("on");
+    if(on&&!was.get(e)&&!FAST){e.classList.remove("ink-in");void e.offsetWidth;e.classList.add("ink-in");clearTimeout(e._ink);e._ink=setTimeout(()=>e.classList.remove("ink-in"),800)}
+    was.set(e,on)}));
+  els.forEach(e=>mo.observe(e,{attributes:true,attributeFilter:["class"]}))}
+/* ---------- 2026-12-03 音效（程式合成，不另載檔）：按按鈕「叩」、答對蓋印「咚」；音量跟著配樂設定，配樂關掉就不出聲 ---------- */
+{let ac=null;
+  const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(ac.state==="suspended")ac.resume();return ac};
+  const knock=()=>{const v=bgmVol();if(!v||FAST)return;const a=ctx();if(!a)return;const t=a.currentTime,g=a.createGain();g.connect(a.destination);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
+    const o=a.createOscillator();o.type="triangle";o.frequency.setValueAtTime(720,t);o.frequency.exponentialRampToValueAtTime(380,t+.1);o.connect(g);o.start(t);o.stop(t+.13);
+    const o2=a.createOscillator(),g2=a.createGain();o2.frequency.value=1500;g2.gain.setValueAtTime(.18*v,t);g2.gain.exponentialRampToValueAtTime(.0001,t+.04);o2.connect(g2);g2.connect(a.destination);o2.start(t);o2.stop(t+.05)};
+  const stamp=()=>{const v=bgmVol();if(!v||FAST)return;const a=ctx();if(!a)return;const t=a.currentTime,g=a.createGain();g.connect(a.destination);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9*v,t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+    const o=a.createOscillator();o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(60,t+.25);o.connect(g);o.start(t);o.stop(t+.3);
+    const n=a.createBufferSource(),buf=a.createBuffer(1,Math.round(a.sampleRate*.08),a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+    const f=a.createBiquadFilter();f.type="lowpass";f.frequency.value=900;const g2=a.createGain();g2.gain.value=.5*v;n.buffer=buf;n.connect(f);f.connect(g2);g2.connect(a.destination);n.start(t)};
+  document.addEventListener("pointerdown",ev=>{const b=ev.target.closest("button");if(b&&!b.disabled&&!b.closest("#qov .opts"))knock()},true);
+  document.addEventListener("animationstart",ev=>{if(ev.animationName==="qstamp")stamp()},true)}
 if(GO_LOBBY)history.replaceState(null,"",location.pathname);
 if(FAST){$("titlescr").classList.remove("on");openMap()}
 else if(GO_LOBBY)cloudInit.then(()=>{if(!cloud.on||cloudReady()){$("titlescr").classList.remove("on");openLobby()}else openTitle()});

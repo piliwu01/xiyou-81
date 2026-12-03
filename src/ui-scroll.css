@@ -1,0 +1,68 @@
+/* ===== 介面質感第二批（2026-12-03）=====
+   戰鬥：指令區金軸框、血條金框（hpbar-*）、傷害數字墨點（fx-ink-*）。
+   取經路：山水長卷 map-scroll＋圓章 map-node、紅印 map-seal-*、目前位置箭頭 map-pointer（標記由 game.js openMap 產生）。
+   編隊：卡片改小掛軸 card-scroll（選中 card-scroll-on，框粗細不變）。
+   水墨轉場：畫面打開時加 .ink-in，用 fx-ink-mask 的墨跡形狀暈開（game.js 監看 .on）。
+   用 !important 是為了蓋過 battle-responsive.css 各斷點的設定。 */
+
+/* --- 戰鬥：指令選單放進半透明金軸框 --- */
+#menu.hud{border-style:solid!important;border-color:transparent!important;border-width:26px 14px!important;border-image:url(art/panel-scroll-t.webp) 135 70 fill!important;padding:2px 4px!important}
+/* --- 戰鬥：血條改成畫出來的金框（兩端小畫軸） --- */
+.bossbar .bar{height:24px!important;background:none!important;border-style:solid!important;border-color:transparent!important;border-width:8px 10px 5px!important;border-image:url(art/hpbar-long.webp) 60 75 40 fill!important;border-radius:0!important;box-sizing:border-box;overflow:hidden}
+.bossbar .bar i{height:100%!important;border-radius:0!important}
+#plist .bar{height:16px!important;background:none!important;border-style:solid!important;border-color:transparent!important;border-width:4px 7px 4px!important;border-image:url(art/hpbar-short.webp) 28 45 26 45 fill!important;border-radius:0!important;box-sizing:border-box;overflow:hidden}
+#plist .bar i{height:100%!important;border-radius:0!important}
+.hpx{background:none!important;border-style:solid!important;border-color:transparent!important;border-width:3px 8px 3px!important;border-image:url(art/hpbar-short.webp) 28 45 26 45 fill!important;border-radius:0!important}
+.hpx i{left:0!important;right:auto;bottom:0!important;height:3px!important}
+/* --- 戰鬥：傷害數字後面加一團毛筆墨 --- */
+.num{padding:.35em .55em;background:url(art/fx-ink-black.webp) center/contain no-repeat;-webkit-text-stroke:1px #000}
+.num.weak{background-image:url(art/fx-ink-red.webp);color:#ffe27a;-webkit-text-stroke:1.5px #3a0800}
+.num.heal,.num.dan{background:none}
+
+/* --- 取經路：山水長卷上的圓章 --- */
+#map .stgs#map-list{position:relative;display:block;aspect-ratio:1600/687;background:url(art/map-scroll.webp) center/100% 100% no-repeat;margin:4px 0 52px;border:3px solid #6b4a22;box-shadow:inset 0 0 18px rgba(60,30,0,.55),0 3px 10px rgba(0,0,0,.35)}
+#map-list .stg{position:absolute;transform:translate(-50%,-26%);width:19%;display:flex!important;flex-direction:column;align-items:center;gap:0;padding:0!important;border:0!important;background:none!important;text-align:center;overflow:visible}
+#map-list .stg:hover,#map-list .stg:focus-visible{background:none!important;transform:translate(-50%,-26%) translateY(-3px)}
+#map-list .stg:focus-visible .mnode{outline:2px solid #fff1a9;outline-offset:2px;border-radius:50%}
+#map-list .stg:disabled{opacity:1}
+.mnode{position:relative;display:grid;place-items:center;width:clamp(52px,6.2vw,92px);aspect-ratio:1;background:url(art/map-node.webp) center/contain no-repeat;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.mnode img{width:76%;height:76%;border-radius:50%;object-fit:cover;object-position:50% 12%;image-rendering:pixelated}
+.mnode.lock{background-image:url(art/map-node-lock.webp)}
+.mnode.lock::after{content:"？";font:900 clamp(18px,2vw,28px) "Noto Serif TC",serif;color:#a99a86}
+.mnode.trial i{font:900 clamp(20px,2.4vw,34px) "Noto Serif TC",serif;font-style:normal;color:#ffd36b;text-shadow:0 0 8px rgba(255,180,60,.7)}
+#map-list .stg>.nan,#map-list .stg>b,#map-list .stg>.bn,.mseals{position:relative;z-index:1}
+#map-list .stg>.nan{margin-top:3px;padding:1px 8px;background:rgba(40,22,8,.82);border-radius:3px;font-size:12px!important;color:#f3d58a!important;white-space:nowrap}
+#map-list .stg>b{padding:0 6px;background:rgba(40,22,8,.82);font-size:clamp(13px,1.15vw,17px)!important;color:#fff3d6;white-space:nowrap}
+#map-list .stg>.bn{padding:0 6px 1px;background:rgba(40,22,8,.82);border-radius:0 0 3px 3px;font-size:12px!important;white-space:nowrap;color:#e2cfa6!important}
+#map-list .stg>.bn em{display:none}
+#map-list .stg:disabled>b,#map-list .stg:disabled>.bn,#map-list .stg:disabled>.nan{color:#a99a86!important}
+.mseals{display:flex;gap:2px;margin-top:2px}
+.mseals i{width:clamp(14px,1.3vw,20px);aspect-ratio:1;background:url(art/map-seal-off.webp) center/contain no-repeat}
+.mseals i.on{background-image:url(art/map-seal-on.webp)}
+#map-list .cur .mnode::before{content:"";position:absolute;left:50%;bottom:100%;width:clamp(20px,2vw,30px);aspect-ratio:74/106;margin-left:calc(clamp(20px,2vw,30px) / -2);background:url(art/map-pointer.webp) center/contain no-repeat;animation:mapBob 1.2s ease-in-out infinite}
+@keyframes mapBob{50%{transform:translateY(-5px)}}
+/* 窄螢幕：長卷可以左右捲 */
+@media (max-width:760px){
+  #map-list{overflow:visible}
+  #map .stgs#map-list{width:720px;max-width:none}
+  #map .mapwrap{overflow-x:auto;margin:0 -6px;padding:0 6px 6px}
+}
+
+/* --- 編隊：卡片改成小掛軸 --- */
+.pt-card,.pt-slot{background:none!important;box-shadow:none!important;border-radius:0!important;border-style:solid!important;border-color:transparent!important;border-width:9px 6px 9px!important;border-image:url(art/card-scroll.webp) 80 50 85 50 fill!important}
+.pt-card[aria-pressed=true],.pt-slot[aria-pressed=true]{border-image-source:url(art/card-scroll-on.webp)!important}
+.pt-slot{border-width:14px 9px 14px!important}
+.pt-card:hover,.pt-slot:hover{filter:brightness(1.12)}
+
+/* --- 水墨轉場：新畫面用墨跡形狀暈開 --- */
+.ink-in{-webkit-mask-image:url(art/fx-ink-mask.webp);mask-image:url(art/fx-ink-mask.webp);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;animation:inkIn .75s cubic-bezier(.3,.1,.3,1) forwards}
+@keyframes inkIn{from{-webkit-mask-size:0 0;mask-size:0 0}to{-webkit-mask-size:320vmax 320vmax;mask-size:320vmax 320vmax}}
+@media (prefers-reduced-motion:reduce){.ink-in{animation:none;-webkit-mask-image:none;mask-image:none}}
+.mnode.trial.lock::after{content:none}
+@media (max-width:760px),(max-height:520px){
+  #menu.hud{border-width:12px 8px!important}
+  .bossbar .bar{height:14px!important;border-width:4px 6px 3px!important}
+  #plist .bar{height:11px!important;border-width:3px 5px!important}
+}
+@media (max-width:760px),(max-height:520px){.hpx{border-image:none!important;background:rgba(14,12,20,.82)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:3px!important}}
+@media (max-height:520px){#menu.hud{border:0!important;border-image:none!important;padding:4px 6px!important}}
