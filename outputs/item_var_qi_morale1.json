@@ -1,0 +1,84 @@
+{
+  "method": "actual game code, headless, 4 heroes rotating main, carry 5 of one item, bot uses by USE rules; p60sf taibai (vol1 none); not human play",
+  "USE": {
+    "xian": "party.some(p=>p.hp>0&&p.hp<p.max*.4)",
+    "peach": "party.filter(p=>p.hp>0&&p.hp<p.max*.7).length>=2",
+    "ginseng": "party.filter(p=>p.hp>0&&p.hp<p.max*.6).length>=2",
+    "qi": "energy<=1",
+    "ding": "liveBosses().some(b=>b.charging)",
+    "sleep": "foes.filter(f=>f.mini&&f.hp>0&&!f.dazed).length>=2",
+    "needle": "(()=>{const b=bossOf();return b&&b.broken===0&&b.sh>=2})()",
+    "wind": "morale>=6",
+    "fan": "foes.filter(f=>f.mini&&f.hp>0).length>=2"
+  },
+  "N": 10,
+  "SETS": [
+    "p60sf",
+    "p60"
+  ],
+  "stages": [
+    8,
+    10,
+    12,
+    13,
+    20,
+    21,
+    24,
+    25,
+    28,
+    29,
+    31,
+    32
+  ],
+  "rows": [
+    {
+      "item": "",
+      "name": "（不帶道具）",
+      "cost": 0,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.802,
+          "n": 480,
+          "rounds": 10.5,
+          "usedPerBattle": 0,
+          "danSpent": 0,
+          "danEarned": 5.1
+        },
+        "p60": {
+          "win": 0.483,
+          "n": 480,
+          "rounds": 13.1,
+          "usedPerBattle": 0,
+          "danSpent": 0,
+          "danEarned": 3.7
+        }
+      }
+    },
+    {
+      "item": "qi",
+      "name": "聚氣丹",
+      "cost": 3,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.869,
+          "n": 480,
+          "rounds": 9.8,
+          "usedPerBattle": 1.85,
+          "danSpent": 5.56,
+          "danEarned": 5.5
+        },
+        "p60": {
+          "win": 0.571,
+          "n": 480,
+          "rounds": 14.8,
+          "usedPerBattle": 1.94,
+          "danSpent": 5.82,
+          "danEarned": 4.4
+        }
+      }
+    }
+  ],
+  "errors": []
+}

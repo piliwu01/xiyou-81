@@ -1,0 +1,276 @@
+{
+  "method": "actual game code, headless, 4 heroes rotating main, carry 5 of one item, bot uses by USE rules; p60sf taibai (vol1 none); not human play",
+  "USE": {
+    "xian": "party.some(p=>p.hp>0&&p.hp<p.max*.4)",
+    "peach": "party.filter(p=>p.hp>0&&p.hp<p.max*.7).length>=2",
+    "ginseng": "party.filter(p=>p.hp>0&&p.hp<p.max*.6).length>=2",
+    "qi": "energy<=1",
+    "ding": "liveBosses().some(b=>b.charging)",
+    "sleep": "foes.filter(f=>f.mini&&f.hp>0&&!f.dazed).length>=2",
+    "needle": "(()=>{const b=bossOf();return b&&b.broken===0&&b.sh>=2})()",
+    "wind": "morale>=6",
+    "fan": "foes.filter(f=>f.mini&&f.hp>0).length>=2"
+  },
+  "N": 10,
+  "SETS": [
+    "p60sf",
+    "p60"
+  ],
+  "stages": [
+    8,
+    10,
+    12,
+    13,
+    20,
+    21,
+    24,
+    25,
+    28,
+    29,
+    31,
+    32
+  ],
+  "rows": [
+    {
+      "item": "",
+      "name": "（不帶道具）",
+      "cost": 0,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.802,
+          "n": 480,
+          "rounds": 10.5,
+          "usedPerBattle": 0,
+          "danSpent": 0,
+          "danEarned": 5.1
+        },
+        "p60": {
+          "win": 0.483,
+          "n": 480,
+          "rounds": 13.1,
+          "usedPerBattle": 0,
+          "danSpent": 0,
+          "danEarned": 3.7
+        }
+      }
+    },
+    {
+      "item": "xian",
+      "name": "九轉仙丹",
+      "cost": 3,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.883,
+          "n": 480,
+          "rounds": 11,
+          "usedPerBattle": 1.24,
+          "danSpent": 3.73,
+          "danEarned": 5.5
+        },
+        "p60": {
+          "win": 0.71,
+          "n": 480,
+          "rounds": 15.2,
+          "usedPerBattle": 1.67,
+          "danSpent": 5.02,
+          "danEarned": 4.8
+        }
+      }
+    },
+    {
+      "item": "qi",
+      "name": "聚氣丹",
+      "cost": 3,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.817,
+          "n": 480,
+          "rounds": 10.6,
+          "usedPerBattle": 1.86,
+          "danSpent": 5.59,
+          "danEarned": 5.3
+        },
+        "p60": {
+          "win": 0.552,
+          "n": 480,
+          "rounds": 14.7,
+          "usedPerBattle": 1.94,
+          "danSpent": 5.82,
+          "danEarned": 4.2
+        }
+      }
+    },
+    {
+      "item": "ding",
+      "name": "定身符",
+      "cost": 5,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.894,
+          "n": 480,
+          "rounds": 10.8,
+          "usedPerBattle": 1.74,
+          "danSpent": 8.72,
+          "danEarned": 5.6
+        },
+        "p60": {
+          "win": 0.64,
+          "n": 480,
+          "rounds": 14.8,
+          "usedPerBattle": 1.93,
+          "danSpent": 9.66,
+          "danEarned": 4.5
+        }
+      }
+    },
+    {
+      "item": "peach",
+      "name": "蟠桃",
+      "cost": 6,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.887,
+          "n": 480,
+          "rounds": 10.7,
+          "usedPerBattle": 1.58,
+          "danSpent": 9.5,
+          "danEarned": 5.6
+        },
+        "p60": {
+          "win": 0.667,
+          "n": 480,
+          "rounds": 14.9,
+          "usedPerBattle": 1.87,
+          "danSpent": 11.2,
+          "danEarned": 4.7
+        }
+      }
+    },
+    {
+      "item": "sleep",
+      "name": "瞌睡蟲",
+      "cost": 5,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.865,
+          "n": 480,
+          "rounds": 11.4,
+          "usedPerBattle": 1.81,
+          "danSpent": 9.06,
+          "danEarned": 5.5
+        },
+        "p60": {
+          "win": 0.602,
+          "n": 480,
+          "rounds": 15.3,
+          "usedPerBattle": 1.86,
+          "danSpent": 9.29,
+          "danEarned": 4.5
+        }
+      }
+    },
+    {
+      "item": "needle",
+      "name": "繡花針",
+      "cost": 8,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.869,
+          "n": 480,
+          "rounds": 10.9,
+          "usedPerBattle": 2,
+          "danSpent": 16,
+          "danEarned": 5.6
+        },
+        "p60": {
+          "win": 0.637,
+          "n": 480,
+          "rounds": 15,
+          "usedPerBattle": 2,
+          "danSpent": 16,
+          "danEarned": 4.6
+        }
+      }
+    },
+    {
+      "item": "wind",
+      "name": "定風丹",
+      "cost": 5,
+      "once": false,
+      "bySet": {
+        "p60sf": {
+          "win": 0.879,
+          "n": 480,
+          "rounds": 10.2,
+          "usedPerBattle": 2,
+          "danSpent": 10,
+          "danEarned": 5.5
+        },
+        "p60": {
+          "win": 0.546,
+          "n": 480,
+          "rounds": 14.9,
+          "usedPerBattle": 1.9,
+          "danSpent": 9.5,
+          "danEarned": 4.2
+        }
+      }
+    },
+    {
+      "item": "ginseng",
+      "name": "人參果",
+      "cost": 12,
+      "once": true,
+      "bySet": {
+        "p60sf": {
+          "win": 0.875,
+          "n": 480,
+          "rounds": 10.5,
+          "usedPerBattle": 0.69,
+          "danSpent": 8.3,
+          "danEarned": 5.5
+        },
+        "p60": {
+          "win": 0.642,
+          "n": 480,
+          "rounds": 14.4,
+          "usedPerBattle": 0.9,
+          "danSpent": 10.75,
+          "danEarned": 4.5
+        }
+      }
+    },
+    {
+      "item": "fan",
+      "name": "芭蕉扇",
+      "cost": 15,
+      "once": true,
+      "bySet": {
+        "p60sf": {
+          "win": 0.931,
+          "n": 480,
+          "rounds": 8.4,
+          "usedPerBattle": 1,
+          "danSpent": 15,
+          "danEarned": 2.8
+        },
+        "p60": {
+          "win": 0.792,
+          "n": 480,
+          "rounds": 13.2,
+          "usedPerBattle": 1,
+          "danSpent": 15,
+          "danEarned": 2.4
+        }
+      }
+    }
+  ],
+  "errors": []
+}

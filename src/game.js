@@ -602,12 +602,12 @@ const healPct=r=>party.filter(p=>p.hp>0).forEach(p=>{const h=Math.round(p.max*r)
 
 /* ---------- 煉丹爐：用妖丹購買道具（2026-12-02 起不用答題），戰鬥中每場共用 2 次 ---------- */
 const PILLS={
- xian:{n:"九轉仙丹",cost:3,icon:0,d:"血量比例最低的存活隊員回復 50% 血量"},
- qi:{n:"聚氣丹",cost:3,icon:1,d:"主角能量立刻補滿"},
+ xian:{n:"九轉仙丹",cost:5, /* 2026-12-03 平衡：3→5 */icon:0,d:"血量比例最低的存活隊員回復 50% 血量"},
+ qi:{n:"聚氣丹",cost:3,icon:1,d:"主角能量立刻補滿，士氣 +1"},
  ding:{n:"定身符",cost:5,icon:2,d:"讓一隻魔王停一回合，也能打斷正在蓄力的大招"},
  peach:{n:"蟠桃",cost:6,icon:3,d:"全體存活隊員回復 15% 最大血量，不會復活",lore:"第 5 回：悟空掌管蟠桃園，偷吃園中仙桃。"},
  sleep:{n:"瞌睡蟲",cost:5,icon:4,d:"所有存活小妖停止行動 1 回合，魔王不受影響",lore:"第 86 回：悟空以毫毛變出瞌睡蟲，使洞中眾妖入睡。"},
- needle:{n:"繡花針",cost:8,icon:5,d:"選取魔王削減 2 格妖氣盾，削至 0 照常破防；選小妖時改對首位存活魔王",lore:"第 73 回：毗藍婆菩薩用寶針破解百眼魔君的金光。"},
+ needle:{n:"繡花針",cost:6, /* 2026-12-03 平衡：8→6 */icon:5,d:"選取魔王削減 2 格妖氣盾，削至 0 照常破防；選小妖時改對首位存活魔王",lore:"第 73 回：毗藍婆菩薩用寶針破解百眼魔君的金光。"},
  wind:{n:"定風丹",cost:5,icon:6,d:"本回合與下回合士氣不會下降；答錯仍受傷，效果不累積",lore:"第 59 回：靈吉菩薩贈丹，讓悟空不被芭蕉扇搧走。"},
  ginseng:{n:"人參果",cost:12,icon:0,art:"items-rare.png",cols:2,zoom:1.35,once:true,d:"全體存活隊員回復 30% 最大血量，不會復活；每場限用 1 次",lore:"第 24 回：五莊觀的人參果又名草還丹，是鎮元大仙的仙果。"},
  fan:{n:"芭蕉扇",cost:15,icon:1,art:"items-rare.png",cols:2,once:true,d:"借用一次，吹離所有小妖，不影響魔王、不掉妖丹；魔王仍能再召喚。每場限用 1 次",lore:"第 59 回：鐵扇公主的寶扇能將人搧走，悟空為過火焰山前來借扇。"}};
@@ -1150,7 +1150,7 @@ const usePill=async k=>{
   save.items[k]=(save.items[k]||0)-1;stats.pills++;stats.pillUses=stats.pillUses||{};stats.pillUses[k]=(stats.pillUses[k]||0)+1;persist();
   const v=PILLS[k];banner(v.n+"！",true);
   if(k==="xian"){const t=party.filter(p=>p.hp>0).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];const h=Math.round(t.max*(abOn("guanyin-2")?.75:.5));t.hp=Math.min(t.max,t.hp+h);floatNum(t,"+"+h,"heal");bubble(t,"仙丹入口！")}
-  if(k==="qi"){energy=3;bubble(main,"能量全滿")}
+  if(k==="qi"){energy=3;setMorale(1);bubble(main,"能量全滿")} /* 2026-12-03 平衡：加士氣 +1 */
   if(k==="peach"){healPct(.15);bubble(main,"蟠桃：全隊回復！")}
   if(k==="ginseng"){healPct(.30);bubble(main,"人參果：全隊回復！")}
   if(k==="fan"){
