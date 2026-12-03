@@ -57,3 +57,29 @@
  #qov .question-actions{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
  #qov #q-ok{min-height:52px}
 }
+
+/* 圖片題（2026-12-03 使用者選定「B 左右」）：寬螢幕左圖右題，窄螢幕或直式改成 題目→圖→選項；點圖放大 */
+#qov .q-fig{grid-area:fig;margin:0;justify-self:center;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+#qov .q-fig[hidden]{display:none}
+#qov .q-fig img{display:block;max-width:100%;max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px);width:auto;height:auto;object-fit:contain;background:#fffdf6;border:2px solid #8a6a40;border-radius:6px;padding:6px;box-shadow:0 2px 8px rgba(60,35,10,.25);cursor:zoom-in}
+#qov .q-fig figcaption{font-size:clamp(14px,1vw,17px);color:#6b4a24}
+#qov .q-fig.bad img{display:none}
+#qov .q-fig.bad figcaption{font-size:clamp(17px,1.3vw,22px);color:#9c2b1b;padding:20px}
+#qov .question-main.has-fig{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"fig text" "fig choices";align-items:start}
+#qov .has-fig .q-fig{position:sticky;top:0}
+#qov .has-fig .qtext{grid-area:text}
+#qov .has-fig .question-choices{grid-area:choices}
+@media(max-width:1099px),(orientation:portrait){
+ #qov .question-main.has-fig{grid-template-columns:minmax(0,1fr);grid-template-areas:"text" "fig" "choices"}
+ #qov .has-fig .q-fig{position:static}
+ #qov .q-fig img{max-height:34vh;max-height:34dvh}
+}
+@media(max-width:600px){#qov .q-fig img{padding:4px}}
+@media(max-width:1099px) and (orientation:landscape) and (max-height:600px){
+ #qov .question-main.has-fig{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"fig text" "fig choices"}
+ #qov .q-fig img{max-height:calc(100vh - 120px);max-height:calc(100dvh - 120px)}
+}
+#q-zoom{position:fixed;inset:0;z-index:9999;background:rgba(20,12,4,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:12px;cursor:zoom-out}
+#q-zoom[hidden]{display:none}
+#q-zoom img{max-width:100%;max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);object-fit:contain;background:#fffdf6;border-radius:6px}
+#q-zoom span{color:#f3e2bd;font-size:18px}

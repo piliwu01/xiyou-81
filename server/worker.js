@@ -27,6 +27,16 @@ async function route(req,env){
  const body=req.method==='GET'?{}:await bodyOf(req);
 
  if(path==='/health')return json({ok:true});
+ // 圖片題的圖片（2026-12-03）：網址是內容雜湊，內容永遠不變 → 瀏覽器與 Cloudflare 都長期快取，幾乎不讀資料庫
+ const im=req.method==='GET'&&path.match(/^\/img\/([0-9a-f]{64})$/);
+ if(im){
+  const cache=globalThis.caches?.default,hit=cache&&await cache.match(req);if(hit)return hit;
+  const row=await db.prepare('SELECT type,data FROM xiyou_images WHERE hash=?').bind(im[1]).first();
+  if(!row)return new Response('not found',{status:404,headers:{'Cache-Control':'no-store'}});
+  const res=new Response(Uint8Array.from(atob(row.data),c=>c.charCodeAt(0)),{headers:{'Content-Type':row.type,'Cache-Control':'public, max-age=31536000, immutable','X-Content-Type-Options':'nosniff'}});
+  if(cache)await cache.put(req,res.clone());
+  return res;
+ }
  // 登入：和題靈同一套規則（15 分鐘內同一 IP＋帳號錯 10 次就擋）
  if(path==='/login'&&req.method==='POST'){
   const username=String(body.username||'').trim().toLowerCase(),password=String(body.password||'');if(username.length>40||password.length>128)fail('帳號或密碼不正確。',401);
@@ -88,7 +98,7 @@ async function route(req,env){
     FROM users u LEFT JOIN xiyou_progress p ON p.user_id=u.id WHERE u.role='student' AND u.class_name=? ORDER BY u.username`).bind(cls).all();
    const wrong={};
    const students=results.map(r=>{
-    if(r.data){try{const d=JSON.parse(r.data);for(const w of Object.values(d.wlog||{})){if(!w||!w.q)continue;const k=w.q;(wrong[k]=wrong[k]||{q:w.q,a:w.a||'',n:0,people:0}).n+=int(w.n,9999);wrong[k].people++}}catch{}}
+    if(r.data){try{const d=JSON.parse(r.data);for(const w of Object.values(d.wlog||{})){if(!w||!w.q)continue;const img=typeof w.img==='string'&&/^(\/api\/img\/[0-9a-f]{64}|https:\/\/\S+)$/.test(w.img)?w.img:'',k=w.q+'｜'+img;(wrong[k]=wrong[k]||{q:w.q,a:w.a||'',img,n:0,people:0}).n+=int(w.n,9999);wrong[k].people++}}catch{}}
     return {id:r.id,username:r.username,name:r.display_name,mustChange:!!r.must_change,nan:r.nan||0,caught:r.caught||0,sf:r.sf||0,asked:r.asked||0,right:r.right_n||0,updatedAt:r.updated_at||0};
    });
    return json({students,topWrong:Object.values(wrong).sort((a,b)=>b.people-a.people||b.n-a.n).slice(0,15)});
@@ -100,6 +110,13 @@ async function route(req,env){
    await db.prepare('INSERT INTO xiyou_banks(class_name,title,data,updated_at,updated_by) VALUES(?,?,?,?,?) ON CONFLICT(class_name) DO UPDATE SET title=excluded.title,data=excluded.data,updated_at=excluded.updated_at,updated_by=excluded.updated_by')
     .bind(cls,String(body.title||'題庫').slice(0,60),text,Date.now(),user.username).run();
    return json({ok:true,count:data.題目.length});
+  }
+  if(path==='/admin/img'&&req.method==='POST'){ // 前端已縮成最長邊 1280 px
+   const m=String(body.data||'').match(/^data:(image\/(?:webp|jpeg|png|gif));base64,([A-Za-z0-9+/=]+)$/);if(!m)fail('圖片格式不支援。');
+   const bytes=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));if(bytes.length>900000)fail('圖片太大（上限約 900 KB）。',413);
+   const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(b=>b.toString(16).padStart(2,'0')).join('');
+   await db.prepare('INSERT OR IGNORE INTO xiyou_images(hash,type,data,bytes,created_at,created_by) VALUES(?,?,?,?,?,?)').bind(hash,m[1],m[2],bytes.length,Date.now(),user.username).run();
+   return json({url:'/api/img/'+hash});
   }
   if(path==='/admin/bank-delete'&&req.method==='POST'){await db.prepare('DELETE FROM xiyou_banks WHERE class_name=?').bind(String(body.className||'')).run();return json({ok:true});}
   if(path==='/admin/reset'&&req.method==='POST'){ // 和題靈相同：給 8 碼臨時密碼，下次登入要改

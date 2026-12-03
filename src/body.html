@@ -68,8 +68,9 @@
     <div class="question-scroll" id="q-scroll">
       <div class="question-content">
         <div class="question-heading"><strong>專心答題</strong><span class="tag" id="q-tag"></span></div>
-        <div class="question-main">
+        <div class="question-main" id="q-main">
           <div class="qtext" id="q-t" tabindex="-1"></div>
+          <figure class="q-fig" id="q-fig" hidden><img id="q-img" alt="題目附圖"><figcaption id="q-figcap">點圖可放大</figcaption></figure>
           <div class="question-choices"><div class="opts" id="q-o"></div><div class="timer"><i id="q-time"></i></div></div>
         </div>
         <div class="fb" id="q-fb" aria-live="polite"></div>
@@ -85,6 +86,8 @@
     <div class="question-actions" id="q-actions" hidden><button class="go" id="q-ok">已理解</button></div>
   </div>
 </div>
+
+<div id="q-zoom" role="dialog" aria-label="放大的題目附圖" hidden><img alt="放大的題目附圖"><span>點任意處關閉</span></div>
 
 <div class="ov" id="end" role="dialog" aria-modal="true" aria-labelledby="end-h">
   <div class="panel">

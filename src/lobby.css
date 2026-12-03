@@ -248,3 +248,4 @@
 .lb-me.lb-click:hover .lb-acct{background:#f3d58a}
 .lb-me.lb-click:focus-visible{outline:2px solid #fff1a9;outline-offset:2px}
 @media (max-width:760px){.lb-acct{font-size:10px;padding:2px 4px}.lb-whorow{gap:5px}}
+.tc-qimg{display:block;max-width:140px;max-height:90px;margin-bottom:4px;border:1px solid #8a6a40;background:#fff}

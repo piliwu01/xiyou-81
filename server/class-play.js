@@ -30,7 +30,7 @@ export async function bankFor(db,cls){
     const key=JSON.stringify([text,options.slice().sort()]);
     if(seen.has(key))continue;
     seen.add(key);
-    questions.push({text,answer,options,explanation:String(q.解析||'').trim(),key});
+    questions.push({text,answer,options,explanation:String(q.解析||'').trim(),key,...(q.圖片?{img:true}:{})});
   }
   return {title:row.title,version:row.updated_at,questions};
 }
@@ -118,7 +118,8 @@ export async function classPlay(env,user,path,method,body,url,req){
       const valid=await db.prepare("SELECT 1 FROM users WHERE role='student' AND class_name=? LIMIT 1").bind(cls).first();
       if(!valid)reject('這個班級沒有學生。',404);
       bank=await bankFor(db,cls);
-      if(!bank?.questions.length)reject('請先發布這班的題庫。',409);
+      if(bank)bank.questions=bank.questions.filter(q=>!q.img); /* 全班討伐的投影畫面還不顯示圖片，圖片題先不出（2026-12-03） */
+      if(!bank?.questions.length)reject('請先發布這班的題庫（全班討伐不出圖片題）。',409);
       if(new TextEncoder().encode(JSON.stringify(bank)).length>1000000)reject('討伐題庫過大，請先縮小題庫。',413);
     }
     return stub.fetch('https://room/'+action,{method:'POST',body:JSON.stringify({context,input:body,bank})});

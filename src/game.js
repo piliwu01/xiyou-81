@@ -423,7 +423,14 @@ const XLSX_TEMPLATE="__XLSX__";
 const LV={"基本":"e","進階":"m","挑戰":"h"};
 const BANK_KEY="xiyou-bank-v1";
 let EASY=[],MED=[],HARD=[],LORE={},bankInfo={};
-const toQ=x=>({q:String(x.題目).trim(),a:[String(x.答案).trim(),...x.錯誤選項.map(o=>String(o).trim())],t:String(x.成語||"").trim(),x:String(x.解析||"").trim()});
+/* 圖片題（2026-12-03）：題庫的「圖片」可以是雲端圖片 /api/img/…、https 網址，或本機匯入時的 data: 圖片。
+   data: 圖片很長，題目裡只記短代號 #…（存檔、錯題本也只存代號），實際圖片放在 IMG_LOCAL。 */
+const IMG_LOCAL={};
+const imgRef=v=>{const s=String(v||"").trim();if(!s)return "";
+  if(s.startsWith("data:image/")){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);const k="#"+(h>>>0).toString(36)+s.length.toString(36);IMG_LOCAL[k]=s;return k}
+  return /^(https?:\/\/|\/api\/img\/)\S+$/i.test(s)?s:""};
+const imgSrc=r=>r&&r[0]==="#"?IMG_LOCAL[r]||"":r||"";
+const toQ=x=>({q:String(x.題目).trim(),a:[String(x.答案).trim(),...x.錯誤選項.map(o=>String(o).trim())],t:String(x.成語||"").trim(),x:String(x.解析||"").trim(),img:imgRef(x.圖片)});
 /* 檢查匯入的題庫，回傳錯誤訊息清單（中文） */
 const checkBank=d=>{
   const err=[],str=v=>typeof v==="string"&&v.trim()!=="";
@@ -438,7 +445,8 @@ const checkBank=d=>{
     if(!str(x.題目))err.push(`${n}：缺少「題目」。`);
     if(!str(x.答案))err.push(`${n}：缺少「答案」。`);
     if(!Array.isArray(x.錯誤選項)||x.錯誤選項.length<1||x.錯誤選項.length>5||!x.錯誤選項.every(str))err.push(`${n}：「錯誤選項」要是 1～5 個文字的清單（建議 3 個）。`);
-    else if(x.錯誤選項.map(o=>o.trim()).includes(String(x.答案).trim()))err.push(`${n}：錯誤選項裡出現了正確答案。`)});
+    else if(x.錯誤選項.map(o=>o.trim()).includes(String(x.答案).trim()))err.push(`${n}：錯誤選項裡出現了正確答案。`);
+    if(x.圖片!==undefined&&typeof x.圖片!=="string")err.push(`${n}：「圖片」格式不對。`)});
   if(d.典故!==undefined){if(typeof d.典故!=="object"||Array.isArray(d.典故))err.push("「典故」要是 { 魔王名稱: [ ... ] } 的格式。");
     else Object.entries(d.典故).forEach(([n,arr])=>{if(!Array.isArray(arr)){err.push(`典故「${n}」要是一個 [ ] 清單。`);return}
       arr.forEach((x,i)=>{if(!x||!str(x.題目)||!str(x.答案)||!Array.isArray(x.錯誤選項)||!x.錯誤選項.length||!x.錯誤選項.every(str))err.push(`典故「${n}」第 ${i+1} 題：要有「題目」「答案」「錯誤選項」。`)})})}
@@ -448,14 +456,14 @@ const checkBank=d=>{
 const XNORM=v=>String(v??"").normalize("NFKC").replace(/[\s()（）\[\]【】：:._\-]/g,"").toUpperCase();
 const XALIAS={stem:["題目","題幹","問題","STEM","QUESTION"],A:["選項A","A","選項1","選項一","OPTIONA"],B:["選項B","B","選項2","選項二","OPTIONB"],C:["選項C","C","選項3","選項三","OPTIONC"],D:["選項D","D","選項4","選項四","OPTIOND"],
   answer:["答案","正確答案","正解","ANSWER"],expl:["解析","說明","詳解","解答說明","EXPLANATION"],unit:["單元","課次","課別","範圍","UNIT"],cat:["題型","類型","題目類型","CATEGORY"],
-  diff:["難易度","難度","DIFFICULTY"],status:["狀態","STATUS"],idiom:["成語","IDIOM"],mean:["意思","解釋","意義","MEANING"]};
+  diff:["難易度","難度","DIFFICULTY"],img:["圖片","附圖","圖","圖片網址","IMAGE","PICTURE"],status:["狀態","STATUS"],idiom:["成語","IDIOM"],mean:["意思","解釋","意義","MEANING"]};
 const XLOOK={};Object.entries(XALIAS).forEach(([k,a])=>a.forEach(n=>XLOOK[XNORM(n)]=k));
 const XDIFF={"易":"基本","簡單":"基本","容易":"基本","低":"基本","EASY":"基本","E":"基本","1":"基本","中":"進階","普通":"進階","中等":"進階","適中":"進階","MEDIUM":"進階","M":"進階","2":"進階","難":"挑戰","困難":"挑戰","高":"挑戰","HARD":"挑戰","H":"挑戰","3":"挑戰","基本":"基本","進階":"進階","挑戰":"挑戰"};
 const xAns=v=>{const s=XNORM(v);if("ABCD".includes(s)&&s.length===1)return "ABCD".indexOf(s);if(/^[1-4]$/.test(s))return +s-1;const i="甲乙丙丁".indexOf(s);return s.length===1?i:-1};
 /* 把多個工作表（每個是二維陣列）轉成遊戲內部題庫；回傳 {data, warn, cnt} */
 const rowsToBank=sheets=>{
   const data={成語:[],題目:[],典故:{}},warn=[];let found=false;
-  sheets.forEach(({name,rows})=>{
+  sheets.forEach(({name,rows,imgs})=>{
     let hr=-1,cols={};
     rows.slice(0,15).forEach((row,r)=>{if(hr>=0)return;const m={};row.forEach((v,c)=>{const k=XLOOK[XNORM(v)];if(k&&!(k in m))m[k]=c});
       if(("stem" in m&&"answer" in m)||("idiom" in m&&"mean" in m)){hr=r;cols=m}});
@@ -465,7 +473,8 @@ const rowsToBank=sheets=>{
       if(!("stem" in cols)){const cy=get(row,"idiom"),mn=get(row,"mean");if(!cy&&!mn)return;
         if(!cy||!mn){warn.push(`${where}：成語和意思都要填，已略過。`);return}data.成語.push({成語:cy,意思:mn});return}
       const stem=get(row,"stem"),op=["A","B","C","D"].map(k=>get(row,k));
-      if(!stem&&!op.some(Boolean))return;
+      const pic=imgs&&imgs[hr+1+i];
+      if(!stem&&!op.some(Boolean)){if(pic)warn.push(`${where}：有圖片但沒有題目。圖片要貼在題目的同一列（建議貼在「圖片」欄）。`);return}
       const p=[],ai=xAns(get(row,"answer"));
       if(!stem)p.push("沒有題目");
       if(op.some(o=>!o))p.push("選項有空白");else if(new Set(op).size!==4)p.push("選項內容重複");
@@ -473,7 +482,11 @@ const rowsToBank=sheets=>{
       if(p.length){warn.push(`${where}：${p.join("、")}，已略過。`);return}
       if(["待審","REVIEW","停用","暫停","範例"].includes(XNORM(get(row,"status"))))return;
       const dv=get(row,"diff");let lv=XDIFF[XNORM(dv)];if(!lv){if(dv)warn.push(`${where}：難易度「${dv}」看不懂，先當成「中」。`);lv="進階"}
-      const q={難度:lv,題目:stem,答案:op[ai],錯誤選項:op.filter((_,j)=>j!==ai)},ex=get(row,"expl");
+      const q={難度:lv,題目:stem,答案:op[ai],錯誤選項:op.filter((_,j)=>j!==ai)},ex=get(row,"expl"),url=get(row,"img");
+      if(pic){if(!pic.src){warn.push(`${where}：圖片讀不到（請改用 PNG 或 JPG 圖片），這題先不出。`);return}
+        q.圖片=pic.src;if(pic.n>1)warn.push(`${where}：這一列有 ${pic.n} 張圖，只會用第一張。`)}
+      else if(/^https?:\/\/\S+$/i.test(url))q.圖片=url;
+      else if(url)warn.push(`${where}：「圖片」欄要直接貼上圖片，或填 https 開頭的網址；這題先當成沒有圖。`);
       q.解析=ex||`正確答案是 ${"ABCD"[ai]}：${op[ai]}。`;
       if(XNORM(get(row,"cat"))==="典故"){const b=get(row,"unit");
         if(!Object.values(BOSS).some(x=>x.n===b)){warn.push(`${where}：典故題的「單元」要填魔王名字（${Object.values(BOSS).map(x=>x.n).join("、")}），已當成一般題目。`);data.題目.push(q)}
@@ -482,6 +495,11 @@ const rowsToBank=sheets=>{
   if(!data.成語.length)delete data.成語;if(!Object.keys(data.典故).length)delete data.典故;
   return {data,warn,found,cnt:{q:data.題目?.length||0,idi:data.成語?.length||0,lore:Object.values(data.典故||{}).flat().length}};
 };
+/* 圖片縮小成最長邊 1280 px 的 webp（瀏覽器不支援 webp 時用 jpg），透明底補白 */
+const IMG_MIME={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",bmp:"image/bmp"};
+const shrinkImg=async blob=>{try{const bm=await createImageBitmap(blob),k=Math.min(1,1280/Math.max(bm.width,bm.height)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bm,0,0,c.width,c.height);if(bm.close)bm.close();
+  let d=c.toDataURL("image/webp",.85);if(!d.startsWith("data:image/webp"))d=c.toDataURL("image/jpeg",.88);return d}catch(e){return ""}};
 /* 讀 .xlsx（zip 檔）：只用瀏覽器內建的解壓縮，不需外部程式 */
 const readXlsx=async buf=>{
   const u=new Uint8Array(buf),dv=new DataView(buf),td=new TextDecoder();
@@ -490,22 +508,49 @@ const readXlsx=async buf=>{
   const files={};let p=dv.getUint32(e+16,true);const cnt=dv.getUint16(e+10,true);
   for(let i=0;i<cnt;i++){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
     files[td.decode(u.subarray(p+46,p+46+nl))]={m,cs,lo};p+=46+nl+xl+cl}
-  const get=async n=>{const f=files[n];if(!f)return null;const s=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true),raw=u.slice(s,s+f.cs);
-    if(f.m===0)return td.decode(raw);
-    return await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};
+  const bin=async n=>{const f=files[n];if(!f)return null;const s=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true),raw=u.slice(s,s+f.cs);
+    if(f.m===0)return raw;
+    return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())};
+  const get=async n=>{const b=await bin(n);return b&&td.decode(b)};
   const X=s=>new DOMParser().parseFromString(s,"application/xml");
+  /* 圖片題（2026-12-03）：讀出貼在工作表上的圖片（浮動圖片，以左上角所在的列為準）和 Excel 365「放在儲存格內」的圖片 */
+  const RNS="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const xPath=(from,tg)=>{if(tg.startsWith("/"))return tg.slice(1);const ps=from.split("/");ps.pop();for(const s of tg.split("/")){if(s==="..")ps.pop();else if(s&&s!==".")ps.push(s)}return ps.join("/")};
+  const relsOf=async path=>{const i=path.lastIndexOf("/"),x=await get(path.slice(0,i)+"/_rels/"+path.slice(i+1)+".rels"),m={};
+    if(x)[...X(x).getElementsByTagName("Relationship")].forEach(r=>m[r.getAttribute("Id")]={t:xPath(path,r.getAttribute("Target")||""),type:r.getAttribute("Type")||"",ext:r.getAttribute("TargetMode")==="External"});return m};
+  const mediaCache={};
+  const media=async path=>{if(path in mediaCache)return mediaCache[path];const mime=IMG_MIME[(path.split(".").pop()||"").toLowerCase()];let out="";
+    if(mime){const b=await bin(path);if(b)out=await shrinkImg(new Blob([b],{type:mime}))}return mediaCache[path]=out};
+  let rich=null;
+  const rvx=await get("xl/richData/rdrichvalue.xml");
+  if(rvx){const rvp="xl/richData/richValueRel.xml",rr=await relsOf(rvp),relx=await get(rvp);
+    const relIds=relx?[...X(relx).getElementsByTagNameNS("*","rel")].map(e=>e.getAttributeNS(RNS,"id")||e.getAttribute("r:id")):[];
+    const stx=await get("xl/richData/rdrichvaluestructure.xml"),structs=stx?[...X(stx).getElementsByTagNameNS("*","s")].map(s=>[...s.getElementsByTagNameNS("*","k")].map(k=>k.getAttribute("n"))):[];
+    const rvs=[...X(rvx).getElementsByTagNameNS("*","rv")].map(rv=>{const ks=structs[+rv.getAttribute("s")]||[];let ki=ks.indexOf("_rvRel:LocalImageIdentifier");if(ki<0)ki=0;
+      const v=rv.getElementsByTagNameNS("*","v")[ki],id=relIds[+(v&&v.textContent)];return id&&rr[id]&&!rr[id].ext?rr[id].t:""});
+    let vmMap=null;const mdx=await get("xl/metadata.xml");
+    if(mdx){const md=X(mdx),rvb=[...md.getElementsByTagNameNS("*","rvb")].map(e=>+e.getAttribute("i")),vm=md.getElementsByTagNameNS("*","valueMetadata")[0];
+      if(vm)vmMap=[...vm.getElementsByTagNameNS("*","bk")].map(bk=>{const rc=bk.getElementsByTagNameNS("*","rc")[0],v=rc?+rc.getAttribute("v"):-1;return rvb.length?rvb[v]:v})}
+    rich=k=>rvs[vmMap?vmMap[k-1]:k-1]||""}
   const ssx=await get("xl/sharedStrings.xml"),ss=ssx?[...X(ssx).getElementsByTagName("si")].map(si=>[...si.getElementsByTagName("t")].map(t=>t.textContent).join("")):[];
   const rels={};[...X(await get("xl/_rels/workbook.xml.rels")||"<r/>").getElementsByTagName("Relationship")].forEach(r=>rels[r.getAttribute("Id")]=r.getAttribute("Target"));
   const out=[];
   for(const sh of X(await get("xl/workbook.xml")).getElementsByTagName("sheet")){
     const name=sh.getAttribute("name");let t=rels[sh.getAttribute("r:id")]||"";t=t.startsWith("/")?t.slice(1):"xl/"+t;
-    const xml=await get(t);if(!xml)continue;const rows=[];
+    const xml=await get(t);if(!xml)continue;const rows=[],pics={};
+    const addPic=(ri,path)=>{if(path)(pics[ri]=pics[ri]||[]).push(path)};
+    for(const r of Object.values(await relsOf(t)))if(/\/drawing$/.test(r.type)){const dx=await get(r.t);if(!dx)continue;const dr=await relsOf(r.t),D=X(dx);
+      for(const a of [...D.getElementsByTagNameNS("*","twoCellAnchor"),...D.getElementsByTagNameNS("*","oneCellAnchor")]){
+        const fr=a.getElementsByTagNameNS("*","from")[0],row=fr&&fr.getElementsByTagNameNS("*","row")[0],bl=a.getElementsByTagNameNS("*","blip")[0];if(!row||!bl)continue;
+        const m=dr[bl.getAttributeNS(RNS,"embed")||bl.getAttribute("r:embed")];if(m&&!m.ext)addPic(+row.textContent,m.t)}}
     for(const r of X(xml).getElementsByTagName("row")){const ri=+r.getAttribute("r")-1,row=[];
       for(const c of r.getElementsByTagName("c")){const ref=c.getAttribute("r")||"",col=[...ref.replace(/\d/g,"")].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1,ty=c.getAttribute("t"),v=c.getElementsByTagName("v")[0];
         let val=ty==="s"?ss[+(v&&v.textContent)]:ty==="inlineStr"?[...c.getElementsByTagName("t")].map(x=>x.textContent).join(""):v?v.textContent:"";
+        if(rich&&c.getAttribute("vm")){const pth=rich(+c.getAttribute("vm"));if(pth){addPic(ri,pth);val=""}}
         if(col>=0)row[col]=val??""}
       rows[ri]=row}
-    out.push({name,rows:Array.from(rows,r=>r?Array.from(r,v=>v??""):[])})}
+    const imgs={};for(const [ri,ps] of Object.entries(pics))imgs[ri]={src:await media(ps[0]),n:ps.length};
+    out.push({name,rows:Array.from(rows,r=>r?Array.from(r,v=>v??""):[]),imgs})}
   return out.filter(s=>s.name!=="填寫說明");
 };
 const loadBank=()=>{
@@ -536,9 +581,9 @@ const draw=k=>{
 };
 
 /* ---------- 錯題本 ---------- */
-const wkey=q=>q.q+"｜"+q.a[0];
-const addWrong=q=>{if(q.noBook)return;{const k=wkey(q),L=save.wlog,o=L[k]||{q:q.q,a:q.a[0],n:0};o.n++;delete L[k];L[k]=o;const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}
-  const k=wkey(q),w=save.wrong[k]||{q:q.q,a:q.a.slice(),t:q.t||"",x:q.x||"",miss:0};w.miss++;w.at=Date.now();save.wrong[k]=w;persist()};
+const wkey=q=>q.q+"｜"+q.a[0]+(q.img?"｜"+q.img:"");
+const addWrong=q=>{if(q.noBook)return;{const k=wkey(q),L=save.wlog,o=L[k]||{q:q.q,a:q.a[0],n:0,...(q.img&&q.img[0]!=="#"?{img:q.img}:{})};o.n++;delete L[k];L[k]=o;const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}
+  const k=wkey(q),w=save.wrong[k]||{q:q.q,a:q.a.slice(),t:q.t||"",x:q.x||"",...(q.img?{img:q.img}:{}),miss:0};w.miss++;w.at=Date.now();save.wrong[k]=w;persist()};
 const explain=q=>q.x||"";
 
 /* ---------- 師徒絕技（每位主角一招，答對難題才發動，消耗全部 3 格能量；沒有獨立冷卻） ---------- */
@@ -1087,11 +1132,15 @@ const showAiTutor=q=>{
 const ask=(q,label)=>new Promise(res=>{
   resetAiTutor();
   const opts=shuffle(q.a.slice()),right=q.a[0];
-  $("q-tag").textContent=label;$("q-t").textContent=q.q;$("q-fb").textContent="";$("q-x").hidden=true;$("q-actions").hidden=true;
+  $("q-tag").textContent=label;$("q-t").textContent=q.q;$("q-fb").textContent="";
+  const src=imgSrc(q.img),fg=$("q-fig"),im=$("q-img"),cap=$("q-figcap"),badImg=()=>{fg.classList.add("bad");cap.textContent="（這題的圖片讀不到，可以先作答，之後再跟老師說）"};
+  fg.hidden=!q.img;fg.classList.remove("bad");cap.textContent="點圖可放大";$("q-main").classList.toggle("has-fig",!!q.img);$("q-zoom").hidden=true;im.onerror=null;
+  if(q.img&&src){im.onerror=badImg;im.src=src}else{im.removeAttribute("src");if(q.img)badImg()}$("q-x").hidden=true;$("q-actions").hidden=true;
   $("q-o").innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}"></button>`).join("");
   [...$("q-o").children].forEach((b,i)=>b.textContent=opts[i]);
   $("qov").classList.add("on");$("q-scroll").scrollTop=0;$("q-t").focus({preventScroll:true});
-  const T=15000,t0=performance.now();let done=false;
+  const T=q.img?25000:15000;let t0=performance.now(),done=false,started=false; /* 圖片題多 10 秒看圖；計時等圖片載入（最多等 4 秒） */
+  const go=()=>{if(started||done)return;started=true;t0=performance.now();requestAnimationFrame(tick)};
   const tick=()=>{if(done)return;const left=1-(performance.now()-t0)/T;$("q-time").style.width=Math.max(0,left*100)+"%";if(left<=0)finish(-1);else requestAnimationFrame(tick)};
   const finish=i=>{
     if(done)return;done=true;
@@ -1105,7 +1154,7 @@ const ask=(q,label)=>new Promise(res=>{
         api('/class/answer',{method:'POST',body:{version:imported.at,question:q.q,options:opts,choice:i<0?null:opts[i]}}).catch(()=>{});
     }
     if(ok&&inBattle)sfGain(label);
-    const close=()=>{resetAiTutor();$("qov").classList.remove("on");$("q-x").hidden=true;$("q-actions").hidden=true;res(ok)};
+    const close=()=>{resetAiTutor();$("q-zoom").hidden=true;$("qov").classList.remove("on");$("q-x").hidden=true;$("q-actions").hidden=true;res(ok)};
     if(ok){setTimeout(close,700);return}
     /* 答錯（含超時）：顯示正確答案與解析，按【已理解】才關（2026-11-27 使用者要求） */
     addWrong(q);
@@ -1117,8 +1166,12 @@ const ask=(q,label)=>new Promise(res=>{
     setTimeout(()=>okb.focus({preventScroll:true}),50);$("q-x").scrollIntoView({block:"start"});
   };
   $("q-o").onclick=ev=>{const b=ev.target.closest(".opt");if(b)finish(+b.dataset.i)};
-  requestAnimationFrame(tick);
+  if(q.img&&src&&!im.complete){im.addEventListener("load",go,{once:true});im.addEventListener("error",go,{once:true});setTimeout(go,4000)}else go();
 });
+/* 點圖放大，點任意處或按 Esc 關閉 */
+$("q-img").onclick=()=>{const z=$("q-zoom");z.querySelector("img").src=$("q-img").src;z.hidden=false};
+$("q-zoom").onclick=()=>{$("q-zoom").hidden=true};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("q-zoom").hidden){$("q-zoom").hidden=true;e.stopImmediatePropagation();e.preventDefault()}},true);
 
 /* ---------- 玩家回合 ---------- */
 const setCmd=on=>{cmdOn=on;if(!on)menuMode="main";update()};
@@ -1658,7 +1711,7 @@ const endBattle=r=>{
    (sfNow&&stats.daoLost?`<div><span>神佛道行</span><b style="font-size:15px">這場沒打贏，道行沒有增加（答對累積的 ${stats.daoLost} 點不算）</b></div>`:"")+
    (sfNow&&stats.dao?`<div><span>神佛道行</span><b style="font-size:15px">${SF[sfNow].n} +${stats.dao}（${sfDao(sfNow)} / ${SF_MAX}）${stats.sfNew?`　<span class="gold">學會：${stats.sfNew.join("、")}！到神佛譜放進靈台方寸</span>`:""}</b></div>`:"")+
    (bondUp.length||bondLost.length?`<div style="display:grid;gap:4px"><span>妖怪同行</span>${bondUp.map(x=>`<b style="font-size:15px">${x.n}　同行 ${bondN(x.cy)} 場　${"★".repeat(mstStars(x.cy))}${"☆".repeat(3-mstStars(x.cy))}${x.up?'　<span class="gold">熟練度升星！</span>':bondLeft(x.cy)?`　再 ${bondLeft(x.cy)} 場升星`:""}</b>`).join("")}${bondLost.map(n=>`<b style="font-size:15px;color:#ff8f82">${n}　這場倒下了，不算同行</b>`).join("")}</div>`:"")+
-   (stats.wrongs.length?`<div class="review"><span>答錯的題目（已收進錯題本）</span>${stats.wrongs.slice(0,5).map(q=>`<p><b>${esc(q.q)}</b><br>正解：<em>${esc(q.a[0])}</em>${explain(q)&&!explain(q).includes(q.a[0])?`<br><small>${esc(explain(q))}</small>`:""}</p>`).join("")}</div>`:"");
+   (stats.wrongs.length?`<div class="review"><span>答錯的題目（已收進錯題本）</span>${stats.wrongs.slice(0,5).map(q=>`<p><b>${q.img?"（圖片題）":""}${esc(q.q)}</b><br>正解：<em>${esc(q.a[0])}</em>${explain(q)&&!explain(q).includes(q.a[0])?`<br><small>${esc(explain(q))}</small>`:""}</p>`).join("")}</div>`:"");
   $("end-btns").innerHTML=r==="win"?`<button class="go" id="e-next">繼　續</button>`:`<button class="go" id="e-retry">再戰一次</button><button class="go2" id="e-map">返回地圖</button>`;
   $("end").classList.add("on");
   const b1=$("e-next")||$("e-retry");b1.focus();
@@ -2214,8 +2267,8 @@ $("book-close").onclick=()=>{$("book").classList.remove("on");goBack()};
 const BOOK_DAN=2,BOOK_PERFECT=3;
 $("book-go").onclick=async()=>{
   $("book").classList.remove("on");stats=null;
-  const list=shuffle(Object.entries(save.wrong)).slice(0,10);let fixed=0;
-  for(const [k,w] of list){const ok=await ask({q:w.q,a:w.a,t:w.t,x:w.x,noBook:true},"錯題練習・答對就從錯題本畫掉");
+  const list=shuffle(Object.entries(save.wrong).filter(([,w])=>!w.img||imgSrc(w.img))).slice(0,10);let fixed=0; /* 圖片已不在目前題庫裡的題目先不練 */
+  for(const [k,w] of list){const ok=await ask({q:w.q,a:w.a,t:w.t,x:w.x,img:w.img||"",noBook:true},"錯題練習・答對就從錯題本畫掉");
     if(ok){delete save.wrong[k];fixed++;save.dan+=BOOK_DAN}else{w.miss++}persist()}
   const perfect=list.length>0&&fixed===list.length;if(perfect){save.dan+=BOOK_PERFECT;persist()} /* 2026-12-02：一輪全部答對再加獎勵 */
   await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到妖丹 ${fixed*BOOK_DAN} 顆${perfect?`；全部答對，再加 ${BOOK_PERFECT} 顆！`:"。"}${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);
@@ -2358,7 +2411,7 @@ const tcDraw=()=>{
   }else if(tcTab===2){
     const rows=S.filter(s=>s.asked).sort((a,b)=>a.right/a.asked-b.right/b.asked);
     h=`<h3>每位學生（答對率低的排前面）</h3>`+(rows.length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>姓名</th><th>答題數</th><th>答對</th><th>答對率</th></tr></thead><tbody>${rows.map(s=>{const p=Math.round(s.right/s.asked*100);return `<tr><td>${esc(s.name)}</td><td>${s.asked}</td><td>${s.right}</td><td class="${p<60?"tc-low":""}">${p}%</td></tr>`}).join("")}</tbody></table></div>`:"<p>還沒有學生在戰鬥中答過題。</p>")+
-      `<h3>全班最常答錯的題目</h3>`+((tcData&&tcData.topWrong||[]).length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>題目</th><th>正解</th><th>答錯人數</th><th>答錯次數</th></tr></thead><tbody>${tcData.topWrong.map(w=>`<tr><td class="tc-q">${esc(w.q)}</td><td>${esc(w.a)}</td><td>${w.people}</td><td>${w.n}</td></tr>`).join("")}</tbody></table></div>`:"<p>還沒有答錯紀錄。</p>");
+      `<h3>全班最常答錯的題目</h3>`+((tcData&&tcData.topWrong||[]).length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>題目</th><th>正解</th><th>答錯人數</th><th>答錯次數</th></tr></thead><tbody>${tcData.topWrong.map(w=>`<tr><td class="tc-q">${w.img?`<img class="tc-qimg" src="${esc(w.img)}" alt="題目附圖">`:""}${esc(w.q)}</td><td>${esc(w.a)}</td><td>${w.people}</td><td>${w.n}</td></tr>`).join("")}</tbody></table></div>`:"<p>還沒有答錯紀錄。</p>");
   }else{
     const bk=(tcClasses&&tcClasses.banks)||[],own=bk.find(b=>b.class_name===cls&&cls!==""),all=bk.find(b=>b.class_name==="");
     h=`<div class="tc-bank"><p>這個班級現在用的題庫：<b>${own?`班級專屬「${esc(own.title)}」（${twTime(own.updated_at)} 上傳）`:all?`全部班級共用「${esc(all.title)}」（${twTime(all.updated_at)} 上傳）`:"還沒有上傳題庫，學生點關卡會看到提示"}</b></p>
@@ -2373,8 +2426,12 @@ const tcDraw=()=>{
   const up=async(inp,className)=>{const f=inp.files[0];inp.value="";if(!f)return;$("tc-msg").textContent="讀取中……";
     try{const r=rowsToBank(await readXlsx(await f.arrayBuffer()));if(!r.found||!(r.data.題目||[]).length){$("tc-msg").textContent="沒有讀到題目，請用題庫範本的格式。";return}
       const err=checkBank(r.data);if(err.length){$("tc-msg").textContent="題庫有地方要修正："+err.slice(0,3).join("；");return}
+      /* 圖片題：先把圖片一張張存到雲端，題庫裡只留圖片網址 */
+      const all=[...(r.data.題目||[]),...Object.values(r.data.典故||{}).flat()],pics=[...new Set(all.map(x=>x.圖片).filter(s=>s&&s.startsWith("data:")))],url={};
+      for(let i=0;i<pics.length;i++){$("tc-msg").textContent=`上傳圖片 ${i+1} / ${pics.length}……`;url[pics[i]]=(await api("/admin/img",{method:"POST",body:{data:pics[i]}})).url}
+      all.forEach(x=>{if(url[x.圖片])x.圖片=url[x.圖片]});
       const res=await api("/admin/bank",{method:"POST",body:{className,title:f.name.replace(/\.xlsx$/i,""),data:r.data}});
-      tcClasses=await api("/admin/classes");tcDraw();$("tc-msg").textContent=`上傳成功：${res.count} 題，給${className?"「"+className+"」":"全部班級"}。`}
+      tcClasses=await api("/admin/classes");tcDraw();$("tc-msg").textContent=`上傳成功：${res.count} 題${all.some(x=>x.圖片)?`（其中圖片題 ${all.filter(x=>x.圖片).length} 題）`:""}，給${className?"「"+className+"」":"全部班級"}。${r.warn.length?`有 ${r.warn.length} 個地方要注意：`+r.warn.slice(0,3).join("；"):""}`}
     catch(e){$("tc-msg").textContent="上傳失敗："+e.message}};
   if($("tc-f1"))$("tc-f1").onchange=e=>up(e.target,cls);
   if($("tc-f2"))$("tc-f2").onchange=e=>up(e.target,"");
