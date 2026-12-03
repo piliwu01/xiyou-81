@@ -434,6 +434,7 @@ const imgSrc=r=>r&&r[0]==="#"?IMG_LOCAL[r]||"":r||"";
    需要 Excel 匯入時記下的「答案位置」（0～3）才排得回原順序；ord＝原順序的選項。 */
 const LETTER_RE=/（[ＡＢＣＤA-D]）|\([A-D]\)/;
 const OPT_TAG="ＡＢＣＤＥＦ",hasTag=s=>/^（[ＡＢＣＤＥＦ]）/.test(s);
+const CH_AV={wk:"art/av-wukong.webp",bj:"art/av-bajie.webp",ss:"art/av-shaseng.webp",bl:"art/av-bailongma.webp"};
 const toQ=x=>{const a=String(x.答案).trim(),w=x.錯誤選項.map(o=>String(o).trim()),ex=String(x.解析||"").trim(),p=x.答案位置;
   const q={q:String(x.題目).trim(),a:[a,...w],t:String(x.成語||"").trim(),x:ex,img:imgRef(x.圖片)};
   if(Number.isInteger(p)&&p>=0&&p<=w.length&&LETTER_RE.test(ex))q.ord=[...w.slice(0,p),a,...w.slice(p)];
@@ -1140,22 +1141,30 @@ const showAiTutor=q=>{
 const ask=(q,label)=>new Promise(res=>{
   resetAiTutor();
   const keep=Array.isArray(q.ord)&&q.ord.length===q.a.length&&q.ord.includes(q.a[0]); /* 解析有選項代號：照原順序 */
-  const opts=keep?q.ord.slice():shuffle(q.a.slice()),right=q.a[0],tagged=i=>keep&&!hasTag(opts[i])?`（${OPT_TAG[i]}）${opts[i]}`:opts[i];
+  const opts=keep?q.ord.slice():shuffle(q.a.slice()),right=q.a[0],bare=i=>hasTag(opts[i])?opts[i].slice(3):opts[i],tagged=i=>`（${OPT_TAG[i]}）${bare(i)}`;
+  /* 2026-12-03 答題畫面「金邊卷軸」：左邊出招角色與唐僧（戰鬥中才有），A～D 一律用金印標示 */
+  const hero=inBattle&&main?main:null,qov=$("qov"),tsSet=(f,t)=>{$("q-tsimg").src=`art/ts-${f}.webp`;$("q-tssay").textContent=t};
+  qov.classList.toggle("no-side",!hero||!!q.img);qov.classList.toggle("has-hero",!!hero);
+  if(hero){$("q-hero").src=hero.img;$("q-name").textContent=hero.n;$("q-av").src=CH_AV[hero.id]||hero.img;tsSet("happy",`${hero.s}，靠你了！`)}
   $("q-tag").textContent=label;$("q-t").textContent=q.q;$("q-fb").textContent="";
   const src=imgSrc(q.img),fg=$("q-fig"),im=$("q-img"),cap=$("q-figcap"),badImg=()=>{fg.classList.add("bad");cap.textContent="（這題的圖片讀不到，可以先作答，之後再跟老師說）"};
   fg.hidden=!q.img;fg.classList.remove("bad");cap.textContent="點圖可放大";$("q-main").classList.toggle("has-fig",!!q.img);$("q-zoom").hidden=true;im.onerror=null;
   if(q.img&&src){im.onerror=badImg;im.src=src}else{im.removeAttribute("src");if(q.img)badImg()}$("q-x").hidden=true;$("q-actions").hidden=true;
-  $("q-o").innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}"></button>`).join("");
-  [...$("q-o").children].forEach((b,i)=>b.textContent=tagged(i));
+  $("q-o").innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="seal" aria-hidden="true">${OPT_TAG[i]}</span><span class="txt"></span><span class="ink"></span><span class="stamp" aria-hidden="true">對</span></button>`).join("");
+  [...$("q-o").children].forEach((b,i)=>{b.querySelector(".txt").textContent=bare(i);b.setAttribute("aria-label",tagged(i))});
+  const tm=$("q-time").parentNode;tm.classList.remove("low");let lowSet=false;
   $("qov").classList.add("on");$("q-scroll").scrollTop=0;$("q-t").focus({preventScroll:true});
   const T=q.img?25000:15000;let t0=performance.now(),done=false,started=false; /* 圖片題多 10 秒看圖；計時等圖片載入（最多等 4 秒） */
   const go=()=>{if(started||done)return;started=true;t0=performance.now();requestAnimationFrame(tick)};
-  const tick=()=>{if(done)return;const left=1-(performance.now()-t0)/T;$("q-time").style.width=Math.max(0,left*100)+"%";if(left<=0)finish(-1);else requestAnimationFrame(tick)};
+  const tick=()=>{if(done)return;const left=1-(performance.now()-t0)/T;$("q-time").style.width=Math.max(0,left*100)+"%";
+    if(left<.3&&!lowSet){lowSet=true;tm.classList.add("low");if(hero)tsSet("sweat","快、快選一個！")}
+    if(left<=0)finish(-1);else requestAnimationFrame(tick)};
   const finish=i=>{
     if(done)return;done=true;
     const ok=i>=0&&opts[i]===right;
-    [...$("q-o").children].forEach((b,k)=>{b.disabled=true;if(opts[k]===right)b.classList.add("ok");else if(k===i)b.classList.add("no")});
-    $("q-fb").textContent=ok?"答對了！":i<0?"時間到！綠色的是正確答案。":"答錯了，綠色的是正確答案。";
+    [...$("q-o").children].forEach((b,k)=>{b.disabled=true;if(opts[k]===right)b.classList.add("ok");else if(k===i)b.classList.add("no");else b.classList.add("dim")});
+    tm.classList.remove("low");if(hero)tsSet(ok?"happy":"frown",ok?"好徒兒！答得好！":"唉，再想想……");
+    $("q-fb").textContent=ok?(hero?`答對了！${hero.s}出招！`:"答對了！"):i<0?"時間到！蓋印的是正確答案。":"答錯了，蓋印的是正確答案。";
     if(stats){stats.asked++;if(ok)stats.right++;if(q.t)stats.learned.add(q.t);if(!ok)stats.wrongs.push(q)}
     if(inBattle&&cloudReady()&&cloud.user.role==='student'&&!q.noBook){
       let imported;try{imported=JSON.parse(localStorage.getItem(BANK_KEY))}catch{}

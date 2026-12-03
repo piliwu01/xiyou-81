@@ -1,70 +1,120 @@
-/* 答題是主要學習畫面：填滿可用視窗，閱讀區獨立捲動，底部操作不遮住解析。 */
-#qov{padding:0;background:#ead5a8;height:100vh;height:100dvh;overflow:hidden}
-#qov.on{display:flex;align-items:stretch;justify-content:stretch}
-#qov .question-panel{display:flex;flex-direction:column;width:100%;height:100%;max-width:none;max-height:none;margin:0;min-height:0;overflow:hidden;filter:none;
- border-width:clamp(16px,2vw,32px);border-image-width:clamp(16px,2vw,32px);padding:0}
-#qov .question-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:clamp(16px,2.2vw,36px);
- padding-top:max(16px,env(safe-area-inset-top,0px));scroll-padding:20px;scrollbar-width:thin;scrollbar-color:#8a6a40 transparent}
-#qov .question-content{width:100%;max-width:1480px;margin:0 auto}
-#qov .question-heading{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:clamp(16px,2vw,28px)}
-#qov .question-heading strong{font:900 clamp(22px,1.8vw,30px)/1.4 "Noto Serif TC",serif;color:#7b2617}
-#qov .tag{margin:0;font-size:clamp(15px,1.2vw,20px);padding:4px 12px}
-#qov .question-main{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(18px,2vw,28px)}
-#qov .qtext{font:700 clamp(26px,2.2vw,38px)/1.75 "Noto Sans TC",sans-serif;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* 答題畫面（2026-12-03 使用者選定「C 金邊卷軸」）：戰場壓暗留在背後，左邊是出招角色與唐僧；
+   題目放在金邊卷軸（art/quiz-scroll.webp）、選項是卡片（quiz-card.webp），A～D 用金印（quiz-seal.webp），
+   答對蓋朱印（quiz-stamp.webp）、答錯暈墨（quiz-ink.webp），計時是一炷香（quiz-incense.webp）。框都是 9 宮格 border-image。 */
+#qov{padding:0;background:rgba(18,12,6,.8);height:100vh;height:100dvh;overflow:hidden}
+#qov.on{display:flex;align-items:stretch;justify-content:center;gap:clamp(10px,1.4vw,26px);padding:0 clamp(8px,1.6vw,28px)}
+#qov .q-side{flex:0 0 clamp(170px,19vw,300px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding-bottom:6vh;min-height:0}
+#qov.no-side .q-side{display:none}
+#qov.has-hero.no-side .q-av{display:block}
+#qov .q-hero{display:block;width:100%;max-width:280px;max-height:44vh;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+#qov .q-name{color:#fff3cf;font:900 clamp(16px,1.3vw,21px) "Noto Serif TC",serif;letter-spacing:.12em;text-shadow:0 2px 0 #3a0a04;border-style:solid;border-width:10px 14px;border-image:url(art/btn-wood.webp) 72 76 fill;padding:0 6px;white-space:nowrap}
+#qov .q-ts{display:flex;align-items:center;gap:8px;align-self:stretch;justify-content:center}
+#qov .q-ts img{width:clamp(64px,5.8vw,104px);height:auto;flex:none;image-rendering:pixelated}
+#qov .q-ts span{color:#3b2412;font:700 clamp(14px,1.05vw,17px)/1.4 "Noto Sans TC",sans-serif;background:#fff6dc;border:2px solid #6b4a24;border-radius:12px;padding:6px 10px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#qov .q-ts span:empty{display:none}
+#qov .question-panel{display:flex;flex-direction:column;flex:1 1 auto;width:auto;max-width:1300px;height:100%;max-height:none;margin:0;min-width:0;min-height:0;overflow:hidden;filter:none;
+ border:0;border-image:none;background:none;outline:0;padding:0}
+#qov .question-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:clamp(12px,2vh,28px) 4px;
+ padding-top:max(12px,env(safe-area-inset-top,0px));scroll-padding:20px;scrollbar-width:thin;scrollbar-color:#c9a76a transparent}
+#qov .question-content{width:100%;min-height:100%;display:flex;flex-direction:column;justify-content:safe center}
+#qov .question-heading{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:clamp(8px,1.4vh,16px)}
+#qov .question-heading strong{font:900 clamp(20px,1.6vw,28px)/1.4 "Noto Serif TC",serif;letter-spacing:.1em;color:#f3e2bd;text-shadow:0 2px 4px #000}
+#qov .q-av{display:none;width:44px;height:44px;object-fit:contain;image-rendering:pixelated}
+#qov .tag{margin:0;font-size:clamp(14px,1.1vw,18px);padding:2px 12px;border:1px solid rgba(240,215,160,.7);border-radius:99px;background:rgba(20,14,8,.5);color:#f3e2bd}
+#qov .question-main{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(10px,1.5vh,18px)}
+#qov .qtext{font:700 clamp(23px,2vw,36px)/1.7 "Noto Sans TC",sans-serif;color:#2e1a0c;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;
+ border-style:solid;border-width:clamp(28px,3vw,40px) clamp(46px,5vw,70px);border-image:url(art/quiz-scroll.webp) 105 175 fill;padding:4px clamp(8px,1.2vw,20px);min-height:clamp(110px,19vh,210px);display:flex;align-items:center}
 #qov .qtext:focus{outline:none}
-#qov .opts{gap:clamp(12px,1.2vw,20px)}
-#qov .opt{min-height:clamp(76px,9vh,112px);padding:16px 22px;font-size:clamp(22px,1.65vw,30px);line-height:1.6;border-width:2px;white-space:pre-wrap;overflow-wrap:anywhere}
-#qov .opt:focus-visible{outline:3px solid #9c2b1b;outline-offset:3px}
-#qov .timer{height:8px;margin-top:20px}
-#qov .fb{font-size:clamp(18px,1.4vw,24px);line-height:1.6;margin-top:20px}
+#qov .opts{display:flex;flex-direction:column;gap:clamp(8px,1.1vh,14px)}
+#qov .opt{position:relative;display:flex;align-items:center;gap:clamp(10px,1vw,16px);width:100%;text-align:left;cursor:pointer;background:none;color:#2e1a0c;
+ border-style:solid;border-width:clamp(15px,1.5vw,20px) clamp(30px,3vw,42px);border-image:url(art/quiz-card.webp) 50 95 fill;padding:0 clamp(18px,2vw,30px) 0 clamp(4px,.8vw,12px);
+ min-height:clamp(58px,8vh,92px);font:600 clamp(20px,1.7vw,30px)/1.45 "Noto Sans TC",sans-serif;transition:transform .12s,filter .12s,opacity .2s}
+#qov .opt:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.07);border-color:transparent;background:none}
+#qov .opt:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}
+#qov .opt:disabled{cursor:default;opacity:1}
+#qov .opt .seal{position:relative;flex:none;width:clamp(40px,3.3vw,56px);aspect-ratio:1;display:grid;place-items:center;background:url(art/quiz-seal.webp) center/contain no-repeat;
+ font:900 clamp(18px,1.5vw,26px) "Noto Serif TC",serif;color:#9c2b1b}
+#qov .opt .txt{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#qov .opt .stamp{position:absolute;right:clamp(46px,8%,120px);top:50%;width:clamp(58px,5vw,86px);aspect-ratio:1;display:grid;place-items:center;background:url(art/quiz-stamp.webp) center/contain no-repeat;
+ font:900 clamp(28px,2.6vw,44px) "Noto Serif TC",serif;color:#b3261a;opacity:0;transform:translateY(-70%) rotate(-14deg);pointer-events:none}
+#qov .opt.ok .stamp{animation:qstamp .32s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes qstamp{from{opacity:0;transform:translateY(-95%) rotate(-24deg)}to{opacity:.95;transform:translateY(-50%) rotate(-10deg)}}
+#qov .opt .ink{position:absolute;left:0;top:50%;width:clamp(70px,6vw,104px);aspect-ratio:1.35;background:url(art/quiz-ink.webp) center/contain no-repeat;opacity:0;transform:translateY(-50%) rotate(-8deg);pointer-events:none}
+#qov .opt.no .ink{animation:qink .35s ease-out forwards}
+@keyframes qink{to{opacity:.82}}
+#qov .opt.no .txt{color:#7a6a58;text-decoration:line-through 2px rgba(120,30,20,.6)}
+#qov .opt.dim{opacity:.7}
+#qov .opt.ok,#qov .opt.no{border-color:transparent;background:none}
+/* 線香計時：寬度＝剩餘時間，火光固定在右端；剩三成時火光閃動 */
+#qov .timer{height:clamp(18px,2.4vh,28px);margin-top:clamp(8px,1.4vh,16px);background:none;overflow:visible}
+#qov .timer i{display:block;height:100%;background:none;border-style:solid;border-width:0 8px 0 32px;border-image:url(art/quiz-incense.webp) 0 24 0 102 fill;filter:drop-shadow(0 0 6px rgba(255,150,60,.55))}
+#qov .timer.low i{animation:qflick .5s ease-in-out infinite alternate}
+@keyframes qflick{to{filter:drop-shadow(0 0 12px rgba(255,90,30,.95))}}
+#qov .fb{font:900 clamp(18px,1.4vw,24px)/1.6 "Noto Serif TC",serif;color:#ffe9b0;text-shadow:0 2px 4px #000;margin-top:clamp(6px,1vh,14px)}
 #qov .fb:empty{display:none}
-#qov .qx{margin-top:24px;padding:clamp(16px,2vw,28px);scroll-margin-top:16px;overflow-wrap:anywhere}
-#qov .qx>b{font:900 clamp(23px,1.7vw,30px)/1.6 "Noto Serif TC",serif}
-#qov .qx p,#qov #q-ai-text{font-size:clamp(21px,1.5vw,27px);line-height:1.85;margin:12px 0;overflow-wrap:anywhere}
-#qov .ai-tutor{margin:24px 0 0;padding-top:24px}
-#qov .ai-tutor .go2{width:auto;max-width:100%;min-height:60px;font-size:clamp(18px,1.5vw,24px);padding:4px 16px}
+#qov .qx{margin-top:clamp(8px,1.4vh,18px);background:none;color:#2e1a0c;border-style:solid;border-width:clamp(15px,1.5vw,20px) clamp(30px,3vw,42px);border-image:url(art/quiz-card.webp) 50 95 fill;
+ padding:8px clamp(16px,2vw,32px);scroll-margin-top:16px;overflow-wrap:anywhere}
+#qov .qx>b{font:900 clamp(21px,1.6vw,28px)/1.6 "Noto Serif TC",serif;color:#1f6b33}
+#qov .qx p,#qov #q-ai-text{font-size:clamp(19px,1.4vw,25px);line-height:1.8;margin:8px 0;overflow-wrap:anywhere}
+#qov .ai-tutor{margin:12px 0 4px;padding-top:12px}
+#qov .ai-tutor .go2{width:auto;max-width:100%;min-height:56px;font-size:clamp(18px,1.4vw,22px);padding:4px 16px}
 #qov #q-ai-status{font-size:clamp(17px,1.25vw,22px)}
 #qov .ai-tutor small{font-size:clamp(15px,1.1vw,19px)}
-#qov .question-actions{flex:none;padding:10px max(16px,2.2vw);padding-bottom:max(10px,env(safe-area-inset-bottom,0px));border-top:1px solid rgba(90,55,20,.35);text-align:center}
+#qov .question-actions{flex:none;padding:10px max(16px,2.2vw);padding-bottom:max(10px,env(safe-area-inset-bottom,0px));border-top:1px solid rgba(240,215,160,.3);text-align:center}
 #qov .question-actions[hidden]{display:none}
 #qov #q-ok{width:min(100%,520px);min-height:62px;margin:0;font-size:clamp(21px,1.6vw,28px)}
-@media(max-width:1099px){
- #qov .qtext{font-size:clamp(23px,3vw,32px)}
- #qov .opt{min-height:68px;font-size:clamp(21px,2.5vw,26px)}
+/* 窄螢幕、直式：角色欄收起，標題旁放小頭像 */
+@media(max-width:900px),(orientation:portrait){
+ #qov .q-side{display:none}
+ #qov.has-hero .q-av{display:block}
+ #qov .question-content{justify-content:flex-start}
 }
 @media(max-width:600px){
- #qov .question-panel{border-width:12px;border-image-width:12px}
- #qov .question-scroll{padding:16px 10px;padding-top:max(16px,env(safe-area-inset-top,0px));scroll-padding:12px}
- #qov .question-heading{gap:8px;margin-bottom:18px}
- #qov .question-heading strong{font-size:22px}
- #qov .tag{font-size:14px;padding:3px 8px}
- #qov .qtext{font-size:23px;line-height:1.8}
- #qov .opt{font-size:21px;min-height:64px;padding:12px 14px}
+ #qov.on{padding:0 8px}
+ #qov .question-scroll{padding:12px 0;padding-top:max(12px,env(safe-area-inset-top,0px));scroll-padding:12px}
+ #qov .question-heading{gap:8px}
+ #qov .question-heading strong{font-size:21px}
+ #qov .tag{font-size:13px;padding:2px 8px}
+ #qov .qtext{font-size:22px;line-height:1.7;min-height:0;border-width:22px 44px;padding:4px 2px}
+ #qov .opt{font-size:19px;min-height:58px}
+ #qov .opt .stamp{width:54px;right:10px}
  #qov .fb{font-size:18px}
- #qov .qx{padding:14px 12px;margin-top:18px}
- #qov .qx>b{font-size:23px}
- #qov .qx p,#qov #q-ai-text{font-size:21px;line-height:1.8}
+ #qov .qx>b{font-size:21px}
+ #qov .qx p,#qov #q-ai-text{font-size:19px}
  #qov .ai-tutor .go2{width:100%;font-size:18px;padding:4px 0}
  #qov .question-actions{padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
- #qov #q-ok{min-height:58px;font-size:22px}
+ #qov #q-ok{min-height:56px;font-size:22px}
 }
-@media(orientation:landscape) and (max-height:600px){
- #qov .question-panel{border-width:12px;border-image-width:12px}
- #qov .question-scroll{padding:14px 20px}
- #qov .question-heading{margin-bottom:14px}
- #qov .qtext{font-size:24px}
- #qov .opt{font-size:21px;min-height:60px;padding:10px 14px}
+/* 橫放手機：選項兩欄，框縮小 */
+@media(orientation:landscape) and (max-height:520px){
+ #qov .q-side{display:none}
+ #qov.has-hero .q-av{display:block}
+ #qov .question-content{justify-content:flex-start}
+ #qov .question-scroll{padding:8px 0}
+ #qov .question-heading{margin-bottom:6px}
+ #qov .q-av{width:36px;height:36px}
+ #qov .question-main{gap:6px}
+ #qov .qtext{min-height:0;font-size:20px;line-height:1.5;border-width:16px 34px;padding:2px 4px}
+ #qov .opts{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+ #qov .has-fig .opts{grid-template-columns:minmax(0,1fr)}
+ #qov .opt{min-height:46px;font-size:18px;border-width:9px 26px;padding:0 8px 0 0}
+ #qov .opt .seal{width:34px;font-size:16px}
+ #qov .opt .stamp{width:46px;right:14px}
+ #qov .opt .ink{width:60px}
+ #qov .timer{margin-top:6px;height:16px}
+ #qov .qx{border-width:9px 26px;padding:4px 12px}
+ #qov .qx p,#qov #q-ai-text{font-size:17px}
  #qov .question-actions{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
- #qov #q-ok{min-height:52px}
+ #qov #q-ok{min-height:50px}
 }
 
 /* 圖片題（2026-12-03 使用者選定「B 左右」）：寬螢幕左圖右題，窄螢幕或直式改成 題目→圖→選項；點圖放大 */
 #qov .q-fig{grid-area:fig;margin:0;justify-self:center;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
 #qov .q-fig[hidden]{display:none}
 #qov .q-fig img{display:block;max-width:100%;max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px);width:auto;height:auto;object-fit:contain;background:#fffdf6;border:2px solid #8a6a40;border-radius:6px;padding:6px;box-shadow:0 2px 8px rgba(60,35,10,.25);cursor:zoom-in}
-#qov .q-fig figcaption{font-size:clamp(14px,1vw,17px);color:#6b4a24}
+#qov .q-fig figcaption{font-size:clamp(14px,1vw,17px);color:#e9d7a6}
 #qov .q-fig.bad img{display:none}
-#qov .q-fig.bad figcaption{font-size:clamp(17px,1.3vw,22px);color:#9c2b1b;padding:20px}
+#qov .q-fig.bad figcaption{font-size:clamp(17px,1.3vw,22px);color:#ffc4b0;padding:20px}
 #qov .question-main.has-fig{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"fig text" "fig choices";align-items:start}
 #qov .has-fig .q-fig{position:sticky;top:0}
 #qov .has-fig .qtext{grid-area:text}
