@@ -1,5 +1,5 @@
 /* ===== 介面質感第二批（2026-12-03）=====
-   戰鬥：指令區金軸框、血條金框（hpbar-*）、傷害數字墨點（fx-ink-*）。
+   戰鬥：指令區金軸框、傷害數字墨點（fx-ink-*）。
    取經路：山水長卷 map-scroll＋圓章 map-node、紅印 map-seal-*、目前位置箭頭 map-pointer（標記由 game.js openMap 產生）。
    編隊：卡片改小掛軸 card-scroll（選中 card-scroll-on，框粗細不變）。
    水墨轉場：畫面打開時加 .ink-in，用 fx-ink-mask 的墨跡形狀暈開（game.js 監看 .on）。
@@ -7,13 +7,7 @@
 
 /* --- 戰鬥：指令選單放進半透明金軸框 --- */
 #menu.hud{border-style:solid!important;border-color:transparent!important;border-width:26px 14px!important;border-image:url(art/panel-scroll-t.webp) 135 70 fill!important;padding:2px 4px!important}
-/* --- 戰鬥：血條改成畫出來的金框（兩端小畫軸） --- */
-.bossbar .bar{height:24px!important;background:none!important;border-style:solid!important;border-color:transparent!important;border-width:8px 10px 5px!important;border-image:url(art/hpbar-long.webp) 60 75 40 fill!important;border-radius:0!important;box-sizing:border-box;overflow:hidden}
-.bossbar .bar i{height:100%!important;border-radius:0!important}
-#plist .bar{height:16px!important;background:none!important;border-style:solid!important;border-color:transparent!important;border-width:4px 7px 4px!important;border-image:url(art/hpbar-short.webp) 28 45 26 45 fill!important;border-radius:0!important;box-sizing:border-box;overflow:hidden}
-#plist .bar i{height:100%!important;border-radius:0!important}
-.hpx{background:none!important;border-style:solid!important;border-color:transparent!important;border-width:3px 8px 3px!important;border-image:url(art/hpbar-short.webp) 28 45 26 45 fill!important;border-radius:0!important}
-.hpx i{left:0!important;right:auto;bottom:0!important;height:3px!important}
+/* 2026-12-03 使用者：敵我血量條與頭上血量牌拿掉金框，回到原本黑底（金框會切到數字）。hpbar-*.webp 暫不使用 */
 /* --- 戰鬥：傷害數字後面加一團毛筆墨 --- */
 .num{padding:.35em .55em;background:url(art/fx-ink-black.webp) center/contain no-repeat;-webkit-text-stroke:1px #000}
 .num.weak{background-image:url(art/fx-ink-red.webp);color:#ffe27a;-webkit-text-stroke:1.5px #3a0800}
@@ -61,10 +55,7 @@
 .mnode.trial.lock::after{content:none}
 @media (max-width:760px),(max-height:520px){
   #menu.hud{border-width:12px 8px!important}
-  .bossbar .bar{height:14px!important;border-width:4px 6px 3px!important}
-  #plist .bar{height:11px!important;border-width:3px 5px!important}
 }
-@media (max-width:760px),(max-height:520px){.hpx{border-image:none!important;background:rgba(14,12,20,.82)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:3px!important}}
 @media (max-height:520px){#menu.hud{border:0!important;border-image:none!important;padding:4px 6px!important}}
 
 /* --- 2026-12-03 修正：隊伍框加了畫軸後變高，矮的橫式螢幕會蓋住後排隊員頭上的血量 ---
