@@ -1,0 +1,37 @@
+{
+  "method": "actual game code, headless, 4 heroes rotating main; p85/p60 no SF, p60sf taibai (vol1 none); not human play",
+  "N": 60,
+  "SETS": [
+    "p85",
+    "p60",
+    "p60sf"
+  ],
+  "MINI_SWAP": "",
+  "rows": [
+    {
+      "stage": 8,
+      "bySet": {
+        "p85": {
+          "win": 0.875,
+          "n": 240,
+          "rounds": 11.7,
+          "hpLeft": 0.667
+        },
+        "p60": {
+          "win": 0.258,
+          "n": 240,
+          "rounds": 10.7,
+          "hpLeft": 0.534
+        },
+        "p60sf": {
+          "win": 0.492,
+          "n": 240,
+          "rounds": 10.7,
+          "hpLeft": 0.696
+        }
+      },
+      "vol": 2
+    }
+  ],
+  "errors": []
+}

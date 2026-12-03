@@ -1,0 +1,95 @@
+{
+  "method": "actual game code, headless, 4 heroes rotating main; p85/p60 no SF, p60sf taibai (vol1 none); not human play",
+  "N": 40,
+  "SETS": [
+    "p60sf"
+  ],
+  "MINI_SWAP": "",
+  "rows": [
+    {
+      "stage": 6,
+      "bySet": {
+        "p60sf": {
+          "win": 0.787,
+          "n": 160,
+          "rounds": 9.3,
+          "hpLeft": 0.728
+        }
+      },
+      "vol": 2
+    },
+    {
+      "stage": 10,
+      "bySet": {
+        "p60sf": {
+          "win": 0.713,
+          "n": 160,
+          "rounds": 8.8,
+          "hpLeft": 0.681
+        }
+      },
+      "vol": 3
+    },
+    {
+      "stage": 14,
+      "bySet": {
+        "p60sf": {
+          "win": 0.756,
+          "n": 160,
+          "rounds": 10.5,
+          "hpLeft": 0.713
+        }
+      },
+      "vol": 4
+    },
+    {
+      "stage": 18,
+      "bySet": {
+        "p60sf": {
+          "win": 0.762,
+          "n": 160,
+          "rounds": 9.7,
+          "hpLeft": 0.732
+        }
+      },
+      "vol": 5
+    },
+    {
+      "stage": 22,
+      "bySet": {
+        "p60sf": {
+          "win": 0.662,
+          "n": 160,
+          "rounds": 12.9,
+          "hpLeft": 0.77
+        }
+      },
+      "vol": 6
+    },
+    {
+      "stage": 26,
+      "bySet": {
+        "p60sf": {
+          "win": 0.794,
+          "n": 160,
+          "rounds": 10.3,
+          "hpLeft": 0.722
+        }
+      },
+      "vol": 7
+    },
+    {
+      "stage": 30,
+      "bySet": {
+        "p60sf": {
+          "win": 0.869,
+          "n": 160,
+          "rounds": 9.9,
+          "hpLeft": 0.748
+        }
+      },
+      "vol": 8
+    }
+  ],
+  "errors": []
+}
