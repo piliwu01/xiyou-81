@@ -268,7 +268,7 @@ const MINI={
  xidun:{n:"犀牛盾兵",s:"犀盾兵",e:"水",img:"art/px-xidun.webp",fr:"xidun",head:[45,4],shMax:2,weak:[["土",1]],role:"盾兵",ai:"shield",tip:"會替魔王補妖氣盾"},
  tuyao:{n:"玉兔藥童",s:"兔藥童",e:"金",img:"art/px-tuyao.webp",fr:"tuyao",head:[45,4],shMax:1,weak:[["火",1]],role:"醫妖",ai:"heal",tip:"會替魔王補血"}};
 
-/* ---------- 搭檔魔王（2026-12-03 使用者：金角、鐵扇公主、鹿力羊力大仙加進原本那一關，和魔王一起打；partner 可以是陣列）----------
+/* ---------- 搭檔魔王（2026-12-03 使用者：金角、鐵扇公主、鹿力羊力大仙、辟暑辟塵加進原本那一關，和魔王一起打；partner 可以是陣列）----------
    不放進 BOSS：不進圖鑑、不能收服、不算收服數。血量＝魔王的 PARTNER_HP、攻擊＝PARTNER_ATK；
    和卷末試煉的第二隻魔王一樣有妖氣盾與大招，和主魔王錯開一回合蓄力。 */
 const PARTNER_HP=.35,PARTNER_ATK=.55; /* 自動對戰調過：答對 60% 時平頂山勝率 35%（和改前相同）、火焰山 44%（改前 51%） */
@@ -284,7 +284,13 @@ const PARTNER={
   sp:{name:"拂塵掃雲",kind:"one",mult:1.6,line:"拂塵一掃，雲開霧散，看你站不站得穩！"},lore:[]},
  yangli:{n:"羊力大仙",s:"羊力",e:"火",img:"art/px-yangli.webp",fr:"yangli",head:[45,4],
   shMax:3,weak:[["水",0],["土",0]],title:"車遲國的三國師",line:"油鍋燒滾了，誰敢下來洗個澡？",die:"油鍋怎麼變燙了……我的冷龍被收走了……",
-  sp:{name:"滾油鍋",kind:"all",dmg:.35,line:"滾油一潑，燙得你們跳起來！"},lore:[]}
+  sp:{name:"滾油鍋",kind:"all",dmg:.35,line:"滾油一潑，燙得你們跳起來！"},lore:[]},
+ bishu:{n:"辟暑大王",s:"辟暑",e:"火",img:"art/px-bishu.webp",fr:"bishu",head:[45,4],
+  shMax:3,weak:[["水",0],["土",0]],title:"玄英洞的二大王",line:"大熱天也不怕，燈油我們三兄弟包了！",die:"井木犴……別追了……",
+  sp:{name:"暑氣蒸騰",kind:"all",dmg:.35,line:"熱浪一起，看你們熱不熱！"},lore:[]},
+ bichen:{n:"辟塵大王",s:"辟塵",e:"土",img:"art/px-bichen.webp",fr:"bichen",head:[45,4],
+  shMax:3,weak:[["木",0],["金",0]],title:"玄英洞的三大王",line:"塵土飛揚，讓你們連路都看不見！",die:"逃到西洋大海……還是被抓到了……",
+  sp:{name:"飛塵迷眼",kind:"one",mult:1.6,line:"一棒捲起漫天沙塵！"},lore:[]}
 };
 
 /* ---------- 關卡（沒有妖怪的難併入前後關；vol＝第幾卷，沒寫就是第一卷） ---------- */
@@ -389,8 +395,8 @@ const STAGES=[
  {id:30,vol:8,nan:[72,75],mult:1,name:"竹節山",bg:"art/bg-zhujie.webp",boss:"jiuling",mini:["xidun","baobing","tuyao"],
   pre:[["","原著第七十二難，鳳仙郡求雨：鳳仙郡的郡侯一時生氣，把供品推倒餵狗，觸怒玉帝，三年不下雨。郡侯誠心懺悔，大雨才落下來。"],["","原著第七十三、七十四難，失落兵器、會慶釘鈀：到了玉華州，三個徒弟各收了一位王子當徒弟，兵器卻被黃獅精偷走，還辦了「釘鈀會」慶祝。"],["","原著第七十五難，竹節山遭難：黃獅精被打死，牠的祖翁——竹節山的九靈元聖——替孫兒報仇來了。"],["九靈元聖","敢傷我的孫兒，九張嘴一起討回來！"]],
   post:[["","九靈元聖九張嘴一張，把唐僧、八戒、沙僧連同玉華王父子都叼回洞裡。"],["","悟空到東極妙巖宮請來太乙救苦天尊。原來九靈元聖是天尊的坐騎九頭獅子，趁看守的獅奴偷喝酒，溜下凡來。"],["孫悟空","這一路上的坐騎，怎麼一個個都愛偷跑？"]]},
- {id:31,vol:8,nan:[76,77],mult:1.15,name:"玄英洞",bg:"art/bg-xuanying.webp",boss:"xiniu",mini:["tuyao","xidun","baobing"],
-  pre:[["","原著第七十六難，玄英洞受苦：金平府元宵節賞燈，三個妖怪假扮佛爺來偷燈油，順手把唐僧也攝走了。"],["","牠們是青龍山玄英洞的辟寒、辟暑、辟塵三位大王。"],["辟寒大王","元宵的燈油香得很，連和尚一起收下！"]],
+ {id:31,vol:8,nan:[76,77],mult:1, /* 2026-12-03 加辟暑、辟塵後 1.15→1（答對 60% 勝率 46%→42%） */name:"玄英洞",bg:"art/bg-xuanying.webp",boss:"xiniu",partner:["bishu","bichen"],iname:"辟寒・辟暑・辟塵大王",mini:["xidun"],
+  pre:[["","原著第七十六難，玄英洞受苦：金平府元宵節賞燈，三個妖怪假扮佛爺來偷燈油，順手把唐僧也攝走了。"],["","牠們是青龍山玄英洞的辟寒、辟暑、辟塵三位大王。"],["辟寒大王","元宵的燈油香得很，連和尚一起收下！"],["辟暑大王","大熱天也不怕，燈油我們三兄弟包了！"],["辟塵大王","塵土飛揚，讓你們連路都看不見！"]],
   post:[["","原著第七十七難，趕捉犀牛：悟空上天請來二十八宿的四木禽星——角木蛟、斗木獬、奎木狼、井木犴。"],["","三隻犀牛精一見就逃，一路被追進西洋大海，全被收服了。"],["沙悟淨","原來是三隻犀牛精，難怪又怕冷又怕熱。"]]},
  {id:32,vol:8,nan:[78,81],mult:1.6,name:"天竺國",bg:"art/bg-tianzhu.webp",boss:"yutu",mini:["tuyao","baobing","xidun"],
   pre:[["","原著第七十八難，天竺招婚：天竺國的公主拋繡球招親，偏偏打中了唐僧。"],["","原來真公主早就被妖怪攝走，宮裡這一位是假公主。"],["玉兔精","繡球都打中了，這門親事你跑不掉！"]],
@@ -818,9 +824,9 @@ const SLOT_M=[{l:61,b:6,h:25,w:15},{l:71,b:25,h:22,w:17},{l:81,b:5,h:25,w:18},{l
 const FPOS_D=[{l:18,b:24,h:40,w:26},{l:44,b:27,h:15,w:11},{l:33,b:13,h:16,w:11},{l:45,b:5,h:17,w:12}];
 const FPOS2_D={l:38,b:8,h:32,w:16},FPOS2_M={l:40,b:10,h:30,w:19}; /* 卷末試煉的第二隻魔王 */
 /* 有搭檔魔王的關卡：[搭檔, 小妖1, 小妖2] */
-const PPOS_D=[{l:36,b:4,h:30,w:15},{l:46,b:28,h:15,w:11},{l:49,b:8,h:16,w:11}],PPOS_M=[{l:38,b:6,h:28,w:17},{l:46,b:31,h:13,w:13},{l:50,b:12,h:13,w:13}];
+const PPOS_D=[{l:36,b:4,h:30,w:15},{l:46,b:28,h:15,w:11},{l:49,b:8,h:16,w:11}],PPOS_M=[{l:42,b:30,h:24,w:21},{l:28,b:16,h:13,w:13},{l:47,b:3,h:13,w:13}]; /* 手機戰場窄、血量牌寬：搭檔站後排，兩隻小妖高低錯開，血量牌才不會疊在一起 */
 /* 兩位搭檔（車遲國三大仙）：[搭檔1, 搭檔2, 小妖] */
-const PPOS2_D=[{l:36,b:4,h:30,w:15},{l:44,b:27,h:26,w:13},{l:50,b:8,h:16,w:11}],PPOS2_M=[{l:37,b:6,h:28,w:17},{l:45,b:30,h:24,w:15},{l:51,b:12,h:13,w:13}];
+const PPOS2_D=[{l:36,b:4,h:30,w:15},{l:44,b:27,h:26,w:13},{l:50,b:8,h:16,w:11}],PPOS2_M=[{l:27,b:3,h:24,w:16},{l:43,b:30,h:24,w:21},{l:51,b:4,h:13,w:13}];
 const pkeys=()=>stage&&stage.partner?[].concat(stage.partner):[]; /* partner 可以是一個 key 或陣列 */
 const ppos=()=>pkeys().length>1?(PHONE()?PPOS2_M:PPOS2_D):(PHONE()?PPOS_M:PPOS_D);
 const FPOS_M=[{l:17,b:27,h:39,w:30},{l:44,b:30,h:13,w:13},{l:33,b:16,h:13,w:13},{l:44,b:8,h:14,w:14}];/* 手機 4:3 戰場 */
@@ -910,7 +916,7 @@ const build=()=>{
   const all=[...foes,...party];
   $("units").innerHTML=all.map(u=>{const p=u.pos,isF=!!u.shMax;return `<div class="u ${isF?"foe":"pc"} ${u.flip?"flip":""} ${u.mini?"mini":""}" id="u-${u.id}" style="left:${p.l}%;bottom:${p.b}%;height:${p.h}%;z-index:${60-Math.round(p.b)}" ${isF?`role="button" tabindex="0" aria-label="選擇目標：${u.n}"`:""}><div class="bub"></div><div class="arrow">▼</div><div class="spr"><img src="${u.img}" alt="${u.n}"></div>${isF?`<div class="dizzy" style="left:${u.head[0]}%;top:${u.head[1]}%" aria-hidden="true"><i>★</i><i>✦</i><i>★</i></div>`:""}</div>`}).join("");
   /* 徽章與血量放在最上層，誰站在前面都擋不到 */
-  $("tags").innerHTML=all.map(u=>{const p=u.pos,isF=!!u.shMax;return isF?`<div class="badge foe ${u.mini?"mini":""}" id="t-${u.id}" style="left:${p.l}%;top:${100-p.b+1}%"></div>`:`<div class="hpt" id="t-${u.id}" style="left:${p.l}%;bottom:${p.b+p.h}%"></div>`}).join("");
+  $("tags").innerHTML=all.map(u=>{const p=u.pos,isF=!!u.shMax;return isF?`<div class="badge foe ${u.mini?"mini":u.partner?"partner":""}" id="t-${u.id}" style="left:${p.l}%;top:${100-p.b+1}%"></div>`:`<div class="hpt" id="t-${u.id}" style="left:${p.l}%;bottom:${p.b+p.h}%"></div>`}).join("");
   all.forEach(u=>{const im=elOf(u).querySelector("img");if(im.complete)fitBattleUnit(u,im);else im.addEventListener("load",()=>fitBattleUnit(u,im),{once:true});});
   all.forEach(u=>{const im=elOf(u).querySelector("img");im.addEventListener("error",()=>{const d=document.createElement("div");d.className="sealf";d.textContent=u.s[0];d.style.background=`var(--${u.e})`;im.replaceWith(d)},{once:true})});
   foes.forEach((f,i)=>{const el=elOf(f);const sel=()=>{if(f.hp>0){target=i;update()}};el.addEventListener("click",sel);el.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();sel()}})});
@@ -1004,7 +1010,7 @@ const bubble=(u,t,ms=1200)=>{ms=Math.max(1700,ms*MSG);const el=elOf(u);if(!el)re
 const floatNum=(u,t,cls="")=>{const el=elOf(u);if(!el)return;const s=document.createElement("span");s.className="num "+cls;s.textContent=t;el.appendChild(s);setTimeout(()=>s.remove(),950)};
 
 /* 攻擊逐格：素材均沿用站姿基準高度，姿勢寬度依圖片原比例自然變化。 */
-const FRAME_POSES={"luli":["wind","atk","fol"],"yangli":["wind","atk","fol"],"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
+const FRAME_POSES={"bishu":["wind","atk","fol"],"bichen":["wind","atk","fol"],"luli":["wind","atk","fol"],"yangli":["wind","atk","fol"],"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
 const frBad=new Set();
 Object.entries(FRAME_POSES).forEach(([fr,poses])=>["wind","atk","fol"].forEach(k=>{if(!poses.includes(k)){frBad.add(k+fr);return}const i=new Image();i.onerror=()=>frBad.add(k+fr);i.src=`art/${k}-${fr}.webp`}));
 const setFrame=(a,k)=>{

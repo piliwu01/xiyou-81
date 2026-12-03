@@ -74,3 +74,6 @@
  #plist .pr .hpn{font-size:16px}
  #plist .pr .hpn small{display:none}
 }
+
+/* 2026-12-03 搭檔魔王：直放手機戰場太窄，搭檔的血量牌和小妖一樣不顯示弱點小方塊（點選後下方魔王框仍看得到弱點），才不會和旁邊的血量牌疊在一起 */
+@media (max-width:1100px) and (orientation:portrait){.badge.partner .chip{display:none}}
