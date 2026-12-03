@@ -268,7 +268,7 @@ const MINI={
  xidun:{n:"犀牛盾兵",s:"犀盾兵",e:"水",img:"art/px-xidun.webp",fr:"xidun",head:[45,4],shMax:2,weak:[["土",1]],role:"盾兵",ai:"shield",tip:"會替魔王補妖氣盾"},
  tuyao:{n:"玉兔藥童",s:"兔藥童",e:"金",img:"art/px-tuyao.webp",fr:"tuyao",head:[45,4],shMax:1,weak:[["火",1]],role:"醫妖",ai:"heal",tip:"會替魔王補血"}};
 
-/* ---------- 搭檔魔王（2026-12-03 使用者：金角、鐵扇公主加進原本那一關，和魔王一起打）----------
+/* ---------- 搭檔魔王（2026-12-03 使用者：金角、鐵扇公主、鹿力羊力大仙加進原本那一關，和魔王一起打；partner 可以是陣列）----------
    不放進 BOSS：不進圖鑑、不能收服、不算收服數。血量＝魔王的 PARTNER_HP、攻擊＝PARTNER_ATK；
    和卷末試煉的第二隻魔王一樣有妖氣盾與大招，和主魔王錯開一回合蓄力。 */
 const PARTNER_HP=.35,PARTNER_ATK=.55; /* 自動對戰調過：答對 60% 時平頂山勝率 35%（和改前相同）、火焰山 44%（改前 51%） */
@@ -278,7 +278,13 @@ const PARTNER={
   sp:{name:"幌金繩",kind:"one",mult:1.8,line:"幌金繩一捆，看你往哪裡跑！"},lore:[]},
  tieshan:{n:"鐵扇公主",s:"鐵扇",e:"木",img:"art/px-tieshan.webp",fr:"tieshan",head:[45,4],
   shMax:3,weak:[["金",0],["火",0]],title:"翠雲山芭蕉洞的羅剎女",line:"還我孩兒來！這一扇子搧你到八萬四千里外！",die:"罷了……扇子借你，快把火滅了吧……",
-  sp:{name:"芭蕉扇",kind:"all",dmg:.45,line:"一扇子搧你到八萬四千里外！"},lore:[]}
+  sp:{name:"芭蕉扇",kind:"all",dmg:.45,line:"一扇子搧你到八萬四千里外！"},lore:[]},
+ luli:{n:"鹿力大仙",s:"鹿力",e:"水",img:"art/px-luli.webp",fr:"luli",head:[45,4],
+  shMax:3,weak:[["土",0],["金",0]],title:"車遲國的二國師",line:"隔板猜物我最拿手，這回猜你們輸！",die:"原來……我只是一隻白毛角鹿……",
+  sp:{name:"拂塵掃雲",kind:"one",mult:1.6,line:"拂塵一掃，雲開霧散，看你站不站得穩！"},lore:[]},
+ yangli:{n:"羊力大仙",s:"羊力",e:"火",img:"art/px-yangli.webp",fr:"yangli",head:[45,4],
+  shMax:3,weak:[["水",0],["土",0]],title:"車遲國的三國師",line:"油鍋燒滾了，誰敢下來洗個澡？",die:"油鍋怎麼變燙了……我的冷龍被收走了……",
+  sp:{name:"滾油鍋",kind:"all",dmg:.35,line:"滾油一潑，燙得你們跳起來！"},lore:[]}
 };
 
 /* ---------- 關卡（沒有妖怪的難併入前後關；vol＝第幾卷，沒寫就是第一卷） ---------- */
@@ -328,8 +334,8 @@ const STAGES=[
  {id:14,vol:4,nan:[32,32],mult:1,name:"黑河沉沒",bg:"art/bg-heishui.webp",boss:"tuolong",mini:["xiejiang","huoyun","liyu"],
   pre:[["","原著第三十二難，黑河沉沒：黑水河上，一個艄公撐著小船來接。唐僧和八戒一上船，船就連人帶貨沉進了河底。"],["沙悟淨","那艄公是妖怪變的！師父和二師兄被拖下水了！"],["鼉龍","我舅舅是西海龍王！抓個和尚蒸來吃，誰敢管我？"]],
   post:[["","原來鼉龍是西海龍王的外甥。悟空拿著請帖去西海告狀，龍王嚇壞了，連忙派太子摩昂把鼉龍綁回去。"],["孫悟空","你這舅舅，可得好好管管外甥。"]]},
- {id:15,vol:4,nan:[33,35],mult:.9,name:"車遲鬥法",bg:"art/bg-chechi.webp",boss:"huli",mini:["huoyun","liyu","xiejiang"],
-  pre:[["","原著第三十三難，搬運車遲：車遲國的國王只信虎力、鹿力、羊力三位大仙，城裡的和尚都被罰去拉車做苦工。"],["","原著第三十四難，大賭輸贏：三位大仙要和悟空比本事——求雨、坐禪、隔板猜物。"],["虎力大仙","比求雨？我的令牌一響，風雲雷雨就來！"],["孫悟空","嘿嘿，風婆、雷公都是俺老孫的老朋友，你叫得動嗎？"]],
+ {id:15,vol:4,nan:[33,35],mult:.75, /* 2026-12-03 加鹿力、羊力大仙後 .9→.75（答對 60% 勝率 55%→48%） */name:"車遲鬥法",bg:"art/bg-chechi.webp",boss:"huli",partner:["luli","yangli"],iname:"虎力・鹿力・羊力大仙",mini:["xiejiang"],
+  pre:[["","原著第三十三難，搬運車遲：車遲國的國王只信虎力、鹿力、羊力三位大仙，城裡的和尚都被罰去拉車做苦工。"],["","原著第三十四難，大賭輸贏：三位大仙要和悟空比本事——求雨、坐禪、隔板猜物。"],["虎力大仙","比求雨？我的令牌一響，風雲雷雨就來！"],["孫悟空","嘿嘿，風婆、雷公都是俺老孫的老朋友，你叫得動嗎？"],["鹿力大仙","大哥求雨，我和三弟也不閒著！"],["羊力大仙","坐禪、猜物、下油鍋，樣樣奉陪！"]],
   post:[["","原著第三十五難，祛道興僧：比到砍頭、剖腹、下油鍋，三位大仙都現了原形——一隻黃毛虎、一隻白毛角鹿、一隻羚羊。"],["","國王這才醒悟，放了城裡的和尚。"],["唐僧","往後敬僧也敬道，好好照顧百姓吧。"]]},
  {id:16,vol:4,nan:[36,38],mult:.9,name:"通天河",bg:"art/bg-tongtian.webp",boss:"linggan",mini:["liyu","xiejiang","huoyun"],
   pre:[["","原著第三十六難，路逢大水：通天河寬八百里。河邊的陳家莊，每年都要把一對童男童女獻給靈感大王。"],["","悟空變成男孩，八戒變成女孩，坐在供桌上等妖怪來。"],["豬八戒","大師兄，俺這女娃娃扮得像不像？"],["靈感大王","今年的童男童女，怎麼一個毛臉、一個長嘴？"]],
@@ -813,7 +819,10 @@ const FPOS_D=[{l:18,b:24,h:40,w:26},{l:44,b:27,h:15,w:11},{l:33,b:13,h:16,w:11},
 const FPOS2_D={l:38,b:8,h:32,w:16},FPOS2_M={l:40,b:10,h:30,w:19}; /* 卷末試煉的第二隻魔王 */
 /* 有搭檔魔王的關卡：[搭檔, 小妖1, 小妖2] */
 const PPOS_D=[{l:36,b:4,h:30,w:15},{l:46,b:28,h:15,w:11},{l:49,b:8,h:16,w:11}],PPOS_M=[{l:38,b:6,h:28,w:17},{l:46,b:31,h:13,w:13},{l:50,b:12,h:13,w:13}];
-const ppos=()=>PHONE()?PPOS_M:PPOS_D;
+/* 兩位搭檔（車遲國三大仙）：[搭檔1, 搭檔2, 小妖] */
+const PPOS2_D=[{l:36,b:4,h:30,w:15},{l:44,b:27,h:26,w:13},{l:50,b:8,h:16,w:11}],PPOS2_M=[{l:37,b:6,h:28,w:17},{l:45,b:30,h:24,w:15},{l:51,b:12,h:13,w:13}];
+const pkeys=()=>stage&&stage.partner?[].concat(stage.partner):[]; /* partner 可以是一個 key 或陣列 */
+const ppos=()=>pkeys().length>1?(PHONE()?PPOS2_M:PPOS2_D):(PHONE()?PPOS_M:PPOS_D);
 const FPOS_M=[{l:17,b:27,h:39,w:30},{l:44,b:30,h:13,w:13},{l:33,b:16,h:13,w:13},{l:44,b:8,h:14,w:14}];/* 手機 4:3 戰場 */
 const slots=()=>PHONE()?SLOT_M:SLOT_D;
 const fpos=()=>PHONE()?FPOS_M:FPOS_D;
@@ -891,8 +900,8 @@ const layoutBattle=()=>{
   const st=$("stage");if(!st)return;$("game").style.setProperty("--battle-stage-bottom",st.clientHeight+"px");
   party.forEach((p,i)=>{p.pos=slots()[i];fitBattleUnit(p,elOf(p)?.querySelector(".spr img"))});
   let bossN=0,miniN=0;
-  const pt=stage&&stage.partner;
-  foes.forEach(f=>{f.pos=f.boss?(bossN++===0?fpos()[0]:pt?ppos()[0]:(PHONE()?FPOS2_M:FPOS2_D)):(pt?ppos():fpos())[++miniN];fitBattleUnit(f,elOf(f)?.querySelector(".spr img"))});
+  const np=pkeys().length;
+  foes.forEach(f=>{f.pos=f.boss?(bossN++===0?fpos()[0]:np?ppos()[bossN-2]:(PHONE()?FPOS2_M:FPOS2_D)):(np?ppos()[np+miniN++]:fpos()[++miniN]);fitBattleUnit(f,elOf(f)?.querySelector(".spr img"))});
   if($("sub").classList.contains("one"))fitSub();
 };
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>layoutBattle()).observe($("stage"));
@@ -995,7 +1004,7 @@ const bubble=(u,t,ms=1200)=>{ms=Math.max(1700,ms*MSG);const el=elOf(u);if(!el)re
 const floatNum=(u,t,cls="")=>{const el=elOf(u);if(!el)return;const s=document.createElement("span");s.className="num "+cls;s.textContent=t;el.appendChild(s);setTimeout(()=>s.remove(),950)};
 
 /* 攻擊逐格：素材均沿用站姿基準高度，姿勢寬度依圖片原比例自然變化。 */
-const FRAME_POSES={"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
+const FRAME_POSES={"luli":["wind","atk","fol"],"yangli":["wind","atk","fol"],"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
 const frBad=new Set();
 Object.entries(FRAME_POSES).forEach(([fr,poses])=>["wind","atk","fol"].forEach(k=>{if(!poses.includes(k)){frBad.add(k+fr);return}const i=new Image();i.onerror=()=>frBad.add(k+fr);i.src=`art/${k}-${fr}.webp`}));
 const setFrame=(a,k)=>{
@@ -1647,12 +1656,12 @@ const startBattle=async()=>{
   const dup=k=>stage.mini.filter(x=>x===k).length>1,seen={};
   if(stage.trial){bf.max=Math.round(bf.max*TRIAL.hp);bf.atk=Math.round(bf.atk*TRIAL.atk)}
   const b2=stage.boss2&&BOSS[stage.boss2];
-  const pb=!b2&&stage.partner&&PARTNER[stage.partner];
-  const bf2=pb?{id:"f-"+stage.partner,...pb,boss:true,partner:true,max:Math.round(H*sm*PARTNER_HP),atk:Math.round(A*PARTNER_ATK*(sm>1?1.15:sm<1?.8:1)),sp:{...pb.sp,dmg:Math.round((pb.sp.dmg||0)*A*PARTNER_ATK)},pos:ppos()[0]}
-   :b2?{id:"f-"+stage.boss2,n:b2.n,s:b2.s,e:b2.e,img:b2.img,fr:b2.fr,head:b2.head,boss:true,...b2.foe,max:Math.round(H*TRIAL.hp*sm),atk:Math.round(A*TRIAL.atk*(sm>1?1.15:1)),sp:{...b2.foe.sp,dmg:Math.round((b2.foe.sp.dmg||0)*A*TRIAL.atk)},pos:PHONE()?FPOS2_M:FPOS2_D}:null;
+  /* 搭檔魔王（可以一位或兩位）；和主魔王錯開回合蓄力 */
+  const pfs=b2?[]:pkeys().map((k,j)=>{const pb=PARTNER[k];return {id:"f-"+k,...pb,boss:true,partner:true,max:Math.round(H*sm*PARTNER_HP),atk:Math.round(A*PARTNER_ATK*(sm>1?1.15:sm<1?.8:1)),sp:{...pb.sp,dmg:Math.round((pb.sp.dmg||0)*A*PARTNER_ATK)},pos:ppos()[j]}});
+  const bf2=b2?{id:"f-"+stage.boss2,n:b2.n,s:b2.s,e:b2.e,img:b2.img,fr:b2.fr,head:b2.head,boss:true,...b2.foe,max:Math.round(H*TRIAL.hp*sm),atk:Math.round(A*TRIAL.atk*(sm>1?1.15:1)),sp:{...b2.foe.sp,dmg:Math.round((b2.foe.sp.dmg||0)*A*TRIAL.atk)},pos:PHONE()?FPOS2_M:FPOS2_D}:null;
   if(stage.trial)bf.sp={...bf.sp,dmg:Math.round((bf.sp.dmg||0)*TRIAL.atk)};
-  const ms=stage.mini.map((k,i)=>{const n=seen[k]=(seen[k]||0)+1,suf=dup(k)?"甲乙丙"[n-1]:"";const r=BAL.mini[MINI[k].ai];return {...MINI[k],max:Math.round(H*r.hp),atk:Math.round(A*r.atk),n:MINI[k].n+suf,s:MINI[k].s+suf,id:"f-"+k+i,mini:true,pos:(pb?ppos():fpos())[i+1]}});
-  foes=[bf,...(bf2?[bf2]:[]),...ms].map((f,i)=>({...f,hp:f.max,sh:f.shMax,broken:0,dazed:false,turns:i===1&&bf2?1:0,heals:0,weak:f.weak.map(w=>w.slice()),lore:f.boss?shuffle((LORE[f.n]||[]).slice()):[]}));
+  const ms=stage.mini.map((k,i)=>{const n=seen[k]=(seen[k]||0)+1,suf=dup(k)?"甲乙丙"[n-1]:"";const r=BAL.mini[MINI[k].ai];return {...MINI[k],max:Math.round(H*r.hp),atk:Math.round(A*r.atk),n:MINI[k].n+suf,s:MINI[k].s+suf,id:"f-"+k+i,mini:true,pos:pfs.length?ppos()[pfs.length+i]:fpos()[i+1]}});
+  foes=[bf,...(bf2?[bf2]:[]),...pfs,...ms].map((f,i)=>({...f,hp:f.max,sh:f.shMax,broken:0,dazed:false,turns:f.boss&&i>0?i:0,heals:0,weak:f.weak.map(w=>w.slice()),lore:f.boss?shuffle((LORE[f.n]||[]).slice()):[]}));
   inBattle=true;sfNow=save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";sfReady=1;sfGuardTo=0;sfGuardM=1;sfSoak=false;
   energy=1;boost=0;morale=5;tactic="brk";skipAllies=false;reviveUsed=false;round=1;target=0;cur="";stats={asked:0,right:0,learned:new Set(),wrongs:[],dan:0,pills:0,pillUses:{},revives:0,reviveSources:{}};menuMode="main";cmdOn=false;
   build();update();
@@ -1660,10 +1669,11 @@ const startBattle=async()=>{
   /* 2026-12-03 平衡：悟空當主角最大血量 +20%、白龍馬 +10%（答對率低時兩位最容易先倒） */
   if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
-  $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:bf.n;$("intro-d").textContent=pb?`${bf.title}・${bf2.title}　｜　招式：${bf.sp.name}、${bf2.sp.name}`:bf2?`卷末試煉　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
+  const pn=pfs.map(f=>f.n).join("、");
+  $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`卷末試煉　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
   /* 開場介紹放在戰場上方的空白處，台詞與小妖說明一起放進去，不用字幕（字幕會壓到角色） */
   $("intro-q").textContent=bf.line;
-  $("intro-m").textContent=pb?`${bf2.n}是搭檔，不能收服；兩隻輪流蓄力大招。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。":"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
+  $("intro-m").textContent=pfs.length?`${pn}是搭檔，不能收服；${"兩三四"[pfs.length-1]}位輪流蓄力大招。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。":"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
   $("game").classList.add("introing");$("intro").classList.add("on");await sleep(4200);$("intro").classList.remove("on");$("game").classList.remove("introing");await sleep(200);
   /* 收服妖怪的被動提示 */
   const mons=party.filter(p=>p.mid&&MPASSIVE[p.mid]);
@@ -2096,7 +2106,7 @@ const openTeam=()=>{
   pickAllies=pickAllies.filter(id=>id!==pickMain&&ok(id));
   for(const id of Object.keys(CH))if(pickAllies.length<3&&id!==pickMain&&!pickAllies.includes(id))pickAllies.push(id);
   $("tm-h").textContent=stage.trial?stage.name:`第 ${stage.nan[0]===stage.nan[1]?stage.nan[0]:stage.nan[0]+"～"+stage.nan[1]} 難・${stage.name}`;
-  $("tm-foe").textContent=stage.trial?`對手：${BOSS[stage.boss].n}、${BOSS[stage.boss2].n}（兩隻魔王，不能收服）`:`對手：${BOSS[stage.boss].n}${stage.partner?"、"+PARTNER[stage.partner].n+"（搭檔，不能收服）":""}＋${stage.mini.map(k=>MINI[k].n).join("、")}`;
+  $("tm-foe").textContent=stage.trial?`對手：${BOSS[stage.boss].n}、${BOSS[stage.boss2].n}（兩隻魔王，不能收服）`:`對手：${BOSS[stage.boss].n}${pkeys().length?"、"+pkeys().map(k=>PARTNER[k].n).join("、")+"（搭檔，不能收服）":""}＋${stage.mini.map(k=>MINI[k].n).join("、")}`;
   drawTeam();$("team").classList.add("on");$("tm-go").focus({preventScroll:true});
   if(Object.keys(SF).some(sfOpen))coach("sfteam");
 };
