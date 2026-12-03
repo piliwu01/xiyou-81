@@ -2,7 +2,7 @@
   "method": "actual game code, headless full battles; not human play",
   "N": 3,
   "total": 336,
-  "wins": 319,
+  "wins": 320,
   "failures": [],
   "coverage": {
     "主角/wk": {
@@ -512,24 +512,24 @@
     },
     "妖怪被動/te": {
       "used": {
-        "sf": 40,
-        "rev": 16,
-        "spc": 33,
-        "skill+蓄力": 3,
-        "skill": 12,
-        "ult": 2,
-        "atk": 11,
-        "atk+蓄力": 1
+        "sf": 30,
+        "rev": 18,
+        "ult": 3,
+        "spc": 18,
+        "skill": 7,
+        "atk+蓄力": 2,
+        "atk": 4,
+        "skill+蓄力": 1
       },
       "ok": {
-        "sf": 28,
+        "sf": 22,
         "rev": 14,
-        "skill+蓄力": 3,
-        "skill": 9,
-        "ult": 2,
-        "atk": 11,
-        "atk+蓄力": 1,
-        "spc": 16
+        "ult": 3,
+        "spc": 13,
+        "skill": 6,
+        "atk+蓄力": 2,
+        "skill+蓄力": 1,
+        "atk": 2
       },
       "caught": 0
     },
@@ -616,20 +616,18 @@
     },
     "妖怪被動/huangfeng": {
       "used": {
-        "sf": 42,
-        "rev": 20,
-        "spc": 36,
-        "atk": 11,
-        "skill": 8,
-        "ult": 1
+        "sf": 44,
+        "rev": 23,
+        "spc": 40,
+        "atk": 12,
+        "skill": 8
       },
       "ok": {
-        "sf": 25,
-        "rev": 14,
-        "spc": 24,
-        "atk": 10,
-        "skill": 6,
-        "ult": 1
+        "sf": 31,
+        "rev": 15,
+        "spc": 21,
+        "atk": 11,
+        "skill": 5
       },
       "caught": 0
     },
@@ -671,22 +669,20 @@
     },
     "妖怪被動/yinjiao": {
       "used": {
-        "sf": 40,
-        "rev": 15,
-        "spc": 31,
-        "skill+蓄力": 2,
-        "skill": 14,
+        "sf": 36,
+        "rev": 12,
+        "spc": 30,
         "atk+蓄力": 1,
         "atk": 9,
+        "skill": 13,
         "ult": 1
       },
       "ok": {
-        "rev": 12,
-        "sf": 32,
-        "skill": 12,
+        "rev": 11,
+        "spc": 15,
         "atk+蓄力": 1,
-        "skill+蓄力": 1,
-        "spc": 16,
+        "sf": 25,
+        "skill": 11,
         "atk": 7,
         "ult": 1
       },
@@ -780,20 +776,20 @@
     },
     "妖怪被動/linggan": {
       "used": {
-        "sf": 36,
-        "rev": 16,
-        "spc": 29,
+        "sf": 35,
+        "rev": 17,
+        "spc": 31,
         "skill+蓄力": 1,
-        "skill": 8,
-        "atk": 9,
+        "skill": 11,
+        "atk": 6,
         "ult": 1
       },
       "ok": {
         "rev": 14,
-        "sf": 30,
-        "skill": 7,
-        "spc": 19,
-        "atk": 6,
+        "sf": 25,
+        "skill": 10,
+        "spc": 17,
+        "atk": 3,
         "ult": 1
       },
       "caught": 0
@@ -863,21 +859,23 @@
     },
     "妖怪被動/niumo": {
       "used": {
-        "sf": 51,
-        "rev": 23,
-        "spc": 43,
+        "sf": 38,
+        "rev": 16,
+        "spc": 31,
+        "skill": 9,
+        "atk": 9,
+        "atk+蓄力": 2,
         "skill+蓄力": 2,
-        "skill": 13,
-        "atk": 14,
         "ult": 1
       },
       "ok": {
-        "sf": 32,
-        "rev": 13,
-        "skill+蓄力": 2,
+        "sf": 24,
+        "rev": 14,
+        "spc": 20,
+        "atk": 9,
         "skill": 7,
-        "atk": 13,
-        "spc": 23,
+        "atk+蓄力": 2,
+        "skill+蓄力": 1,
         "ult": 1
       },
       "caught": 0
@@ -905,24 +903,22 @@
     },
     "妖怪被動/huangmei": {
       "used": {
-        "sf": 52,
-        "rev": 19,
+        "sf": 39,
+        "rev": 18,
         "ult": 2,
-        "spc": 43,
-        "skill": 16,
-        "atk": 15,
-        "atk+蓄力": 1,
+        "spc": 32,
+        "skill": 10,
+        "atk": 9,
         "skill+蓄力": 1
       },
       "ok": {
-        "sf": 38,
-        "rev": 15,
+        "sf": 31,
+        "rev": 14,
         "ult": 2,
-        "skill": 11,
-        "atk": 14,
-        "spc": 17,
-        "atk+蓄力": 1,
-        "skill+蓄力": 1
+        "skill": 7,
+        "atk": 8,
+        "skill+蓄力": 1,
+        "spc": 20
       },
       "caught": 0
     },
@@ -1013,20 +1009,19 @@
     },
     "妖怪被動/bailu": {
       "used": {
-        "sf": 53,
-        "rev": 17,
-        "spc": 45,
-        "skill": 17,
-        "atk": 18,
-        "atk+蓄力": 1,
+        "sf": 33,
+        "rev": 18,
+        "spc": 27,
+        "skill": 6,
+        "atk": 7,
         "ult": 1
       },
       "ok": {
-        "sf": 34,
+        "sf": 25,
         "rev": 14,
         "skill": 6,
-        "atk": 16,
-        "spc": 19,
+        "spc": 16,
+        "atk": 7,
         "ult": 1
       },
       "caught": 0
@@ -1113,20 +1108,20 @@
     "妖怪被動/yutu": {
       "used": {
         "sf": 42,
-        "rev": 19,
-        "spc": 34,
-        "skill+蓄力": 2,
-        "skill": 10,
-        "atk": 9,
+        "rev": 22,
+        "spc": 36,
+        "skill+蓄力": 1,
+        "skill": 8,
+        "atk": 10,
         "ult": 1
       },
       "ok": {
-        "rev": 15,
-        "sf": 32,
-        "spc": 22,
+        "rev": 14,
+        "sf": 34,
         "skill+蓄力": 1,
-        "skill": 7,
-        "atk": 8,
+        "skill": 6,
+        "spc": 25,
+        "atk": 7,
         "ult": 1
       },
       "caught": 0
@@ -1916,17 +1911,17 @@
     {
       "tag": "妖怪被動/te/第17關/#1",
       "result": "win",
-      "round": 11
+      "round": 9
     },
     {
       "tag": "妖怪被動/te/第17關/#2",
       "result": "win",
-      "round": 15
+      "round": 8
     },
     {
       "tag": "妖怪被動/te/第17關/#3",
       "result": "win",
-      "round": 15
+      "round": 16
     },
     {
       "tag": "妖怪被動/te/第t8關/#1",
@@ -1936,12 +1931,12 @@
     {
       "tag": "妖怪被動/te/第t8關/#2",
       "result": "win",
-      "round": 33
+      "round": 20
     },
     {
       "tag": "妖怪被動/te/第t8關/#3",
       "result": "win",
-      "round": 27
+      "round": 13
     },
     {
       "tag": "妖怪被動/liuzei/第17關/#1",
@@ -2066,22 +2061,22 @@
     {
       "tag": "妖怪被動/huangfeng/第17關/#1",
       "result": "win",
-      "round": 11
+      "round": 21
     },
     {
       "tag": "妖怪被動/huangfeng/第17關/#2",
       "result": "win",
-      "round": 22
+      "round": 17
     },
     {
       "tag": "妖怪被動/huangfeng/第17關/#3",
       "result": "win",
-      "round": 19
+      "round": 16
     },
     {
       "tag": "妖怪被動/huangfeng/第t8關/#1",
       "result": "win",
-      "round": 25
+      "round": 29
     },
     {
       "tag": "妖怪被動/huangfeng/第t8關/#2",
@@ -2091,7 +2086,7 @@
     {
       "tag": "妖怪被動/huangfeng/第t8關/#3",
       "result": "win",
-      "round": 24
+      "round": 27
     },
     {
       "tag": "妖怪被動/baigu/第17關/#1",
@@ -2156,27 +2151,27 @@
     {
       "tag": "妖怪被動/yinjiao/第17關/#1",
       "result": "win",
-      "round": 20
+      "round": 23
     },
     {
       "tag": "妖怪被動/yinjiao/第17關/#2",
       "result": "win",
-      "round": 8
+      "round": 15
     },
     {
       "tag": "妖怪被動/yinjiao/第17關/#3",
       "result": "win",
-      "round": 23
+      "round": 13
     },
     {
       "tag": "妖怪被動/yinjiao/第t8關/#1",
       "result": "win",
-      "round": 23
+      "round": 15
     },
     {
       "tag": "妖怪被動/yinjiao/第t8關/#2",
       "result": "win",
-      "round": 23
+      "round": 20
     },
     {
       "tag": "妖怪被動/yinjiao/第t8關/#3",
@@ -2306,27 +2301,27 @@
     {
       "tag": "妖怪被動/linggan/第17關/#1",
       "result": "win",
-      "round": 19
+      "round": 15
     },
     {
       "tag": "妖怪被動/linggan/第17關/#2",
       "result": "win",
-      "round": 13
+      "round": 12
     },
     {
       "tag": "妖怪被動/linggan/第17關/#3",
       "result": "win",
-      "round": 12
+      "round": 14
     },
     {
       "tag": "妖怪被動/linggan/第t8關/#1",
       "result": "win",
-      "round": 17
+      "round": 21
     },
     {
       "tag": "妖怪被動/linggan/第t8關/#2",
       "result": "win",
-      "round": 23
+      "round": 24
     },
     {
       "tag": "妖怪被動/linggan/第t8關/#3",
@@ -2426,32 +2421,32 @@
     {
       "tag": "妖怪被動/niumo/第17關/#1",
       "result": "win",
-      "round": 20
+      "round": 25
     },
     {
       "tag": "妖怪被動/niumo/第17關/#2",
       "result": "win",
-      "round": 24
+      "round": 17
     },
     {
       "tag": "妖怪被動/niumo/第17關/#3",
       "result": "win",
-      "round": 9
+      "round": 13
     },
     {
       "tag": "妖怪被動/niumo/第t8關/#1",
       "result": "win",
-      "round": 31
+      "round": 15
     },
     {
       "tag": "妖怪被動/niumo/第t8關/#2",
       "result": "win",
-      "round": 40
+      "round": 17
     },
     {
       "tag": "妖怪被動/niumo/第t8關/#3",
       "result": "win",
-      "round": 23
+      "round": 21
     },
     {
       "tag": "妖怪被動/jiutou/第17關/#1",
@@ -2486,32 +2481,32 @@
     {
       "tag": "妖怪被動/huangmei/第17關/#1",
       "result": "win",
-      "round": 14
+      "round": 13
     },
     {
       "tag": "妖怪被動/huangmei/第17關/#2",
       "result": "win",
-      "round": 29
+      "round": 23
     },
     {
       "tag": "妖怪被動/huangmei/第17關/#3",
       "result": "win",
-      "round": 20
+      "round": 15
     },
     {
       "tag": "妖怪被動/huangmei/第t8關/#1",
       "result": "win",
-      "round": 41
+      "round": 28
     },
     {
       "tag": "妖怪被動/huangmei/第t8關/#2",
       "result": "win",
-      "round": 13
+      "round": 12
     },
     {
       "tag": "妖怪被動/huangmei/第t8關/#3",
       "result": "win",
-      "round": 32
+      "round": 20
     },
     {
       "tag": "妖怪被動/saitaisui/第17關/#1",
@@ -2636,32 +2631,32 @@
     {
       "tag": "妖怪被動/bailu/第17關/#1",
       "result": "win",
-      "round": 20
+      "round": 17
     },
     {
       "tag": "妖怪被動/bailu/第17關/#2",
       "result": "win",
-      "round": 22
+      "round": 16
     },
     {
       "tag": "妖怪被動/bailu/第17關/#3",
       "result": "win",
-      "round": 17
+      "round": 11
     },
     {
       "tag": "妖怪被動/bailu/第t8關/#1",
       "result": "win",
-      "round": 17
+      "round": 12
     },
     {
       "tag": "妖怪被動/bailu/第t8關/#2",
-      "result": "lose",
-      "round": 53
+      "result": "win",
+      "round": 17
     },
     {
       "tag": "妖怪被動/bailu/第t8關/#3",
       "result": "win",
-      "round": 23
+      "round": 19
     },
     {
       "tag": "妖怪被動/laoshu/第17關/#1",
@@ -2786,32 +2781,32 @@
     {
       "tag": "妖怪被動/yutu/第17關/#1",
       "result": "win",
-      "round": 12
+      "round": 15
     },
     {
       "tag": "妖怪被動/yutu/第17關/#2",
       "result": "win",
-      "round": 22
+      "round": 25
     },
     {
       "tag": "妖怪被動/yutu/第17關/#3",
       "result": "win",
-      "round": 16
+      "round": 23
     },
     {
       "tag": "妖怪被動/yutu/第t8關/#1",
       "result": "win",
-      "round": 13
+      "round": 19
     },
     {
       "tag": "妖怪被動/yutu/第t8關/#2",
       "result": "win",
-      "round": 20
+      "round": 14
     },
     {
       "tag": "妖怪被動/yutu/第t8關/#3",
       "result": "win",
-      "round": 34
+      "round": 24
     }
   ]
 }

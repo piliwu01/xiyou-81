@@ -117,7 +117,7 @@ const BOSS={
  te:{n:"特處士",s:"特處士",e:"火",img:"art/px-te.webp",fr:"te",head:[58,4],cy:"九牛一毛",mean:"比喻極大數量中微不足道的一小部分。",
   foe:{shMax:4,weak:[["水",0],["土",0]],title:"雙叉嶺的野牛精",line:"在下特處士，清修多年……今天就拿你們當點心。",die:"我的清修……全毀了……",sp:{name:"火牛衝陣",kind:"all",dmg:.5,line:"你們的力氣，不過九牛一毛！"},
    lore:[{q:"妖怪們離開後，是誰變成老人救出唐僧、替他指路？",a:["太白金星","觀音菩薩","如來佛祖","玉皇大帝"]},{q:"在雙叉嶺打退猛虎、護送唐僧的獵戶是誰？",a:["劉伯欽","寇員外","陳光蕊","法明長老"]},{q:"特處士的真身是什麼動物？",a:["野牛","老虎","熊","狼"]}]},
-  ally:{atk:44,skill:"火牛衝陣",type:"輔助型",ai:"sup",role:"輔助型：替主角提升攻擊，火屬性",line:"區區小事，九牛一毛。"}},
+  ally:{atk:44,skill:"火牛衝陣",type:"輔助型",ai:"sup",role:"輔助型：替主角加攻擊，也照常出手，火屬性",line:"區區小事，九牛一毛。"}},
  liuzei:{n:"六賊",s:"六賊",e:"水",img:"art/px-liuzei.webp",fr:"liuzei",head:[45,10],cy:"六神無主",mean:"形容驚慌失措，拿不定主意。",
   foe:{shMax:4,weak:[["土",0],["金",0]],title:"兩界山的強盜",line:"眼看喜、耳聽怒、鼻嗅愛、舌嘗思、意見欲、身本憂——六賊到！",die:"六個打不過一個……",sp:{name:"六賊亂心",kind:"morale",mult:1.2,line:"讓你們六神無主！"},
    lore:[{q:"悟空被壓在哪座山下五百年？",a:["五行山","花果山","火焰山","平頂山"]},{q:"「眼看喜」「耳聽怒」等六賊的名字，代表人的什麼？",a:["六種感官與慾念","六個國家","六種兵器","六個季節"]},{q:"悟空打死六賊後，觀音給唐僧什麼來約束悟空？",a:["緊箍兒","芭蕉扇","紫金鈴","人參果"]}]},
@@ -138,7 +138,7 @@ const BOSS={
  huangfeng:{n:"黃風怪",s:"黃風怪",e:"木",img:"art/px-huangfeng.webp",fr:"huangfeng",head:[45,4],cy:"飛沙走石",mean:"沙土飛揚，石頭滾動，形容風勢非常猛烈。",
   foe:{shMax:4,weak:[["金",0],["火",0]],title:"黃風嶺的黃毛貂鼠",line:"吹你一口三昧神風，叫你們飛沙走石、睜不開眼！",die:"飛龍寶杖……我的風停了……",sp:{name:"三昧神風",kind:"morale",mult:1.4,line:"飛沙走石，看你們還站得住！"},
    lore:[]},
-  ally:{atk:46,skill:"三昧神風",type:"輔助型",ai:"sup",role:"輔助型：替主角提升攻擊",line:"風來！"}},
+  ally:{atk:46,skill:"三昧神風",type:"輔助型",ai:"sup",role:"輔助型：替主角加攻擊，也照常出手",line:"風來！"}},
  /* ---------- 第三卷（第 19～27 難） ---------- */
  baigu:{n:"白骨精",s:"白骨精",e:"金",img:"art/px-baigu.webp",fr:"baigu",head:[45,4],cy:"屍魔三戲",mean:"",
   foe:{shMax:3,weak:[["火",0],["土",0]],title:"白虎嶺的屍魔",line:"變個村姑、變個老婦、再變個老翁……唐僧肉，我吃定了！",die:"三次……都被那猴子看穿了……",sp:{name:"屍魔三變",kind:"one",mult:2,line:"真真假假，你分得出來嗎？"},
@@ -151,7 +151,7 @@ const BOSS={
  yinjiao:{n:"銀角大王",s:"銀角",e:"火",img:"art/px-yinjiao.webp",fr:"yinjiao",head:[45,4],cy:"叫名收妖",mean:"",
   foe:{shMax:4,weak:[["水",0],["木",0]],title:"平頂山蓮花洞的二大王",line:"我叫你一聲，你敢答應嗎？",die:"我的葫蘆……怎麼把我自己收了……",sp:{name:"移山壓頂",kind:"all",dmg:.5,line:"須彌山、峨眉山、泰山，通通壓下來！"},
    lore:[]},
-  ally:{atk:46,skill:"紫金紅葫蘆",type:"輔助型",ai:"sup",role:"輔助型：替主角提升攻擊",line:"葫蘆，收！"}},
+  ally:{atk:46,skill:"紫金紅葫蘆",type:"輔助型",ai:"sup",role:"輔助型：替主角加攻擊，也照常出手",line:"葫蘆，收！"}},
  qingshi:{n:"青毛獅子怪",s:"青毛獅子",e:"土",img:"art/px-qingshi.webp",fr:"qingshi",head:[45,4],cy:"推井奪位",mean:"",
   foe:{shMax:4,weak:[["木",0],["金",0]],title:"冒充烏雞國王的獅子精",line:"三年前我把國王推下井，現在這王位是我的！",die:"文殊菩薩……來牽我回去了……",sp:{name:"推井奪位",kind:"one",mult:1.9,line:"下井去吧！"},
    lore:[]},
@@ -172,7 +172,7 @@ const BOSS={
  linggan:{n:"靈感大王",s:"靈感大王",e:"木",img:"art/px-linggan.webp",fr:"linggan",head:[45,4],cy:"魚籃現身",mean:"",
   foe:{shMax:4,weak:[["金",0],["火",0]],title:"通天河的金魚精",line:"今年的童男童女，怎麼一個毛臉、一個長嘴？",die:"菩薩的竹籃……我又被裝回去了……",sp:{name:"冰封通天河",kind:"all",dmg:.5,line:"八百里河面，給我凍起來！"},
    lore:[]},
-  ally:{atk:46,skill:"九瓣銅鎚",type:"輔助型",ai:"sup",role:"輔助型：替主角提升攻擊",line:"蓮花開，鎚落！"}},
+  ally:{atk:46,skill:"九瓣銅鎚",type:"輔助型",ai:"sup",role:"輔助型：替主角加攻擊，也照常出手",line:"蓮花開，鎚落！"}},
  /* ---------- 第五卷（第 39～49 難） ---------- */
  dujiao:{n:"獨角兕大王",s:"獨角兕",e:"土",img:"art/px-dujiao.webp",fr:"dujiao",head:[45,4],cy:"金剛琢",mean:"",
   foe:{shMax:4,weak:[["木",0],["火",0]],title:"金兜山金兜洞的青牛精",line:"我這金剛琢，什麼兵器都套得走！",die:"老君的扇子……我、我回去拉車了……",sp:{name:"金剛琢",kind:"morale",mult:1.4,line:"套！通通給我套走！"},
@@ -189,7 +189,7 @@ const BOSS={
  niumo:{n:"牛魔王",s:"牛魔王",e:"火",img:"art/px-niumo.webp",fr:"niumo",head:[45,4],cy:"火焰山",mean:"",
   foe:{shMax:4,weak:[["水",0],["土",0]],title:"積雷山摩雲洞的大力王",line:"潑猴！騙我夫人、害我孩兒，今天跟你沒完！",die:"縛妖索穿了鼻……罷了，扇子給你……",sp:{name:"大力牛魔",kind:"all",dmg:.6,line:"看我現出原形——撞死你們！"},
    lore:[]},
-  ally:{atk:48,skill:"混鐵棍",type:"輔助型",ai:"sup",role:"輔助型：替主角提升攻擊",line:"牛魔王在此！"}},
+  ally:{atk:48,skill:"混鐵棍",type:"輔助型",ai:"sup",role:"輔助型：替主角加攻擊，也照常出手",line:"牛魔王在此！"}},
  /* ---------- 第六卷（第 50～60 難） ---------- */
  jiutou:{n:"九頭蟲",s:"九頭蟲",e:"水",img:"art/px-jiutou.webp",fr:"jiutou",head:[45,4],cy:"九頭駙馬",mean:"",
   foe:{shMax:4,weak:[["土",0],["火",0]],title:"碧波潭的九頭駙馬",line:"佛寶舍利是我偷的，又怎樣？",die:"哮天犬……咬掉了我一顆頭……",sp:{name:"九頭齊咬",kind:"all",dmg:.55,line:"九顆頭，一起咬下去！"},
@@ -198,7 +198,7 @@ const BOSS={
  huangmei:{n:"黃眉大王",s:"黃眉",e:"金",img:"art/px-huangmei.webp",fr:"huangmei",head:[45,4],cy:"小雷音寺",mean:"",
   foe:{shMax:4,weak:[["火",0],["木",0]],title:"小雷音寺的假佛祖",line:"我就是佛，佛就是我！還不快拜！",die:"彌勒……主人……我錯了……",sp:{name:"人種袋",kind:"morale",mult:1.4,line:"人種袋，通通給我收進來！"},
    lore:[]},
-  ally:{atk:46,skill:"狼牙短棒",type:"輔助型",ai:"sup",role:"輔助型：替主角提升攻擊",line:"金鐃一響！"}},
+  ally:{atk:46,skill:"狼牙短棒",type:"輔助型",ai:"sup",role:"輔助型：替主角加攻擊，也照常出手",line:"金鐃一響！"}},
  saitaisui:{n:"賽太歲",s:"賽太歲",e:"火",img:"art/px-saitaisui.webp",fr:"saitaisui",head:[45,4],cy:"紫金鈴",mean:"",
   foe:{shMax:4,weak:[["水",0],["土",0]],title:"麒麟山獬豸洞的賽太歲",line:"我這紫金鈴一搖，火、煙、黃沙一起來！",die:"觀音……把我騎回去了……",sp:{name:"紫金鈴",kind:"all",dmg:.6,line:"一鈴火、二鈴煙、三鈴沙！"},
    lore:[]},
@@ -219,7 +219,7 @@ const BOSS={
  bailu:{n:"白鹿國丈",s:"白鹿",e:"木",img:"art/px-bailu.webp",fr:"bailu",head:[45,4],cy:"比丘國丈",mean:"",
   foe:{shMax:4,weak:[["金",0],["火",0]],title:"比丘國的假國丈",line:"國丈說話，滿朝文武誰敢不從？",die:"壽星老兒……怎麼是你……",sp:{name:"蟠龍拐杖",kind:"morale",mult:1.4,line:"一杖打下去，叫你們心慌意亂！"},
    lore:[]},
-  ally:{atk:46,skill:"蟠龍拐",type:"輔助型",ai:"sup",role:"輔助型：替主角提升攻擊",line:"延年益壽！"}},
+  ally:{atk:46,skill:"蟠龍拐",type:"輔助型",ai:"sup",role:"輔助型：替主角加攻擊，也照常出手",line:"延年益壽！"}},
  laoshu:{n:"地湧夫人",s:"老鼠精",e:"水",img:"art/px-laoshu.webp",fr:"laoshu",head:[45,4],cy:"無底洞",mean:"",
   foe:{shMax:3,weak:[["土",0],["木",0]],title:"無底洞的金鼻白毛老鼠精",line:"進了我的無底洞，就別想出去！",die:"義父……哪吒哥哥……饒命……",sp:{name:"分身遁地",kind:"all",dmg:.55,line:"往地下一鑽，看你們打得到誰！"},
    lore:[]},
@@ -240,7 +240,7 @@ const BOSS={
  yutu:{n:"玉兔精",s:"玉兔",e:"金",img:"art/px-yutu.webp",fr:"yutu",head:[45,4],cy:"月宮搗藥",mean:"",
   foe:{shMax:3,weak:[["火",0],["木",0]],title:"天竺國的假公主",line:"繡球都打中了，這門親事你跑不掉！",die:"星君……我只是想下來玩玩……",sp:{name:"搗藥杵",kind:"all",dmg:.55,line:"一杵一杵，搗成藥泥！"},
    lore:[]},
-  ally:{atk:46,skill:"搗藥杵",type:"輔助型",ai:"sup",role:"輔助型：替主角提升攻擊",line:"搗藥囉！"}}};
+  ally:{atk:46,skill:"搗藥杵",type:"輔助型",ai:"sup",role:"輔助型：替主角加攻擊，也照常出手",line:"搗藥囉！"}}};
 const MINI={
  wolf:{n:"狼兵",s:"狼兵",e:"木",img:"art/px-wolf.webp",fr:"wolf",head:[45,4],shMax:1,weak:[["金",1]],role:"突擊兵",ai:"raid",tip:"會打斷你的蓄力"},
  pangolin:{n:"穿山甲盾兵",s:"盾兵",e:"土",img:"art/px-pangolin.webp",fr:"pangolin",head:[70,22],shMax:2,weak:[["木",1]],role:"盾兵",ai:"shield",tip:"會替魔王補妖氣盾"},
@@ -568,7 +568,7 @@ const MPASSIVE={
  xiong:{n:"山君厚皮",d:"自己受到的傷害減少 25%"},
  te:{n:"九牛之力",d:"開戰時全隊士氣 +1"},
  liuzei:{n:"六根擾亂",d:"敵人攻擊時有 12% 機率被擾亂而打偏"},
- bai:{n:"蛻皮回春",d:"每回合結束，全隊回復 3% 血量"},
+ bai:{n:"蛻皮回春",d:"每回合結束，全隊回復 2% 血量"},
  heixiong:{n:"趁火打劫",d:"每打倒一隻妖怪，多得 1 顆妖丹"},
  hu:{n:"金蟬脫殼",d:"每場一次，自己受到致命傷時留下 1 點血"},
  huangfeng:{n:"三昧神風",d:"開戰時吹散所有敵人的 1 格妖氣盾"},
@@ -1319,7 +1319,7 @@ const allyTurn=async c=>{
     main.buff=1.3;bubble(c,"加速！");bubble(main,"攻擊提升");await sleep(900);return;
   }
   if(c.ai==="sup"&&main.hp>0&&main!==c&&(main.buff||1)===1&&round%2===0){
-    main.buff=1.3;bubble(c,c.skill+"！");bubble(main,"攻擊提升");await sleep(900);return;
+    main.buff=1.3;bubble(c,c.skill+"！");bubble(main,"攻擊提升");await sleep(900); /* 2026-12-03 平衡：加完攻擊同回合照常出手（原本直接 return） */
   }
   let f;
   if(c.ai==="brk"){f=foes.find(x=>x.hp>0&&x.ai==="shield")||foes.find(x=>x.hp>0&&x.boss&&x.broken===0&&!gourdReady(x))||pickFoe(c,false)}
@@ -1534,7 +1534,7 @@ const loop=async()=>{
     if(hasMon("jiuling")&&Math.random()<.2){const x=foes.find(f=>f.mini&&f.hp>0);if(x){bubble(party.find(p=>p.mid==="jiuling"),"叼走！");await bagFoe(x,"被九頭獅子叼走了！")}}
     if(hasMon("yutu")&&main.hp>0&&main.hp<main.max){const h=Math.round(main.max*.04);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
     if(abOn("taiyin-0"))healPct(.02);
-    if(hasMon("bai"))party.filter(p=>p.hp>0).forEach(p=>{const h=Math.round(p.max*.03);if(p.hp<p.max){p.hp=Math.min(p.max,p.hp+h);floatNum(p,"+"+h,"heal")}});
+    if(hasMon("bai"))party.filter(p=>p.hp>0).forEach(p=>{const h=Math.round(p.max*.02); /* 2026-12-03 平衡：.03→.02 */if(p.hp<p.max){p.hp=Math.min(p.max,p.hp+h);floatNum(p,"+"+h,"heal")}});
     if(hasMon("xiezi")){const b=foes.find(f=>f.boss&&f.hp>1);if(b){const d=Math.max(1,Math.round(b.max*.03));b.hp=Math.max(1,b.hp-d);floatNum(b,d);update()}}
     if(hasMon("honghai")){foes.filter(f=>f.hp>1).forEach(f=>{const d=Math.max(1,Math.round(f.max*.02));f.hp=Math.max(1,f.hp-d);floatNum(f,d)});update()}
     if(abOn("guanyin-0"))healPct(.02);
