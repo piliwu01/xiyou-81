@@ -897,7 +897,7 @@ const tsFace=()=>{const d=Math.min(3,party.filter(p=>p.hp<=0).length);
   if(d!==tsMood){tsMood=d;tsLine=TS_LINES[d][Math.floor(Math.random()*TS_LINES[d].length)]}
   return `<div class="tsface d${d}"><img src="art/ts-${TS_FACE[d]}.webp" alt="唐僧"><q>${tsLine.split("|").map(t=>`<span>${t}</span>`).join("")}</q></div>`};
 const update=()=>{
-  if(inBattle&&bgmKey==="battle"){const b=foes.find(f=>f.boss);if(b&&b.hp>0&&b.hp<=b.max*.5)bgm("boss")} /* 魔王剩一半血：換魔王戰配樂 */
+  /* 2026-12-03 使用者：戰鬥配樂維持一首，魔王半血不再換成 boss 配樂（music/boss.mp3 暫不使用） */
   if(foes[target]&&foes[target].hp<=0){const k=foes.findIndex(f=>f.hp>0);if(k>=0)target=k}
   foes.forEach((f,i)=>{
     const el=elOf(f);if(!el)return;
@@ -1154,7 +1154,7 @@ const ask=(q,label)=>new Promise(res=>{
   [...$("q-o").children].forEach((b,i)=>{b.querySelector(".txt").textContent=bare(i);b.setAttribute("aria-label",tagged(i))});
   const tm=$("q-time").parentNode;tm.classList.remove("low");let lowSet=false;
   $("qov").classList.add("on");$("q-scroll").scrollTop=0;$("q-t").focus({preventScroll:true});
-  const T=q.img?25000:15000;let t0=performance.now(),done=false,started=false; /* 圖片題多 10 秒看圖；計時等圖片載入（最多等 4 秒） */
+  const T=60000;let t0=performance.now(),done=false,started=false; /* 2026-12-03 使用者：每題 1 分鐘（原本 15 秒、圖片題 25 秒）；計時等圖片載入（最多等 4 秒） */
   const go=()=>{if(started||done)return;started=true;t0=performance.now();requestAnimationFrame(tick)};
   const tick=()=>{if(done)return;const left=1-(performance.now()-t0)/T;$("q-time").style.width=Math.max(0,left*100)+"%";
     if(left<.3&&!lowSet){lowSet=true;tm.classList.add("low");if(hero)tsSet("sweat","快、快選一個！")}

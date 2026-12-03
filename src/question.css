@@ -1,9 +1,9 @@
-/* 答題畫面（2026-12-03 使用者選定「C 金邊卷軸」）：戰場壓暗留在背後，左邊是出招角色與唐僧；
+/* 答題畫面（2026-12-03 使用者選定「C 金邊卷軸」）：戰場壓暗留在背後，右邊是出招角色與唐僧（2026-12-03 從左邊移到右邊）；
    題目放在金邊卷軸（art/quiz-scroll.webp）、選項是卡片（quiz-card.webp），A～D 用金印（quiz-seal.webp），
    答對蓋朱印（quiz-stamp.webp）、答錯暈墨（quiz-ink.webp），計時是一炷香（quiz-incense.webp）。框都是 9 宮格 border-image。 */
 #qov{padding:0;background:rgba(18,12,6,.8);height:100vh;height:100dvh;overflow:hidden}
 #qov.on{display:flex;align-items:stretch;justify-content:center;gap:clamp(10px,1.4vw,26px);padding:0 clamp(8px,1.6vw,28px)}
-#qov .q-side{flex:0 0 clamp(170px,19vw,300px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding-bottom:6vh;min-height:0}
+#qov .q-side{order:2;flex:0 0 clamp(170px,19vw,300px); /* 2026-12-03 使用者：題目在左、人物在右 */display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding-bottom:6vh;min-height:0}
 #qov.no-side .q-side{display:none}
 #qov.has-hero.no-side .q-av{display:block}
 #qov .q-hero{display:block;width:100%;max-width:280px;max-height:44vh;object-fit:contain;object-position:center bottom;image-rendering:pixelated;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}

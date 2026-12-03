@@ -66,3 +66,20 @@
 }
 @media (max-width:760px),(max-height:520px){.hpx{border-image:none!important;background:rgba(14,12,20,.82)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:3px!important}}
 @media (max-height:520px){#menu.hud{border:0!important;border-image:none!important;padding:4px 6px!important}}
+
+/* --- 2026-12-03 修正：隊伍框加了畫軸後變高，矮的橫式螢幕會蓋住後排隊員頭上的血量 ---
+   1. 桌機的上下畫軸改細（30px→18px）。
+   2. 高度 ≤820px 的橫式螢幕：隊員改排兩欄（和橫放手機一樣），隊伍框矮約 100px。 */
+@media (min-width:761px) and (min-height:521px){#plist.hud{border-width:18px 12px!important}}
+@media (orientation:landscape) and (min-height:521px) and (max-height:820px) and (min-width:761px){
+ #plist{grid-template-columns:clamp(64px,8vw,110px) repeat(2,minmax(0,1fr))!important}
+ #plist .pr{grid-column:auto!important}
+ .tsface{grid-row:1/span var(--n2,2)!important}
+ .tsface q{font-size:clamp(10px,.75vw,12px)}
+ #plist .pr{gap:0 4px}
+ #plist .pr .n{font-size:13px}
+ #plist .pr .n small{display:block;margin:0;font-size:10px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+ #plist .pr .hpn{align-self:start}
+ #plist .pr .hpn{font-size:16px}
+ #plist .pr .hpn small{display:none}
+}
