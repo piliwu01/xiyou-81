@@ -1,0 +1,6 @@
+# 2026-12-04 iPad Safari 換關時圖片載入慢：圖片與配樂改成存在裝置上，不必每次回網站確認。
+# 注意：換掉同檔名的圖，學生最多 1 天後才看到新圖；要立刻生效請改檔名。
+/art/*
+  Cache-Control: public, max-age=86400
+/music/*
+  Cache-Control: public, max-age=604800

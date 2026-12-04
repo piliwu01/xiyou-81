@@ -51,7 +51,7 @@ const bgmFade=(a,to,ms,done)=>{if(!a)return;clearInterval(a._fade);const from=a.
   a._fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(a._fade);done&&done()}},40)};
 const bgm=key=>{
   if(FAST||key===bgmKey)return;bgmKey=key;
-  const old=bgmEl;bgmEl=null;if(old)bgmFade(old,0,600,()=>old.pause());
+  const old=bgmEl;bgmEl=null;if(old)bgmFade(old,0,600,()=>{old.pause();old.removeAttribute("src");old.load()}); /* 釋放舊播放器：iPad Safari 暫停的音樂不會自己清掉，累積多了網頁會被重開（2026-12-04） */
   if(!key)return;const a=new Audio(`music/${key}.mp3`);a.loop=true;a.volume=0;a.preload="auto";bgmEl=a;
   if(bgmVol()>0)a.play().then(()=>bgmFade(a,bgmVol(),900)).catch(()=>{}); /* 瀏覽器規定要先點一下才能出聲，被擋就等第一次點擊 */
 };
