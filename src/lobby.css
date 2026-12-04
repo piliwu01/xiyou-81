@@ -234,6 +234,21 @@
 .tc-tbl .go2{min-height:36px!important;font-size:13px;padding:0 6px;white-space:nowrap;border-width:7px 10px!important;border-image-width:7px 10px!important}
 .tc-pw{font:900 20px monospace;color:#9c2b1b;letter-spacing:.1em}
 .tc-bank p{margin:6px 0;line-height:1.6}
+/* 學生帳號分頁（2026-12-04） */
+.tc-acc section{margin-bottom:12px}.tc-acc p{margin:4px 0 6px;line-height:1.6;font-size:14px}
+.tc-acc textarea{box-sizing:border-box;width:100%;min-height:96px;font:15px/1.5 "Noto Sans TC",monospace;padding:6px 8px;border:1.5px solid rgba(90,55,20,.55);background:rgba(255,248,225,.85);color:var(--ink);resize:vertical}
+.tc-acc .ac-btns{margin-top:6px}
+.tc-acc .go{min-height:50px;padding:0 14px;white-space:nowrap}
+.tc-cred{padding:6px 10px;border:2px dashed #a3301f;background:rgba(255,240,210,.6)}
+.tc-bulk{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px;font-weight:700}
+.tc-bulk .go2{min-height:42px!important;font-size:14px;border-width:8px 12px!important;border-image-width:8px 12px!important}
+.tc-bulk .go2:disabled,.tc-acc button:disabled{filter:grayscale(.8) brightness(.8);cursor:default}
+.tc-acc input[type=checkbox]{width:20px;height:20px;margin:0;vertical-align:middle;accent-color:#a3301f;cursor:pointer}
+.tchp .tc-acc .go,.tchp .tc-acc .go2{width:auto;margin-top:0;display:inline-block}
+.tc-acc{color-scheme:light}
+.tc-acc .tc-tbl td{padding:4px 6px}
+.tc-acc .tc-tbl .go2{min-height:38px!important}
+@media (max-width:600px){.tchp .tc-acc .go{width:100%}.tc-acc .tc-tbl .go2{font-size:12px;padding:0 2px;border-width:6px 8px!important;border-image-width:6px 8px!important}.tc-acc .tc-tbl td{padding:4px 3px}}
 #acct{z-index:70} /* 要蓋在標題畫面（z-index 60）上面 */
 [hidden]{display:none!important} /* .ac-form、.lb-ev 等設了 display 的元素，加 hidden 也要真的隱藏 */
 /* 老師專區分頁：和地圖卷別分頁同款木牌／朱漆牌 */

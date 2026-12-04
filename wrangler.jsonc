@@ -19,6 +19,8 @@
       "secret_name": "teaching_api_key"
     }
   ],
+  // 老師專區建立／刪除學生帳號時，交給題靈冒險的後端處理（兩邊資料一起建、一起刪）
+  "services": [{"binding": "RAID", "service": "chinese-raid"}],
   "d1_databases": [
     {
       "binding": "DB",

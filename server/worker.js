@@ -12,6 +12,17 @@ async function bodyOf(req,limit=2*1024*1024){
  const text=await req.text();if(text.length>limit)fail('內容太大。',413);
  if(!text)return {};try{return JSON.parse(text)}catch{fail('內容格式錯誤。')}
 }
+/* 呼叫題靈後端的老師功能（wrangler.jsonc 的 services 綁定 RAID → chinese-raid）。回傳題靈的 JSON；題靈的錯誤訊息原樣轉給老師。 */
+async function raidAdmin(env,req,path,payload){
+ if(!env.RAID)fail('沒有連上題靈冒險的後端，暫時不能建立或刪除帳號。',503);
+ const token=req.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith('xiyou81_session='))?.slice('xiyou81_session='.length)||'';
+ if(!/^[a-f0-9]{64}$/.test(token))fail('請先登入。',401);
+ let res;try{res=await env.RAID.fetch(new Request('https://chinese-raid.internal'+path,{method:'POST',headers:{'Content-Type':'application/json','X-QuizSpirit':'1',cookie:'quizspirit_raid_session='+token},body:JSON.stringify(payload)}));}
+ catch{fail('連不上題靈冒險的後端，請稍後再試。',502);}
+ let data={};try{data=await res.json();}catch{}
+ if(!res.ok)fail(data.error||data.message||`題靈冒險回應錯誤（${res.status}）。`,res.status>=500?502:res.status);
+ return data;
+}
 async function classBank(db,className){
  const row=await db.prepare("SELECT class_name,title,data,updated_at FROM xiyou_banks WHERE class_name IN (?, '') ORDER BY class_name DESC LIMIT 1").bind(className||'').first();
  return row?{className:row.class_name,title:row.title,data:JSON.parse(row.data),updatedAt:row.updated_at}:null;
@@ -119,6 +130,19 @@ async function route(req,env){
    return json({url:'/api/img/'+hash});
   }
   if(path==='/admin/bank-delete'&&req.method==='POST'){await db.prepare('DELETE FROM xiyou_banks WHERE class_name=?').bind(String(body.className||'')).run();return json({ok:true});}
+  // 學生帳號建立／刪除（2026-12-04）：直接交給題靈的後端做（service binding RAID），題靈的養成進度、對戰紀錄才會一起建好或清乾淨，兩邊資料一致。
+  // 老師的登入憑證兩邊共用（sessions 表相同），所以把同一組 token 換成題靈的 cookie 名轉送過去。
+  if(path==='/admin/users'&&req.method==='POST'){
+   const rows=Array.isArray(body.students)?body.students:[];if(rows.length<1||rows.length>50)fail('每次請建立 1～50 個帳號。');
+   const r=await raidAdmin(env,req,'/api/admin/users',{students:rows.map(x=>({username:String(x.username||''),displayName:String(x.displayName||''),className:String(x.className||'')}))});
+   return json({credentials:r.credentials||[]});
+  }
+  if(path==='/admin/delete'&&req.method==='POST'){
+   const ids=[...new Set((Array.isArray(body.userIds)?body.userIds:[]).map(String))];if(ids.length<1||ids.length>100)fail('每次請刪除 1～100 個帳號。');
+   const r=await raidAdmin(env,req,'/api/admin/delete',{userIds:ids});const deleted=(r.deleted||[]).filter(id=>ids.includes(id));
+   if(deleted.length)await db.batch(deleted.flatMap(id=>['xiyou_progress','xiyou_rank_answers','xiyou_class_awards'].map(t=>db.prepare(`DELETE FROM ${t} WHERE user_id=?`).bind(id))));
+   return json({deleted,skipped:r.skipped||[]});
+  }
   if(path==='/admin/reset'&&req.method==='POST'){ // 和題靈相同：給 8 碼臨時密碼，下次登入要改
    const target=await db.prepare("SELECT id FROM users WHERE id=? AND role='student'").bind(String(body.userId)).first();if(!target)fail('找不到學生帳號。',404);
    const password=tempPassword();

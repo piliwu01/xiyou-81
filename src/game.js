@@ -2635,20 +2635,29 @@ $("ap-out").onclick=async()=>{if(!confirm("要登出嗎？進度已經存在雲�
   location.reload()};
 
 /* 老師專區 */
-let tcTab=1,tcData=null,tcClasses=null;
+let tcTab=1,tcData=null,tcClasses=null,tcCred=[],tcPick=new Set();
 const tcLoad=async()=>{const cls=$("tc-cls").value;$("tc-msg").textContent="讀取中……";
   try{tcData=await api("/admin/overview?class="+encodeURIComponent(cls));$("tc-msg").textContent="";tcDraw()}catch(e){$("tc-msg").textContent=e.message}};
 const tcDraw=()=>{
-  ["tc-t1","tc-t2","tc-t3"].forEach((id,i)=>$(id).setAttribute("aria-pressed",String(tcTab===i+1)));
+  ["tc-t1","tc-t2","tc-t3","tc-t4"].forEach((id,i)=>$(id).setAttribute("aria-pressed",String(tcTab===i+1)));
   const S=(tcData&&tcData.students)||[],cls=$("tc-cls").value;
   $("tc-info").textContent=tcData?`共 ${S.length} 人，${S.filter(s=>s.updatedAt).length} 人玩過`:"";
   let h="";
   if(tcTab===1){
-    h=S.length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>帳號</th><th>姓名</th><th>進度</th><th>收服</th><th>神佛</th><th>最近遊玩</th><th></th></tr></thead><tbody>${S.map(s=>`<tr><td>${esc(s.username)}</td><td>${esc(s.name)}${s.mustChange?'<small class="tc-tag">還沒改密碼</small>':""}</td><td class="tc-nw"><span class="tc-bar2"><i style="width:${s.nan/81*100}%"></i></span>${s.nan}／81 難</td><td>${s.caught}</td><td>${s.sf}</td><td class="tc-nw">${twTime(s.updatedAt)}</td><td><button class="go2 tc-rs" data-id="${esc(s.id)}" data-n="${esc(s.name)}">重設密碼</button></td></tr>`).join("")}</tbody></table></div>`:"<p>這個班級沒有學生帳號。學生帳號請在題靈的老師頁建立。</p>";
+    h=S.length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>帳號</th><th>姓名</th><th>進度</th><th>收服</th><th>神佛</th><th>最近遊玩</th></tr></thead><tbody>${S.map(s=>`<tr><td>${esc(s.username)}</td><td>${esc(s.name)}${s.mustChange?'<small class="tc-tag">還沒改密碼</small>':""}</td><td class="tc-nw"><span class="tc-bar2"><i style="width:${s.nan/81*100}%"></i></span>${s.nan}／81 難</td><td>${s.caught}</td><td>${s.sf}</td><td class="tc-nw">${twTime(s.updatedAt)}</td></tr>`).join("")}</tbody></table></div>`:"<p>這個班級沒有學生帳號。學生帳號請在題靈的老師頁建立。</p>";
   }else if(tcTab===2){
     const rows=S.filter(s=>s.asked).sort((a,b)=>a.right/a.asked-b.right/b.asked);
     h=`<h3>每位學生（答對率低的排前面）</h3>`+(rows.length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>姓名</th><th>答題數</th><th>答對</th><th>答對率</th></tr></thead><tbody>${rows.map(s=>{const p=Math.round(s.right/s.asked*100);return `<tr><td>${esc(s.name)}</td><td>${s.asked}</td><td>${s.right}</td><td class="${p<60?"tc-low":""}">${p}%</td></tr>`}).join("")}</tbody></table></div>`:"<p>還沒有學生在戰鬥中答過題。</p>")+
       `<h3>全班最常答錯的題目</h3>`+((tcData&&tcData.topWrong||[]).length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>題目</th><th>正解</th><th>答錯人數</th><th>答錯次數</th></tr></thead><tbody>${tcData.topWrong.map(w=>`<tr><td class="tc-q">${w.img?`<img class="tc-qimg" src="${esc(w.img)}" alt="題目附圖">`:""}${esc(w.q)}</td><td>${esc(w.a)}</td><td>${w.people}</td><td>${w.n}</td></tr>`).join("")}</tbody></table></div>`:"<p>還沒有答錯紀錄。</p>");
+  }else if(tcTab===4){
+    /* 學生帳號（2026-12-04）：和題靈冒險的老師專區相同功能；帳號兩邊共用，建立、刪除由題靈後端一起處理 */
+    tcPick=new Set([...tcPick].filter(id=>S.some(s=>s.id===id)));
+    h=`<div class="tc-acc"><section><h3>批次建立學生帳號</h3><p>每行一位：<b>帳號,姓名,班級</b>（帳號用英文小寫、數字，3～32 個字；班級不填就用上面選的「${esc(cls||"未分班")}」）。每次最多 50 位。建好的帳號在題靈冒險也能登入。</p>
+      <textarea id="tc-rows" rows="4" placeholder="s31301,小安,313&#10;s31302,小晴,313" aria-label="學生名單"></textarea>
+      <div class="ac-btns"><button class="go" id="tc-mk">建立帳號並產生密碼</button></div></section>
+      ${tcCred.length?`<section class="tc-cred"><h3>這次發放的臨時密碼</h3><p>離開老師專區後就看不到了，請抄下來或下載。學生第一次登入要改成自己的密碼。</p><div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>帳號</th><th>姓名</th><th>班級</th><th>臨時密碼</th></tr></thead><tbody>${tcCred.map(c=>`<tr><td>${esc(c.username)}</td><td>${esc(c.displayName)}</td><td>${esc(c.className)}</td><td class="tc-pw">${esc(c.password)}</td></tr>`).join("")}</tbody></table></div><div class="ac-btns"><button class="go2" id="tc-csv">下載帳密表（CSV）</button></div></section>`:""}
+      <section><h3>「${esc(cls||"未分班")}」的學生帳號・${S.length} 位</h3>${S.length?`<div class="tc-bulk"><label><input type="checkbox" id="tc-all"${tcPick.size&&tcPick.size===S.length?" checked":""}> 全選</label><button class="go2" id="tc-dels"${tcPick.size?"":" disabled"}>刪除勾選的帳號（${tcPick.size}）</button></div>
+      <div class="tc-scroll"><table class="tc-tbl"><thead><tr><th></th><th>帳號</th><th>姓名</th><th>密碼</th><th></th></tr></thead><tbody>${S.map(s=>`<tr><td><input type="checkbox" class="tc-pk" data-id="${esc(s.id)}" aria-label="勾選 ${esc(s.name)}"${tcPick.has(s.id)?" checked":""}></td><td>${esc(s.username)}</td><td>${esc(s.name)}</td><td>${s.mustChange?'<small class="tc-tag">還沒改密碼</small>':"已設定"}</td><td class="tc-nw"><button class="go2 tc-rs" data-id="${esc(s.id)}" data-u="${esc(s.username)}" data-n="${esc(s.name)}">重設密碼</button> <button class="go2 tc-dl" data-id="${esc(s.id)}" data-n="${esc(s.name)}">刪除</button></td></tr>`).join("")}</tbody></table></div>`:"<p>這個班級還沒有學生帳號。</p>"}</section></div>`;
   }else{
     const bk=(tcClasses&&tcClasses.banks)||[],own=bk.find(b=>b.class_name===cls&&cls!==""),all=bk.find(b=>b.class_name==="");
     h=`<div class="tc-bank"><p>這個班級現在用的題庫：<b>${own?`班級專屬「${esc(own.title)}」（${twTime(own.updated_at)} 上傳）`:all?`全部班級共用「${esc(all.title)}」（${twTime(all.updated_at)} 上傳）`:"還沒有上傳題庫，學生點關卡會看到提示"}</b></p>
@@ -2658,8 +2667,9 @@ const tcDraw=()=>{
       ${own?'<button class="go2" id="tc-del">刪除這班的專屬題庫</button>':""}</div></div>`;
   }
   $("tc-body").innerHTML=h;
-  $("tc-body").querySelectorAll(".tc-rs").forEach(b=>b.onclick=async()=>{if(!confirm(`要重設「${b.dataset.n}」的密碼嗎？題靈和取經會一起改。`))return;
-    try{const r=await api("/admin/reset",{method:"POST",body:{userId:b.dataset.id}});$("tc-msg").innerHTML=`「${esc(b.dataset.n)}」的臨時密碼：<b class="tc-pw">${esc(r.password)}</b>　請抄給學生，第一次登入要改成自己的密碼。`;tcData=await api("/admin/overview?class="+encodeURIComponent(cls));tcDraw2()}catch(e){$("tc-msg").textContent=e.message}});
+  $("tc-body").querySelectorAll(".tc-rs").forEach(b=>b.onclick=async()=>{if(!confirm(`要重設「${b.dataset.n}」的密碼嗎？題靈和取經會一起改，這位學生所有裝置會被登出，遊戲進度保留。`))return;
+    try{const r=await api("/admin/reset",{method:"POST",body:{userId:b.dataset.id}});tcCred=[{username:b.dataset.u,displayName:b.dataset.n,className:cls,password:r.password},...tcCred.filter(c=>c.username!==b.dataset.u)];await tcReload();$("tc-msg").textContent=`已產生「${b.dataset.n}」的臨時密碼，在上方「這次發放的臨時密碼」。`}catch(e){$("tc-msg").textContent=e.message}});
+  if(tcTab===4)tcAccBind(S,cls);
   const up=async(inp,className)=>{const f=inp.files[0];inp.value="";if(!f)return;$("tc-msg").textContent="讀取中……";
     try{const r=rowsToBank(await readXlsx(await f.arrayBuffer()));if(!r.found||!(r.data.題目||[]).length){$("tc-msg").textContent="沒有讀到題目，請用題庫範本的格式。";return}
       const err=checkBank(r.data);if(err.length){$("tc-msg").textContent="題庫有地方要修正："+err.slice(0,3).join("；");return}
@@ -2674,15 +2684,39 @@ const tcDraw=()=>{
   if($("tc-f2"))$("tc-f2").onchange=e=>up(e.target,"");
   if($("tc-del"))$("tc-del").onclick=async()=>{if(!confirm("刪除後這班會改用全部班級共用的題庫，確定嗎？"))return;await api("/admin/bank-delete",{method:"POST",body:{className:cls}});tcClasses=await api("/admin/classes");tcDraw()};
 };
-const tcDraw2=()=>{const m=$("tc-msg").innerHTML;tcDraw();$("tc-msg").innerHTML=m};  /* 重畫表格但保留臨時密碼訊息 */
+/* 學生帳號分頁的按鈕 */
+const tcReload=async(keepCls)=>{const cls=keepCls??$("tc-cls").value;tcClasses=await api("/admin/classes");tcFillCls(cls);tcData=await api("/admin/overview?class="+encodeURIComponent($("tc-cls").value));tcDraw()};
+const tcFillCls=cls=>{const L=tcClasses.classes;if(cls!=null&&!L.some(c=>c.class_name===cls))L.push({class_name:cls,n:0});
+  $("tc-cls").innerHTML=L.map(c=>`<option value="${esc(c.class_name)}">${esc(c.class_name||"（未分班）")}（${c.n} 人）</option>`).join("");if(cls!=null)$("tc-cls").value=cls};
+const tcBusy=on=>$("tc-body").querySelectorAll("button,input,textarea").forEach(e=>e.disabled=on);
+const tcAccBind=(S,cls)=>{
+  $("tc-mk").onclick=async()=>{const lines=$("tc-rows").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length){$("tc-msg").textContent="請先輸入學生名單。";return}
+    if(lines.length>50){$("tc-msg").textContent="每次最多 50 位，請分批建立。";return}
+    const students=lines.map(l=>{const [username,displayName,className]=l.split(/[,，\t]/).map(x=>(x||"").trim());return {username:(username||"").toLowerCase(),displayName:displayName||username,className:className||cls}});
+    const bad=students.filter(x=>!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(x.username));if(bad.length){$("tc-msg").textContent=`帳號格式不對：${bad.slice(0,3).map(x=>x.username||"（空白）").join("、")}。帳號要 3～32 個英文小寫、數字、底線或連字號。`;return}
+    tcBusy(true);$("tc-msg").textContent="建立中……";
+    try{const r=await api("/admin/users",{method:"POST",body:{students}});if(r._status===409||!Array.isArray(r.credentials))throw Error(r.error||"建立失敗，請稍後再試。");tcCred=[...r.credentials,...tcCred];const first=students[0].className;await tcReload(students.every(x=>x.className===first)?first:cls);$("tc-msg").textContent=`已建立 ${r.credentials.length} 個帳號，臨時密碼在上方。`}
+    catch(e){tcBusy(false);$("tc-msg").textContent=e.message}};
+  if($("tc-csv"))$("tc-csv").onclick=()=>{const q=x=>'"'+String(x).replaceAll('"','""')+'"';
+    const csv="\ufeff帳號,姓名,班級,臨時密碼\r\n"+tcCred.map(c=>[c.username,c.displayName,c.className,c.password].map(q).join(",")).join("\r\n");
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="學生臨時帳密.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  const del=async list=>{if(!list.length)return;const names=list.length<=5?list.map(s=>s.name).join("、"):`${list.slice(0,5).map(s=>s.name).join("、")} 等 ${list.length} 位`;
+    if(!confirm(`確定要永久刪除 ${names} 的帳號嗎？\n\n取經和題靈冒險兩邊的帳號、遊戲進度、收服紀錄會一起刪除，不能復原。`))return;
+    tcBusy(true);$("tc-msg").textContent="刪除中……";
+    try{const r=await api("/admin/delete",{method:"POST",body:{userIds:list.map(s=>s.id)}});if(!Array.isArray(r.deleted))throw Error(r.error||"刪除失敗，請稍後再試。");tcPick=new Set();await tcReload();
+      $("tc-msg").textContent=`已刪除 ${r.deleted.length} 個帳號。`+(r.skipped.length?`沒有刪除 ${r.skipped.length} 個：`+r.skipped.map(x=>`${x.name||x.id}（${x.reason}）`).join("、"):"")}
+    catch(e){tcBusy(false);$("tc-msg").textContent=e.message}};
+  $("tc-body").querySelectorAll(".tc-dl").forEach(b=>b.onclick=()=>del(S.filter(s=>s.id===b.dataset.id)));
+  $("tc-body").querySelectorAll(".tc-pk").forEach(c=>c.onchange=()=>{c.checked?tcPick.add(c.dataset.id):tcPick.delete(c.dataset.id);tcDraw()});
+  if($("tc-all"))$("tc-all").onchange=e=>{tcPick=e.target.checked?new Set(S.map(s=>s.id)):new Set();tcDraw()};
+  if($("tc-dels"))$("tc-dels").onclick=()=>del(S.filter(s=>tcPick.has(s.id)))};
 const openTch=async()=>{leaveLobby();bgm("menu");$("tch").classList.add("on");$("tc-msg").textContent="讀取中……";$("tc-body").innerHTML="";
   try{tcClasses=await api("/admin/classes");
-    $("tc-cls").innerHTML=tcClasses.classes.map(c=>`<option value="${esc(c.class_name)}">${esc(c.class_name||"（未分班）")}（${c.n} 人）</option>`).join("");
-    await tcLoad()}catch(e){$("tc-msg").textContent=e.message}};
+    tcFillCls(null);await tcLoad()}catch(e){$("tc-msg").textContent=e.message}};
 $("lb-tch").onclick=openTch;
 $("tc-cls").onchange=tcLoad;
-["tc-t1","tc-t2","tc-t3"].forEach((id,i)=>$(id).onclick=()=>{tcTab=i+1;tcDraw()});
-$("tc-close").onclick=()=>{$("tch").classList.remove("on");openLobby()};
+["tc-t1","tc-t2","tc-t3","tc-t4"].forEach((id,i)=>$(id).onclick=()=>{tcTab=i+1;tcDraw()});
+$("tc-close").onclick=()=>{tcCred=[];tcPick=new Set();$("tch").classList.remove("on");openLobby()};  /* 臨時密碼只留在這次打開的老師專區 */
 
 /* ---------- 登入（標題）畫面 ---------- */
 const openTitle=()=>{

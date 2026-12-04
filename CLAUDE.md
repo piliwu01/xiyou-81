@@ -8,7 +8,7 @@
 - 接手先讀 [共同編輯交接](docs/共同編輯交接.md)，再讀本檔與 [README](README.md)。交接文件整理最近改動、正式部署版本、驗證結果與注意事項。
 - 修改前先看 `git status`／相關檔案的 `git diff`；目前工作區含已部署但尚未提交的成果與新檔，不能當作廢棄修改清除或還原。不要覆蓋另一位協作者尚未完成的內容。
 - 每次完成改動，在 README 與對應 `docs/` 補上原因、主要檔案、測試結果、限制與部署狀態，並更新交接入口的最新摘要。明確區分「本機完成」與「已部署」。
-- 最新正式部署為「收集卡改工筆淡彩插畫與水墨卡框」（2026-12-04），版本 `3fe31459-3c0c-4043-9763-86262b70dc6d`；刪除抽籤預覽頁版本 `928605a5-c0b0-41f8-b9f8-0348b4bf7249`；抽籤收集卡本體版本 `73c5454a-c2fc-4d7e-9c85-4bd7ea14c2cf`；遊戲規則補關卡考驗說明版本 `f78948ca-4436-4ef8-9675-a1b5b0e3627f`；關卡考驗本體版本 `74dd016e-4212-4a51-9a29-6293db52923e`；鎮妖塔本體版本 `209a268b-8289-4c8f-92e2-be8f03f286b8`。
+- 最新正式部署為「老師專區學生帳號管理」（2026-12-04），版本 `16ae2a0f-b2d3-47d2-8d7b-55dad845ce04`；收集卡工筆插畫版本 `3fe31459-3c0c-4043-9763-86262b70dc6d`；刪除抽籤預覽頁版本 `928605a5-c0b0-41f8-b9f8-0348b4bf7249`；抽籤收集卡本體版本 `73c5454a-c2fc-4d7e-9c85-4bd7ea14c2cf`；遊戲規則補關卡考驗說明版本 `f78948ca-4436-4ef8-9675-a1b5b0e3627f`；關卡考驗本體版本 `74dd016e-4212-4a51-9a29-6293db52923e`；鎮妖塔本體版本 `209a268b-8289-4c8f-92e2-be8f03f286b8`。
 
 使用者是國中國文老師，非工程師。**全程用繁體中文回覆**（進度小句、wrap_up、結尾說明都是中文，長任務尾聲最容易忘），白話說明，中文與英文／數字之間加半形空格，日期用台北時間。做這類工作時使用 `novel-rpg-maker`（小說RPG製作）技能，裡面有完整流程與參考文件。
 
@@ -24,6 +24,7 @@
 - 共用題靈的 D1「chinese-raid-db」（id f4727dbc-5c53-4d88-9aa5-cded6974bde4）：users／sessions／login_limits 兩邊通用，學生同一組帳密；在取經改密碼＝題靈也改。
 - 取經自己的表：`xiyou_progress`（進度＋摘要欄 nan、caught、sf、asked、right_n）、`xiyou_banks`（班級題庫，class_name '' ＝全部班級）。定義在 `migrations/`，**刻意不加 REFERENCES users**（題靈刪學生不能被擋）。
 - 改 users／sessions 結構或題靈的 auth.js 時，這裡的 `server/auth.js` 要同步，否則學生會登入失敗。
+- 老師專區建立／刪除學生帳號是透過 service binding `RAID`（`wrangler.jsonc` 的 `services` → `chinese-raid`）呼叫題靈的 `/api/admin/users`、`/api/admin/delete`；題靈改了這兩個 API 或 cookie 名 `quizspirit_raid_session`、`X-QuizSpirit` 檢查時，`server/worker.js` 的 `raidAdmin()` 要跟著改。
 - **deploy.bat 不會套用 migration**：新增資料表要另外對正式庫執行 `npx wrangler d1 execute chinese-raid-db --remote --file migrations/<檔>.sql`，執行前先問使用者。
 - D1 免費方案每天約 10 萬筆寫入（題靈與取經共用）：雲端存檔 20 秒合併一次、打完一場與離開頁面才立即存，新增寫入要節省。
 - 前端偵測不到後端（Claude Artifact、本機靜態伺服器）時自動進入離線模式，照舊存在瀏覽器。
