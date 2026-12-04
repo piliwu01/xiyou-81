@@ -106,6 +106,25 @@ try{
   const after=(await raid('state','teacher')).room;
   assert.equal(after.hp,700);
   assert.equal(after.shield,0);
+  /* 答錯：5 秒內不能答下一題；答錯人數越多，下一次魔王攻擊越痛；攻擊後歸零 */
+  assert.equal(after.nextHit.extra,0);
+  const wrongs=await Promise.all(Array.from({length:15},(_,i)=>raid('next','student'+(i+1),{code})));
+  await Promise.all(wrongs.map((entry,i)=>{const mq=entry.room.me.question;return raid('answer','student'+(i+1),{code,id:mq.id,choice:mq.options.find(x=>x!=='甲')});}));
+  const hurt=(await raid('state','student1')).room;
+  assert.equal(hurt.me.feedback.correct,false);
+  assert.equal(hurt.me.lockUntil,clock+5000);
+  assert.equal(hurt.nextHit.wrong,15);
+  assert.equal(hurt.nextHit.extra,Math.round(hurt.nextHit.base*15/30));
+  await raid('next','student1',{code},409);
+  clock+=5000;
+  assert(( await raid('next','student1',{code})).room.me.question);
+  const guardBefore=hurt.guard;
+  clock+=30000;
+  await rooms.get('318').alarm();
+  const struck=(await raid('state','teacher')).room;
+  assert.equal(guardBefore-struck.guard,hurt.nextHit.base+hurt.nextHit.extra);
+  assert(struck.events.some(x=>x.message.includes('15 人答錯，加重 +'+hurt.nextHit.extra)));
+  assert.equal(struck.nextHit.wrong,0);
   for(let i=0;i<4;i++){
     const next=await raid('next','student0',{code});
     await raid('answer','student0',{code,id:next.room.me.question.id,choice:'甲'});
@@ -123,5 +142,5 @@ try{
   assert.equal((await api('class/claim','student0',{})).awarded,true);
   assert.equal((await api('class/claim','student0',{})).awarded,false);
   assert.equal((await api('me','student0')).save.data.dan,15);
-  console.log('班級權限、排行榜去重、30 人並發、暫停、重連、結算與獎勵驗證通過');
+  console.log('班級權限、排行榜去重、30 人並發、暫停、重連、結算與獎勵、答錯加重與 5 秒冷卻驗證通過');
 }finally{Date.now=now;}

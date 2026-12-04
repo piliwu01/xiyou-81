@@ -31,7 +31,12 @@ function settleQuestion(room,id,m,choice,now){
   m.feedback={id:question.id,correct,answer:source.answer,explanation:source.explanation,text:source.text};
   m.asked++;
   room.outbox.push({id,cls:room.cls,day:dayOf(now),key:source.key,version:room.bank.version,correct});
-  if(!correct){room.wrong[question.index]=(room.wrong[question.index]||0)+1;return;}
+  if(!correct){
+    room.wrong[question.index]=(room.wrong[question.index]||0)+1;
+    /* 2026-12-04 使用者：答錯的人越多，下一次魔王攻擊越痛；答錯要等 5 秒才能答下一題（避免亂猜連點）。超時不算答錯的人、也不鎖。 */
+    if(choice!=null){room.wrongNow??=[];if(!room.wrongNow.includes(id))room.wrongNow.push(id);m.lockUntil=now+5000;}
+    return;
+  }
   m.right++; m.energy=Math.min(4,m.energy+1);
   const damage=Math.min(room.hp,(room.breakUntil>now?50:25)+(m.boost?40:0));
   m.boost=false; m.damage+=damage; room.hp-=damage;
@@ -53,6 +58,11 @@ function chip(room,m,amount,now){
     room.breakUntil=now+8000;events(room,'妖氣盾破裂，8 秒內基本傷害加倍');
   }
 }
+/* 下一次魔王攻擊：一般 10、大招 18；上次攻擊後答錯的人數占全班比例，就加重同樣比例（全班都答錯＝兩倍） */
+function nextHit(room){
+  const base=room.strike%3===0?18:10,wrong=(room.wrongNow||[]).length,players=Math.max(1,room.players||Object.keys(room.members).length);
+  return {base,wrong,extra:Math.round(base*Math.min(1,wrong/players))};
+}
 function advance(room,now){
   if(room.status==='waiting'&&now>=room.created+1800000){endRoom(room,'cancelled',now);return true;}
   if(room.status!=='active')return false;
@@ -67,14 +77,14 @@ function advance(room,now){
     if(at===room.ends){endRoom(room,'timeout',at);break;}
     if(at===room.attackAt){
       if(!room.interrupted){
-        const base=room.strike%3===0?18:10;
-        const reduced=room.protector?base/2:0;
-        const damage=Math.min(room.guard,base-reduced);
-        if(room.protector)room.members[room.protector].protect+=Math.min(room.guard,base)-damage;
+        const {base,extra,wrong}=nextHit(room),total=base+extra;
+        const reduced=room.protector?total/2:0;
+        const damage=Math.min(room.guard,Math.round(total-reduced));
+        if(room.protector)room.members[room.protector].protect+=Math.min(room.guard,total)-damage;
         room.protector=null;room.guard-=damage;
-        events(room,'魔王反擊，唐僧護持 −'+damage);
+        events(room,'魔王反擊'+(extra?'（'+wrong+' 人答錯，加重 +'+extra+'）':'')+'，唐僧護持 −'+damage);
       }
-      room.warning=false;room.interrupted=false;room.combo=[];
+      room.warning=false;room.interrupted=false;room.combo=[];room.wrongNow=[];
       room.attackAt+=30000;room.strike++;
       if(room.guard===0){endRoom(room,'lost',at);break;}
     }else if(at===warnAt){
@@ -105,12 +115,13 @@ function snapshot(room,context){
   const view={code:room.code,created:room.created,revision:room.revision||0,status:room.status,boss:room.boss,bankTitle:room.bank.title,
     hp:room.hp,maxHp:room.maxHp,guard:room.guard,shield:room.shield,maxShield:room.maxShield,
     ends:room.ends||null,warning:room.warning,combo:room.combo?.length||0,
+    ...(live(room)&&room.status!=='waiting'?{nextHit:nextHit(room)}:{}),
     comboNeed:Math.max(2,Math.ceil((room.players||entries.length)/4)),pausedAt:room.pausedAt,
     serverNow:Date.now(),events:room.events,host:room.host===context.id,
     members:entries.map(([id,x])=>({id,name:x.name,role:x.role,
       ...(!live(room)?{damage:x.damage,heal:x.heal,protect:x.protect,chip:x.chip}:{}),
       ...(!live(room)&&(context.teacher||id===context.id)?{asked:x.asked,right:x.right}:{})})),
-    me:m?{role:m.role,energy:m.energy,feedback:m.feedback,
+    me:m?{role:m.role,energy:m.energy,feedback:m.feedback,lockUntil:m.lockUntil||0,
       skillReady:m.energy>=4&&canSkill(room,m),
       question:q?{id:q.id,text:room.bank.questions[q.index].text,options:q.options,deadline:q.deadline}:null}:null};
   if(context.teacher&&!live(room))view.wrong=Object.entries(room.wrong).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([index,count])=>({text:room.bank.questions[index].text,count}));
@@ -221,7 +232,7 @@ export class XiyouRaid {
         }else if(action==='resume'&&room.status==='paused'){
           const delay=now-room.pausedAt;
           room.ends+=delay;room.attackAt+=delay;if(room.breakUntil)room.breakUntil+=delay;
-          for(const player of Object.values(room.members))if(player.question)player.question.deadline+=delay;
+          for(const player of Object.values(room.members)){if(player.question)player.question.deadline+=delay;if(player.lockUntil>room.pausedAt)player.lockUntil+=delay;}
           room.pausedAt=null;room.status='active';
         }else if(action==='end'&&live(room))endRoom(room,'cancelled',now);
         else reject('房間目前不能執行這項操作。',409);
@@ -230,7 +241,10 @@ export class XiyouRaid {
         if(action==='role'&&room.status==='waiting'&&roles.includes(input.role))m.role=input.role;
         else if(action==='answer'&&m.feedback?.id===input.id)return Response.json(snapshot(room,context));
         else if(room.status==='active'){
-          if(action==='next')beginQuestion(room,m,now);
+          if(action==='next'){
+            if(m.lockUntil>now)reject('答錯了，請等 '+Math.ceil((m.lockUntil-now)/1000)+' 秒再答下一題。',409);
+            beginQuestion(room,m,now);
+          }
           else if(action==='answer'&&m.question&&m.question.id===input.id&&m.question.options.includes(input.choice))
             settleQuestion(room,id,m,input.choice,now);
           else if(action==='skill'&&m.energy>=4&&canSkill(room,m)){

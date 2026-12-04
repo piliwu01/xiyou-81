@@ -248,6 +248,7 @@ function renderRaid(){
     const clock=node('p');clock.id='raid-clock';root.append(clock,meters());tick();
   }
   if(room.warning)root.append(node('p','大招預告 · 合擊 '+room.combo+'／'+room.comboNeed,'mine'));
+  if(room.nextHit)root.append(node('p','下次魔王攻擊：唐僧護持 −'+(room.nextHit.base+room.nextHit.extra)+(room.nextHit.extra?'（'+room.nextHit.wrong+' 人答錯，加重 +'+room.nextHit.extra+'）':'（目前沒有人答錯）'),room.nextHit.extra?'mine':undefined));
   if(teacher()){
     const controls=node('div',undefined,'actions');
     if(room.host){
@@ -281,7 +282,8 @@ function renderRaid(){
         }else {
           q.append(node('h3',mine.feedback.text),node('p',(mine.feedback.correct?'答對了。':'正確答案是「'+mine.feedback.answer+'」。')+'\n'+(mine.feedback.explanation||'（這題沒有附解析）'),'feedback'),
             button('已理解・下一題',()=>action('next'),room.status!=='active'));
-          root.append(q);
+          const lockBtn=q.lastElementChild;lockBtn.id='next-btn';lockBtn.dataset.label='已理解・下一題';
+          root.append(q);tick();
         }
       }
     }
@@ -305,6 +307,9 @@ function tick(){
   const clock=element('raid-clock'),questionClock=element('question-clock');
   if(clock)clock.textContent='剩餘 '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+(room.status==='paused'?'（暫停）':'');
   if(questionClock&&room.me?.question)questionClock.textContent='本題剩餘 '+Math.max(0,Math.ceil((room.me.question.deadline-now)/1000))+' 秒';
+  /* 答錯後 5 秒才能按下一題（伺服器也會擋） */
+  const nb=element('next-btn');
+  if(nb){const left=Math.ceil(((room.me?.lockUntil||0)-now)/1000);nb.disabled=room.status!=='active'||left>0;nb.textContent=left>0?'答錯了，'+left+' 秒後可以答下一題':nb.dataset.label;}
 }
 window.addEventListener('resize',()=>{if(view==='raid'&&teacher()&&root.querySelector('.arena'))showFormation(root);});
 window.addEventListener('pagehide',disconnect);
