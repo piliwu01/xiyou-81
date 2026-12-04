@@ -89,7 +89,8 @@ const gcDrawRule=()=>{$("gc-t-rule").innerHTML=`<h3>機率與規則</h3>
   <tr><td><b>靈品</b>（玉框）</td><td>20 位神佛</td><td>${GC.rate[2]*100}%</td><td>${GC.xiang[2]}</td></tr>
   <tr><td><b>仙品</b>（金框）</td><td>師徒四人珍藏卡（附頭像框）</td><td>${GC.rate[3]*100}%</td><td>${GC.xiang[3]}</td></tr></tbody></table>
   <ul class="gc-ul"><li><b>保底</b>：十連抽一定有一張靈品以上；連續 ${GC.pity} 抽沒出仙品，第 ${GC.pity} 抽一定是仙品。</li>
-  <li><b>只用遊戲裡賺的妖丹</b>，沒有真錢；抽到的卡不加戰鬥數值。</li>
+  <li><b>只用遊戲裡賺的妖丹</b>，沒有真錢。</li>
+  <li><b>妖怪覺醒</b>：抽到已收服妖怪的魔王卡，牠帶上場時會覺醒（血量、攻擊 +10%、反叛率 −5%）。其他卡只是收集，不加戰鬥數值。</li>
   <li><b>每天免費抽一支</b>（台北時間每天 0:00 更新）；錯題本一輪全部答對（每天一次）、鎮妖塔每月第一次通過守關層（第 5、10、15、20 層），各送 1 支籤。</li>
   <li><b>重複的卡換成香火</b>，香火可以直接換還沒收集到的卡。</li>
   <li>集滿一卷的魔王卡得到稱號「第○卷成語通」；仙品師徒卡可以在收藏冊戴上專屬頭像框。</li></ul>`};
@@ -107,7 +108,7 @@ const gcDraw=async(n,pay)=>{if(gcBusy)return;gcBusy=true;pay();const res=gcRoll(
   $("gc-res-hint").textContent="點卡片可以看成語、典故的說明。重複的卡會自動換成香火。";
   gcBusy=false;gcTop()};
 const gcOpenCard=c=>{const g=gcG();$("gc-m-card").innerHTML=gcCard(c,{});
-  $("gc-m-txt").innerHTML=`<h3>${c.n}<span class="gc-chip">${GC_RN[c.r]}</span></h3>${c.cy?`<div class="gc-cy">${c.cy}</div>`:""}${c.mean?`<p>${c.mean}</p>`:""}${c.note?`<p>${c.note}</p>`:""}${c.story?`<p class="gc-hint">原著典故：${c.story}</p>`:""}<p>${c.sub}</p><p class="gc-hint">已擁有 ${g.own[c.id]||0} 張</p><button class="go2" id="gc-m-close">關閉</button>`;
+  $("gc-m-txt").innerHTML=`<h3>${c.n}<span class="gc-chip">${GC_RN[c.r]}</span></h3>${c.cy?`<div class="gc-cy">${c.cy}</div>`:""}${c.mean?`<p>${c.mean}</p>`:""}${c.note?`<p>${c.note}</p>`:""}${c.story?`<p class="gc-hint">原著典故：${c.story}</p>`:""}<p>${c.sub}</p>${c.r===1&&g.own[c.id]&&typeof awake==="function"?`<p class="gc-hint">${awake(c.id.slice(2))?"<b>✦ 已覺醒</b>：帶牠上場時血量、攻擊 +10%，反叛率 −5%。":"收服這隻妖怪後就會覺醒（血量、攻擊 +10%，反叛率 −5%）。"}</p>`:""}<p class="gc-hint">已擁有 ${g.own[c.id]||0} 張</p><button class="go2" id="gc-m-close">關閉</button>`;
   $("gc-modal").classList.add("on");$("gc-m-close").focus()};
 const openGacha=()=>{leaveLobby();stage=null;bgm("menu");gcTop();$("gc-res").innerHTML=gcLast;gcShow(gcTab);$("gacha").classList.add("on")};
 $("gc-free").onclick=()=>gcDraw(1,()=>{gcG().free=gcDay()});
