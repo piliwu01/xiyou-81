@@ -1,0 +1,47 @@
+/* --- 2026-12-04 平板戰鬥字級放大 ---
+   使用者：「平板的戰鬥畫面字好像沒有很大，瀏覽器玩沒這種感覺。」
+   量測：iPad 橫放（1180 寬）戰鬥字級只有電腦的 6～7 成（隊員名字 13px、弱點 11px、血量上限 9px）；
+   iPad 直放（820 寬）套用的是手機版固定字級（10～12px），畫面很寬卻字很小。
+   只在觸控螢幕（pointer:coarse）生效，電腦瀏覽器（含縮小視窗）不受影響；手機另有自己的版面（寬 < 700 或高 ≤ 600）。 */
+@media (pointer:coarse) and (orientation:landscape) and (min-width:900px) and (min-height:601px){
+ #game #menu{width:21%;min-width:220px;max-width:300px}
+ #game #menu .mi{font-size:18px;min-height:46px}
+ #game #menu .mi em{font-size:13px}
+ #game #menu .ttl{font-size:14px}
+ #game #menu .boostrow{font-size:14px}
+ #game #plist{width:clamp(290px,30%,440px)}
+ #game #plist .pr .n{font-size:16px}
+ #game #plist .pr .n small{font-size:12px}
+ #game #plist .pr .hpn{font-size:20px}
+ #game .morale,#game .buffbtn{font-size:14px}
+ #game .bossbar b{font-size:21px}
+ #game .weakrow{font-size:14px}
+ #game .order .lab{font-size:12px}
+ #game .hpx{height:22px;font-size:14px}
+ #game .hpx small{font-size:11px}
+ #game .badge .sh{min-width:26px;height:26px;font-size:15px}
+ #game .badge .chip,#game #tags .hpt .chip{width:22px;height:22px;font-size:13px}
+ #game .sub .line{font-size:22px}
+ #game .kaotag{font-size:14px}
+ #game .tsface q{font-size:13px}
+}
+@media (pointer:coarse) and (orientation:portrait) and (min-width:700px){
+ #game #plist .pr .n{font-size:16px}
+ #game #plist .pr .n small{font-size:12px}
+ #game #plist .pr .hpn{font-size:19px}
+ #game .morale,#game .buffbtn{font-size:14px}
+ #game #menu .mi{font-size:18px;min-height:50px}
+ #game #menu .mi em{font-size:13px}
+ #game #menu .ttl{font-size:14px}
+ #game #menu .boostrow{font-size:14px}
+ #game .bossbar b{font-size:21px}
+ #game .weakrow{font-size:14px}
+ #game .hpx{height:20px;font-size:13px}
+ #game .hpx small{font-size:10px}
+ #game .badge .sh{min-width:24px;height:24px;font-size:14px}
+ #game .badge .chip,#game #tags .hpt .chip{width:20px;height:20px;font-size:12px}
+ #game .kaotag{font-size:14px}
+ #game .tsface q{font-size:13px}
+}
+/* 舊款 iPad 橫放（1024 寬）隊伍框較窄：名字 16px 會被切，改 15px */
+@media (pointer:coarse) and (orientation:landscape) and (min-width:900px) and (max-width:1099px) and (min-height:601px){#game #plist .pr .n{font-size:15px}}

@@ -31,7 +31,8 @@ html=f'''<!DOCTYPE html>
 {open('src/talents.css',encoding='utf-8').read()}
 {open('src/ui-scroll.css',encoding='utf-8').read()}
 {open('src/tower.css',encoding='utf-8').read()}
-{open('src/gacha.css',encoding='utf-8').read()}</style>
+{open('src/gacha.css',encoding='utf-8').read()}
+{open('src/battle-tablet.css',encoding='utf-8').read()}</style>
 </head>
 <body>
 {open('src/body.html',encoding='utf-8').read()}
