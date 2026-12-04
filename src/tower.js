@@ -20,7 +20,7 @@ const twBuildPools=()=>{twPools=null;const U=twCfg.units||[];if(!U.length)return
   const P={e:EASY,m:MED,h:HARD},F={};let n=0;for(const k in P){F[k]=P[k].filter(q=>q.u&&U.includes(q.u));n+=F[k].length}
   if(n>=5)twPools={src:F,cur:{e:[],m:[],h:[]}}};
 twDraw=k=>{if(!twPools)return null;const o={h:["h","m","e"],m:["m","e","h"],e:["e","m","h"]}[k]||["m","e","h"],use=o.find(x=>twPools.src[x].length);
-  if(!use)return null;if(!twPools.cur[use].length)twPools.cur[use]=shuffle(twPools.src[use].slice());return twPools.cur[use].pop()};
+  if(!use)return null;return pickFresh(twPools.src[use])}; /* 同樣避開最近 100 題 */
 const twUnitsInBank=()=>[...new Set([...EASY,...MED,...HARD].map(q=>q.u).filter(Boolean))];
 
 /* 塔上 20 個層數圓章：左右交錯，越往上越靠近塔身（tower.webp 的塔門約在下方 16%，塔尖下約 88%） */

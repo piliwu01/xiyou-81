@@ -763,13 +763,27 @@ const bankReady=(async()=>{
   try{const bin=Uint8Array.from(atob(BUILTIN_XLSX),c=>c.charCodeAt(0));const r=rowsToBank(await readXlsx(bin.buffer));DEFAULT_BANK=r.data;loadBank()}
   catch(e){console.error("內建題庫讀取失敗",e)}
 })();
+/* 2026-12-04 使用者：題庫 100 題之前不重複（連續作答不要太快遇到重複題）。
+   存檔 save.qh 記住最近抽過的 500 題（約 5 KB）（短雜湊，換關、重新整理、換裝置都記得）。抽題時：
+   1. 同一題至少隔 100 次同難度抽題才會再出現（同難度不到 120 題時改成至少隔「題數 − 20」或題數的 3/4，留一些隨機，避免每輪順序都一樣）；
+   2. 其中優先出「還沒做過／很久以前做過」的題，所以題庫有幾百題時會先全部輪過一次才重複。 */
+const QH_N=500;
+const qhid=q=>{if(q._h)return q._h;let h=5381;const t=q.q+"｜"+q.a[0]+"｜"+(q.img||"");for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return q._h=h.toString(36)};
+const pickFresh=list=>{
+  if(!list.length)return null;
+  const H=Array.isArray(save.qh)?save.qh:(save.qh=[]),pos=new Map(H.map((k,i)=>[k,i])),n=list.length;
+  const R=Math.min(100,Math.max(n-Math.ceil(n/4),n-20)),seen=list.filter(q=>pos.has(qhid(q))).sort((a,b)=>pos.get(qhid(b))-pos.get(qhid(a)));
+  const ban=new Set(seen.slice(0,R)),ok=list.filter(q=>!ban.has(q)),unseen=ok.filter(q=>!pos.has(qhid(q))),from=unseen.length?unseen:ok;
+  const q=from[Math.floor(Math.random()*from.length)],k=qhid(q),i=H.indexOf(k);
+  if(i>=0)H.splice(i,1);H.push(k);if(H.length>QH_N)H.splice(0,H.length-QH_N);
+  return q};
 let twDraw=null; /* 鎮妖塔：老師指定範圍時由 tower 程式換成過濾後的抽題 */
 const draw=k=>{
   if(stage&&stage.tower&&inBattle){if(twR("hard"))k="h";const q=twDraw&&twDraw(k);if(q)return q}
   /* 指定難度沒有題目時，依序向其他難度借題（難→中→易、中→易→難、易→中→難） */
   const order={h:["h","m","e"],m:["m","e","h"],e:["e","m","h"]}[k]||["m","e","h"],P={e:EASY,m:MED,h:HARD};
   const use=order.find(x=>P[x].length);if(!use)return {q:"（還沒有題庫，請老師到「題庫設定」匯入）",a:["知道了","—","—","—"],noBook:true};
-  if(!pools[use].length)pools[use]=shuffle(P[use].slice());return pools[use].pop();
+  return pickFresh(P[use]);
 };
 
 /* ---------- 錯題本 ---------- */
