@@ -1,3 +1,4 @@
+/* 卡框 card-fan／ling／xian.webp、卡背 card-back.webp 於 2026-12-04 改成水墨裱褙風（cardgb/cut_gb.py 量出窗格與名牌位置） */
 /* ===== 取經籤筒（2026-12-04）：左邊籤筒、右邊掛軸面板四分頁。按鈕：一般＝木牌、主要與選中＝朱漆牌；卡框圖 card-*.webp，角色圖墊在卡框下面 ===== */
 #gacha{padding:0;place-items:stretch;background:#140b10 url(art/bg-chanyuan.webp) center/cover}
 #gacha::before{content:"";position:absolute;inset:0;background:linear-gradient(#140b10c0,#140b10f0)}
@@ -40,20 +41,19 @@
 .gc-card .f,.gc-card .b{position:absolute;inset:0;backface-visibility:hidden}
 .gc-card .b{transform:rotateY(180deg);background:url(art/card-back.webp) center/100% 100% no-repeat}
 .gc-card .fr{position:absolute;inset:0;background:center/100% 100% no-repeat;pointer-events:none}
-.gc-card.r1{--wl:10.4%;--wr:10.6%;--wt:8.2%;--wb:26.2%;--nl:9.3%;--nt:79.9%;--nh:10.6%}.gc-card.r1 .fr{background-image:url(art/card-fan.webp)}
-.gc-card.r2{--wl:9.6%;--wr:9.6%;--wt:12.6%;--wb:21.6%;--nl:11.4%;--nt:82.1%;--nh:8.9%}.gc-card.r2 .fr{background-image:url(art/card-ling.webp)}
-.gc-card.r3{--wl:11.4%;--wr:11.5%;--wt:17.1%;--wb:28.1%;--nl:10.1%;--nt:77.6%;--nh:10.2%}.gc-card.r3 .fr{background-image:url(art/card-xian.webp)}
-.gc-card .pic{position:absolute;left:var(--wl);right:var(--wr);top:var(--wt);bottom:var(--wb);display:grid;place-items:end center;overflow:hidden;background:radial-gradient(#3b2a1e,#1a0f0a)}
-.gc-card.r2 .pic{background:radial-gradient(#1f4a44,#0b1f1d)}
-.gc-card.r3 .pic{background:radial-gradient(#7a4a12,#2a1406)}
-.gc-card .pic img{max-width:96%;max-height:96%;object-fit:contain;image-rendering:pixelated}
+.gc-card.r1{--wl:7.9%;--wr:7.7%;--wt:9.2%;--wb:20.8%;--nl:13.1%;--nt:83.2%;--nh:8.9%}.gc-card.r1 .fr{background-image:url(art/card-fan.webp)}
+.gc-card.r2{--wl:15.3%;--wr:15.3%;--wt:15%;--wb:28%;--nl:19%;--nt:75.3%;--nh:7.8%}.gc-card.r2 .fr{background-image:url(art/card-ling.webp)}
+.gc-card.r3{--wl:10.8%;--wr:10.8%;--wt:10.9%;--wb:26.6%;--nl:16.4%;--nt:77%;--nh:10%}.gc-card.r3 .fr{background-image:url(art/card-xian.webp)}
+.gc-card .pic{position:absolute;left:var(--wl);right:var(--wr);top:var(--wt);bottom:var(--wb);overflow:hidden;background:#e9dcc0}
+.gc-card .pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .gc-card .nm{position:absolute;left:var(--nl);right:var(--nl);top:var(--nt);height:var(--nh);display:grid;place-items:center;font:900 clamp(11px,calc(var(--cw,118px)*.11),17px) "Noto Serif TC",serif;color:#3a1e0c;white-space:nowrap;overflow:hidden}
-.gc-card .rk{position:absolute;left:50%;transform:translateX(-50%);bottom:1.5%;padding:0 4px;border-radius:3px;font:900 11px/1.5 "Noto Serif TC",serif;color:#fff3cf;background:#5a3a1e}
+.gc-card .nm.sm{font-size:clamp(10px,calc(var(--cw,118px)*.085),14px);letter-spacing:-.04em}
+.gc-card .rk{position:absolute;left:5%;top:3%;padding:0 4px;border-radius:3px;font:900 11px/1.5 "Noto Serif TC",serif;color:#fff3cf;background:#5a3a1e}
 .gc-card.r2 .rk{background:#1f6a5a}.gc-card.r3 .rk{background:#a0261a;color:#ffe08a}
 .gc-card .new,.gc-card .dup{position:absolute;right:5%;top:3%;padding:0 4px;border-radius:3px;background:#c0392b;color:#fff;font:900 11px/1.5 "Noto Sans TC",sans-serif}
 .gc-card .dup{background:#5a3a1e;color:#ffd36b}
 .gc-card.none .fr{filter:grayscale(1) brightness(.45)}
-.gc-card.none .pic img{filter:brightness(0) opacity(.6)}
+.gc-card.none .pic img{filter:grayscale(1) blur(5px) brightness(.55) opacity(.7)}
 .gc-card.none .nm{color:#9a8d7a}
 .gc-card.glow3 .fr{filter:drop-shadow(0 0 10px #ffd36b)}
 .gc-card.glow2 .fr{filter:drop-shadow(0 0 8px #7fe0d0)}
@@ -102,7 +102,7 @@
  .gctabs button{font-size:14px!important;border-width:9px 8px!important;border-image-width:9px 8px!important;padding:0 2px!important}
  .gctabs .go2[aria-pressed=true]{border-width:10px 8px!important;border-image-width:10px 8px!important}
  .gc-cards{--cw:96px;gap:8px}
- .gc-card .rk{font-size:9px;bottom:.5%}
+ .gc-card .rk{font-size:9px}
  .gc-mbox{flex-direction:column;align-items:center}
  #gc-m-card{flex:0 0 auto;width:170px}#gc-m-card .gc-card{--cw:170px}
  #gc-back{min-width:0}

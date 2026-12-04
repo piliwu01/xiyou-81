@@ -33,11 +33,11 @@ const GC_HERO={wk:"形容眼光銳利，能看穿真假。悟空在老君的八�
  ss:"做事不怕辛苦，也不怕被埋怨。沙僧一路挑著行李，從不抱怨。",bl:"比喻精神旺盛、身體健壯。白龍馬本是西海龍王的三太子，化成白馬馱唐僧取經。"};
 const GC_FRAME={wk:"gc-av-wukong",bj:"gc-av-bajie",ss:"gc-av-shaseng",bl:"gc-av-bailongma"};
 const GC_VOLN="一二三四五六七八";
-let GC_CARDS=null;
+let GC_CARDS=null; /* 卡片插畫 art/gc-<id>.webp：2026-12-04 改成工筆淡彩重繪（腳本 xiyou-art/cardgb.sh） */
 const gcCards=()=>GC_CARDS||(GC_CARDS=[
- ...STAGES.filter(s=>BOSS[s.boss]).map(s=>{const b=BOSS[s.boss],x=GC_CY[s.boss];return {id:"b-"+s.boss,r:1,n:b.n,img:b.img,cy:x?x[0]:b.cy,mean:x?x[1]:b.mean||"",note:x?x[2]:"",story:x?b.cy:"",sub:`${b.foe.title}｜第 ${s.id} 關「${s.name}」`,vol:Math.ceil(s.id/4)}}),
- ...Object.keys(SF).map(k=>({id:"s-"+k,r:2,n:SF[k].n,img:`art/sf-${k}.webp`,cy:"",mean:"",note:"",story:"",sub:SF[k].from,vol:SF[k].vol})),
- ...["wk","bj","ss","bl"].map(k=>({id:"h-"+k,r:3,n:CH[k].n,img:CH[k].img,cy:CH[k].cy,mean:GC_HERO[k],note:"",story:"",sub:"師徒四人珍藏卡｜收集後可以戴上專屬頭像框",hero:k}))]);
+ ...STAGES.filter(s=>BOSS[s.boss]).map(s=>{const b=BOSS[s.boss],x=GC_CY[s.boss];return {id:"b-"+s.boss,r:1,n:b.n,img:"art/gc-b-"+s.boss+".webp",cy:x?x[0]:b.cy,mean:x?x[1]:b.mean||"",note:x?x[2]:"",story:x?b.cy:"",sub:`${b.foe.title}｜第 ${s.id} 關「${s.name}」`,vol:Math.ceil(s.id/4)}}),
+ ...Object.keys(SF).map(k=>({id:"s-"+k,r:2,n:SF[k].n,img:`art/gc-s-${k}.webp`,cy:"",mean:"",note:"",story:"",sub:SF[k].from,vol:SF[k].vol})),
+ ...["wk","bj","ss","bl"].map(k=>({id:"h-"+k,r:3,n:CH[k].n,img:`art/gc-h-${k}.webp`,cy:CH[k].cy,mean:GC_HERO[k],note:"",story:"",sub:"師徒四人珍藏卡｜收集後可以戴上專屬頭像框",hero:k}))]);
 const gcByR=r=>gcCards().filter(c=>c.r===r);
 const gcDay=(t=Date.now())=>new Date(t+8*36e5).toISOString().slice(0,10); /* 台北時間的日期 */
 const gcG=()=>gcFix(save.gacha);
@@ -64,7 +64,7 @@ const gcWear=()=>{const g=gcG(),ts=gcTitles(),fs=gcFrames();
 const gcLobby=()=>{const t=document.querySelector('.lb-tab[data-go="gacha"]');if(t)t.classList.toggle("dot",gcFreeOk());gcWear()};
 /* ---------- 畫面 ---------- */
 let gcTab="res",gcBusy=false,gcLast=[];
-const gcCard=(c,o={})=>`<button class="gc-card r${c.r}${o.none?" none":""}${o.back?" back":""}${o.glow&&c.r>1?" glow"+c.r:""}" data-gc="${c.id}" aria-label="${o.none?"還沒收集的卡":c.n+"（"+GC_RN[c.r]+"）"}"><span class="in"><span class="f"><span class="pic"><img src="${c.img}" alt="" loading="lazy"></span><span class="fr"></span><span class="nm">${o.none?"？？？":c.n}</span><span class="rk">${GC_RN[c.r]}</span>${o.isNew?'<span class="new">NEW</span>':""}${o.dup?`<span class="dup">香火+${GC.xiang[c.r]}</span>`:""}</span><span class="b"></span></span></button>`;
+const gcCard=(c,o={})=>`<button class="gc-card r${c.r}${o.none?" none":""}${o.back?" back":""}${o.glow&&c.r>1?" glow"+c.r:""}" data-gc="${c.id}" aria-label="${o.none?"還沒收集的卡":c.n+"（"+GC_RN[c.r]+"）"}"><span class="in"><span class="f"><span class="pic"><img src="${c.img}" alt="" loading="lazy"></span><span class="fr"></span><span class="nm${!o.none&&c.n.length>5?" sm":""}">${o.none?"？？？":c.n}</span><span class="rk">${GC_RN[c.r]}</span>${o.isNew?'<span class="new">NEW</span>':""}${o.dup?`<span class="dup">香火+${GC.xiang[c.r]}</span>`:""}</span><span class="b"></span></span></button>`;
 const gcTop=()=>{const g=gcG();$("gc-dan").textContent=save.dan;$("gc-tix").textContent=g.tix;$("gc-xiang").textContent=g.xiang;
   const free=gcFreeOk();$("gc-free").disabled=!free||gcBusy;$("gc-free").textContent=free?"每日免費抽一支":"今天的免費籤抽過了";
   $("gc-one").disabled=gcBusy||(g.tix<1&&save.dan<GC.one);$("gc-one").textContent=g.tix>0?`抽一支・用 1 支籤（剩 ${g.tix}）`:`抽一支・${GC.one} 妖丹`;
