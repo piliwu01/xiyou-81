@@ -15,6 +15,14 @@ const requested=new URLSearchParams(location.search).get('view');
 let view=Object.hasOwn(pages,requested)?requested:'hero',tab='weekCorrect';
 let user,cls,room,boards,busy=false,version=0,signature='',socket,connected=false,refreshTimer,refreshing=false,refreshPending=false;
 let offset=0,lastEvent=0,nextRequested=false,dismissed=null,pendingRequest=null;
+/* 2026-12-04 魔王出招演出：A 妖法臨身（出招畫面）、B 師父被拖走（唐僧護持改成往妖洞的路）、C 答錯被貼定身符。
+   一般攻擊用魔王原著兵器，每第 3 次大招用招式（與伺服器 raidBosses 的 skill 相同）。 */
+const moves={xiong:['熊掌拍擊','熊掌震地'],huangfeng:['三股鋼叉','三昧神風'],honghai:['火尖槍','三昧真火'],niumo:['混鐵棍','火牛衝陣'],baigu:['白骨陰風','屍魔三變'],
+  yinjiao:['七星寶劍','移山壓頂'],liuer:['如意鐵棒','真假難辨'],huangmei:['狼牙棒','人種袋'],dapeng:['方天戟','陰陽二氣瓶'],jiuling:['九頭猛撲','九頭銜人']};
+const tangLines=[['悟空救我！','徒弟們，快救為師！','阿彌陀佛……好險！','這妖怪好生厲害！'],['悟空！悟空救我！','為師要被拖進洞了！','徒弟們，快想辦法！']];
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seenHit=null,lastGuard=null,slapped=0,burning=0,preloaded=null;
+const tangFace=g=>'../art/ts-'+(g>70?'happy':g>40?'frown':g>15?'sweat':'cry')+'.webp';
 const teacher=()=>user?.role==='teacher';
 const report=msg=>{element('status').textContent=msg;};
 function node(tag,text,css){
@@ -179,6 +187,7 @@ function accept(next){
   if(next)offset=next.serverNow-Date.now();
   if(room?.code!==next?.code){lastEvent=0;disconnect();}
   room=next;
+  if(next&&['active','paused'].includes(next.status))watchHits();else{seenHit=null;lastGuard=null;}
   const nextSignature=JSON.stringify(next&&{...next,serverNow:0});
   if(nextSignature!==signature){
     signature=nextSignature;
@@ -191,14 +200,59 @@ function accept(next){
   }
 }
 function meters(){
-  const values=[['魔王血量',room.hp,room.maxHp],['唐僧護持',room.guard,100],['妖氣盾',room.shield,room.maxShield]];
+  const values=[['魔王血量',room.hp,room.maxHp],['妖氣盾',room.shield,room.maxShield]];
   const group=node('div',undefined,'meters');
   for(const [label,value,max] of values){
     const item=node('div',label),bar=node('progress');
     bar.max=Math.max(1,max);bar.value=value;
     item.append(node('b',value+'／'+max),bar);group.append(item);
   }
+  group.append(tangPath());
   return group;
+}
+/* B 師父被拖走：唐僧護持＝師父離妖洞還有幾步；被打時繩子把師父往洞口拖 */
+function tangPath(){
+  const box=node('div',undefined,'path');box.setAttribute('role','img');
+  box.setAttribute('aria-label','唐僧護持 '+room.guard+'／100：師父離妖洞還有 '+room.guard+' 步');
+  const at=g=>'calc((100% - var(--ph) * 1.05) * '+(100-g)/100+')';
+  const den=node('div',undefined,'den'),cave=node('img',undefined,'cave'),lurk=node('img',undefined,'lurk');
+  cave.src='../art/raid-cave.webp';lurk.src='../art/px-'+room.boss+'.webp';cave.alt=lurk.alt='';den.append(cave,lurk);
+  const rope=node('i',undefined,'rope'),tang=node('img',undefined,'tang');tang.src=tangFace(room.guard);tang.alt='';
+  const from=lastGuard??room.guard;
+  rope.style.left=tang.style.left=at(from);
+  box.append(node('span','唐僧護持　師父離妖洞還有 '+room.guard+' 步','lab'),den,rope,tang);
+  if(from!==room.guard&&!calm())requestAnimationFrame(()=>requestAnimationFrame(()=>{rope.style.left=tang.style.left=at(room.guard);}));
+  else rope.style.left=tang.style.left=at(room.guard);
+  lastGuard=room.guard;
+  return box;
+}
+/* A 妖法臨身：魔王攻擊的瞬間，學生手機與投影畫面都播出招畫面 */
+function playHit(event){
+  const hit=event.hit,big=hit.big,mine=room.me&&hit.wrong?.includes(user?.id);
+  const layer=node('div',undefined,'hitfx'+(big?' big':'')+(mine?' mine':''));layer.setAttribute('role','alert');
+  const fx=node('img',undefined,'fx');fx.src='../art/raid-fx-'+room.boss+'.webp';fx.alt='';
+  const boss=node('img',undefined,'foe');boss.src='../art/px-'+room.boss+'.webp';boss.alt='';
+  const name=node('div',moves[room.boss]?.[big?1:0]||'魔王反擊','move');
+  const note=mine?'你剛才答錯了——妖法加重了！':hit.extra?hit.wrong.length+' 人答錯，加重 +'+hit.extra:hit.guarded?'八戒擋下一半':'';
+  const dmg=node('div','唐僧護持 −'+hit.damage,'dmg');if(note)dmg.append(node('small',note));
+  const lines=tangLines[big?1:0],ts=node('div',undefined,'ts'),face=node('img');
+  face.src=tangFace(room.guard);face.alt='';ts.append(face,node('q',lines[event.id%lines.length]));
+  layer.append(node('i',undefined,'tint'),fx,boss,name,dmg,ts);
+  (document.fullscreenElement||document.body).append(layer);
+  if(!calm()){const main=document.querySelector('main');main.classList.remove('quake');void main.offsetWidth;main.classList.add('quake');
+    try{navigator.vibrate?.(big?[160,60,220]:[120,60,120]);}catch{}}
+  /* 投影畫面：全班角色依序被妖法打中 */
+  if(!calm())document.querySelectorAll('.team .figure').forEach((f,i)=>{f.style.setProperty('--d',400+(i%12)*60+'ms');f.classList.remove('hurt');void f.offsetWidth;f.classList.add('hurt');});
+  setTimeout(()=>{layer.remove();document.querySelectorAll('.figure.hurt').forEach(f=>f.classList.remove('hurt'));},big?3200:2600);
+}
+function watchHits(){
+  if(preloaded!==room.boss){preloaded=room.boss;for(const f of ['raid-fx-'+room.boss,'raid-fu','raid-fuburn'])new Image().src='../art/'+f+'.webp';}
+  const latest=room?.events?.findLast(x=>x.hit);
+  if(!latest){seenHit??=0;return;}
+  const first=seenHit===null;
+  if(first||latest.id<=seenHit){seenHit=Math.max(seenHit??0,latest.id);return;}
+  seenHit=latest.id;
+  if(Date.now()+offset-latest.hit.at<4000)playHit(latest);
 }
 function figure(name,art,boss=false){
   const wrap=node('div',undefined,boss?'figure boss':'figure');
@@ -248,7 +302,7 @@ function renderRaid(){
     const clock=node('p');clock.id='raid-clock';root.append(clock,meters());tick();
   }
   if(room.warning)root.append(node('p','大招預告 · 合擊 '+room.combo+'／'+room.comboNeed,'mine'));
-  if(room.nextHit)root.append(node('p','下次魔王攻擊：唐僧護持 −'+(room.nextHit.base+room.nextHit.extra)+(room.nextHit.extra?'（'+room.nextHit.wrong+' 人答錯，加重 +'+room.nextHit.extra+'）':'（目前沒有人答錯）'),room.nextHit.extra?'mine':undefined));
+  if(room.nextHit)root.append(node('p','下次攻擊 −'+(room.nextHit.base+room.nextHit.extra)+(room.nextHit.extra?'（'+room.nextHit.wrong+' 人答錯，加重 +'+room.nextHit.extra+'）':'（還沒有人答錯）'),room.nextHit.extra?'mine':undefined));
   if(teacher()){
     const controls=node('div',undefined,'actions');
     if(room.host){
@@ -283,6 +337,12 @@ function renderRaid(){
           q.append(node('h3',mine.feedback.text),node('p',(mine.feedback.correct?'答對了。':'正確答案是「'+mine.feedback.answer+'」。')+'\n'+(mine.feedback.explanation||'（這題沒有附解析）'),'feedback'),
             button('已理解・下一題',()=>action('next'),room.status!=='active'));
           const lockBtn=q.lastElementChild;lockBtn.id='next-btn';lockBtn.dataset.label='已理解・下一題';
+          /* C 答錯被貼定身符：冷卻 5 秒時卡片右上角貼一張「定」字符，時間到符紙燒掉（解析照樣看得到） */
+          if(mine.lockUntil>Date.now()+offset){
+            const fu=node('div',undefined,'fu'+(slapped===mine.lockUntil?' stuck':''));fu.id='fu';
+            fu.append(node('b','定'),node('em','定身符'),node('span','','cd'));fu.title=bosses[room.boss]+'的定身符：答錯被定住 5 秒';
+            q.classList.add('locked');q.prepend(fu);slapped=mine.lockUntil;
+          }
           root.append(q);tick();
         }
       }
@@ -301,7 +361,7 @@ function results(){
   return box;
 }
 function tick(){
-  if(!room||view!=='raid'||!room.ends)return;
+  if(!room||view!=='raid'||!room.ends){element('charge')?.remove();return;}
   const now=room.pausedAt||Date.now()+offset;
   const seconds=Math.max(0,Math.ceil((room.ends-now)/1000));
   const clock=element('raid-clock'),questionClock=element('question-clock');
@@ -309,7 +369,24 @@ function tick(){
   if(questionClock&&room.me?.question)questionClock.textContent='本題剩餘 '+Math.max(0,Math.ceil((room.me.question.deadline-now)/1000))+' 秒';
   /* 答錯後 5 秒才能按下一題（伺服器也會擋） */
   const nb=element('next-btn');
-  if(nb){const left=Math.ceil(((room.me?.lockUntil||0)-now)/1000);nb.disabled=room.status!=='active'||left>0;nb.textContent=left>0?'答錯了，'+left+' 秒後可以答下一題':nb.dataset.label;}
+  if(nb){const left=Math.ceil(((room.me?.lockUntil||0)-now)/1000);nb.disabled=room.status!=='active'||left>0;nb.textContent=left>0?'被定身了…'+left+' 秒':nb.dataset.label;}
+  const fu=element('fu');
+  if(fu){
+    const left=Math.ceil(((room.me?.lockUntil||0)-now)/1000);
+    if(left>0)fu.querySelector('.cd').textContent=left;
+    else if(!fu.classList.contains('burn')){fu.classList.add('burn');burning=room.me?.lockUntil||0;
+      const fire=node('img',undefined,'fire');fire.src='../art/raid-fuburn.webp';fire.alt='';fu.append(fire);
+      setTimeout(()=>{fu.parentElement?.classList.remove('locked');fu.remove();},calm()?200:900);}
+  }
+  /* 魔王蓄力：攻擊前 3 秒，畫面上方出現警告 */
+  let charge=element('charge');
+  const wait=room.status==='active'&&room.attackAt?room.attackAt-now:0;
+  if(wait>0&&wait<=3000){
+    if(!charge){charge=node('div',undefined,'charge');charge.id='charge';charge.setAttribute('role','status');(document.fullscreenElement||document.body).append(charge);}
+    const big=room.nextHit?.base>10;
+    charge.textContent=bosses[room.boss]+(big?'運起「'+moves[room.boss]?.[1]+'」':'舉起'+moves[room.boss]?.[0])+'，'+Math.ceil(wait/1000)+' 秒後打過來！';
+    charge.classList.toggle('big',big);
+  }else charge?.remove();
 }
 window.addEventListener('resize',()=>{if(view==='raid'&&teacher()&&root.querySelector('.arena'))showFormation(root);});
 window.addEventListener('pagehide',disconnect);

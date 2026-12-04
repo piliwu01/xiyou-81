@@ -66,7 +66,7 @@ tbody tr.me td:nth-child(2){color:#7a2214}
 .unknown{filter:brightness(0) opacity(.35)}
 
 /* --- 共同討伐 --- */
-.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
 .meters div{padding:8px 10px;background:var(--card);border:1px solid var(--line);min-width:0;font-weight:700;color:var(--soft)}
 .meters b{display:block;font:900 18px "Noto Serif TC",serif;color:var(--ink)}
 progress{width:100%;height:12px;appearance:none;border:1px solid rgba(90,55,20,.55);background:rgba(90,55,20,.2)}
@@ -102,5 +102,54 @@ button.skill small{font:700 13px/1.3 "Noto Sans TC",sans-serif;letter-spacing:0;
  .options{grid-template-columns:1fr}.arena{min-height:320px}.meters{font-size:13px;gap:5px}.meters div{padding:6px}.meters b{font-size:14px;white-space:nowrap}.formation{grid-template-columns:16% minmax(0,1fr)}
  td:first-child{width:3.2em}
 }
+.meters .path{grid-column:1/-1}
 @media(max-width:360px){.meters{grid-template-columns:1fr}.meters div{display:grid;grid-template-columns:auto auto minmax(60px,1fr);gap:6px;align-items:center}}
 @media(prefers-reduced-motion:reduce){.strike{animation:none}button,a.back{transition:none}}
+
+/* --- 2026-12-04 魔王出招演出（A 妖法臨身、B 師父被拖走、C 定身符、攻擊前蓄力） --- */
+.meters .path{position:relative;--ph:clamp(92px,11vw,130px);height:var(--ph);padding:0;overflow:hidden;background:linear-gradient(90deg,rgba(255,248,225,.55),rgba(214,184,136,.6) 62%,rgba(70,40,20,.75))}
+.path .lab{position:absolute;left:8px;top:4px;z-index:3;font:900 clamp(14px,1.6vw,18px) "Noto Serif TC",serif;color:var(--ink);background:rgba(255,248,225,.75);padding:0 6px}
+.meters .path .den{position:absolute;right:-6px;bottom:-4px;height:112%;aspect-ratio:360/351;padding:0;background:none;border:0}
+.path .cave{width:100%;height:100%;image-rendering:pixelated}
+.path .lurk{position:absolute;left:30%;bottom:12%;height:46%;transform:scaleX(-1);image-rendering:pixelated;filter:drop-shadow(0 0 6px #4a0a6a)}
+.path .tang{position:absolute;bottom:6px;width:clamp(52px,6vw,74px);aspect-ratio:1;object-fit:cover;border:3px solid #7a5428;border-radius:50%;background:#fff5dd;transition:left 1.1s cubic-bezier(.3,1.5,.5,1);z-index:2}
+.path .rope{position:absolute;bottom:32%;height:4px;background:repeating-linear-gradient(90deg,#8a5a20 0 7px,#4a2c10 7px 11px);transition:left 1.1s cubic-bezier(.3,1.5,.5,1);margin-left:30px;right:calc(var(--ph) * .62)}
+.quake{animation:quake .5s .35s}
+@keyframes quake{20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
+.hitfx{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;animation:hitOut 2.6s both}
+.hitfx.big{animation-duration:3.2s}
+.hitfx .tint{position:absolute;inset:0;background:radial-gradient(ellipse at 65% 45%,rgba(60,20,0,.35),rgba(40,8,0,.9) 75%)}
+.hitfx.mine .tint{background:radial-gradient(ellipse at 65% 45%,rgba(140,10,0,.4),rgba(90,0,0,.94) 75%)}
+.hitfx .fx{position:absolute;left:50%;top:44%;width:max(110vw,110vh);transform:translate(-50%,-50%);mix-blend-mode:screen;animation:fxIn 2.6s both}
+.hitfx .foe{position:absolute;right:-6vw;top:18%;height:min(56vh,80vw);transform:scaleX(-1);image-rendering:pixelated;filter:drop-shadow(0 0 18px #ffb300);animation:lunge 2.6s both}
+.hitfx .move{position:absolute;left:5vw;top:14%;writing-mode:vertical-rl;font:900 clamp(48px,9vh,110px)/1 "Noto Serif TC",serif;color:#fff3c4;-webkit-text-stroke:2px #5a1a00;text-shadow:0 0 14px #ff8a00,4px 4px 0 #3a1000;letter-spacing:.08em;animation:brush 2.6s both}
+.hitfx .dmg{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);max-width:92vw;padding:10px 20px;background:#3a0a06ee;border:3px solid #ffcf6a;border-radius:10px;color:#fff;font:900 clamp(24px,3.4vh,40px)/1.3 "Noto Serif TC",serif;text-align:center;white-space:nowrap;animation:pop 2.6s both}
+.hitfx .dmg small{display:block;font:700 clamp(15px,2vh,22px)/1.4 "Noto Sans TC",sans-serif;color:#ffd9a0}
+.hitfx.mine .dmg{border-color:#ff5a4a;background:#5a0808ee}
+.hitfx .ts{position:absolute;left:3vw;bottom:3vh;display:flex;align-items:center;gap:8px;animation:pop 2.6s both}
+.hitfx .ts img{width:clamp(80px,12vh,140px);aspect-ratio:1;object-fit:cover;border:3px solid #ffcf6a;border-radius:50%;background:#f4e3bd}
+.hitfx .ts q{background:#fff6dd;border:2px solid #7a5428;border-radius:10px;padding:6px 12px;font:900 clamp(17px,2.4vh,26px) "Noto Serif TC",serif;color:#2a1c0e;quotes:none;white-space:nowrap}
+.hitfx.big .fx,.hitfx.big .foe,.hitfx.big .move,.hitfx.big .dmg,.hitfx.big .ts{animation-duration:3.2s}
+@keyframes hitOut{0%{opacity:0}8%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@keyframes fxIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6) rotate(-8deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:.85;transform:translate(-50%,-50%) scale(1.15) rotate(4deg)}}
+@keyframes lunge{0%{transform:scaleX(-1) translateX(-60vw);opacity:0}18%{transform:scaleX(-1) translateX(4vw);opacity:1}28%{transform:scaleX(-1) translateX(0)}}
+@keyframes brush{0%,14%{clip-path:inset(0 0 100% 0)}34%{clip-path:inset(0 0 0 0)}}
+@keyframes pop{0%,24%{opacity:0;translate:0 20px}34%{opacity:1;translate:0 0}}
+.charge{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:80;max-width:94vw;padding:8px 18px;border-radius:999px;background:#3a0a14f0;border:2px solid #ffb36a;color:#ffe9c8;font:900 clamp(15px,2vw,22px)/1.4 "Noto Serif TC",serif;white-space:nowrap;box-shadow:0 6px 18px #0008;animation:chargePulse .6s infinite alternate}
+.charge.big{border-color:#ff5a6a;background:#5a0a10f2}
+@keyframes chargePulse{to{box-shadow:0 0 22px #ff5a3acc}}
+.figure.hurt img{animation:hurt .6s var(--d,400ms) both}
+@keyframes hurt{0%{filter:none;transform:none}30%{filter:brightness(1.6) sepia(1) hue-rotate(-40deg) saturate(4);transform:translateX(6px)}60%{transform:translateX(-4px)}100%{filter:none;transform:none}}
+.question{position:relative;--fuw:clamp(80px,9vw,112px)}
+.question.locked{padding-right:calc(var(--fuw) + 18px);min-height:calc(var(--fuw) * 2.49 + 20px)}
+.fu{position:absolute;right:8px;top:8px;width:var(--fuw);aspect-ratio:240/597;background:url("../art/raid-fu.webp") center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;padding-top:14%;transform:rotate(-3deg);filter:drop-shadow(0 6px 10px #0007);animation:slap .45s both;z-index:2}
+.fu.stuck{animation:none}
+.fu b{font:900 clamp(40px,4.6vw,58px)/1 "Noto Serif TC",serif;color:#a3301f}
+.fu em{writing-mode:vertical-rl;font:900 clamp(11px,1.2vw,14px)/1.2 "Noto Serif TC",serif;color:#7a1a10;font-style:normal;margin-top:6px;max-height:44%;overflow:hidden}
+.fu .cd{position:absolute;bottom:8%;font:900 clamp(26px,3vw,38px) "Noto Serif TC",serif;color:#7a1a10}
+.fu .fire{position:absolute;left:-40%;bottom:-10%;width:180%;mix-blend-mode:screen;pointer-events:none}
+.fu.burn{animation:burnAway .9s forwards}
+@keyframes slap{0%{transform:translateY(-120px) rotate(-25deg) scale(1.4);opacity:0}70%{transform:translateY(4px) rotate(-1deg);opacity:1}100%{transform:rotate(-3deg)}}
+@keyframes burnAway{0%{filter:drop-shadow(0 6px 10px #0007)}100%{filter:brightness(.2) sepia(1);opacity:0;transform:rotate(-3deg) translateY(-20px)}}
+@media(max-width:620px){.hitfx .move{font-size:clamp(44px,12vw,64px);top:12%}.hitfx .foe{height:min(48vh,92vw);top:20%}.charge{top:auto;bottom:12px}}
+@media(prefers-reduced-motion:reduce){.hitfx,.hitfx *{animation-duration:1.4s!important}.hitfx .foe{animation:none}.fu{animation:none}.charge{animation:none}.quake{animation:none}}

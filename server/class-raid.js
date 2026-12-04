@@ -10,9 +10,9 @@ const shuffle = values => {
   return copy;
 };
 const key = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
-const events = (room,message,actor=null) => {
+const events = (room,message,actor=null,detail=null) => {
   room.sequence++;
-  room.events.push({id:room.sequence,message,actor});
+  room.events.push({id:room.sequence,message,actor,...detail});
   if(room.events.length>35)room.events.shift();
 };
 function endRoom(room,status,now){
@@ -81,8 +81,11 @@ function advance(room,now){
         const reduced=room.protector?total/2:0;
         const damage=Math.min(room.guard,Math.round(total-reduced));
         if(room.protector)room.members[room.protector].protect+=Math.min(room.guard,total)-damage;
-        room.protector=null;room.guard-=damage;
-        events(room,'魔王反擊'+(extra?'（'+wrong+' 人答錯，加重 +'+extra+'）':'')+'，唐僧護持 −'+damage);
+        room.guard-=damage;
+        /* hit：學生手機與投影畫面用來播魔王出招演出（大招、傷害、這一輪答錯的人） */
+        events(room,'魔王反擊'+(extra?'（'+wrong+' 人答錯，加重 +'+extra+'）':'')+'，唐僧護持 −'+damage,null,
+          {hit:{at,damage,extra,big:base>10,guarded:!!room.protector,wrong:[...(room.wrongNow||[])]}});
+        room.protector=null;
       }
       room.warning=false;room.interrupted=false;room.combo=[];room.wrongNow=[];
       room.attackAt+=30000;room.strike++;
@@ -114,7 +117,7 @@ function snapshot(room,context){
   const m=room.members[context.id],q=m?.question;
   const view={code:room.code,created:room.created,revision:room.revision||0,status:room.status,boss:room.boss,bankTitle:room.bank.title,
     hp:room.hp,maxHp:room.maxHp,guard:room.guard,shield:room.shield,maxShield:room.maxShield,
-    ends:room.ends||null,warning:room.warning,combo:room.combo?.length||0,
+    ends:room.ends||null,attackAt:live(room)?room.attackAt||null:null,warning:room.warning,combo:room.combo?.length||0,
     ...(live(room)&&room.status!=='waiting'?{nextHit:nextHit(room)}:{}),
     comboNeed:Math.max(2,Math.ceil((room.players||entries.length)/4)),pausedAt:room.pausedAt,
     serverNow:Date.now(),events:room.events,host:room.host===context.id,
