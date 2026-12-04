@@ -49,17 +49,21 @@ let bgmKey="",bgmEl=null,storyMood="";
 const bgmVol=()=>{const v=parseFloat(localStorage.getItem(BGM_KEY));return isNaN(v)?BGM_LV[0]:v};
 const bgmFade=(a,to,ms,done)=>{if(!a)return;clearInterval(a._fade);const from=a.volume,t0=performance.now();
   a._fade=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*k));if(k>=1){clearInterval(a._fade);done&&done()}},40)};
+/* 2026-12-04 修正混播：iPad 音樂檔載入慢，舊曲 play() 還沒開始就換畫面時，舊曲開始播放會把自己的淡出取消，兩首一起播。
+   現在每個播放器只要不是目前這首（bgmEl），開始播放的那一刻就直接停掉並釋放；淡出結束也一定停掉。 */
+const bgmStop=a=>{if(!a)return;a._dead=true;clearInterval(a._fade);a.pause();a.removeAttribute("src");a.load()}; /* 釋放播放器：iPad Safari 暫停的音樂不會自己清掉 */
+const bgmPlay=(a,ms)=>a.play().then(()=>{if(a._dead||a!==bgmEl)bgmStop(a);else bgmFade(a,bgmVol(),ms)}).catch(()=>{});
 const bgm=key=>{
   if(FAST||key===bgmKey)return;bgmKey=key;
-  const old=bgmEl;bgmEl=null;if(old)bgmFade(old,0,600,()=>{old.pause();old.removeAttribute("src");old.load()}); /* 釋放舊播放器：iPad Safari 暫停的音樂不會自己清掉，累積多了網頁會被重開（2026-12-04） */
+  const old=bgmEl;bgmEl=null;if(old){old._dead=true;bgmFade(old,0,600,()=>bgmStop(old))} /* iPad 不能調音量，淡出無效，600ms 後直接停 */
   if(!key)return;const a=new Audio(`music/${key}.mp3`);a.loop=true;a.volume=0;a.preload="auto";bgmEl=a;
-  if(bgmVol()>0)a.play().then(()=>bgmFade(a,bgmVol(),900)).catch(()=>{}); /* 瀏覽器規定要先點一下才能出聲，被擋就等第一次點擊 */
+  if(bgmVol()>0)bgmPlay(a,900); /* 瀏覽器規定要先點一下才能出聲，被擋就等第一次點擊 */
 };
 const bgmSet=v=>{localStorage.setItem(BGM_KEY,v);document.querySelectorAll("[data-bgm]").forEach(b=>b.textContent="♪ 音樂："+BGM_TXT[BGM_LV.indexOf(v)]);
-  if(!bgmEl)return;if(v>0){bgmEl.play().then(()=>bgmFade(bgmEl,v,400)).catch(()=>{})}else bgmFade(bgmEl,0,300,()=>bgmEl&&bgmEl.pause())};
+  const a=bgmEl;if(!a)return;if(v>0)bgmPlay(a,400);else bgmFade(a,0,300,()=>a.pause())};
 const bgmCycle=()=>{const i=BGM_LV.indexOf(bgmVol());bgmSet(BGM_LV[(i<0?0:i+1)%3])};
-const bgmUnlock=()=>{if(bgmEl&&bgmEl.paused&&bgmVol()>0)bgmEl.play().then(()=>bgmFade(bgmEl,bgmVol(),900)).catch(()=>{})};
-document.addEventListener("pointerdown",bgmUnlock,true);document.addEventListener("keydown",bgmUnlock,true);
+const bgmUnlock=()=>{if(bgmEl&&bgmEl.paused&&bgmVol()>0)bgmPlay(bgmEl,900)};
+document.addEventListener("pointerdown",bgmUnlock,true);document.addEventListener("keydown",bgmUnlock,true);document.addEventListener("touchend",bgmUnlock,true); /* iPad 要 touchend 才算使用者點擊 */
 document.addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){bgmCycle()}}); /* 鍵盤 M：切換音樂 */
 const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}cloudDirty()};
 /* ---------- 帳號與雲端存檔（2026-11-30 使用者：像題靈一樣用學生帳號；共用題靈帳號） ----------
