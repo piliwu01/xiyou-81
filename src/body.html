@@ -218,6 +218,20 @@
   </div>
 </div>
 
+<!-- 鎮妖塔（2026-12-04）：每月 20 層，畫面由 tower.js 產生 -->
+<div class="ov" id="tower" role="dialog" aria-modal="true" aria-labelledby="tw-h">
+  <div class="twbox">
+    <header class="twtop"><h2 id="tw-h">鎮妖塔</h2><span class="twmonth" id="tw-month"></span><span class="twreset" id="tw-reset"></span><button class="go2" id="tw-back">返回大廳</button></header>
+    <div class="twwrap">
+      <div class="twtower" id="tw-tower" role="group" aria-label="鎮妖塔 20 層"></div>
+      <div class="twpanel">
+        <nav class="twtabs"><button class="go2" data-twtab="floor" aria-pressed="true">本層</button><button class="go2" data-twtab="all">各層一覽</button><button class="go2" data-twtab="rank" id="tw-tab-rank">本月排行</button><button class="go2" data-twtab="teach" id="tw-tab-teach" hidden>老師設定</button></nav>
+        <div class="twbody"><section id="tw-floor"></section><section id="tw-all" hidden></section><section id="tw-rank" hidden></section><section id="tw-teach" hidden></section></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="ov" id="dex" role="dialog" aria-modal="true" aria-labelledby="dex-h">
   <div class="panel dexp">
     <h2 id="dex-h">妖怪圖鑑</h2>
@@ -233,7 +247,7 @@
   <div class="lb-bg" id="lb-bg"></div>
   <div class="lb-motes" id="lb-motes" aria-hidden="true"></div>
   <header class="lb-top">
-    <div class="lb-me" id="lb-me"><div class="lb-av"><img id="lb-av" alt=""></div><div><div class="lb-whorow"><b id="lb-who">取經人</b><span class="lb-acct" id="lb-acct" hidden>帳號・登出</span></div><div class="lb-prog"><span id="lb-nan"></span><span class="lb-bar"><i id="lb-bar"></i></span></div></div></div>
+    <div class="lb-me" id="lb-me"><div class="lb-av"><img id="lb-av" alt=""></div><div><div class="lb-whorow"><b id="lb-who">取經人</b><span class="lb-title" id="lb-title" hidden></span><span class="lb-acct" id="lb-acct" hidden>帳號・登出</span></div><div class="lb-prog"><span id="lb-nan"></span><span class="lb-bar"><i id="lb-bar"></i></span></div></div></div>
     <div class="lb-res">
       <div class="lb-chip" title="妖丹"><img src="art/gourd.webp" alt="妖丹"><span id="lb-dan"></span></div>
       <div class="lb-chip"><span class="lb-ic" aria-hidden="true">妖</span><span id="lb-cap"></span></div>
@@ -243,6 +257,7 @@
   </header>
   <aside class="lb-side">
     <button class="lb-ev" id="lb-book"><small>錯題本</small><b id="lb-book-b"></b><p>再練一次，記得更牢</p></button>
+    <button class="lb-ev" id="lb-tower"><small>每月挑戰</small><b>鎮妖塔</b><p id="lb-tower-p">每月 20 層挑戰</p></button>
     <button class="lb-ev" id="lb-help"><small>遊戲規則</small><b>怎麼玩？</b><p>指令、收服、神佛加持</p></button>
     <button class="lb-ev" id="lb-tch" hidden><small>老師</small><b>老師專區</b><p>進度、答題統計、題庫</p></button>
     <div class="lb-class-links">

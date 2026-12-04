@@ -1,0 +1,100 @@
+/* ===== 鎮妖塔（2026-12-04）：左邊塔圖 tower.webp＋20 個層數圓章，右邊掛軸面板（panel-scroll）。按鈕：一般＝木牌、主要與選中＝朱漆牌 ===== */
+#tower{padding:0;place-items:stretch;background:#140b10 url(art/bg-xiaoleiyin.webp) center/cover}
+#tower::before{content:"";position:absolute;inset:0;background:linear-gradient(#140b10cc,#140b10ee)}
+.twbox{position:relative;display:flex;flex-direction:column;height:100dvh;width:100%;color:#fff1d0;font-family:"Noto Sans TC",sans-serif}
+.twbox button{font:inherit;cursor:pointer}
+.twbox .go,.twbox .go2{min-height:44px;width:auto;margin:0;padding:0 6px;border-style:solid;border-color:transparent;border-width:10px 18px;border-image:url(art/btn-wood.webp) 42 75 fill/10px 18px;image-rendering:pixelated;background:none;color:#fff3cf;font:700 16px "Noto Sans TC",sans-serif;letter-spacing:0;text-shadow:0 0 3px #1a0c04,0 1px 0 #1a0c04;white-space:nowrap}
+.twbox .go,.twbox .go2[aria-pressed=true]{border-image:url(art/btn-red.webp) 72 76 fill/12px 13px;border-width:12px 13px}
+.twbox .go:hover,.twbox .go2:hover{filter:brightness(1.12)}
+.twbox .go:disabled{filter:grayscale(.8) brightness(.75);cursor:default}
+.twbox button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.twtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px clamp(10px,2vw,24px)}
+.twtop h2{margin:0;font:900 clamp(22px,2.2vw,32px) "Noto Serif TC",serif;letter-spacing:.08em;text-shadow:0 2px 0 #000,0 0 12px #c8862a;color:#fff3cf}
+.twmonth{font:600 15px "Noto Serif TC",serif;color:#f3d58a}
+.twreset{padding:2px 10px;background:#00000088;border:1px solid #a57538;border-radius:4px;font-size:14px}
+#tw-back{margin-left:auto;min-width:120px}
+.twwrap{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(10px,1.6vw,24px);padding:0 clamp(10px,2vw,24px) 14px}
+.twtower{position:relative;height:100%;aspect-ratio:2/3;max-width:52vw;background:#2a1830 url(art/tower.webp) center/100% 100% no-repeat;border:3px solid #6b4a22;box-shadow:0 6px 24px #000a,inset 0 0 30px #0008;image-rendering:pixelated}
+.twf{position:absolute;transform:translate(-50%,50%);width:clamp(30px,3.4vh,42px);aspect-ratio:1;display:grid;place-items:center;padding:0;border:0;background:url(art/map-node.webp) center/contain no-repeat;color:#ffd36b;font:900 clamp(13px,1.6vh,17px) "Noto Serif TC",serif!important;text-shadow:0 1px 0 #000;filter:drop-shadow(0 3px 3px #000c)}
+.twf.guard{width:clamp(38px,4.6vh,54px);font-size:clamp(15px,1.9vh,20px)!important}
+.twf.guard::before{content:"守";position:absolute;top:-.95em;font:900 11px "Noto Serif TC",serif;color:#ffe08a;background:#7a1c0e;padding:0 4px;border-radius:3px;line-height:1.4;text-shadow:none}
+.twf.lock{background-image:url(art/map-node-lock.webp);color:#9a8d7a}
+.twf.done::after{content:"過";position:absolute;right:-34%;bottom:-20%;width:20px;height:20px;display:grid;place-items:center;background:#fff1d0 url(art/map-seal-on.webp) center/contain no-repeat;border-radius:2px;color:#b3200e;font:900 12px/1 "Noto Serif TC",serif;text-shadow:none;transform:rotate(-8deg)}
+.twf.cur::before{content:"";position:absolute;left:50%;bottom:100%;top:auto;width:22px;aspect-ratio:74/106;margin-left:-11px;padding:0;background:url(art/map-pointer.webp) center/contain no-repeat;border-radius:0;animation:twBob 1.2s ease-in-out infinite}
+.twf.guard.cur::before{bottom:118%}
+@keyframes twBob{50%{transform:translateY(-5px)}}
+.twf[aria-pressed=true]{outline:3px solid #ffe08a;outline-offset:1px;border-radius:50%}
+.twlbl{position:absolute;transform:translateY(50%);font:600 12px "Noto Serif TC",serif;color:#fff3cf;background:#1a0c08c4;padding:0 6px;border-radius:3px;white-space:nowrap;pointer-events:none}
+.twpanel{min-height:0;display:flex;flex-direction:column;border-style:solid;border-color:transparent;border-width:30px 16px;border-image:url(art/panel-scroll.webp) 135 70 fill;padding:4px 10px}
+.twtabs{display:flex;gap:6px;margin-bottom:8px}
+.twtabs button{flex:1 1 0;min-width:0}
+.twtabs button[hidden]{display:none}
+.twbody{flex:1;min-height:0;overflow:auto;padding-right:4px}
+.twbody section[hidden]{display:none}
+.twh{margin:0 0 6px;font:900 24px "Noto Serif TC",serif;color:#ffe9b0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.twtag{font:700 13px "Noto Sans TC";color:#fff3cf;background:#8e2617;padding:1px 8px;border-radius:3px}
+.twtag.ok{background:#3a6a2a}
+.twbody h4{margin:14px 0 6px;font:900 17px "Noto Serif TC",serif;color:#f3d58a}
+.twline{display:flex;align-items:flex-end;gap:clamp(6px,1.2vw,16px);padding:8px 10px 6px;min-height:150px;background:#00000033;border:1px solid #a57538;border-radius:4px;overflow-x:auto}
+.twline figure{margin:0;display:grid;justify-items:center;gap:2px;flex:0 0 auto}
+.twline img{height:72px;max-width:110px;object-fit:contain;object-position:center bottom;image-rendering:pixelated}
+.twline .boss img{height:118px;max-width:150px}
+.twline figcaption{font-size:13px;white-space:nowrap;text-align:center}
+.twline .boss figcaption{font-weight:700}
+.twrules{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.twrules li{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;background:#00000033;border-left:5px solid #c0392b;border-radius:2px}
+.twrules b{font:900 16px "Noto Serif TC",serif;color:#ff9a7a;white-space:nowrap}
+.twrules span{font-size:14px;color:#d9c29a}
+.twreward{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:15px}
+.twreward b{font:900 22px "Noto Serif TC",serif;color:#ffd36b}
+.twtitle{padding:2px 10px;background:#3a2210;color:#ffe08a;border-radius:3px;font:900 14px "Noto Serif TC",serif}
+.twgot{color:#9fd08a}
+.twact{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.twact .go{min-width:150px}
+.twnote{font-size:14px;color:#ff9a7a}
+.twhint{font-size:13px;color:#d9c29a;margin:8px 0 0}
+.twtbl{width:100%;border-collapse:collapse;font-size:14px}
+.twtbl th,.twtbl td{padding:5px 6px;border-bottom:1px solid #a5753866;text-align:left;vertical-align:top}
+.twtbl th{font:900 14px "Noto Serif TC",serif;color:#f3d58a;white-space:nowrap}
+.twtbl .n{white-space:nowrap;text-align:right}
+.twtbl tr.g td{background:#8e261740}
+.twtbl tr.mine td{background:#c8862a55;font-weight:700;color:#ffe9b0}
+.twtbl tr[data-f]{cursor:pointer}
+.twtbl tr[data-f]:hover td{background:#ffffff14}
+.twmy{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.twmy div{flex:1 1 120px;padding:6px 10px;background:#00000033;border:1px solid #a57538;border-radius:4px}
+.twmy b{display:block;font:900 22px "Noto Serif TC",serif;color:#ffd36b}
+.twbars{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));align-items:end;gap:3px;height:110px;padding:4px 0;border-bottom:2px solid #a57538}
+.twbars i{display:block;background:#e0603f;border-radius:2px 2px 0 0;min-height:2px}
+.twbars i.z{background:#a57538}
+.twbarl{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));gap:3px;font-size:11px;text-align:center;color:#d9c29a;margin-bottom:6px}
+.twchips{display:flex;flex-wrap:wrap;gap:6px}
+.twchips label{padding:2px 8px;border:1px solid #a57538;border-radius:3px;background:#00000033;font-size:14px}
+.twcls select{font:inherit;padding:4px 6px;border:1px solid #8b653e;border-radius:4px;background:#fff2d7;color:#3a2210}
+/* 窄螢幕／手機：塔在上、面板在下，整個畫面捲動 */
+@media (max-width:900px),(max-height:560px){
+ .twbox{height:auto;min-height:100dvh}
+ #tower{overflow:auto;display:none}
+ #tower.on{display:block}
+ .twwrap{grid-template-columns:minmax(0,1fr)}
+ .twtower{height:auto;width:min(100%,520px);max-width:none;justify-self:center}
+ .twf{width:34px}.twf.guard{width:44px}
+ .twpanel{border-width:22px 12px}
+ .twbody{overflow:visible}
+}
+@media (max-width:480px){
+ .twtabs button{font-size:14px;border-width:9px 10px;border-image-width:9px 10px;padding:0 2px}
+ .twtabs .go2[aria-pressed=true]{border-width:10px 9px;border-image-width:10px 9px}
+ .twline .boss img{height:96px}.twline img{height:60px}
+ .twline{flex-wrap:wrap;justify-content:center;overflow:visible}
+ .twlbl{display:none}
+ #tw-back{min-width:0}
+}
+/* 大廳：稱號與塔頂頭像框（tower-frame.webp 內圈約占 60%） */
+.lb-title{flex:none;padding:0 6px;border-radius:3px;background:#7a1c0e;color:#ffe08a;font:900 11px/1.6 "Noto Serif TC",serif;white-space:nowrap}
+.lb-av.framed{overflow:visible;border-color:transparent;box-shadow:none;position:relative}
+.lb-av.framed img{border-radius:50%}
+.lb-av.framed::after{content:"";position:absolute;left:50%;top:50.6%;width:168%;height:168%;transform:translate(-50%,-50%);background:url(art/tower-frame.webp) center/contain no-repeat;pointer-events:none}
+/* 大廳多了「鎮妖塔」按鈕：直放手機三顆排一列；矮的橫式螢幕（橫放手機）排兩欄、拿掉說明小字，才不會壓到下方選單 */
+@media (max-width:760px){.lb-side .lb-ev{flex:1 1 0;min-width:0;border-width:8px 10px;border-image-width:8px 10px;padding:3px 4px 5px}.lb-side .lb-ev b{white-space:nowrap}.lb-side .lb-ev small::before,.lb-side .lb-ev small::after{display:none}}
+@media (max-height:520px) and (min-width:761px){.lb-side{display:grid;grid-template-columns:repeat(2,150px);gap:8px;top:84px}.lb-side .lb-ev{width:auto;padding:2px 6px 4px;gap:0}.lb-side .lb-ev p{display:none}.lb-side .lb-ev b{font-size:15px}.lb-side .lb-ev small{font-size:10px}.lb-class-links{grid-column:1/-1}.lb-class-links a{min-height:34px}}

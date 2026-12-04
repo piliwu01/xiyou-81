@@ -28,10 +28,14 @@ function cleanTalents(state){
   }
   return out;
 }
+/* 鎮妖塔存檔：m 月份、best 本月最高層、got 本月已領獎的層、rd 各層最少回合、miss 塔裡答錯的題目次數（給老師看）、title 稱號（ten、top＝取得的月份） */
+function twFix(t){if(typeof t.m!=="string")t.m="";t.best=Number.isInteger(t.best)?Math.max(0,Math.min(20,t.best)):0;for(const k of ["got","rd","miss","title"])if(!t[k]||typeof t[k]!=="object")t[k]={};return t}
+function twMerge(r,l){const R=twFix(JSON.parse(JSON.stringify(r||{}))),L=twFix(JSON.parse(JSON.stringify(l||{})));const t=R.m>L.m?R:L,o=t===R?L:R;t.title={...o.title,...t.title};
+  if(o.m===t.m){t.best=Math.max(t.best,o.best);Object.assign(t.got,o.got,t.got);for(const k in o.rd)t.rd[k]=Math.min(t.rd[k]||1e9,o.rd[k]);for(const k in o.miss)t.miss[k]=Math.max(t.miss[k]||0,o.miss[k])}return t}
 const saveDefaults=()=>{save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
   save.wrong=save.wrong||{};save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
   save.sf=save.sf||{eq:"",dao:{},on:[]};save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
-  save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
+  save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
 saveDefaults();
 /* ---------- 配樂（2026-11-30 使用者用 Suno 生成 13 首，music/<場景>.mp3）：換畫面淡出淡入；開／小聲／關三段，記在這台電腦 ---------- */
 const BGM_KEY="xiyou-bgm",BGM_LV=[0.7,0.3,0],BGM_TXT=["開","小聲","關"];
@@ -80,6 +84,7 @@ function mergeSave(remote,local){
   for(const id of ['wk','bj','ss','bl'])if((R.talentEdited?.[id]||0)>(m.talentEdited[id]||0)){
     m.talents[id]=R.talents?.[id]||{};m.talentEdited[id]=R.talentEdited[id];
   }
+  m.tower=twMerge(R.tower,m.tower); /* 鎮妖塔：同一個月取較高層、各層回合取少；稱號取聯集 */
   m.talents=cleanTalents(m);
   return m}
 async function cloudSave(keepalive=false){
@@ -420,6 +425,76 @@ const makeTrial=v=>{
     post:[["",`取得「第${"一二三四五六七八九"[v-1]}卷通關之證」！`]].concat(VOLS[v+1]?[["",`第${"一二三四五六七八九"[v]}卷「${VOLS[v+1]}」開放了，到地圖上方切換。`]]:v===8?[["","八十一難，全部圓滿！"],["","恭喜你陪著唐僧師徒，走完了十萬八千里的取經路。"],["孫悟空","師父，咱們終於到家啦！"]]:[["","後面的卷還在製作中，敬請期待。"]])};
 };
 
+/* ---------- 鎮妖塔（2026-12-04 使用者：「類似霸者之塔」，20 層、每月 1 日台北時間重置） ----------
+   兩組層表（A、B）按月份輪流：同一組裡每隻魔王只出現一次；每 5 層一位守關（雙魔王或魔王＋搭檔），塔裡一律不能收服。
+   主角數值固定用第 TOWER_VOL 卷倍率、魔王固定用第 TOWER_NAN 難，難度只靠每層倍率 x 與特殊規則 r，班上排行才公平。
+   d＝第一次通過的妖丹（每月可再領一次）；第 10 層、塔頂另給稱號，塔頂再給頭像框。 */
+const TOWER_VOL=4,TOWER_NAN=30;
+const TOWER_SETS=[[
+ {b:"yin",m:["wolf","wolf"],r:["warm"],x:0.51,d:2},
+ {b:"heixiong",m:["pangolin","fox"],r:["noItem"],x:0.55,d:2},
+ {b:"huangfeng",m:["diao","mao"],r:["t20"],x:0.72,d:2},
+ {b:"baigu",m:["kulou","kulou"],r:["regen"],x:0.37,d:2},
+ {b:"huangpao",b2:"yinjiao",m:["kulou"],r:[],x:0.33,d:5},
+ {b:"honghai",m:["huoyun","huoyun"],r:["el:水土"],x:0.5,d:3},
+ {b:"tuolong",m:["xiejiang","liyu"],r:["main:ss"],x:0.91,d:3},
+ {b:"huli",p:["luli","yangli"],m:["xiejiang"],r:["hard"],x:0.55,d:3},
+ {b:"linggan",m:["jiaobing","liyu"],r:["wrongHeal"],x:.85,d:3},
+ {b:"dujiao",b2:"qingshi",m:["pangolin"],r:["noHair"],x:0.47,d:8},
+ {b:"xiezi",m:["xieji","xieji"],r:["sh5"],x:0.98,d:4},
+ {b:"niumo",p:["tieshan"],m:["xieji"],r:["cap:2"],x:0.67,d:4},
+ {b:"jiutou",m:["jiaobing","naoseng"],r:["t15"],x:1.0,d:4},
+ {b:"huangmei",m:["naoseng","naoseng"],r:["noSF"],x:1.05,d:4},
+ {b:"liuer",b2:"saitaisui",m:["naoseng"],r:["main:wk"],x:0.69,d:10},
+ {b:"baiyan",m:["zhuyi","zhuyi"],r:["noMon"],x:1.19,d:5},
+ {b:"baixiang",m:["xiangdun","xiaozuan"],r:["atk20"],x:1.13,d:5},
+ {b:"dapeng",m:["xiaozuan","shuyi"],r:["hard","t20"],x:0.96,d:5},
+ {b:"jiuling",m:["baobing","tuyao"],r:["wrongHurt"],x:1.14,d:5},
+ {b:"xiniu",p:["bishu","bichen"],m:[],r:["noItem","hard"],x:1.11,d:15}
+],[
+ {b:"xiong",m:["wolf","pangolin"],r:["warm"],x:.55,d:2},
+ {b:"te",m:["fox","wolf"],r:["t20"],x:.6,d:2},
+ {b:"liuzei",m:["gui","mao"],r:["noItem"],x:0.83,d:2},
+ {b:"bai",m:["pangolin","fox"],r:["wrongHeal"],x:0.67,d:2},
+ {b:"hu",b2:"huangfeng",m:["diao"],r:[],x:0.43,d:5},
+ {b:"baigu",m:["kulou","kulou"],r:["main:bj"],x:0.6,d:3},
+ {b:"qingshi",m:["gui","mao"],r:["el:木金"],x:1.07,d:3},
+ {b:"honghai",m:["huoyun","huoyun"],r:["regen"],x:0.63,d:3},
+ {b:"tuolong",m:["jiaobing","xiejiang"],r:["t15"],x:0.85,d:3},
+ {b:"yinjiao",p:["jinjiao"],m:["chanchu"],r:["noHair"],x:0.81,d:8},
+ {b:"dujiao",m:["niutou","gui"],r:["sh5"],x:0.91,d:4},
+ {b:"xiezi",m:["xieji","yuhu"],r:["cap:2"],x:0.83,d:4},
+ {b:"linggan",m:["liyu","jiaobing"],r:["hard"],x:0.8,d:4},
+ {b:"bailu",m:["lujiao","liyu"],r:["atk20"],x:1.03,d:4},
+ {b:"niumo",p:["tieshan"],m:["yuhu"],r:["main:bl"],x:1.08,d:10},
+ {b:"laoshu",m:["shuyi","shuyi"],r:["noSF"],x:1.19,d:5},
+ {b:"baozi",m:["baobing","baobing"],r:["wrongHurt"],x:1.09,d:5},
+ {b:"saitaisui",m:["huoyun","fox"],r:["hard","t20"],x:1.0,d:5},
+ {b:"dapeng",m:["xiaozuan","xiangdun"],r:["noMon"],x:1.37,d:5},
+ {b:"huli",p:["luli","yangli"],m:[],r:["noItem","hard"],x:1.03,d:15}
+]];
+const TW_RULE={warm:["暖身層","沒有特殊規則，先熟悉塔裡的戰鬥。"],noItem:["不能用道具","「道具・戰術」裡的道具不能用（戰術照常可以換）。"],
+ t20:["每題限時 20 秒","時間到就算答錯。"],t15:["每題限時 15 秒","時間到就算答錯。"],regen:["魔王每回合回血","每回合結束，魔王回 5% 血。"],
+ hard:["只出難題","這一層的題目全部從難題抽。"],wrongHeal:["答錯魔王回血","每答錯一題，魔王回 10% 血。"],noHair:["毫毛封印","救命毫毛不能用，主角倒下就失敗。"],
+ sh5:["妖氣盾 5 格","魔王的妖氣盾從 3 格變成 5 格。"],noSF:["不能帶守護神","神佛加持關閉。"],noMon:["只能帶四師徒","不能帶收服的妖怪當隊友。"],
+ atk20:["魔王攻擊 +20%","魔王的攻擊和大招都提高 20%。"],wrongHurt:["答錯全隊扣血","每答錯一題，全隊扣 10% 最大血量（不會扣到倒下）。"]};
+const twRuleInfo=r=>{const [k,v]=r.split(":");
+  if(k==="el")return [`屬性限定：${[...v].join("、")}`,`隊友只能帶${[...v].join("、")}屬性（主角不限）。`];
+  if(k==="main")return [`主角限定：${CH[v].s}`,`這一層只能用${CH[v].n}當主角。`];
+  if(k==="cap")return [`只能帶 ${v} 位隊友`,`隊伍最多主角＋${v} 位隊友。`];
+  return TW_RULE[k]||[r,""]};
+/* 台北時間的月份 "2026-12"；hasTW：這一關是塔，k 規則是否生效；twV：帶參數的規則值 */
+const towerMonth=(t=Date.now())=>{const d=new Date(t+8*36e5);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")};
+const towerSet=(m=towerMonth())=>{const [y,mo]=m.split("-").map(Number);return TOWER_SETS[(y*12+mo)%TOWER_SETS.length]}; /* 2026-12 是 A 組，之後每月輪流 */
+const twR=k=>!!(stage&&stage.tower&&stage.rules.some(r=>r===k||r.startsWith(k+":")));
+const twV=k=>{const r=stage&&stage.tower&&stage.rules.find(x=>x.startsWith(k+":"));return r?r.slice(k.length+1):""};
+const twGuard=f=>f%5===0;
+const towerStage=(f,m=towerMonth())=>{const v=towerSet(m)[f-1],home=STAGES.find(s=>s.boss===v.b)||STAGES[0];
+  const names=[v.b,...(v.b2?[v.b2]:[])].map(k=>BOSS[k].n).concat((v.p||[]).map(k=>PARTNER[k].n));
+  const short=n=>n.replace(/大王|大仙|魔君|元聖|金翅鵰|國丈|夫人|公主|精$|怪$/,"");
+  return {id:"tw"+f,tower:true,floor:f,month:m,vol:TOWER_VOL,nan:[TOWER_NAN,TOWER_NAN],name:`鎮妖塔・第 ${f} 層`,bg:home.bg,boss:v.b,boss2:v.b2,partner:v.p,mini:v.m.slice(),mult:v.x,rules:v.r.slice(),dan:v.d,
+    iname:names.join("・").length>9?names.map(short).join("・"):undefined,pre:[],post:[]}};
+
 /* ---------- 數值公式：血量、攻擊都由這裡算出，不再手填 ----------
    目標：一場約 6～8 回合（設計目標，非目前實測結果）。目前魔王基礎血量 740、攻擊 68，再依難數與關卡倍率計算。 */
 const BAL={
@@ -461,7 +536,7 @@ const LETTER_RE=/（[ＡＢＣＤA-D]）|\([A-D]\)/;
 const OPT_TAG="ＡＢＣＤＥＦ",hasTag=s=>/^（[ＡＢＣＤＥＦ]）/.test(s);
 const CH_AV={wk:"art/av-wukong.webp",bj:"art/av-bajie.webp",ss:"art/av-shaseng.webp",bl:"art/av-bailongma.webp"};
 const toQ=x=>{const a=String(x.答案).trim(),w=x.錯誤選項.map(o=>String(o).trim()),ex=String(x.解析||"").trim(),p=x.答案位置;
-  const q={q:String(x.題目).trim(),a:[a,...w],t:String(x.成語||"").trim(),x:ex,img:imgRef(x.圖片)};
+  const q={q:String(x.題目).trim(),a:[a,...w],t:String(x.成語||"").trim(),x:ex,img:imgRef(x.圖片)};if(x.單元)q.u=String(x.單元).trim();
   if(Number.isInteger(p)&&p>=0&&p<=w.length&&LETTER_RE.test(ex))q.ord=[...w.slice(0,p),a,...w.slice(p)];
   return q};
 /* 檢查匯入的題庫，回傳錯誤訊息清單（中文） */
@@ -521,7 +596,7 @@ const rowsToBank=sheets=>{
         q.圖片=pic.src;if(pic.n>1)warn.push(`${where}：這一列有 ${pic.n} 張圖，只會用第一張。`)}
       else if(/^https?:\/\/\S+$/i.test(url))q.圖片=url;
       else if(url)warn.push(`${where}：「圖片」欄要直接貼上圖片，或填 https 開頭的網址；這題先當成沒有圖。`);
-      q.解析=ex||`正確答案是 ${"ABCD"[ai]}：${op[ai]}。`;q.答案位置=ai;
+      q.解析=ex||`正確答案是 ${"ABCD"[ai]}：${op[ai]}。`;q.答案位置=ai;{const u=get(row,"unit");if(u)q.單元=u}
       if(XNORM(get(row,"cat"))==="典故"){const b=get(row,"unit");
         if(!Object.values(BOSS).some(x=>x.n===b)){warn.push(`${where}：典故題的「單元」要填魔王名字（${Object.values(BOSS).map(x=>x.n).join("、")}），已當成一般題目。`);data.題目.push(q)}
         else (data.典故[b]=data.典故[b]||[]).push(q);return}
@@ -607,7 +682,9 @@ const bankReady=(async()=>{
   try{const bin=Uint8Array.from(atob(BUILTIN_XLSX),c=>c.charCodeAt(0));const r=rowsToBank(await readXlsx(bin.buffer));DEFAULT_BANK=r.data;loadBank()}
   catch(e){console.error("內建題庫讀取失敗",e)}
 })();
+let twDraw=null; /* 鎮妖塔：老師指定範圍時由 tower 程式換成過濾後的抽題 */
 const draw=k=>{
+  if(stage&&stage.tower&&inBattle){if(twR("hard"))k="h";const q=twDraw&&twDraw(k);if(q)return q}
   /* 指定難度沒有題目時，依序向其他難度借題（難→中→易、中→易→難、易→中→難） */
   const order={h:["h","m","e"],m:["m","e","h"],e:["e","m","h"]}[k]||["m","e","h"],P={e:EASY,m:MED,h:HARD};
   const use=order.find(x=>P[x].length);if(!use)return {q:"（還沒有題庫，請老師到「題庫設定」匯入）",a:["知道了","—","—","—"],noBook:true};
@@ -696,6 +773,7 @@ const pillIcon=v=>{const cols=v.cols||7,z=v.zoom||1,x=((v.icon+.5)*z-.5)/(cols*z
 const pillReason=k=>{
  if(!PILLS[k])return "沒有這項道具";
  if(!stats||!main||main.hp<=0)return "目前無法使用";
+ if(twR("noItem"))return "這一層不能用道具";
  if(!(save.items[k]>0))return "尚未持有";
  if(PILLS[k].once&&stats.pillUses?.[k])return "本場已使用 1 次";
  if(stats.pills>=pillMax())return "本場次數已用完";
@@ -815,7 +893,7 @@ let sfNow="",sfReady=1,inBattle=false,sfGuardTo=0,sfGuardM=1,sfSoak=false; /* �
 const TAC={atk:"全力進攻",brk:"專心破盾",pro:"保護我"};
 const hairMax=()=>abOn("erlang-2")?2:1;
 const hairSource=()=>abOn("weituo-2")||party.some(p=>p.id==="wk"&&(p.hp>0||p===main));
-const hairLeft=()=>hairSource()?Math.max(0,hairMax()-((stats&&stats.hairUsed)||0)):0;
+const hairLeft=()=>twR("noHair")?0:hairSource()?Math.max(0,hairMax()-((stats&&stats.hairUsed)||0)):0;
 /* 站位：敵方在左（約 3～50%），我方在右（約 55～97%），中間留空給衝刺。w＝寬度上限（戰場寬度 %），太寬的圖會等比縮小 */
 const PHONE=()=>matchMedia("(max-width:1100px) and (orientation:portrait)").matches;
 const SLOT_D=[{l:62,b:8,h:25,w:13},{l:71.5,b:23,h:22,w:15},{l:81,b:7,h:25,w:16},{l:90.5,b:22,h:22,w:15}];
@@ -828,6 +906,7 @@ const PPOS_D=[{l:36,b:4,h:30,w:15},{l:46,b:28,h:15,w:11},{l:49,b:8,h:16,w:11}],P
 /* 兩位搭檔（車遲國三大仙）：[搭檔1, 搭檔2, 小妖] */
 const PPOS2_D=[{l:36,b:4,h:30,w:15},{l:44,b:27,h:26,w:13},{l:50,b:8,h:16,w:11}],PPOS2_M=[{l:27,b:3,h:24,w:16},{l:43,b:30,h:24,w:21},{l:51,b:4,h:13,w:13}];
 const pkeys=()=>stage&&stage.partner?[].concat(stage.partner):[]; /* partner 可以是一個 key 或陣列 */
+const pnum=()=>pkeys().length||(stage&&stage.boss2&&stage.mini.length?1:0); /* 鎮妖塔守關：雙魔王又有小妖時，第二隻魔王站搭檔的位置 */
 const ppos=()=>pkeys().length>1?(PHONE()?PPOS2_M:PPOS2_D):(PHONE()?PPOS_M:PPOS_D);
 const FPOS_M=[{l:17,b:27,h:39,w:30},{l:44,b:30,h:13,w:13},{l:33,b:16,h:13,w:13},{l:44,b:8,h:14,w:14}];/* 手機 4:3 戰場 */
 const slots=()=>PHONE()?SLOT_M:SLOT_D;
@@ -843,7 +922,7 @@ const showGourd=()=>{const g=$("gourdfx"),st=$("stage").getBoundingClientRect(),
   g.classList.remove("suck","gulp","shake");void g.offsetWidth;g.classList.add("on")};
 const hideGourd=()=>$("gourdfx").classList.remove("on","suck","gulp","shake");
 /* 紫金葫蘆：這場的魔王還沒收服、血量在 20% 以下 */
-const canCatch=f=>f&&f.boss&&!f.partner&&f.hp>0&&!(stage&&stage.trial)&&!save.caught[stage.boss]&&!f.caughtNow;
+const canCatch=f=>f&&f.boss&&!f.partner&&f.hp>0&&!(stage&&(stage.trial||stage.tower))&&!save.caught[stage.boss]&&!f.caughtNow;
 const gourdReady=f=>canCatch(f)&&f.hp<=f.max*BAL.gourdHP;
 const gourdRate=f=>f.hp<=1?BAL.gourdOne:BAL.gourdHi-(BAL.gourdHi-BAL.gourdLo)*Math.min(1,f.hp/(f.max*BAL.gourdHP));
 const chips=f=>f.weak.map(([e,s])=>s?`<span class="chip" style="background:var(--${e})">${e}</span>`:'<span class="chip">？</span>').join("");
@@ -906,7 +985,7 @@ const layoutBattle=()=>{
   const st=$("stage");if(!st)return;$("game").style.setProperty("--battle-stage-bottom",st.clientHeight+"px");
   party.forEach((p,i)=>{p.pos=slots()[i];fitBattleUnit(p,elOf(p)?.querySelector(".spr img"))});
   let bossN=0,miniN=0;
-  const np=pkeys().length;
+  const np=pnum();
   foes.forEach(f=>{f.pos=f.boss?(bossN++===0?fpos()[0]:np?ppos()[bossN-2]:(PHONE()?FPOS2_M:FPOS2_D)):(np?ppos()[np+miniN++]:fpos()[++miniN]);fitBattleUnit(f,elOf(f)?.querySelector(".spr img"))});
   if($("sub").classList.contains("one"))fitSub();
 };
@@ -1186,7 +1265,7 @@ const ask=(q,label)=>new Promise(res=>{
   [...$("q-o").children].forEach((b,i)=>{b.querySelector(".txt").textContent=bare(i);b.setAttribute("aria-label",tagged(i))});
   const tm=$("q-time").parentNode;tm.classList.remove("low");let lowSet=false;
   $("qov").classList.add("on");$("q-scroll").scrollTop=0;$("q-t").focus({preventScroll:true});
-  const T=60000;let t0=performance.now(),done=false,started=false; /* 2026-12-03 使用者：每題 1 分鐘（原本 15 秒、圖片題 25 秒）；計時等圖片載入（最多等 4 秒） */
+  const T=inBattle&&twR("t15")?15000:inBattle&&twR("t20")?20000:60000;let t0=performance.now(),done=false,started=false; /* 2026-12-03 使用者：每題 1 分鐘（原本 15 秒、圖片題 25 秒）；計時等圖片載入（最多等 4 秒） */
   const go=()=>{if(started||done)return;started=true;t0=performance.now();requestAnimationFrame(tick)};
   const tick=()=>{if(done)return;const left=1-(performance.now()-t0)/T;$("q-time").style.width=Math.max(0,left*100)+"%";
     if(left<.3&&!lowSet){lowSet=true;tm.classList.add("low");if(hero)tsSet("sweat","快、快選一個！")}
@@ -1229,6 +1308,9 @@ const playerTurn=()=>new Promise(r=>{party.forEach(p=>{p.guard=Math.max(0,(p.gua
 /* 答錯懲罰：目標妖怪立刻反擊主角＋妖氣盾回 1 格；本回合隊友不能行動 */
 const wrongPenalty=async f=>{
   skipAllies=!(abOn("wenshu-1")&&Math.random()<.25); /* 2026-12-03 平衡：.5→.25 */if(!skipAllies)bubble(main,"智慧：隊友沒亂");await coach("wrong");
+  if(twR("wrongHeal"))liveBosses().forEach(b=>{const h=Math.round(b.max*.1);b.hp=Math.min(b.max,b.hp+h);floatNum(b,"+"+h,"heal")});
+  if(twR("wrongHurt"))party.filter(p=>p.hp>1).forEach(p=>{const d=Math.round(p.max*.1);p.hp=Math.max(1,p.hp-d);floatNum(p,d)});
+  if(twR("wrongHeal")||twR("wrongHurt"))update();
   if(!f||f.hp<=0)f=foes.find(x=>x.hp>0);if(!f||main.hp<=0)return;
   if(f.broken>0){bubble(f,"暈眩中，無法反擊");await sleep(700);return}
   if(f.sh<f.shMax&&!abOn("mile-1")){f.sh++;bubble(f,"妖氣盾 +1");update();await sleep(500)}
@@ -1647,28 +1729,33 @@ const loop=async()=>{
     if(abOn("weituo-1")&&main.hp>0&&main.hp<main.max){const h=Math.round(main.max*.03);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
     if(sfNow==="longwang")healPct(.03);
     if(abOn("longwang-0"))healPct(.02);
+    if(twR("regen"))liveBosses().forEach(b=>{if(b.hp<b.max){const h=Math.round(b.max*.05);b.hp=Math.min(b.max,b.hp+h);floatNum(b,"+"+h,"heal")}});
     await callMini();
     round++;
   }
 };
 const startBattle=async()=>{
-  bgm(stage&&stage.trial?"trial":"battle");
+  bgm(stage&&stage.trial?"trial":stage&&stage.tower&&twGuard(stage.floor)?"boss":"battle");
   party=[pickMain,...pickAllies].map((id,i)=>({...(i===0?talentUnitOf(id):unitOf(id)),hp:0,buff:1,taunt:false,pos:slots()[i]}));
   party.forEach(p=>p.hp=p.max);
   main=party[0];allies=party.slice(1);
   const b=BOSS[stage.boss];
   const nn=stage.nan[1],sm=stage.mult||1,H=bossHP(nn),A=bossAtk(nn);
-  const bf={id:"f-"+stage.boss,n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,head:b.head,boss:true,...b.foe,max:Math.round(H*sm),atk:Math.round(A*(sm>1?1.15:sm<1?.8:1)),sp:{...b.foe.sp,dmg:Math.round((b.foe.sp.dmg||0)*A)},pos:fpos()[0]};
+  /* 攻擊倍率：一般關卡倍率 >1 乘 1.15、<1 乘 0.8；鎮妖塔改成隨倍率平滑變化（0.8～1.3），調難度時才不會跨過 1 就突然變難 */
+  const aF=(lo=.8)=>stage.tower?clamp(.8+(sm-.6)*.75,.8,1.3):sm>1?1.15:sm<1?lo:1;
+  const bf={id:"f-"+stage.boss,n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,head:b.head,boss:true,...b.foe,max:Math.round(H*sm),atk:Math.round(A*aF()),sp:{...b.foe.sp,dmg:Math.round((b.foe.sp.dmg||0)*A)},pos:fpos()[0]};
   const dup=k=>stage.mini.filter(x=>x===k).length>1,seen={};
   if(stage.trial){bf.max=Math.round(bf.max*TRIAL.hp);bf.atk=Math.round(bf.atk*TRIAL.atk)}
   const b2=stage.boss2&&BOSS[stage.boss2];
   /* 搭檔魔王（可以一位或兩位）；和主魔王錯開回合蓄力 */
-  const pfs=b2?[]:pkeys().map((k,j)=>{const pb=PARTNER[k];return {id:"f-"+k,...pb,boss:true,partner:true,max:Math.round(H*sm*PARTNER_HP),atk:Math.round(A*PARTNER_ATK*(sm>1?1.15:sm<1?.8:1)),sp:{...pb.sp,dmg:Math.round((pb.sp.dmg||0)*A*PARTNER_ATK)},pos:ppos()[j]}});
-  const bf2=b2?{id:"f-"+stage.boss2,n:b2.n,s:b2.s,e:b2.e,img:b2.img,fr:b2.fr,head:b2.head,boss:true,...b2.foe,max:Math.round(H*TRIAL.hp*sm),atk:Math.round(A*TRIAL.atk*(sm>1?1.15:1)),sp:{...b2.foe.sp,dmg:Math.round((b2.foe.sp.dmg||0)*A*TRIAL.atk)},pos:PHONE()?FPOS2_M:FPOS2_D}:null;
+  const pfs=b2?[]:pkeys().map((k,j)=>{const pb=PARTNER[k];return {id:"f-"+k,...pb,boss:true,partner:true,max:Math.round(H*sm*PARTNER_HP),atk:Math.round(A*PARTNER_ATK*aF()),sp:{...pb.sp,dmg:Math.round((pb.sp.dmg||0)*A*PARTNER_ATK)},pos:ppos()[j]}});
+  const bf2=b2?{id:"f-"+stage.boss2,n:b2.n,s:b2.s,e:b2.e,img:b2.img,fr:b2.fr,head:b2.head,boss:true,...b2.foe,max:Math.round(H*TRIAL.hp*sm),atk:Math.round(A*TRIAL.atk*aF(1)),sp:{...b2.foe.sp,dmg:Math.round((b2.foe.sp.dmg||0)*A*TRIAL.atk)},pos:pnum()?ppos()[0]:PHONE()?FPOS2_M:FPOS2_D}:null;
   if(stage.trial)bf.sp={...bf.sp,dmg:Math.round((bf.sp.dmg||0)*TRIAL.atk)};
-  const ms=stage.mini.map((k,i)=>{const n=seen[k]=(seen[k]||0)+1,suf=dup(k)?"甲乙丙"[n-1]:"";const r=BAL.mini[MINI[k].ai];return {...MINI[k],max:Math.round(H*r.hp),atk:Math.round(A*r.atk),n:MINI[k].n+suf,s:MINI[k].s+suf,id:"f-"+k+i,mini:true,pos:pfs.length?ppos()[pfs.length+i]:fpos()[i+1]}});
+  const ms=stage.mini.map((k,i)=>{const n=seen[k]=(seen[k]||0)+1,suf=dup(k)?"甲乙丙"[n-1]:"";const r=BAL.mini[MINI[k].ai];return {...MINI[k],max:Math.round(H*r.hp),atk:Math.round(A*r.atk),n:MINI[k].n+suf,s:MINI[k].s+suf,id:"f-"+k+i,mini:true,pos:pnum()?ppos()[pnum()+i]:fpos()[i+1]}});
   foes=[bf,...(bf2?[bf2]:[]),...pfs,...ms].map((f,i)=>({...f,hp:f.max,sh:f.shMax,broken:0,dazed:false,turns:f.boss&&i>0?i:0,heals:0,weak:f.weak.map(w=>w.slice()),lore:f.boss?shuffle((LORE[f.n]||[]).slice()):[]}));
-  inBattle=true;sfNow=save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";sfReady=1;sfGuardTo=0;sfGuardM=1;sfSoak=false;
+  if(twR("sh5"))foes.filter(f=>f.boss).forEach(f=>{f.shMax=5;f.sh=5});
+  if(twR("atk20"))foes.filter(f=>f.boss).forEach(f=>{f.atk=Math.round(f.atk*1.2);if(f.sp&&f.sp.dmg)f.sp={...f.sp,dmg:Math.round(f.sp.dmg*1.2)}});
+  inBattle=true;sfNow=save.sf.eq&&sfOpen(save.sf.eq)&&!twR("noSF")?save.sf.eq:"";sfReady=1;sfGuardTo=0;sfGuardM=1;sfSoak=false;
   energy=1;boost=0;morale=5;tactic="brk";skipAllies=false;reviveUsed=false;round=1;target=0;cur="";stats={asked:0,right:0,learned:new Set(),wrongs:[],dan:0,pills:0,pillUses:{},revives:0,reviveSources:{}};menuMode="main";cmdOn=false;
   build();update();
   if(isMain("bl"))energy=2;
@@ -1676,10 +1763,10 @@ const startBattle=async()=>{
   if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
   const pn=pfs.map(f=>f.n).join("、");
-  $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`卷末試煉　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
+  $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`${stage.tower?"鎮妖塔守關":"卷末試煉"}　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
   /* 開場介紹放在戰場上方的空白處，台詞與小妖說明一起放進去，不用字幕（字幕會壓到角色） */
   $("intro-q").textContent=bf.line;
-  $("intro-m").textContent=pfs.length?`${pn}是搭檔，不能收服；${"兩三四"[pfs.length-1]}位輪流蓄力大招。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。":"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
+  $("intro-m").textContent=pfs.length?`${pn}是搭檔，不能收服；${"兩三四"[pfs.length-1]}位輪流蓄力大招。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。"+(stage.mini.length?"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):""):"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
   $("game").classList.add("introing");$("intro").classList.add("on");await sleep(4200);$("intro").classList.remove("on");$("game").classList.remove("introing");await sleep(200);
   /* 收服妖怪的被動提示 */
   const mons=party.filter(p=>p.mid&&MPASSIVE[p.mid]);
@@ -1743,20 +1830,21 @@ const endBattle=r=>{
   cur="";cmdOn=false;inBattle=false;update();
   const pct=stats.asked?Math.round(stats.right/stats.asked*100):0;
   let stars=0;const oldTalentCap=talentCapacity();
-  if(r==="win"){stars=1+(stats.asked>0&&pct>=80?1:0)+(!reviveUsed?1:0);save.cleared[stage.id]=Math.max(save.cleared[stage.id]||0,stars)}
+  if(r==="win"){stars=1+(stats.asked>0&&pct>=80?1:0)+(!reviveUsed?1:0);if(!stage.tower)save.cleared[stage.id]=Math.max(save.cleared[stage.id]||0,stars)}
+  const tw=stage.tower?twRecord(r):null; /* 鎮妖塔：本月進度、第一次通過的妖丹、稱號 */
   stats.talentNew=talentCapacity()-oldTalentCap;
   const bondUp=[];
   if(r==="win")party.filter(p=>p.kind==="mon"&&p.hp>0).forEach(p=>{const before=mstStars(p.cy);save.bond[p.cy]=bondN(p.cy)+1;bondUp.push({n:p.n,cy:p.cy,up:mstStars(p.cy)>before})});
   const bondLost=r==="win"?party.filter(p=>p.kind==="mon"&&p.hp<=0).map(p=>p.n):[];
   sfSettle(r==="win");
   save.stat.asked+=stats.asked;save.stat.right+=stats.right;
-  {const k=String(stage.id),a=Array.isArray(save.sl[k])?save.sl[k]:[0,0,0,0];save.sl[k]=[a[0]+1,a[1]+(r==="win"?1:0),a[2]+stats.asked,a[3]+stats.right]} /* 每關勝敗記錄；中途離開不算 */
+  if(!stage.tower){const k=String(stage.id),a=Array.isArray(save.sl[k])?save.sl[k]:[0,0,0,0];save.sl[k]=[a[0]+1,a[1]+(r==="win"?1:0),a[2]+stats.asked,a[3]+stats.right]} /* 每關勝敗記錄；中途離開不算 */
   setTimeout(()=>cloudSave(),300);
   save.dan+=stats.dan;persist();
   lastResult={r,stars};bgm(r==="win"?"win":"lose");
   $("end-h").textContent=r==="win"?"戰鬥勝利":"戰鬥失敗";
   $("end-en").textContent=r==="win"?"VICTORY":"DEFEAT";
-  $("end-r").innerHTML=(r==="win"?`<div><span>評價</span><b class="gold stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</b></div><div class="starnote"><span>★ 打贏　★ 正確率 80% 以上　★ 全隊未使用復活</span></div>`:"")+
+  $("end-r").innerHTML=(tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):"")+(r==="win"&&!tw?`<div><span>評價</span><b class="gold stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</b></div><div class="starnote"><span>★ 打贏　★ 正確率 80% 以上　★ 全隊未使用復活</span></div>`:"")+
    `<div><span>全隊復活</span><b>${stats.revives||0} 人次</b></div><div><span>回合數</span><b>${round}</b></div><div><span>答對題數</span><b>${stats.right} / ${stats.asked}</b></div><div><span>正確率</span><b class="gold">${pct}%</b></div>`+
    (r==="lose"?`<div><span>提示</span><b style="font-size:15px">先打倒盾兵或醫妖，再揭露魔王弱點</b></div>`:"")+
    `<div><span>妖丹</span><b class="gold">+${stats.dan}（共 ${save.dan} 顆）</b></div>`+
@@ -1765,9 +1853,12 @@ const endBattle=r=>{
    (sfNow&&stats.dao?`<div><span>神佛道行</span><b style="font-size:15px">${SF[sfNow].n} +${stats.dao}（${sfDao(sfNow)} / ${SF_MAX}）${stats.sfNew?`　<span class="gold">學會：${stats.sfNew.join("、")}！到神佛譜放進靈台方寸</span>`:""}</b></div>`:"")+
    (bondUp.length||bondLost.length?`<div style="display:grid;gap:4px"><span>妖怪同行</span>${bondUp.map(x=>`<b style="font-size:15px">${x.n}　同行 ${bondN(x.cy)} 場　${"★".repeat(mstStars(x.cy))}${"☆".repeat(3-mstStars(x.cy))}${x.up?'　<span class="gold">熟練度升星！</span>':bondLeft(x.cy)?`　再 ${bondLeft(x.cy)} 場升星`:""}</b>`).join("")}${bondLost.map(n=>`<b style="font-size:15px;color:#ff8f82">${n}　這場倒下了，不算同行</b>`).join("")}</div>`:"")+
    (stats.wrongs.length?`<div class="review"><span>答錯的題目（已收進錯題本）</span>${stats.wrongs.slice(0,5).map(q=>`<p><b>${q.img?"（圖片題）":""}${esc(q.q)}</b><br>正解：<em>${esc(q.a[0])}</em>${explain(q)&&!explain(q).includes(q.a[0])?`<br><small>${esc(explain(q))}</small>`:""}</p>`).join("")}</div>`:"");
-  $("end-btns").innerHTML=r==="win"?`<button class="go" id="e-next">繼　續</button>`:`<button class="go" id="e-retry">再戰一次</button><button class="go2" id="e-map">返回地圖</button>`;
+  $("end-btns").innerHTML=tw?(r==="win"&&stage.floor<20?`<button class="go" id="e-tnext">挑戰第 ${stage.floor+1} 層</button>`:r==="win"?"":`<button class="go" id="e-retry">再戰一次</button>`)+`<button class="go2" id="e-tower">返回鎮妖塔</button>`
+    :r==="win"?`<button class="go" id="e-next">繼　續</button>`:`<button class="go" id="e-retry">再戰一次</button><button class="go2" id="e-map">返回地圖</button>`;
   $("end").classList.add("on");
-  const b1=$("e-next")||$("e-retry");b1.focus();
+  const b1=$("e-next")||$("e-tnext")||$("e-retry")||$("e-tower");b1.focus();
+  if($("e-tower"))$("e-tower").onclick=()=>{$("end").classList.remove("on");openTower()};
+  if($("e-tnext"))$("e-tnext").onclick=()=>{$("end").classList.remove("on");towerGo(stage.floor+1)};
   if($("e-next"))$("e-next").onclick=afterWin;
   if($("e-retry"))$("e-retry").onclick=()=>{$("end").classList.remove("on");openTeam()};
   if($("e-map"))$("e-map").onclick=()=>{$("end").classList.remove("on");openMap()};
@@ -1852,6 +1943,7 @@ const openLobby=()=>{
   lbLi=0;$("lb-bub").textContent=lbLines[0];
   document.querySelectorAll(".lb-tab").forEach(t=>t.toggleAttribute("aria-current",t.dataset.go==="lobby"));
   document.querySelectorAll(".lb-tab[aria-current]").forEach(t=>t.setAttribute("aria-current","page"));
+  if(typeof twLobby==="function")twLobby(); /* 鎮妖塔入口與稱號（tower.js） */
   $("lobby").classList.add("on");$("lb-go").focus({preventScroll:true});
 };
 const leaveLobby=()=>$("lobby").classList.remove("on");
@@ -2088,10 +2180,14 @@ const goStage=async(st,skipPre=false)=>{
 
 /* ---------- 編隊 ---------- */
 const card=(id,sel,dis="")=>{const u=unitOf(id);return `<button class="pick ${u.flip?"flip":""}" data-id="${id}" aria-pressed="${sel}" ${dis}><img src="${u.img}" alt=""><b>${u.n}</b><span>${etag(u.e)}・${u.kind==="mon"?u.type+"・"+"★".repeat(u.mst)+"<br>被動："+MPASSIVE[u.mid].n:u.role.split("；")[0]}</span></button>`};
+/* 鎮妖塔的隊伍限制：主角限定、隊友屬性、只能帶四師徒、隊友人數上限 */
+const allyCap=()=>stage&&stage.tower&&twV("cap")?+twV("cap"):3;
+const twMainOk=id=>!(stage&&stage.tower&&twV("main"))||twV("main")===id;
+const twAllyOk=id=>{if(!(stage&&stage.tower))return true;if(twR("noMon")&&!CH[id])return false;const el=twV("el");return !el||el.includes(unitOf(id).e)};
 const drawTeam=()=>{
-  $("tm-main").innerHTML=Object.keys(CH).map(id=>card(id,id===pickMain)).join("");
+  $("tm-main").innerHTML=Object.keys(CH).map(id=>card(id,id===pickMain,twMainOk(id)?"":"disabled")).join("");
   const pool=[...Object.keys(CH).filter(id=>id!==pickMain),...Object.keys(BOSS).filter(k=>save.caught[k])];
-  $("tm-ally").innerHTML=pool.map(id=>card(id,pickAllies.includes(id),!pickAllies.includes(id)&&pickAllies.length>=3?"":"")).join("");
+  $("tm-ally").innerHTML=pool.map(id=>card(id,pickAllies.includes(id),twAllyOk(id)?"":"disabled")).join("");
   const hasWk=pickMain==="wk"||pickAllies.includes("wk")||abOn("weituo-2");
   const mons=pickAllies.filter(id=>!CH[id]),nm=mons.length;
   const mpv=mons.map(id=>`${BOSS[id].n}「${MPASSIVE[id].n}」：${MPASSIVE[id].d}`).join("；");
@@ -2099,33 +2195,36 @@ const drawTeam=()=>{
   const each=mons.map(id=>{const st=mstStars(BOSS[id].cy);return `${BOSS[id].n}（${"★".repeat(st)}）<b>${Math.round(rateOf(id,nm,st,eqk)*100)}%</b>${kinOf(id,eqk)?`（${SF[eqk].n}鎮著）`:""}`}).join("、");
   const pv=PASSIVE[pickMain];
   const apvs=pickAllies.filter(id=>ALLYPV[id]).map(id=>`${CH[id].s}「<b>${ALLYPV[id].n}</b>」：${ALLYPV[id].d}`).join("；");
-  $("tm-note").innerHTML=(pv?`<span class="pvline">主角被動「<b>${pv.n}</b>」：${pv.d}（只有當主角時發動）</span><br>`:"")+(apvs?`<span class="pvline">隊友被動　${apvs}</span><br>`:"")+`隊友已選 <b>${pickAllies.length} / 3</b>　${hasWk?`救命毫毛 ${hairMax()} 次　`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>　"}${nm?`<br><span class="betray">帶了 ${nm} 隻收服的妖怪，每次輪到牠們行動時窩裡反的機率：${each}。熟練度每多一顆星，反叛率少 5%。</span><br><span class="pvline">妖怪被動　${mpv}</span>`:Object.keys(save.caught).length?"":"收服的魔王會出現在這裡"}`;
+  const tws=stage&&stage.tower?`<span class="pvline twline">鎮妖塔規則：${stage.rules.map(r=>`<b>${twRuleInfo(r)[0]}</b>`).join("、")||"雙魔王"}${allyCap()<3?`（隊友最多 ${allyCap()} 位）`:""}${twV("el")||twR("noMon")?"；不符合的隊友不能選":""}</span><br>`:"";
+  $("tm-note").innerHTML=tws+(pv?`<span class="pvline">主角被動「<b>${pv.n}</b>」：${pv.d}（只有當主角時發動）</span><br>`:"")+(apvs?`<span class="pvline">隊友被動　${apvs}</span><br>`:"")+`隊友已選 <b>${pickAllies.length} / ${allyCap()}</b>　${hasWk?`救命毫毛 ${hairMax()} 次　`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>　"}${nm?`<br><span class="betray">帶了 ${nm} 隻收服的妖怪，每次輪到牠們行動時窩裡反的機率：${each}。熟練度每多一顆星，反叛率少 5%。</span><br><span class="pvline">妖怪被動　${mpv}</span>`:Object.keys(save.caught).length?"":"收服的魔王會出現在這裡"}`;
   const se=save.sf.eq&&sfOpen(save.sf.eq)?SF[save.sf.eq]:null;
   $("tm-note").innerHTML+=se?`<br><span class="pvline">神佛加持「<b>${se.n}</b>」：${se.bonus}；法術「${se.sp[0]}」</span>`:"";
   const sk=Object.keys(SF).filter(sfOpen);
-  $("tm-sf").innerHTML=sk.length?[`<button class="sfchip" data-sf="" aria-pressed="${!se}">不加持</button>`,...sk.map(k=>`<button class="sfchip" data-sf="${k}" aria-pressed="${save.sf.eq===k}"><img src="art/sf-${k}.webp" alt="">${SF[k].n}</button>`)].join(""):'<p class="sfnone">打贏第一卷的「卷末試煉」，太白金星就會來加持。</p>';
-  $("tm-go").disabled=pickAllies.length!==3;
+  $("tm-sf").innerHTML=twR("noSF")?'<p class="sfnone">這一層不能帶守護神（神佛加持關閉）。</p>':sk.length?[`<button class="sfchip" data-sf="" aria-pressed="${!se}">不加持</button>`,...sk.map(k=>`<button class="sfchip" data-sf="${k}" aria-pressed="${save.sf.eq===k}"><img src="art/sf-${k}.webp" alt="">${SF[k].n}</button>`)].join(""):'<p class="sfnone">打贏第一卷的「卷末試煉」，太白金星就會來加持。</p>';
+  $("tm-go").disabled=stage&&stage.tower?pickAllies.length<1||!twMainOk(pickMain):pickAllies.length!==3;
   [$("tm-main"),$("tm-ally")].forEach(g=>g.querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.style.visibility="hidden",{once:true})));
 };
 const openTeam=()=>{
-  const ok=id=>CH[id]||save.caught[id];
-  pickAllies=pickAllies.filter(id=>id!==pickMain&&ok(id));
-  for(const id of Object.keys(CH))if(pickAllies.length<3&&id!==pickMain&&!pickAllies.includes(id))pickAllies.push(id);
-  $("tm-h").textContent=stage.trial?stage.name:`第 ${stage.nan[0]===stage.nan[1]?stage.nan[0]:stage.nan[0]+"～"+stage.nan[1]} 難・${stage.name}`;
-  $("tm-foe").textContent=stage.trial?`對手：${BOSS[stage.boss].n}、${BOSS[stage.boss2].n}（兩隻魔王，不能收服）`:`對手：${BOSS[stage.boss].n}${pkeys().length?"、"+pkeys().map(k=>PARTNER[k].n).join("、")+"（搭檔，不能收服）":""}＋${stage.mini.map(k=>MINI[k].n).join("、")}`;
+  const ok=id=>(CH[id]||save.caught[id])&&twAllyOk(id);
+  if(!twMainOk(pickMain))pickMain=twV("main");
+  pickAllies=pickAllies.filter(id=>id!==pickMain&&ok(id)).slice(0,allyCap());
+  for(const id of Object.keys(CH))if(pickAllies.length<allyCap()&&id!==pickMain&&!pickAllies.includes(id)&&ok(id))pickAllies.push(id);
+  $("tm-back").textContent=stage.tower?"返回鎮妖塔":retHub==="lobby"?"返回大廳":"返回地圖";
+  $("tm-h").textContent=stage.trial||stage.tower?stage.name:`第 ${stage.nan[0]===stage.nan[1]?stage.nan[0]:stage.nan[0]+"～"+stage.nan[1]} 難・${stage.name}`;
+  $("tm-foe").textContent=stage.tower?`對手：${[stage.boss,...(stage.boss2?[stage.boss2]:[])].map(k=>BOSS[k].n).concat(pkeys().map(k=>PARTNER[k].n)).join("、")}${stage.mini.length?"＋"+stage.mini.map(k=>MINI[k].n).join("、"):""}（塔裡不能收服）`:stage.trial?`對手：${BOSS[stage.boss].n}、${BOSS[stage.boss2].n}（兩隻魔王，不能收服）`:`對手：${BOSS[stage.boss].n}${pkeys().length?"、"+pkeys().map(k=>PARTNER[k].n).join("、")+"（搭檔，不能收服）":""}＋${stage.mini.map(k=>MINI[k].n).join("、")}`;
   drawTeam();$("team").classList.add("on");$("tm-go").focus({preventScroll:true});
   if(Object.keys(SF).some(sfOpen))coach("sfteam");
 };
-$("tm-main").addEventListener("click",ev=>{const b=ev.target.closest(".pick");if(!b)return;pickMain=b.dataset.id;pickAllies=pickAllies.filter(x=>x!==pickMain);
-  for(const id of Object.keys(CH))if(pickAllies.length<3&&id!==pickMain&&!pickAllies.includes(id))pickAllies.push(id);drawTeam()});
+$("tm-main").addEventListener("click",ev=>{const b=ev.target.closest(".pick");if(!b||b.disabled)return;pickMain=b.dataset.id;pickAllies=pickAllies.filter(x=>x!==pickMain);
+  for(const id of Object.keys(CH))if(pickAllies.length<allyCap()&&id!==pickMain&&!pickAllies.includes(id)&&twAllyOk(id))pickAllies.push(id);drawTeam()});
 $("tm-ally").addEventListener("click",ev=>{const b=ev.target.closest(".pick");if(!b)return;const id=b.dataset.id;
-  if(pickAllies.includes(id))pickAllies=pickAllies.filter(x=>x!==id);else if(pickAllies.length<3)pickAllies.push(id);else{pickAllies.shift();pickAllies.push(id)}drawTeam()});
+  if(b.disabled)return;if(pickAllies.includes(id))pickAllies=pickAllies.filter(x=>x!==id);else if(pickAllies.length<allyCap())pickAllies.push(id);else{pickAllies.shift();pickAllies.push(id)}drawTeam()});
 $("tm-sf").addEventListener("click",ev=>{const b=ev.target.closest(".sfchip");if(!b)return;save.sf.eq=b.dataset.sf;persist();drawTeam()});
-$("tm-go").onclick=async()=>{if(pickAllies.length!==3)return;$("team").classList.remove("on");
-  save.lastMain=pickMain;save.lastAllies=pickAllies.slice();persist(); /* 大廳顯示上次的主角 */
+$("tm-go").onclick=async()=>{if($("tm-go").disabled)return;$("team").classList.remove("on");
+  if(!stage.tower){save.lastMain=pickMain;save.lastAllies=pickAllies.slice();persist()} /* 塔裡有隊伍限制，不改大廳記住的隊伍 */ /* 大廳顯示上次的主角 */
   if(stage&&stage._needPre){stage._needPre=false;storyMood="story-tense";await story(stage.pre)} /* 從大廳「編隊」直接進來的，出戰前補看開場劇情 */
   startBattle()};
-$("tm-back").onclick=()=>{$("team").classList.remove("on");if(stage)stage._needPre=false;goBack()};
+$("tm-back").onclick=()=>{$("team").classList.remove("on");if(stage)stage._needPre=false;if(stage&&stage.tower)openTower();else goBack()};
 
 /* ---------- 神佛加持：道行、法相演出、法術、合擊 ---------- */
 /* 答對時：中題 +1、難題 +2 先記在這場，打贏才寫進道行（sfSettle） */
@@ -2544,6 +2643,7 @@ if(typeof MutationObserver!=="undefined"){const els=[...document.querySelectorAl
     const f=a.createBiquadFilter();f.type="lowpass";f.frequency.value=900;const g2=a.createGain();g2.gain.value=.5*v;n.buffer=buf;n.connect(f);f.connect(g2);g2.connect(a.destination);n.start(t)};
   document.addEventListener("pointerdown",ev=>{const b=ev.target.closest("button");if(b&&!b.disabled&&!b.closest("#qov .opts"))knock()},true);
   document.addEventListener("animationstart",ev=>{if(ev.animationName==="qstamp")stamp()},true)}
+/*__TOWER_JS__*/
 if(GO_LOBBY)history.replaceState(null,"",location.pathname);
 if(FAST){$("titlescr").classList.remove("on");openMap()}
 else if(GO_LOBBY)cloudInit.then(()=>{if(!cloud.on||cloudReady()){$("titlescr").classList.remove("on");openLobby()}else openTitle()});

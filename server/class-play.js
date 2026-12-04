@@ -84,6 +84,33 @@ async function rankings(db,cls,user,kind,now){
   },lastCorrect:board(rows('last'),'correct',0,me).top.filter(x=>x.rank<=3),
     lastAccuracy:board(rows('last'),'accuracy',30,me).top.filter(x=>x.rank<=3)};
 }
+/* 鎮妖塔（2026-12-04）：本月排行從同班學生存檔的 tower 欄位計算（和收服榜一樣不另存）；老師另看進度分布、全班常錯題，並設定本月題目範圍 */
+const monthOf=time=>dayOf(time).slice(0,7);
+async function towerInfo(db,cls,user,month){
+  const me=user.role==='student'?user.id:null,teacher=user.role==='teacher';
+  const {results}=await db.prepare("SELECT u.id,u.display_name name,p.data FROM users u LEFT JOIN xiyou_progress p ON p.user_id=u.id WHERE u.role='student' AND u.class_name=? ORDER BY u.id").bind(cls).all();
+  const dist=Array(21).fill(0),miss={},list=[];
+  for(const {id,name,data} of results){
+    let t={};try{t=JSON.parse(data||'{}')?.tower||{}}catch{}
+    const ok=t&&t.m===month,best=ok&&Number.isInteger(t.best)?Math.max(0,Math.min(20,t.best)):0;
+    dist[best]++;
+    if(ok&&teacher&&t.miss&&typeof t.miss==='object')for(const [q,n] of Object.entries(t.miss))if(Number.isFinite(n))miss[q]=(miss[q]||0)+Math.min(99,n);
+    if(!best)continue;
+    let rounds=0;for(let f=1;f<=best;f++){const r=Number(t.rd?.[f]);rounds+=Number.isFinite(r)&&r>0?Math.min(999,r):99}
+    list.push({id,name,best,rounds});
+  }
+  list.sort((a,b)=>b.best-a.best||a.rounds-b.rounds);
+  let rank=0;const ranked=list.map((x,i)=>{if(!i||list[i-1].best!==x.best||list[i-1].rounds!==x.rounds)rank=i+1;const {id,...e}=x;return {...e,rank,me:id===me}});
+  const cfg=await db.prepare('SELECT units FROM xiyou_tower_cfg WHERE class_name=? AND month=?').bind(cls,month).first().catch(()=>null);
+  let units=[];try{units=JSON.parse(cfg?.units||'[]')}catch{}
+  const out={className:cls,month,units,top:ranked.filter(x=>x.rank<=10),mine:ranked.find(x=>x.me)||null};
+  if(teacher){
+    const row=await db.prepare("SELECT data FROM xiyou_banks WHERE class_name IN (?, '') ORDER BY class_name DESC LIMIT 1").bind(cls).first();
+    let all=[];try{all=[...new Set((JSON.parse(row?.data||'{}').題目||[]).map(q=>String(q.單元||'').trim()).filter(Boolean))]}catch{}
+    Object.assign(out,{dist,unitsAll:all,miss:Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([q,n])=>({q,n}))});
+  }
+  return out;
+}
 export async function classPlay(env,user,path,method,body,url,req){
   const db=env.DB,teacher=user.role==='teacher';
   if(!teacher&&user.role!=='student')reject('此功能限師生帳號。',403);
@@ -92,6 +119,16 @@ export async function classPlay(env,user,path,method,body,url,req){
   const now=Date.now(),day=dayOf(now);
   if(path==='/class/hero'&&method==='GET')return rankings(db,cls,user,'hero',now);
   if(path==='/class/capture'&&method==='GET')return rankings(db,cls,user,'capture',now);
+  if(path==='/class/tower'&&method==='GET'){
+    const m=String(url.searchParams.get('m')||''),month=/^\d{4}-\d{2}$/.test(m)?m:monthOf(now);
+    return towerInfo(db,cls,user,month);
+  }
+  if(path==='/class/tower'&&method==='POST'){
+    if(!teacher)reject('只有老師能設定範圍。',403);
+    const units=Array.isArray(body.units)?[...new Set(body.units.map(x=>String(x).trim()).filter(x=>x&&x.length<=40))].slice(0,60):[];
+    await db.prepare('INSERT INTO xiyou_tower_cfg(class_name,month,units,updated_at) VALUES(?,?,?,?) ON CONFLICT(class_name,month) DO UPDATE SET units=excluded.units,updated_at=excluded.updated_at').bind(cls,monthOf(now),JSON.stringify(units),now).run();
+    return {ok:true,units};
+  }
   if(path==='/class/answer'&&method==='POST'&&!teacher){
     const bank=await bankFor(db,cls);
     if(!bank||body.version!==bank.version||!Array.isArray(body.options)||body.options.length>6)return {counted:false};

@@ -6,7 +6,7 @@ import {XiyouRaid} from '../server/class-raid.js';
 import {sha} from '../server/auth.js';
 
 const sqlite=new DatabaseSync(':memory:');
-for(const file of ['tools/local-auth-tables.sql','migrations/0001_xiyou.sql','migrations/0002_class_play.sql'])sqlite.exec(readFileSync(file,'utf8'));
+for(const file of ['tools/local-auth-tables.sql','migrations/0001_xiyou.sql','migrations/0002_class_play.sql','migrations/0004_tower.sql'])sqlite.exec(readFileSync(file,'utf8'));
 const db={prepare(sql){
   const built=sqlite.prepare(sql);
   const bind=(...params)=>({
@@ -63,6 +63,23 @@ try{
   assert.equal((await api('class/hero?class=318','teacher')).boards.weekCorrect.mine,null);
   sqlite.prepare('INSERT INTO xiyou_progress(user_id,data,updated_at) VALUES(?,?,?)').run('student0',JSON.stringify({caught:{yin:true,xiong:true,invalid:true},dan:10}),clock);
   assert.equal((await api('class/capture','student0')).mine.count,2);
+  /* 鎮妖塔（2026-12-04）：本月排行只算本月存檔、同層比總回合；老師可設範圍並看進度分布與常錯題；學生不能設範圍、不能看別班 */
+  {const put=(id,t)=>sqlite.prepare('INSERT OR REPLACE INTO xiyou_progress(user_id,data,updated_at) VALUES(?,?,?)').run(id,JSON.stringify({caught:{},tower:t}),clock);
+    put('student1',{m:'2026-12',best:5,rd:{1:3,2:4,3:4,4:5,5:6},miss:{'題目 1':2}});
+    put('student2',{m:'2026-12',best:5,rd:{1:3,2:3,3:4,4:5,5:5},miss:{'題目 1':1,'題目 2':1}});
+    put('student3',{m:'2026-11',best:20,rd:{}});
+    const sv=sqlite.prepare("SELECT data FROM xiyou_progress WHERE user_id='student0'").get();
+    const tw=await api('class/tower?m=2026-12','student2');
+    assert.equal(tw.className,'318');assert.deepEqual(tw.top.map(x=>[x.name,x.best,x.rounds]),[['student2',5,20],['student1',5,22]]);
+    assert.equal(tw.mine.rank,1);assert.equal(tw.dist,undefined);assert.equal(tw.miss,undefined);
+    assert.equal((await api('class/tower?m=2026-12&class=999','student1')).className,'318');
+    await api('class/tower','student1',{units:['第 1 課']},403);
+    assert.deepEqual((await api('class/tower?class=318','teacher',{units:['第 1 課','第 1 課','']})).units,['第 1 課']);
+    const tt=await api('class/tower?m=2026-12&class=318','teacher');
+    assert.deepEqual(tt.units,['第 1 課']);assert.equal(tt.dist[5],2);assert.equal(tt.dist[0],28);
+    assert.deepEqual(tt.miss[0],{q:'題目 1',n:3});
+    assert.deepEqual((await api('class/tower?m=2026-12','student1')).units,['第 1 課']);
+    if(sv)sqlite.prepare("UPDATE xiyou_progress SET data=? WHERE user_id='student0'").run(sv.data);}
   const created=await raid('create','teacher',{boss:'xiong',minutes:10,hp:2000});
   const code=created.room.code;
   await raid('join','outsider',{code},404);
