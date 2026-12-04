@@ -94,7 +94,7 @@
 .lb-title{flex:none;padding:0 6px;border-radius:3px;background:#7a1c0e;color:#ffe08a;font:900 11px/1.6 "Noto Serif TC",serif;white-space:nowrap}
 .lb-av.framed{overflow:visible;border-color:transparent;box-shadow:none;position:relative}
 .lb-av.framed img{border-radius:50%}
-.lb-av.framed::after{content:"";position:absolute;left:50%;top:50.6%;width:168%;height:168%;transform:translate(-50%,-50%);background:url(art/tower-frame.webp) center/contain no-repeat;pointer-events:none}
+.lb-av.framed::after{content:"";position:absolute;left:50%;top:50.6%;width:168%;height:168%;transform:translate(-50%,-50%);background:var(--avf,url(art/tower-frame.webp)) center/contain no-repeat;pointer-events:none}
 /* 大廳多了「鎮妖塔」按鈕：直放手機三顆排一列；矮的橫式螢幕（橫放手機）排兩欄、拿掉說明小字，才不會壓到下方選單 */
 @media (max-width:760px){.lb-side .lb-ev{flex:1 1 0;min-width:0;border-width:8px 10px;border-image-width:8px 10px;padding:3px 4px 5px}.lb-side .lb-ev b{white-space:nowrap}.lb-side .lb-ev small::before,.lb-side .lb-ev small::after{display:none}}
 @media (max-height:520px) and (min-width:761px){.lb-side{display:grid;grid-template-columns:repeat(2,150px);gap:8px;top:84px}.lb-side .lb-ev{width:auto;padding:2px 6px 4px;gap:0}.lb-side .lb-ev p{display:none}.lb-side .lb-ev b{font-size:15px}.lb-side .lb-ev small{font-size:10px}.lb-class-links{grid-column:1/-1}.lb-class-links a{min-height:34px}}

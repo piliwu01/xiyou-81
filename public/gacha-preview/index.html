@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>取經籤筒（抽籤收集卡）預覽</title>
+<style>
+/* 2026-12-04 抽籤收集卡預覽：左邊籤筒、右邊掛軸面板四分頁。按鈕：一般＝木牌、主要與選中＝朱漆牌 */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#140b10 url(../art/bg-chanyuan.webp) center/cover fixed;color:#fff1d0;font-family:"Noto Sans TC",sans-serif;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(#140b10c0,#140b10f0);pointer-events:none}
+button{font:inherit;cursor:pointer}
+.go,.go2{min-height:44px;margin:0;padding:0 8px;border-style:solid;border-color:transparent;border-width:10px 18px;border-image:url(../art/btn-wood.webp) 42 75 fill/10px 18px;image-rendering:pixelated;background:none;color:#fff3cf;font:700 16px "Noto Sans TC",sans-serif;text-shadow:0 0 3px #1a0c04,0 1px 0 #1a0c04;white-space:nowrap}
+.go,.go2[aria-pressed=true]{border-image:url(../art/btn-red.webp) 72 76 fill/12px 13px;border-width:12px 13px}
+.go:hover,.go2:hover{filter:brightness(1.12)}
+.go:disabled,.go2:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
+button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.box{position:relative;display:flex;flex-direction:column;height:100dvh}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(10px,2vw,24px)}
+.top h1{margin:0;font:900 clamp(22px,2.2vw,32px) "Noto Serif TC",serif;letter-spacing:.08em;color:#fff3cf;text-shadow:0 2px 0 #000,0 0 12px #c8862a}
+.chip{padding:2px 10px;background:#00000088;border:1px solid #a57538;border-radius:4px;font-size:14px;white-space:nowrap}
+.chip b{color:#ffd36b;font:900 17px "Noto Serif TC",serif}
+.demo{display:flex;gap:6px;align-items:center;margin-left:auto;font-size:13px;color:#d9c29a}
+.demo .go2{min-height:36px;font-size:14px;border-width:8px 12px;border-image-width:8px 12px}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,32%) minmax(0,1fr);gap:clamp(10px,1.6vw,24px);padding:0 clamp(10px,2vw,24px) 14px}
+.left{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:#00000044;border:2px solid #6b4a22;border-radius:6px}
+.tongw{position:relative;flex:1;min-height:160px;width:100%;display:grid;place-items:center}
+.tong{height:100%;max-height:420px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 10px #000a);transform-origin:50% 90%}
+.tong.shake{animation:shake .14s ease-in-out 6 alternate}
+@keyframes shake{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.stick{position:absolute;left:50%;top:40%;width:34%;opacity:0;pointer-events:none;image-rendering:pixelated;transform:translate(-50%,0)}
+.stick.fly{animation:fly .7s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:translate(-50%,0) rotate(0)}100%{opacity:0;transform:translate(-30%,-120%) rotate(30deg)}}
+.btns{display:grid;gap:8px;width:min(100%,340px)}
+.btns .go,.btns .go2{width:100%}
+.pity{font-size:13px;color:#d9c29a;text-align:center;margin:0}
+.panel{min-height:0;display:flex;flex-direction:column;border-style:solid;border-color:transparent;border-width:30px 16px;border-image:url(../art/panel-scroll.webp) 135 70 fill;padding:4px 10px}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1 1 0;min-width:0}
+.body{flex:1;min-height:0;overflow:auto;padding-right:4px}
+.body section[hidden]{display:none}
+h3{margin:4px 0 8px;font:900 20px "Noto Serif TC",serif;color:#ffe9b0}
+.hint{font-size:13px;color:#d9c29a;margin:6px 0}
+/* 卡片：卡框圖當底，角色圖放進中間的窗格，名字寫在下方名牌 */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,118px),1fr));gap:10px}
+.card{position:relative;aspect-ratio:2/3;padding:0;border:0;background:none;perspective:800px}
+.card .in{position:absolute;inset:0;transition:transform .55s;transform-style:preserve-3d}
+.card.back .in{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden}
+.card .b{transform:rotateY(180deg);background:url(../art/card-back.webp) center/100% 100% no-repeat}
+.card .fr{position:absolute;inset:0;background:center/100% 100% no-repeat;pointer-events:none}
+/* 窗格與名牌位置由去背程式量出（百分比），角色圖墊在卡框下面，卡框蓋住圓角 */
+.card.r1{--wl:10.4%;--wr:10.6%;--wt:8.2%;--wb:26.2%;--nl:9.3%;--nt:79.9%;--nh:10.6%}.card.r1 .fr{background-image:url(../art/card-fan.webp)}
+.card.r2{--wl:9.6%;--wr:9.6%;--wt:12.6%;--wb:21.6%;--nl:11.4%;--nt:82.1%;--nh:8.9%}.card.r2 .fr{background-image:url(../art/card-ling.webp)}
+.card.r3{--wl:11.4%;--wr:11.5%;--wt:17.1%;--wb:28.1%;--nl:10.1%;--nt:77.6%;--nh:10.2%}.card.r3 .fr{background-image:url(../art/card-xian.webp)}
+.card .pic{position:absolute;left:var(--wl);right:var(--wr);top:var(--wt);bottom:var(--wb);display:grid;place-items:end center;overflow:hidden;background:radial-gradient(#3b2a1e,#1a0f0a)}
+.card.r2 .pic{background:radial-gradient(#1f4a44,#0b1f1d)}
+.card.r3 .pic{background:radial-gradient(#7a4a12,#2a1406)}
+.card .pic img{max-width:96%;max-height:96%;object-fit:contain;image-rendering:pixelated}
+.card .nm{position:absolute;left:var(--nl);right:var(--nl);top:var(--nt);height:var(--nh);display:grid;place-items:center;font:900 clamp(11px,calc(var(--cw,118px)*.11),17px) "Noto Serif TC",serif;color:#3a1e0c;white-space:nowrap;overflow:hidden}
+.card .rk{position:absolute;left:50%;transform:translateX(-50%);bottom:1.5%;padding:0 4px;border-radius:3px;font:900 11px/1.5 "Noto Serif TC",serif;color:#fff3cf;background:#5a3a1e}
+.card.r2 .rk{background:#1f6a5a}.card.r3 .rk{background:#a0261a;color:#ffe08a}
+.card .new{position:absolute;right:5%;top:3%;padding:0 4px;border-radius:3px;background:#c0392b;color:#fff;font:900 11px/1.5 sans-serif}
+.card .dup{position:absolute;right:5%;top:3%;padding:0 4px;border-radius:3px;background:#5a3a1e;color:#ffd36b;font:900 11px/1.5 "Noto Sans TC",sans-serif}
+.card.none .fr{filter:grayscale(1) brightness(.45)}
+.card.none .pic img{filter:brightness(0) opacity(.6)}
+.card.none .nm{color:#9a8d7a}
+.card.glow3 .fr{filter:drop-shadow(0 0 10px #ffd36b)}
+.card.glow2 .fr{filter:drop-shadow(0 0 8px #7fe0d0)}
+.group{margin-bottom:14px}
+.group h4{margin:8px 0 6px;font:900 16px "Noto Serif TC",serif;color:#f3d58a;display:flex;gap:8px;align-items:center}
+.group h4 small{font:600 13px "Noto Sans TC";color:#d9c29a}
+.bar{height:8px;background:#00000066;border:1px solid #a57538;border-radius:4px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:#e0603f}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:6px;border-bottom:1px solid #a5753866;text-align:left}
+.tbl th{font:900 14px "Noto Serif TC",serif;color:#f3d58a}
+.ul{margin:6px 0;padding-left:20px;line-height:1.7;font-size:14px}
+.ul b{color:#ffd36b}
+.exb{width:100%;min-height:36px!important;font-size:13px!important;margin-top:4px!important;padding:0 2px!important;border-width:8px 10px!important;border-image-width:8px 10px!important}
+.ex{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.ex .go2{min-height:38px;font-size:14px}
+/* 卡片詳情 */
+.modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:#000a;padding:14px}
+.modal.on{display:grid}
+.mbox{display:flex;gap:16px;align-items:flex-start;max-width:720px;width:100%;max-height:100%;overflow:auto;border-style:solid;border-color:transparent;border-width:30px 16px;border-image:url(../art/panel-scroll.webp) 135 70 fill;padding:6px 12px}
+#m-card{flex:0 0 200px}
+.mbox .card{display:block;width:100%;--cw:200px}
+.mtxt{flex:1;min-width:0}
+.mtxt h3{font-size:24px}
+.cy{font:900 28px "Noto Serif TC",serif;color:#ffd36b;letter-spacing:.1em;margin:4px 0}
+.mtxt p{margin:6px 0;font-size:15px;line-height:1.7}
+.mtxt .go2{margin-top:8px}
+@media (max-width:900px),(max-height:560px){
+ body{overflow:auto}
+ .box{height:auto;min-height:100dvh}
+ .wrap{grid-template-columns:minmax(0,1fr)}
+ .left{flex-direction:row;flex-wrap:wrap;justify-content:center}
+ .tongw{flex:0 0 150px;height:170px;min-height:0}
+ .tong{height:170px;max-height:170px}
+ .btns{flex:1 1 220px}
+ .panel{border-width:22px 12px}
+ .body{overflow:visible}
+ .demo{margin-left:0;width:100%}
+}
+@media (max-width:480px){
+ .tabs button{font-size:14px;border-width:9px 8px;border-image-width:9px 8px;padding:0 2px}
+ .tabs .go2[aria-pressed=true]{border-width:10px 8px;border-image-width:10px 8px}
+ .cards{--cw:96px;gap:8px}
+ .card .rk{font-size:9px;bottom:.5%}
+ .mbox{flex-direction:column;align-items:center}
+ #m-card{flex:0 0 auto;width:170px}.mbox .card{--cw:170px}
+ .top h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+<div class="box">
+ <div class="top">
+  <h1>取經籤筒</h1>
+  <span class="chip">妖丹 <b id="dan">0</b></span>
+  <span class="chip">籤 <b id="tix">0</b></span>
+  <span class="chip">香火 <b id="xiang">0</b></span>
+  <div class="demo">示範：<button class="go2" data-demo="new">新玩家</button><button class="go2" data-demo="half">收集一半</button><button class="go2" data-demo="rich">妖丹 +500</button></div>
+  <button class="go2" id="back">返回大廳</button>
+ </div>
+ <div class="wrap">
+  <div class="left">
+   <div class="tongw"><img class="tong" id="tong" src="../art/qian-tong.webp" alt="籤筒"><img class="stick" id="stick" src="../art/qian-stick.webp" alt=""></div>
+   <div class="btns">
+    <button class="go" id="free">每日免費抽一支</button>
+    <button class="go2" id="one">抽一支・15 妖丹（或 1 支籤）</button>
+    <button class="go" id="ten">十連抽・135 妖丹</button>
+    <p class="pity" id="pity"></p>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="tabs" role="tablist">
+    <button class="go2" data-tab="res" aria-pressed="true">抽籤結果</button>
+    <button class="go2" data-tab="book" aria-pressed="false">收藏冊</button>
+    <button class="go2" data-tab="ex" aria-pressed="false">香火兌換</button>
+    <button class="go2" data-tab="rule" aria-pressed="false">機率說明</button>
+   </div>
+   <div class="body">
+    <section id="t-res"><h3 id="res-h">搖一搖籤筒吧！</h3><div class="cards" id="res"></div><p class="hint" id="res-hint">每張卡都是《西遊記》裡的角色，卡片背面寫著相關的成語或典故。點卡片可以看詳細說明。</p></section>
+    <section id="t-book" hidden></section>
+    <section id="t-ex" hidden></section>
+    <section id="t-rule" hidden>
+     <h3>機率與規則</h3>
+     <table class="tbl"><thead><tr><th>稀有度</th><th>卡片</th><th>機率</th><th>重複時換香火</th></tr></thead><tbody>
+      <tr><td><b>凡品</b>（木框）</td><td>32 位魔王（成語、典故卡）</td><td>80%</td><td>1</td></tr>
+      <tr><td><b>靈品</b>（玉框）</td><td>20 位神佛</td><td>17%</td><td>5</td></tr>
+      <tr><td><b>仙品</b>（金框）</td><td>師徒四人珍藏卡（附頭像框）</td><td>3%</td><td>20</td></tr></tbody></table>
+     <ul class="ul">
+      <li><b>保底</b>：十連抽一定有一張靈品以上；連續 50 抽沒出仙品，第 50 抽一定是仙品。</li>
+      <li><b>只用遊戲裡賺的妖丹</b>，沒有真錢，抽到的卡不加戰鬥數值（仙品只多一個頭像框）。</li>
+      <li><b>每天免費抽一支</b>；錯題本全部複習完、鎮妖塔通過守關，各送 1 支籤。</li>
+      <li><b>重複的卡換成香火</b>，香火可以直接換還沒收集到的卡：凡品 10、靈品 40、仙品 150。</li>
+      <li>收集滿一卷的魔王卡，得到稱號（例如「第一卷成語通」）。</li>
+     </ul>
+     <p class="hint">價格、機率都是暫定，正式做時會用遊戲裡實際賺妖丹的速度試算，避免太快集滿或怎麼抽都抽不到。</p>
+    </section>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox"><div id="m-card"></div><div class="mtxt" id="m-txt"></div></div></div>
+<script>
+const DATA={"boss":[{"k":"yin","n":"寅將軍","e":"金","img":"px-yin.webp","cy":"虎視眈眈","mean":"像老虎一樣兇狠地盯著，等待機會奪取。","title":"雙叉嶺的虎精","stage":1,"sname":"出城逢虎"},{"k":"xiong","n":"熊山君","e":"土","img":"px-xiong.webp","cy":"虎背熊腰","mean":"形容人身材魁梧，體格健壯。","title":"雙叉嶺的熊精","stage":2,"sname":"折從落坑"},{"k":"te","n":"特處士","e":"火","img":"px-te.webp","cy":"九牛一毛","mean":"比喻極大數量中微不足道的一小部分。","title":"雙叉嶺的野牛精","stage":3,"sname":"雙叉嶺上"},{"k":"liuzei","n":"六賊","e":"水","img":"px-liuzei.webp","cy":"六神無主","mean":"形容驚慌失措，拿不定主意。","title":"兩界山的強盜","stage":4,"sname":"兩界山頭"},{"k":"bai","n":"白衣秀士","e":"金","img":"px-bai.webp","cy":"畫蛇添足","mean":"比喻多此一舉，反而弄巧成拙。","title":"黑風山的白花蛇精","stage":5,"sname":"夜被火燒"},{"k":"heixiong","n":"黑熊精","e":"水","img":"px-heixiong.webp","cy":"趁火打劫","mean":"趁別人失火混亂時去搶劫，比喻趁別人危急時從中取利。","title":"黑風山的黑熊精","stage":6,"sname":"失卻袈裟"},{"k":"hu","n":"虎先鋒","e":"火","img":"px-hu.webp","cy":"金蟬脫殼","mean":"比喻用計脫身，讓對方不能及時發覺。","title":"黃風洞的先鋒","stage":7,"sname":"黃風怪阻"},{"k":"huangfeng","n":"黃風怪","e":"木","img":"px-huangfeng.webp","cy":"飛沙走石","mean":"沙土飛揚，石頭滾動，形容風勢非常猛烈。","title":"黃風嶺的黃毛貂鼠","stage":8,"sname":"請求靈吉"},{"k":"baigu","n":"白骨精","e":"金","img":"px-baigu.webp","cy":"屍魔三戲","mean":"","title":"白虎嶺的屍魔","stage":9,"sname":"屍魔三戲"},{"k":"huangpao","n":"黃袍怪","e":"木","img":"px-huangpao.webp","cy":"奎木狼","mean":"","title":"碗子山波月洞的奎木狼","stage":10,"sname":"寶象國捎書"},{"k":"yinjiao","n":"銀角大王","e":"火","img":"px-yinjiao.webp","cy":"叫名收妖","mean":"","title":"平頂山蓮花洞的二大王","stage":11,"sname":"平頂山逢魔"},{"k":"qingshi","n":"青毛獅子怪","e":"土","img":"px-qingshi.webp","cy":"推井奪位","mean":"","title":"冒充烏雞國王的獅子精","stage":12,"sname":"烏雞國救主"},{"k":"honghai","n":"紅孩兒","e":"火","img":"px-honghai.webp","cy":"三昧真火","mean":"","title":"號山火雲洞的聖嬰大王","stage":13,"sname":"號山逢怪"},{"k":"tuolong","n":"鼉龍","e":"水","img":"px-tuolong.webp","cy":"黑河沉沒","mean":"","title":"黑水河衡陽峪的妖龍","stage":14,"sname":"黑河沉沒"},{"k":"huli","n":"虎力大仙","e":"金","img":"px-huli.webp","cy":"車遲鬥法","mean":"","title":"車遲國的國師","stage":15,"sname":"車遲鬥法"},{"k":"linggan","n":"靈感大王","e":"木","img":"px-linggan.webp","cy":"魚籃現身","mean":"","title":"通天河的金魚精","stage":16,"sname":"通天河"},{"k":"dujiao","n":"獨角兕大王","e":"土","img":"px-dujiao.webp","cy":"金剛琢","mean":"","title":"金兜山金兜洞的青牛精","stage":17,"sname":"金兜山遇怪"},{"k":"xiezi","n":"蠍子精","e":"木","img":"px-xiezi.webp","cy":"琵琶洞","mean":"","title":"毒敵山琵琶洞的蠍子精","stage":18,"sname":"琵琶洞受苦"},{"k":"liuer","n":"六耳獼猴","e":"金","img":"px-liuer.webp","cy":"真假美猴王","mean":"","title":"冒充大聖的六耳獼猴","stage":19,"sname":"真假美猴王"},{"k":"niumo","n":"牛魔王","e":"火","img":"px-niumo.webp","cy":"火焰山","mean":"","title":"積雷山摩雲洞的大力王","stage":20,"sname":"火焰山"},{"k":"jiutou","n":"九頭蟲","e":"水","img":"px-jiutou.webp","cy":"九頭駙馬","mean":"","title":"碧波潭的九頭駙馬","stage":21,"sname":"賽城掃塔"},{"k":"huangmei","n":"黃眉大王","e":"金","img":"px-huangmei.webp","cy":"小雷音寺","mean":"","title":"小雷音寺的假佛祖","stage":22,"sname":"小雷音寺"},{"k":"saitaisui","n":"賽太歲","e":"火","img":"px-saitaisui.webp","cy":"紫金鈴","mean":"","title":"麒麟山獬豸洞的賽太歲","stage":23,"sname":"朱紫國"},{"k":"baiyan","n":"百眼魔君","e":"木","img":"px-baiyan.webp","cy":"千眼金光","mean":"","title":"黃花觀的蜈蚣精","stage":24,"sname":"盤絲洞"},{"k":"baixiang","n":"黃牙白象","e":"土","img":"px-baixiang.webp","cy":"象鼻捲人","mean":"","title":"獅駝嶺的二大王","stage":25,"sname":"獅駝嶺"},{"k":"dapeng","n":"大鵬金翅鵰","e":"金","img":"px-dapeng.webp","cy":"扶搖萬里","mean":"","title":"獅駝城的三大王","stage":26,"sname":"獅駝城"},{"k":"bailu","n":"白鹿國丈","e":"木","img":"px-bailu.webp","cy":"比丘國丈","mean":"","title":"比丘國的假國丈","stage":27,"sname":"比丘國"},{"k":"laoshu","n":"地湧夫人","e":"水","img":"px-laoshu.webp","cy":"無底洞","mean":"","title":"無底洞的金鼻白毛老鼠精","stage":28,"sname":"無底洞"},{"k":"baozi","n":"南山大王","e":"土","img":"px-baozi.webp","cy":"分瓣梅花","mean":"","title":"隱霧山的豹子精","stage":29,"sname":"隱霧山"},{"k":"jiuling","n":"九靈元聖","e":"火","img":"px-jiuling.webp","cy":"九頭獅吼","mean":"","title":"竹節山的九頭獅子","stage":30,"sname":"竹節山"},{"k":"xiniu","n":"辟寒大王","e":"水","img":"px-xiniu.webp","cy":"犀角辟寒","mean":"","title":"玄英洞的犀牛精","stage":31,"sname":"玄英洞"},{"k":"yutu","n":"玉兔精","e":"金","img":"px-yutu.webp","cy":"月宮搗藥","mean":"","title":"天竺國的假公主","stage":32,"sname":"天竺國"}],"sf":[{"k":"taibai","n":"太白金星","vol":1,"from":"第一卷通關（雙叉嶺救了唐僧）"},{"k":"guanyin","n":"觀音菩薩","vol":2,"from":"第二卷通關（黑風山收黑熊精）"},{"k":"lingji","n":"靈吉菩薩","vol":2,"from":"第二卷通關（飛龍寶杖擒黃風怪）"},{"k":"laojun","n":"太上老君","vol":3,"from":"第三卷通關（平頂山收回金角銀角）"},{"k":"wenshu","n":"文殊菩薩","vol":3,"from":"第三卷通關（烏雞國收青毛獅子）"},{"k":"lijing","n":"托塔李天王","vol":4,"from":"第四卷通關（借天罡刀收紅孩兒）"},{"k":"nezha","n":"哪吒三太子","vol":4,"from":"第四卷通關（隨李天王借出天罡刀）"},{"k":"yudi","n":"玉皇大帝","vol":3,"from":"第三卷通關（召回下凡的奎木狼星）"},{"k":"longwang","n":"西海龍王","vol":4,"from":"第四卷通關（派太子綁回鼉龍）"},{"k":"maori","n":"昴日星官","vol":5,"from":"第五卷通關（一聲雞啼收服蠍子精）"},{"k":"dizang","n":"地藏王菩薩","vol":5,"from":"第五卷通關（諦聽聽出了真假美猴王）"},{"k":"erlang","n":"二郎神","vol":6,"from":"第六卷通關（哮天犬咬下九頭蟲一顆頭）"},{"k":"weituo","n":"韋陀護法","vol":6,"from":"第六卷通關（佛門護法，一路護持取經人）"},{"k":"mile","n":"彌勒佛","vol":6,"from":"第六卷通關（用人種袋收回黃眉童子）"},{"k":"puxian","n":"普賢菩薩","vol":7,"from":"第七卷通關（收回獅駝嶺的白象）"},{"k":"nanji","n":"南極仙翁","vol":7,"from":"第七卷通關（收回比丘國的白鹿）"},{"k":"taiyi","n":"太乙救苦天尊","vol":8,"from":"第八卷通關（收回竹節山的九頭獅子）"},{"k":"taiyin","n":"太陰星君","vol":8,"from":"第八卷通關（收回月宮的玉兔）"},{"k":"juling","n":"巨靈神","vol":8,"from":"第八卷通關（天庭眾神來賀取經功成）"},{"k":"sitian","n":"四大天王","vol":8,"from":"第八卷通關（天庭眾神來賀取經功成）"}]};
+const HERO=[{k:"wukong",n:"孫悟空",img:"px-wukong.webp",cy:"火眼金睛",mean:"形容眼光銳利，能看穿真假。悟空在老君的八卦爐裡被煙燻出一雙火眼金睛。"},
+ {k:"bajie",n:"豬八戒",img:"px-bajie.webp",cy:"倒打一耙",mean:"比喻自己做錯事，反而指責別人。八戒的兵器正是九齒釘耙。"},
+ {k:"shaseng",n:"沙悟淨",img:"px-shaseng.webp",cy:"任勞任怨",mean:"做事不怕辛苦，也不怕被埋怨。沙僧一路挑著行李，從不抱怨。"},
+ {k:"bailongma",n:"白龍馬",img:"px-bailongma.webp",cy:"龍馬精神",mean:"比喻精神旺盛、身體健壯。白龍馬本是西海龍王的三太子，化成白馬馱唐僧取經。"}];
+const VOLN=["一","二","三","四","五","六","七","八"];
+const CARDS=[...DATA.boss.map(b=>({id:"b-"+b.k,r:1,n:b.n,img:b.img,cy:b.cy,mean:b.mean,sub:`${b.title}｜第 ${b.stage} 關「${b.sname}」`,vol:Math.ceil(b.stage/4)})),
+ ...DATA.sf.map(s=>({id:"s-"+s.k,r:2,n:s.n,img:"sf-"+s.k+".webp",cy:"",mean:"",sub:s.from,vol:s.vol})),
+ ...HERO.map(h=>({id:"h-"+h.k,r:3,n:h.n,img:h.img,cy:h.cy,mean:h.mean,sub:"師徒四人珍藏卡｜收集後解鎖專屬頭像框"}))];
+const RN=["","凡品","靈品","仙品"],XIANG=[0,1,5,20],EXC=[0,10,40,150],RATE=[0,.80,.17,.03];
+const byR=r=>CARDS.filter(c=>c.r===r);
+let st;
+const fresh=()=>({dan:300,tix:1,xiang:0,free:true,own:{},pity:0,last:[]});
+st=fresh();
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function roll(force2){st.pity++;let r;const x=Math.random();
+ if(st.pity>=50)r=3;else r=x<RATE[3]?3:x<RATE[3]+RATE[2]?2:1;
+ if(force2&&r<2)r=2;if(r===3)st.pity=0;
+ const list=byR(r);const c=list[Math.floor(Math.random()*list.length)];
+ const isNew=!st.own[c.id];st.own[c.id]=(st.own[c.id]||0)+1;if(!isNew)st.xiang+=XIANG[r];
+ return {c,isNew}}
+function cardHTML(c,o={}){const own=o.none?" none":"";
+ return `<button class="card r${c.r}${own}${o.back?" back":""}${o.glow?" glow"+c.r:""}" data-id="${c.id}" aria-label="${c.n}（${RN[c.r]}）"><span class="in"><span class="f"><span class="pic"><img src="../art/${c.img}" alt="" loading="lazy"></span><span class="fr"></span><span class="nm">${o.none?"？？？":c.n}</span><span class="rk">${RN[c.r]}</span>${o.isNew?'<span class="new">NEW</span>':""}${o.dup?`<span class="dup">香火+${XIANG[c.r]}</span>`:""}</span><span class="b"></span></span></button>`}
+let busy=false;
+async function draw(n,cost){if(busy)return;busy=true;
+ const res=[];for(let i=0;i<n;i++)res.push(roll(false));
+ if(n===10&&!res.some(x=>x.c.r>=2)){const x=res[9];st.own[x.c.id]--;if(!st.own[x.c.id])delete st.own[x.c.id];else st.xiang-=XIANG[x.c.r];st.pity--;res[9]=roll(true)}
+ cost();show("res");render();
+ $("tong").classList.add("shake");await sleep(850);$("tong").classList.remove("shake");
+ const s=$("stick");s.classList.remove("fly");void s.offsetWidth;s.classList.add("fly");await sleep(500);
+ const best=Math.max(...res.map(x=>x.c.r));
+ $("res-h").textContent=n===1?`抽到：${res[0].c.n}（${RN[res[0].c.r]}）`:`十連抽結果：${best===3?"出現仙品！":best===2?"有靈品！":""}`;
+ $("res").style.setProperty("--cw",n===1?"190px":"");
+ $("res").innerHTML=res.map(x=>cardHTML(x.c,{back:true,isNew:x.isNew,dup:!x.isNew,glow:x.c.r>=2})).join("");
+ const els=[...$("res").children];for(const e of els){await sleep(n===1?250:170);e.classList.remove("back")}
+ $("res-hint").textContent="點卡片可以看成語、典故的說明。重複的卡會自動換成香火。";
+ busy=false;render()}
+$("free").onclick=()=>draw(1,()=>{st.free=false});
+$("one").onclick=()=>draw(1,()=>{if(st.tix>0)st.tix--;else st.dan-=15});
+$("ten").onclick=()=>draw(10,()=>{st.dan-=135});
+function render(){$("dan").textContent=st.dan;$("tix").textContent=st.tix;$("xiang").textContent=st.xiang;
+ $("free").disabled=!st.free||busy;$("free").textContent=st.free?"每日免費抽一支":"今天的免費籤已抽過";
+ $("one").disabled=busy||(st.tix<1&&st.dan<15);$("one").textContent=st.tix>0?`抽一支・用 1 支籤（剩 ${st.tix}）`:"抽一支・15 妖丹";
+ $("ten").disabled=busy||st.dan<135;
+ $("pity").textContent=`再抽 ${50-st.pity} 次內一定出仙品・十連必有靈品以上`;
+ const own=CARDS.filter(c=>st.own[c.id]).length;
+ const grp=(t,list,sub)=>{const g=list.filter(c=>st.own[c.id]).length;return `<div class="group"><h4>${t}<small>${g} / ${list.length}${sub||""}</small></h4><div class="bar"><i style="width:${g/list.length*100}%"></i></div><div class="cards">${list.map(c=>cardHTML(c,{none:!st.own[c.id]})).join("")}</div></div>`};
+ $("t-book").innerHTML=`<h3>收藏冊　${own} / ${CARDS.length}</h3>`+grp("仙品・師徒四人",byR(3),"　每張解鎖一種頭像框")+grp("靈品・神佛",byR(2))+
+  VOLN.map((v,i)=>{const l=byR(1).filter(c=>c.vol===i+1);const full=l.every(c=>st.own[c.id]);return grp(`凡品・第${v}卷魔王`,l,full?"　已得稱號「第"+v+"卷成語通」":"　集滿得稱號")}).join("");
+ const miss=CARDS.filter(c=>!st.own[c.id]);
+ $("t-ex").innerHTML=`<h3>香火兌換</h3><p class="hint">重複的卡會換成香火。香火可以直接換一張還沒收集到的卡：凡品 ${EXC[1]}、靈品 ${EXC[2]}、仙品 ${EXC[3]}。目前有 <b>${st.xiang}</b> 香火。</p>`+
+  (miss.length?`<div class="cards">${miss.slice(0,24).map(c=>`<div>${cardHTML(c,{none:true})}<button class="go2 exb" data-ex="${c.id}" aria-label="用 ${EXC[c.r]} 香火換" ${st.xiang<EXC[c.r]?"disabled":""}>換 ${EXC[c.r]}</button></div>`).join("")}</div>${miss.length>24?`<p class="hint">（還有 ${miss.length-24} 張，正式版可依卷篩選）</p>`:""}`:"<p>全部收集完成！</p>")}
+document.addEventListener("click",e=>{
+ const t=e.target.closest("[data-tab]");if(t)show(t.dataset.tab);
+ const x=e.target.closest("[data-ex]");if(x){const c=CARDS.find(c=>c.id===x.dataset.ex);if(st.xiang>=EXC[c.r]){st.xiang-=EXC[c.r];st.own[c.id]=1;render();openCard(c)}return}
+ const d=e.target.closest("[data-demo]");if(d){const k=d.dataset.demo;if(k==="new")st=fresh();if(k==="rich")st.dan+=500;if(k==="half"){st=fresh();st.dan=420;st.xiang=36;CARDS.forEach((c,i)=>{if(i%2===0||c.vol===1&&c.r===1)st.own[c.id]=1+(i%5===0?1:0)})}$("res").innerHTML="";$("res-h").textContent="搖一搖籤筒吧！";render();return}
+ const c=e.target.closest(".card");if(c&&!c.closest("#m-card")&&!c.classList.contains("none")&&!c.classList.contains("back")){openCard(CARDS.find(x=>x.id===c.dataset.id));return}
+ if(e.target.id==="modal"||e.target.closest("#m-close"))$("modal").classList.remove("on");
+});
+function openCard(c){$("m-card").innerHTML=cardHTML(c,{});
+ $("m-txt").innerHTML=`<h3>${c.n}<span class="chip" style="margin-left:8px;font-size:13px">${RN[c.r]}</span></h3>${c.cy?`<div class="cy">${c.cy}</div>`:""}${c.mean?`<p>${c.mean}</p>`:c.r===1?`<p class="hint">（這張卡的成語解釋正式版再補上）</p>`:""}<p>${c.sub}</p><p class="hint">已擁有 ${st.own[c.id]||0} 張</p><button class="go2" id="m-close">關閉</button>`;
+ $("modal").classList.add("on");$("m-close").focus()}
+addEventListener("keydown",e=>{if(e.key==="Escape")$("modal").classList.remove("on")});
+function show(k){document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tab===k));["res","book","ex","rule"].forEach(x=>$("t-"+x).hidden=x!==k)}
+$("back").onclick=()=>alert("預覽頁：正式版會回到大廳。");
+render();
+</script>
+</body>
+</html>

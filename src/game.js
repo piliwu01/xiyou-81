@@ -32,10 +32,16 @@ function cleanTalents(state){
 function twFix(t){if(typeof t.m!=="string")t.m="";t.best=Number.isInteger(t.best)?Math.max(0,Math.min(20,t.best)):0;for(const k of ["got","rd","miss","title"])if(!t[k]||typeof t[k]!=="object")t[k]={};return t}
 function twMerge(r,l){const R=twFix(JSON.parse(JSON.stringify(r||{}))),L=twFix(JSON.parse(JSON.stringify(l||{})));const t=R.m>L.m?R:L,o=t===R?L:R;t.title={...o.title,...t.title};
   if(o.m===t.m){t.best=Math.max(t.best,o.best);Object.assign(t.got,o.got,t.got);for(const k in o.rd)t.rd[k]=Math.min(t.rd[k]||1e9,o.rd[k]);for(const k in o.miss)t.miss[k]=Math.max(t.miss[k]||0,o.miss[k])}return t}
+/* 取經籤筒存檔（2026-12-04）：own 各卡張數、xiang 香火、pity 距上次仙品、n 總抽數、free 免費抽日期、tix 籤、tl 已送過的籤、wear 戴的稱號與頭像框 */
+function gcFix(g){if(!g||typeof g!=="object")g={};for(const k of ["own","tl","wear"])if(!g[k]||typeof g[k]!=="object")g[k]={};
+  for(const k of ["xiang","pity","n","tix"])g[k]=Number.isFinite(g[k])&&g[k]>0?Math.floor(g[k]):0;if(typeof g.free!=="string")g.free="";return g}
+/* 兩台裝置：整份取總抽數多的一邊，卡片張數取大、送籤紀錄取聯集（避免同一張籤領兩次） */
+function gcMerge(r,l){const R=gcFix(JSON.parse(JSON.stringify(r||{}))),L=gcFix(JSON.parse(JSON.stringify(l||{})));const t=R.n>L.n?R:L,o=t===R?L:R;
+  for(const k in o.own)t.own[k]=Math.max(t.own[k]||0,o.own[k]);Object.assign(t.tl,o.tl,t.tl);if(o.free>t.free)t.free=o.free;return t}
 const saveDefaults=()=>{save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
   save.wrong=save.wrong||{};save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
   save.sf=save.sf||{eq:"",dao:{},on:[]};save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
-  save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
+  save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.gacha=gcFix(save.gacha);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
 saveDefaults();
 /* ---------- 配樂（2026-11-30 使用者用 Suno 生成 13 首，music/<場景>.mp3）：換畫面淡出淡入；開／小聲／關三段，記在這台電腦 ---------- */
 const BGM_KEY="xiyou-bgm",BGM_LV=[0.7,0.3,0],BGM_TXT=["開","小聲","關"];
@@ -84,6 +90,7 @@ function mergeSave(remote,local){
   for(const id of ['wk','bj','ss','bl'])if((R.talentEdited?.[id]||0)>(m.talentEdited[id]||0)){
     m.talents[id]=R.talents?.[id]||{};m.talentEdited[id]=R.talentEdited[id];
   }
+  m.gacha=gcMerge(R.gacha,m.gacha); /* 取經籤筒 */
   m.tower=twMerge(R.tower,m.tower); /* 鎮妖塔：同一個月取較高層、各層回合取少；稱號取聯集 */
   m.talents=cleanTalents(m);
   return m}
@@ -1915,7 +1922,7 @@ const endBattle=r=>{
   lastResult={r,stars};bgm(r==="win"?"win":"lose");
   $("end-h").textContent=r==="win"?"戰鬥勝利":"戰鬥失敗";
   $("end-en").textContent=r==="win"?"VICTORY":"DEFEAT";
-  $("end-r").innerHTML=(tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):"")+(r==="win"&&!tw?`<div><span>評價</span><b class="gold stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</b></div><div class="starnote"><span>★ 打贏　★ 正確率 80% 以上　★ 全隊未使用復活</span></div>`:"")+
+  $("end-r").innerHTML=(tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}${tw.tix?"・取經籤 +1":""}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):"")+(r==="win"&&!tw?`<div><span>評價</span><b class="gold stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</b></div><div class="starnote"><span>★ 打贏　★ 正確率 80% 以上　★ 全隊未使用復活</span></div>`:"")+
    `<div><span>全隊復活</span><b>${stats.revives||0} 人次</b></div><div><span>回合數</span><b>${round}</b></div><div><span>答對題數</span><b>${stats.right} / ${stats.asked}</b></div><div><span>正確率</span><b class="gold">${pct}%</b></div>`+
    (r==="lose"?`<div><span>提示</span><b style="font-size:15px">先打倒盾兵或醫妖，再揭露魔王弱點</b></div>`:"")+
    `<div><span>妖丹</span><b class="gold">+${stats.dan}（共 ${save.dan} 顆）</b></div>`+
@@ -2121,7 +2128,7 @@ document.querySelectorAll(".lb-tab").forEach(t=>t.onclick=async()=>{const g=t.da
   document.querySelectorAll(".lb-tab").forEach(x=>x.removeAttribute("aria-current"));t.setAttribute("aria-current","page");
   leaveLobby();
   if(g==="map")openMap();else if(g==="lab")openLab();else if(g==="sf")openSf();else if(g==="dex")openDex();
-  else if(g==="team")openParty()});
+  else if(g==="team")openParty();else if(g==="gacha")openGacha()});
 $("map-lobby").onclick=()=>{$("map").classList.remove("on");openLobby()};
 
 /* ---------- 獨立編隊畫面（2026-11-30 使用者：大廳的「編隊」不要跟關卡一樣，要單獨的介面） ----------
@@ -2500,8 +2507,8 @@ $("book-go").onclick=async()=>{
   const list=shuffle(Object.entries(save.wrong).filter(([,w])=>!w.img||imgSrc(w.img))).slice(0,10);let fixed=0; /* 圖片已不在目前題庫裡的題目先不練 */
   for(const [k,w] of list){const ok=await ask({q:w.q,a:w.a,t:w.t,x:w.x,img:w.img||"",...(w.o?{ord:w.o}:{}),noBook:true},"錯題練習・答對就從錯題本畫掉");
     if(ok){delete save.wrong[k];fixed++;save.dan+=BOOK_DAN}else{w.miss++}persist()}
-  const perfect=list.length>0&&fixed===list.length;if(perfect){save.dan+=BOOK_PERFECT;persist()} /* 2026-12-02：一輪全部答對再加獎勵 */
-  await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到妖丹 ${fixed*BOOK_DAN} 顆${perfect?`；全部答對，再加 ${BOOK_PERFECT} 顆！`:"。"}${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);
+  const perfect=list.length>0&&fixed===list.length;let tk=false;if(perfect){save.dan+=BOOK_PERFECT;tk=gcTicket("book-"+gcDay());persist()} /* 2026-12-02：一輪全部答對再加獎勵 */
+  await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到妖丹 ${fixed*BOOK_DAN} 顆${perfect?`；全部答對，再加 ${BOOK_PERFECT} 顆！${tk?"還送取經籤筒的籤 1 支！":""}`:"。"}${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);
   openBook();
 };
 /* 題庫設定（老師用） */
@@ -2717,6 +2724,7 @@ if(typeof MutationObserver!=="undefined"){const els=[...document.querySelectorAl
   document.addEventListener("pointerdown",ev=>{const b=ev.target.closest("button");if(b&&!b.disabled&&!b.closest("#qov .opts"))knock()},true);
   document.addEventListener("animationstart",ev=>{if(ev.animationName==="qstamp")stamp()},true)}
 /*__TOWER_JS__*/
+/*__GACHA_JS__*/
 if(GO_LOBBY)history.replaceState(null,"",location.pathname);
 if(FAST){$("titlescr").classList.remove("on");openMap()}
 else if(GO_LOBBY)cloudInit.then(()=>{if(!cloud.on||cloudReady()){$("titlescr").classList.remove("on");openLobby()}else openTitle()});

@@ -220,6 +220,25 @@
 </div>
 
 <!-- 鎮妖塔（2026-12-04）：每月 20 層，畫面由 tower.js 產生 -->
+<div class="ov" id="gacha" role="dialog" aria-modal="true" aria-labelledby="gc-h">
+  <div class="gcbox">
+    <header class="gctop"><h2 id="gc-h">取經籤筒</h2><span class="gc-chip">妖丹 <b id="gc-dan">0</b></span><span class="gc-chip">籤 <b id="gc-tix">0</b></span><span class="gc-chip">香火 <b id="gc-xiang">0</b></span><button class="go2" id="gc-back">返回大廳</button></header>
+    <div class="gcwrap">
+      <div class="gcleft">
+        <div class="gc-tongw"><img class="gc-tong" id="gc-tong" src="art/qian-tong.webp" alt="籤筒"><img class="gc-stick" id="gc-stick" src="art/qian-stick.webp" alt=""></div>
+        <div class="gc-btns"><button class="go" id="gc-free">每日免費抽一支</button><button class="go2" id="gc-one">抽一支</button><button class="go" id="gc-ten">十連抽</button><p class="gc-pity" id="gc-pity"></p></div>
+      </div>
+      <div class="gcpanel">
+        <div class="gctabs" role="tablist"><button class="go2" data-gctab="res" aria-pressed="true">抽籤結果</button><button class="go2" data-gctab="book" aria-pressed="false">收藏冊</button><button class="go2" data-gctab="ex" aria-pressed="false">香火兌換</button><button class="go2" data-gctab="rule" aria-pressed="false">機率說明</button></div>
+        <div class="gcbody">
+          <section id="gc-t-res"><h3 id="gc-res-h">搖一搖籤筒吧！</h3><div class="gc-cards" id="gc-res"></div><p class="gc-hint" id="gc-res-hint">每張卡都是《西遊記》裡的角色，卡片上寫著相關的成語或典故。用妖丹抽，不加戰鬥數值。</p></section>
+          <section id="gc-t-book" hidden></section><section id="gc-t-ex" hidden></section><section id="gc-t-rule" hidden></section>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="gc-modal" id="gc-modal" role="dialog" aria-modal="true"><div class="gc-mbox"><div id="gc-m-card"></div><div class="gc-mtxt" id="gc-m-txt"></div></div></div>
+</div>
 <div class="ov" id="tower" role="dialog" aria-modal="true" aria-labelledby="tw-h">
   <div class="twbox">
     <header class="twtop"><h2 id="tw-h">鎮妖塔</h2><span class="twmonth" id="tw-month"></span><span class="twreset" id="tw-reset"></span><button class="go2" id="tw-back">返回大廳</button></header>
@@ -283,6 +302,7 @@
     <button class="lb-tab" data-go="lab"><span class="lb-ico"><img src="art/gourd.webp" alt="" style="object-fit:contain;padding:3px"></span><span>煉丹</span></button>
     <button class="lb-tab" data-go="sf"><span class="lb-ico"><img src="art/sf-guanyin.webp" alt=""></span><span>神佛譜</span></button>
     <button class="lb-tab" data-go="dex"><span class="lb-ico"><img src="art/px-niumo.webp" alt=""></span><span>圖鑑</span></button>
+    <button class="lb-tab" data-go="gacha"><span class="lb-ico"><img src="art/qian-tong.webp" alt="" style="object-fit:contain;padding:2px"></span><span>籤筒</span></button>
   </nav>
 </div>
 

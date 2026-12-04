@@ -6,12 +6,12 @@ const twNow=()=>{const t=save.tower,m=towerMonth();if(t.m!==m){t.m=m;t.best=0;t.
 const towerOpen=()=>!!sealOf(1);
 const twTitle=()=>save.tower.title.top?"鎮妖塔・塔頂":save.tower.title.ten?"鎮妖塔・十層":"";
 /* 結算：endBattle 呼叫。答錯的題目記次數給老師看（最多留 40 題）；打贏記最高層、最少回合、第一次通過的妖丹與稱號 */
-const twRecord=r=>{const t=twNow(),f=stage.floor,o={dan:0,title:"",frame:false};
+const twRecord=r=>{const t=twNow(),f=stage.floor,o={dan:0,title:"",frame:false,tix:false};
   for(const q of stats.wrongs){const k=String(q.q).slice(0,80);t.miss[k]=(t.miss[k]||0)+1}
   const ks=Object.keys(t.miss);if(ks.length>40)ks.sort((a,b)=>t.miss[a]-t.miss[b]).slice(0,ks.length-40).forEach(k=>delete t.miss[k]);
   if(r!=="win")return o;
   t.best=Math.max(t.best,f);t.rd[f]=Math.min(t.rd[f]||1e9,round);
-  if(!t.got[f]){t.got[f]=1;o.dan=stage.dan;save.dan+=stage.dan}
+  if(!t.got[f]){t.got[f]=1;o.dan=stage.dan;save.dan+=stage.dan;if(twGuard(f))o.tix=gcTicket(`tw-${t.m}-${f}`)} /* 守關層每月第一次通過送取經籤筒的籤 1 支 */
   if(f===10&&!t.title.ten){t.title.ten=t.m;o.title="鎮妖塔・十層"}
   if(f===20&&!t.title.top){t.title.top=t.m;o.title="鎮妖塔・塔頂";o.frame=true}
   return o};
@@ -110,4 +110,4 @@ $("tw-back").onclick=()=>{$("tower").classList.remove("on");openLobby()};
 $("lb-tower").onclick=openTower;
 /* 大廳：入口按鈕顯示本月進度；有稱號時名字旁加稱號，登上塔頂後頭像換上頭像框 */
 const twLobby=()=>{const t=twNow();$("lb-tower-p").textContent=towerOpen()?(t.best?`本月爬到第 ${t.best} 層`:"每月 20 層挑戰"):"第一卷通關後開放";
-  const ti=twTitle();$("lb-title").hidden=!ti;$("lb-title").textContent=ti;document.querySelector(".lb-av").classList.toggle("framed",!!save.tower.title.top)};
+  gcLobby()}; /* 稱號與頭像框改由取經籤筒的 gcWear 決定（可在收藏冊選） */

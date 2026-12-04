@@ -1,0 +1,111 @@
+/* ===== 取經籤筒（2026-12-04）：左邊籤筒、右邊掛軸面板四分頁。按鈕：一般＝木牌、主要與選中＝朱漆牌；卡框圖 card-*.webp，角色圖墊在卡框下面 ===== */
+#gacha{padding:0;place-items:stretch;background:#140b10 url(art/bg-chanyuan.webp) center/cover}
+#gacha::before{content:"";position:absolute;inset:0;background:linear-gradient(#140b10c0,#140b10f0)}
+.gcbox{position:relative;display:flex;flex-direction:column;height:100dvh;width:100%;color:#fff1d0;font-family:"Noto Sans TC",sans-serif}
+.gcbox button{font:inherit;cursor:pointer}
+.gcbox .go,.gcbox .go2{min-height:44px;width:auto;margin:0;padding:0 8px;border-style:solid;border-color:transparent;border-width:10px 18px;border-image:url(art/btn-wood.webp) 42 75 fill/10px 18px;image-rendering:pixelated;background:none;color:#fff3cf;font:700 16px "Noto Sans TC",sans-serif;letter-spacing:0;text-shadow:0 0 3px #1a0c04,0 1px 0 #1a0c04;white-space:nowrap}
+.gcbox .go,.gcbox .go2[aria-pressed=true]{border-image:url(art/btn-red.webp) 72 76 fill/12px 13px;border-width:12px 13px}
+.gcbox .go:hover,.gcbox .go2:hover{filter:brightness(1.12)}
+.gcbox .go:disabled,.gcbox .go2:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
+.gcbox button:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+.gctop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(10px,2vw,24px)}
+.gctop h2{margin:0;font:900 clamp(22px,2.2vw,32px) "Noto Serif TC",serif;letter-spacing:.08em;color:#fff3cf;text-shadow:0 2px 0 #000,0 0 12px #c8862a}
+.gc-chip{padding:2px 10px;background:#00000088;border:1px solid #a57538;border-radius:4px;font-size:14px;white-space:nowrap}
+.gc-chip b{color:#ffd36b;font:900 17px "Noto Serif TC",serif}
+#gc-back{margin-left:auto;min-width:120px}
+.gcwrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,30%) minmax(0,1fr);gap:clamp(10px,1.6vw,24px);padding:0 clamp(10px,2vw,24px) 14px}
+.gcleft{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:#00000044;border:2px solid #6b4a22;border-radius:6px}
+.gc-tongw{position:relative;flex:1;min-height:160px;width:100%;display:grid;place-items:center}
+.gc-tong{height:100%;max-height:420px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 8px 10px #000a);transform-origin:50% 90%}
+.gc-tong.shake{animation:gcShake .14s ease-in-out 6 alternate}
+@keyframes gcShake{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.gc-stick{position:absolute;left:50%;top:40%;width:34%;max-width:160px;opacity:0;pointer-events:none;image-rendering:pixelated;transform:translate(-50%,0)}
+.gc-stick.fly{animation:gcFly .7s ease-out forwards}
+@keyframes gcFly{0%{opacity:1;transform:translate(-50%,0) rotate(0)}100%{opacity:0;transform:translate(-30%,-120%) rotate(30deg)}}
+.gc-btns{display:grid;gap:8px;width:min(100%,340px)}
+.gc-btns .go,.gc-btns .go2{width:100%}
+.gc-pity{font-size:13px;color:#d9c29a;text-align:center;margin:0}
+.gcpanel{min-height:0;display:flex;flex-direction:column;border-style:solid;border-color:transparent;border-width:30px 16px;border-image:url(art/panel-scroll.webp) 135 70 fill;padding:4px 10px}
+.gctabs{display:flex;gap:6px;margin-bottom:8px}
+.gctabs button{flex:1 1 0;min-width:0}
+.gcbody{flex:1;min-height:0;overflow:auto;padding-right:4px}
+.gcbody section[hidden]{display:none}
+.gcbody h3,.gc-mtxt h3{margin:4px 0 8px;font:900 20px "Noto Serif TC",serif;color:#ffe9b0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gc-hint{font-size:13px;color:#d9c29a;margin:6px 0}
+.gc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,118px),1fr));gap:10px}
+#gc-res.one{--cw:190px;grid-template-columns:repeat(auto-fill,190px)}
+.gc-card{position:relative;display:block;width:100%;aspect-ratio:2/3;padding:0;border:0;background:none;perspective:800px}
+.gc-card .in{position:absolute;inset:0;transition:transform .55s;transform-style:preserve-3d}
+.gc-card.back .in{transform:rotateY(180deg)}
+.gc-card .f,.gc-card .b{position:absolute;inset:0;backface-visibility:hidden}
+.gc-card .b{transform:rotateY(180deg);background:url(art/card-back.webp) center/100% 100% no-repeat}
+.gc-card .fr{position:absolute;inset:0;background:center/100% 100% no-repeat;pointer-events:none}
+.gc-card.r1{--wl:10.4%;--wr:10.6%;--wt:8.2%;--wb:26.2%;--nl:9.3%;--nt:79.9%;--nh:10.6%}.gc-card.r1 .fr{background-image:url(art/card-fan.webp)}
+.gc-card.r2{--wl:9.6%;--wr:9.6%;--wt:12.6%;--wb:21.6%;--nl:11.4%;--nt:82.1%;--nh:8.9%}.gc-card.r2 .fr{background-image:url(art/card-ling.webp)}
+.gc-card.r3{--wl:11.4%;--wr:11.5%;--wt:17.1%;--wb:28.1%;--nl:10.1%;--nt:77.6%;--nh:10.2%}.gc-card.r3 .fr{background-image:url(art/card-xian.webp)}
+.gc-card .pic{position:absolute;left:var(--wl);right:var(--wr);top:var(--wt);bottom:var(--wb);display:grid;place-items:end center;overflow:hidden;background:radial-gradient(#3b2a1e,#1a0f0a)}
+.gc-card.r2 .pic{background:radial-gradient(#1f4a44,#0b1f1d)}
+.gc-card.r3 .pic{background:radial-gradient(#7a4a12,#2a1406)}
+.gc-card .pic img{max-width:96%;max-height:96%;object-fit:contain;image-rendering:pixelated}
+.gc-card .nm{position:absolute;left:var(--nl);right:var(--nl);top:var(--nt);height:var(--nh);display:grid;place-items:center;font:900 clamp(11px,calc(var(--cw,118px)*.11),17px) "Noto Serif TC",serif;color:#3a1e0c;white-space:nowrap;overflow:hidden}
+.gc-card .rk{position:absolute;left:50%;transform:translateX(-50%);bottom:1.5%;padding:0 4px;border-radius:3px;font:900 11px/1.5 "Noto Serif TC",serif;color:#fff3cf;background:#5a3a1e}
+.gc-card.r2 .rk{background:#1f6a5a}.gc-card.r3 .rk{background:#a0261a;color:#ffe08a}
+.gc-card .new,.gc-card .dup{position:absolute;right:5%;top:3%;padding:0 4px;border-radius:3px;background:#c0392b;color:#fff;font:900 11px/1.5 "Noto Sans TC",sans-serif}
+.gc-card .dup{background:#5a3a1e;color:#ffd36b}
+.gc-card.none .fr{filter:grayscale(1) brightness(.45)}
+.gc-card.none .pic img{filter:brightness(0) opacity(.6)}
+.gc-card.none .nm{color:#9a8d7a}
+.gc-card.glow3 .fr{filter:drop-shadow(0 0 10px #ffd36b)}
+.gc-card.glow2 .fr{filter:drop-shadow(0 0 8px #7fe0d0)}
+.gc-group{margin-bottom:14px}
+.gc-group h4{margin:8px 0 6px;font:900 16px "Noto Serif TC",serif;color:#f3d58a;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.gc-group h4 small{font:600 13px "Noto Sans TC";color:#d9c29a}
+.gc-bar{height:8px;background:#00000066;border:1px solid #a57538;border-radius:4px;overflow:hidden;margin-bottom:8px}
+.gc-bar i{display:block;height:100%;background:#e0603f}
+.gc-wear{display:grid;gap:8px;margin-bottom:10px;padding:8px 10px;background:#00000033;border:1px solid #a57538;border-radius:4px}
+.gc-wear>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gc-wear>div>b{font:900 15px "Noto Serif TC",serif;color:#f3d58a;margin-right:4px}
+.gcbox .gc-wear .go2,.gcbox .gc-filter .go2{min-height:38px;font-size:14px;border-width:8px 12px;border-image-width:8px 12px;display:inline-flex;align-items:center;gap:4px}
+.gcbox .gc-wear .go2[aria-pressed=true],.gcbox .gc-filter .go2[aria-pressed=true]{border-width:9px 10px;border-image-width:9px 10px}
+.gc-wear img{width:24px;height:24px;object-fit:contain}
+.gc-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.gcbox .gc-exb{width:100%;min-height:36px;font-size:13px;margin-top:4px;padding:0 2px;border-width:8px 10px;border-image-width:8px 10px}
+.gc-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.gc-tbl th,.gc-tbl td{padding:6px;border-bottom:1px solid #a5753866;text-align:left}
+.gc-tbl th{font:900 14px "Noto Serif TC",serif;color:#f3d58a}
+.gc-ul{margin:6px 0;padding-left:20px;line-height:1.7;font-size:14px}
+.gc-ul b{color:#ffd36b}
+.gc-modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:#000a;padding:14px}
+.gc-modal.on{display:grid}
+.gc-mbox{display:flex;gap:16px;align-items:flex-start;max-width:720px;width:100%;max-height:100%;overflow:auto;border-style:solid;border-color:transparent;border-width:30px 16px;border-image:url(art/panel-scroll.webp) 135 70 fill;padding:6px 12px;color:#fff1d0}
+#gc-m-card{flex:0 0 200px}#gc-m-card .gc-card{--cw:200px}
+.gc-mtxt{flex:1;min-width:0}
+.gc-mtxt h3{font-size:24px}
+.gc-cy{font:900 28px "Noto Serif TC",serif;color:#ffd36b;letter-spacing:.1em;margin:4px 0}
+.gc-mtxt p{margin:6px 0;font-size:15px;line-height:1.7}
+.gcbox .gc-mtxt .go2,.gc-mtxt .go2{margin-top:8px;min-height:44px;padding:0 14px;border-style:solid;border-color:transparent;border-width:10px 18px;border-image:url(art/btn-wood.webp) 42 75 fill/10px 18px;background:none;color:#fff3cf;font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+/* 大廳底部選單的「籤筒」：今天還能免費抽時右上角亮紅點 */
+.lb-tab.dot::after{content:"";position:absolute;right:8px;top:6px;width:10px;height:10px;border-radius:50%;background:#e0402a;box-shadow:0 0 0 2px #2a1408}
+@media (max-width:900px),(max-height:560px){
+ #gacha{overflow:auto;display:none}
+ #gacha.on{display:block}
+ .gcbox{height:auto;min-height:100dvh}
+ .gcwrap{grid-template-columns:minmax(0,1fr)}
+ .gcleft{flex-direction:row;flex-wrap:wrap;justify-content:center}
+ .gc-tongw{flex:0 0 150px;height:170px;min-height:0}
+ .gc-tong{height:170px;max-height:170px}
+ .gc-btns{flex:1 1 220px}
+ .gcpanel{border-width:22px 12px}
+ .gcbody{overflow:visible}
+}
+@media (max-width:480px){
+ .gctabs button{font-size:14px!important;border-width:9px 8px!important;border-image-width:9px 8px!important;padding:0 2px!important}
+ .gctabs .go2[aria-pressed=true]{border-width:10px 8px!important;border-image-width:10px 8px!important}
+ .gc-cards{--cw:96px;gap:8px}
+ .gc-card .rk{font-size:9px;bottom:.5%}
+ .gc-mbox{flex-direction:column;align-items:center}
+ #gc-m-card{flex:0 0 auto;width:170px}#gc-m-card .gc-card{--cw:170px}
+ #gc-back{min-width:0}
+}
+/* 底部選單多了「籤筒」變七顆：手機上七顆平分寬度，圖示跟著縮，最右邊那顆才不會被擠窄 */
+@media (max-width:760px){.lb-nav .lb-tab{flex:1 1 0;min-width:0;padding-left:0;padding-right:0}.lb-nav .lb-ico{width:min(42px,94%)}}

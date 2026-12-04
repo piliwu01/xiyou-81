@@ -12,6 +12,7 @@ subprocess.run([sys.executable,'make_xlsx.py'],check=True)
 xlsx=base64.b64encode(open('取經題庫範本.xlsx','rb').read()).decode()
 js=open('src/game.js',encoding='utf-8').read().replace('__BUILTIN_XLSX__',builtin).replace('__XLSX__',xlsx)
 js=js.replace('/*__TOWER_JS__*/',open('src/tower.js',encoding='utf-8').read()) # 鎮妖塔畫面（2026-12-04）
+js=js.replace('/*__GACHA_JS__*/',open('src/gacha.js',encoding='utf-8').read()) # 取經籤筒（2026-12-04）
 html=f'''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -29,7 +30,8 @@ html=f'''<!DOCTYPE html>
 {open('src/question.css',encoding='utf-8').read()}
 {open('src/talents.css',encoding='utf-8').read()}
 {open('src/ui-scroll.css',encoding='utf-8').read()}
-{open('src/tower.css',encoding='utf-8').read()}</style>
+{open('src/tower.css',encoding='utf-8').read()}
+{open('src/gacha.css',encoding='utf-8').read()}</style>
 </head>
 <body>
 {open('src/body.html',encoding='utf-8').read()}
