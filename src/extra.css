@@ -633,3 +633,10 @@
 .u.awk:not(.flash):not(.swing):not(.broken) .spr img{filter:drop-shadow(0 0 1px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(255,206,84,.9)) drop-shadow(0 0 2px rgba(255,236,160,.9))}
 .awk-on{color:#d79a12}
 #pt-info .awk-on,.dx .awk-on{color:#f0c14b}
+/* 2026-12-04 戰鬥待機呼吸（使用者參考歧路旅人 2，選方案一）：以腳底為軸、等比例微微起伏（不改原圖比例、腳底不動）。
+   每隻節奏錯開；魔王較慢較沉；出招、蓄力、亮閃、暈眩、倒下時停止。系統「減少動態」時不動（base-battle 已設定）。 */
+.u .spr img{transform-origin:50% 100%;animation:breathe var(--bt,2.8s) ease-in-out var(--bd,0s) infinite}
+.u.foe{--bt:3.4s}.u.foe.mini{--bt:3s}
+.u:nth-child(8n+2){--bd:-1.1s}.u:nth-child(8n+3){--bd:-.5s}.u:nth-child(8n+4){--bd:-2s}.u:nth-child(8n+5){--bd:-1.6s}.u:nth-child(8n+6){--bd:-.8s}.u:nth-child(8n+7){--bd:-2.4s}.u:nth-child(8n){--bd:-1.3s}
+.u.windup .spr img,.u.posing .spr img,.u.swing .spr img,.u.flash .spr img,.u.ko .spr img,.u.down .spr img,.u.broken .spr img{animation:none}
+@keyframes breathe{50%{transform:scale(1.018)}}
