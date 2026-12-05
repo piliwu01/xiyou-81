@@ -130,3 +130,7 @@
  .tsface{grid-row:1/span var(--n2,2)}
  .tsface q{font-size:9px;padding:1px 2px;margin-top:2px}
 }
+
+/* 劇情對話、出戰選角時戰鬥還沒開始，隊伍框與指令區是空框：先藏起來，戰場背景補滿；開戰時再出現（2026-12-05） */
+body:has(#story.on) #plist,body:has(#story.on) #menu,body:has(#team.on) #plist,body:has(#team.on) #menu{display:none}
+@media (orientation:landscape) and (max-height:600px){body:has(#story.on) #game,body:has(#team.on) #game{grid-template-columns:minmax(0,1fr)}}

@@ -1136,7 +1136,7 @@ const layoutBattle=()=>{
   foes.forEach(f=>{f.pos=f.boss?(bossN++===0?fpos()[0]:np?(q=>f.hs?{...q,h:Math.round(q.h*f.hs)}:q)(ppos()[bossN-2]):(PHONE()?FPOS2_M:FPOS2_D)):(np?ppos()[np+miniN++]:fpos()[++miniN]);fitBattleUnit(f,elOf(f)?.querySelector(".spr img"))});
   if($("sub").classList.contains("one"))fitSub();
 };
-if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>layoutBattle()).observe($("stage"));
+if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{layoutBattle();kaoPlace()}).observe($("stage"));/* 劇情結束後右欄出現、戰場變窄時，考驗標籤也跟著重新定位 */
 window.addEventListener("resize",layoutBattle);
 const build=()=>{
   const all=[...foes,...party];
