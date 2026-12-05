@@ -16,5 +16,15 @@ const mk=(caught,own)=>new Function('BOSS','AWAKE_LINE','CATCH_TALK','awake',gra
 ok('收服時還沒有魔王卡：只播 2 句（師徒、魔王）',()=>{const L=mk({yin:1},{})('yin');assert.equal(L.length,2);assert.equal(L[1][0],'名yin')});
 ok('收服時已經抽過魔王卡（＝第一次覺醒）：再加旁白＋覺醒台詞共 4 句',()=>{const L=mk({yin:1},{'b-yin':1})('yin');assert.equal(L.length,4);assert.equal(L[2][0],'');assert.equal(L[3][1],AW.yin)});
 ok('收服處先播小對話再開收服面板',()=>{assert.match(g,/storyMood="catch";await story\(catchTalk\(stage\.boss\)\);await showCatch\(b\)/)});
-ok('籤筒只在新卡、魔王卡、已收服時播覺醒，劇情框疊到籤筒上面、播完還原',()=>{assert.match(gc,/x\.isNew&&x\.c\.r===1/);assert.match(gc,/save\.caught\[id\]/);assert.match(gc,/ov\.style\.zIndex="45"/);assert.match(gc,/finally\{ov\.style\.zIndex=""\}/);assert.match(gc,/await gcAwakeTalk\(res\);\s*gcBusy=false/)});
+// 2026-12-05 加：神佛開光、師徒真身第一次也說一句；圖鑑可重看收服對話
+const SFN=Object.fromEntries([...g.matchAll(/^ ([a-z]+):\{n:"([^"]+)",r:/gm)].map(m=>[m[1],m[2]]));
+const LIT=new Function(grab(g,'LIT_LINE')+';return LIT_LINE')(),ZSL=new Function(grab(g,'ZS_LINE')+';return ZS_LINE')();
+const PF=new Function(grab(g,'ST_PF')+';return ST_PF')(),PFI=new Function(grab(g,'ST_PF_IMG')+';return ST_PF_IMG')();
+ok('20 位神佛都有開光台詞與對話頭像，4 位徒弟都有真身台詞',()=>{assert.equal(Object.keys(SFN).length,20);assert.deepEqual(Object.keys(LIT).sort(),Object.keys(SFN).sort());
+  for(const [k,n] of Object.entries(SFN)){assert.ok(PF[n],n+' 頭像');assert.equal(PFI[n],`art/sf-${k}.webp`);assert.ok(fs.existsSync('public/'+PFI[n]))}
+  assert.deepEqual(Object.keys(ZSL).sort(),['bj','bl','ss','wk']);for(const t of [...Object.values(LIT),...Object.values(ZSL)])assert.ok(t.length<=26,t)});
+ok('籤筒只播新卡：魔王卡要已收服，神佛卡播開光、師徒卡播真身，劇情框疊在面板上、播完還原',()=>{assert.match(gc,/res\.filter\(x=>x\.isNew\)/);assert.match(gc,/x\.c\.r===1\)return save\.caught\[id\]\?awakeTalk/);
+  assert.match(gc,/x\.c\.r===2\)return SF\[id\]\?litTalk/);assert.match(gc,/x\.c\.r===3\)return CH\[id\]\?zsTalk/);assert.match(gc,/await gcAwakeTalk\(res\);\s*gcBusy=false/);
+  assert.match(g,/ov\.style\.zIndex="45";storyMood="catch";try\{await story\(lines\)\}finally\{ov\.style\.zIndex=""\}/)});
+ok('圖鑑：有收服對話的已收服魔王才出現「重看收服對話」，點了播 catchTalk',()=>{assert.match(g,/CATCH_TALK\[k\]\?`<button type="button" class="dxtalk"/);assert.match(g,/closest\("\.dxtalk"\).*storyTop\(catchTalk\(b\.dataset\.k\)\)/)});
 console.log(pass+' 項收服小對話測試通過');
