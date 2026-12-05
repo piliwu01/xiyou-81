@@ -106,7 +106,12 @@ const gcDraw=async(n,pay)=>{if(gcBusy)return;gcBusy=true;pay();const res=gcRoll(
   $("gc-res").innerHTML=res.map(x=>gcCard(x.c,{back:true,isNew:x.isNew,dup:!x.isNew,glow:true})).join("");
   for(const e of $("gc-res").children){await sleep(n===1?250:170);e.classList.remove("back")}
   $("gc-res-hint").textContent="點卡片可以看成語、典故的說明。重複的卡會自動換成香火。";
+  await gcAwakeTalk(res);
   gcBusy=false;gcTop()};
+/* 抽到已收服魔王的第一張卡＝第一次覺醒：翻完卡後播覺醒台詞（劇情框疊在籤筒上面），播完回到籤筒配樂 */
+const gcAwakeTalk=async res=>{const ids=res.filter(x=>x.isNew&&x.c.r===1).map(x=>x.c.id.slice(2)).filter(id=>save.caught[id]&&typeof awakeTalk==="function");
+  if(!ids.length)return;await sleep(600);const ov=$("story");ov.style.zIndex="45";storyMood="catch";
+  try{await story(ids.flatMap(awakeTalk))}finally{ov.style.zIndex=""}bgm("menu")};
 const gcOpenCard=c=>{const g=gcG();$("gc-m-card").innerHTML=gcCard(c,{});
   $("gc-m-txt").innerHTML=`<h3>${c.n}<span class="gc-chip">${GC_RN[c.r]}</span></h3>${c.cy?`<div class="gc-cy">${c.cy}</div>`:""}${c.mean?`<p>${c.mean}</p>`:""}${c.note?`<p>${c.note}</p>`:""}${c.story?`<p class="gc-hint">原著典故：${c.story}</p>`:""}<p>${c.sub}</p>${c.r===1&&g.own[c.id]&&typeof awake==="function"?`<p class="gc-hint">${awake(c.id.slice(2))?"<b>✦ 已覺醒</b>：帶牠上場時血量、攻擊 +10%，反叛率 −5%。":"收服這隻妖怪後就會覺醒（血量、攻擊 +10%，反叛率 −5%）。"}</p>`:""}${c.r===2&&g.own[c.id]&&typeof sfLit==="function"?`<p class="gc-hint">${sfOpen(c.id.slice(2))?"<b>光 已開光</b>：請祂加持時打贏一場，道行額外 +2。":"這位神佛加入後就會開光（加持時打贏一場，道行額外 +2）。"}</p>`:""}${c.r===3&&g.own[c.id]?`<p class="gc-hint"><b>真 已現真身</b>：${c.n}上場時血量、攻擊 +5%，當主角開戰能量 +1。</p>`:""}<p class="gc-hint">已擁有 ${g.own[c.id]||0} 張</p><button class="go2" id="gc-m-close">關閉</button>`;
   $("gc-modal").classList.add("on");$("gc-m-close").focus()};

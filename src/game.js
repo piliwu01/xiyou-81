@@ -2052,7 +2052,7 @@ const afterWin=async()=>{
   const bf=foes.find(x=>x.boss);
   if(stage.trial){await showSeal(stage.vol);if(stage.vol===8)storyMood="ending"; /* 八十一難圓滿 */const nw=Object.keys(SF).filter(k=>SF[k].vol===stage.vol).map(k=>SF[k].n);
     await story(stage.post.concat(nw.length?[["",`${nw.join("、")}來助陣了！到大廳的「神佛譜」看看，出戰前可以在編隊畫面請祂加持主角。`]]:[]));openMap();return}
-  if(bf&&bf.caughtNow){save.caught[stage.boss]=true;persist();await showCatch(b)}
+  if(bf&&bf.caughtNow){save.caught[stage.boss]=true;persist();storyMood="catch";await story(catchTalk(stage.boss));await showCatch(b)}
   else if(!save.caught[stage.boss]){await story([["","這次直接把魔王打倒了，沒有收服。下次在牠血量 20% 以下時，按「收服」答對難題就能收服。"]])}
   await story(stage.post);
   await coach("map");
@@ -2066,6 +2066,11 @@ const showSeal=v=>new Promise(res=>{
   $("catch").classList.add("on");$("catch-ok").focus();
   $("catch-ok").onclick=()=>{$("catch").classList.remove("on","sealmode");res()};
 });
+/* 收服小對話（2026-12-05 使用者選）：收服時先播 [師徒一句, 魔王一句]；若這時已有魔王卡（＝第一次覺醒），再加覺醒台詞。
+   籤筒抽到已收服魔王的第一張卡（也＝第一次覺醒）時，抽完播覺醒台詞（gacha.js gcAwakeTalk）。不用新存檔欄位。 */
+const CATCH_TALK={"yin":["孫悟空","雙叉嶺的虎精，跟俺老孫走一趟西天吧！","虎落平陽……罷了，往後替你們開路！"],"xiong":["豬八戒","熊兄，跟著我們有齋飯吃，比吃人強多了！","齋飯……也行，熊山君認栽了。"],"te":["沙悟淨","清修多年卻想吃人，不如跟我們重新修行。","慚愧……在下願隨諸位西行。"],"liuzei":["孫悟空","眼耳鼻舌身意，一個個都給俺老孫收好！","六根收攝……我們六個聽候差遣。"],"bai":["唐僧","出家人慈悲為懷，你若肯改過，就隨我們去吧。","長老寬宏，在下心服口服。","happy"],"heixiong":["孫悟空","黑熊精，袈裟還來，從此替師父看門吧！","老熊知錯了，往後不敢再貪。"],"hu":["沙悟淨","金蟬脫殼這招，騙不了我們第二次！","這張虎皮……就留給你們當見面禮吧。"],"huangfeng":["孫悟空","三昧神風再厲害，也得在定風丹前低頭！","風停了……我服了你們。"],"baigu":["孫悟空","三打白骨精，這回總算讓師父看清楚了！","再也變不了了……就跟著你們吧。"],"huangpao":["豬八戒","駙馬爺，公主早就想回家了，你也該醒醒啦！","十三年……是我強留了她。"],"yinjiao":["孫悟空","葫蘆收人？這回換俺老孫收你！","我叫你，你不答應……原來是我輸了。"],"qingshi":["唐僧","國王已經還陽，你也該放下王位了。","三年的王位，終究不是我的。","happy"],"honghai":["孫悟空","叫聲叔叔，往後俺老孫罩著你！","哼……叔叔就叔叔！"],"tuolong":["沙悟淨","黑水河的水，可沒有流沙河深。","舅舅要是知道了……唉，我跟你們走。"],"huli":["孫悟空","求雨、坐禪、猜物，你們樣樣輸給俺老孫！","技不如人，貧道願賭服輸。"],"linggan":["豬八戒","吃童男童女？現在換你被我們撈上岸啦！","蓮花池的日子……原來比較好。"],"dujiao":["孫悟空","金剛琢套得走兵器，套不走取經的心！","哞……老牛認了。"],"xiezi":["唐僧","貧僧一心向佛，請女施主放下執念。","唐御弟……好吧，我不留你了。","frown"],"liuer":["孫悟空","假的就是假的，二心終究成不了一心！","真假難辨……今日總算分清了。"],"niumo":["孫悟空","大哥，芭蕉扇借來一用，咱們兄弟還是兄弟！","罷了罷了，老牛跟你們走一遭。"],"jiutou":["豬八戒","舍利子還回來，金光寺的和尚就不用受苦啦！","九個頭……都知錯了。"],"huangmei":["唐僧","假的雷音寺，拜不出真的佛。","我不是佛……從今起，好好修行。","frown"],"saitaisui":["孫悟空","紫金鈴被俺老孫偷換啦，還搖得響嗎？","鈴鐺啞了……我也服了。"],"baiyan":["沙悟淨","千隻眼睛，看不清自己做的錯事嗎？","金光收了……我願意跟你們走。"],"baixiang":["豬八戒","鼻子再長，也捲不走俺老豬的釘耙！","認輸認輸，二大王改當小跟班。"],"dapeng":["孫悟空","一翅九萬里又怎樣？還是飛不出這場收妖！","好……這回我願意落地。"],"bailu":["唐僧","一千多個孩子都平安了，你也回頭吧。","延壽不成，反倒折了自己……我認錯。","happy"],"laoshu":["豬八戒","無底洞再深，也有被挖到底的一天！","不成親就不成親……我跟你們走便是。"],"baozi":["沙悟淨","分瓣梅花計，分不開我們師兄弟！","梅花謝了……我也該收手了。"],"jiuling":["唐僧","冤冤相報何時了，請放下仇恨吧。","九張嘴，今天一起說聲服了。","frown"],"xiniu":["孫悟空","偷燈油的三兄弟，就剩你一個啦！","燈油……不偷了，不偷了。"],"yutu":["唐僧","月宮清冷，玉兔也想人間熱鬧吧？","……繡球的事，就當沒發生吧。","happy"]};
+const awakeTalk=id=>{const b=BOSS[id];return [["",`${b.n}覺醒了！身上亮起金光，血量、攻擊 +10%，反叛率 −5%。`],[b.n,AWAKE_LINE[id]||"願為師父效力！"]]};
+const catchTalk=id=>{const t=CATCH_TALK[id],b=BOSS[id];if(!t)return awake(id)?awakeTalk(id):[];return [[t[0],t[1],t[3]],[b.n,t[2]],...(awake(id)?awakeTalk(id):[])]};
 const showCatch=b=>new Promise(res=>{
   bgm("catch");
   $("catch-v").textContent="收服";$("catch-en").textContent="CAPTURED";$("catch-img").src=b.img;$("catch-n").textContent=b.n;
