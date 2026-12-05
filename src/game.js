@@ -115,7 +115,7 @@ const bondN=cy=>save.bond[cy]||0;
 const mstStars=cy=>Math.min(3,1+Math.floor(bondN(cy)/BOND_PER));
 const bondLeft=cy=>mstStars(cy)>=3?0:BOND_PER-bondN(cy)%BOND_PER;
 /* 妖怪覺醒（2026-12-04 使用者選「收服＋集卡＝妖怪覺醒」）：已收服、又在籤筒抽到這隻魔王的收集卡（卡片編號 b-魔王代號），
-   就多一顆「覺醒星」：血量、攻擊再 +10%，反叛率再 −5%（和熟練度星一樣算），開戰時說一句覺醒台詞，戰場上身上有金光。 */
+   就多一顆「覺醒星」：血量、攻擊再 +10%，反叛率再 −5%（和熟練度星一樣算），反叛率降到 0% 時開戰說一句覺醒台詞（2026-12-05 改），戰場上身上有金光。 */
 const awake=id=>!!(save.caught&&save.caught[id]&&save.gacha&&save.gacha.own&&save.gacha.own["b-"+id]);
 const AWAKE_LINE={yin:"雙叉嶺的虎威，借給師父開路！",xiong:"熊山君站穩了，誰也別想過去！",te:"特處士在此，替大家擋下一陣！",liuzei:"眼耳鼻舌身意，六路齊心助陣！",
  bai:"蛻下舊皮，從此只走正道！",heixiong:"袈裟已還，這回換我守護取經人！",hu:"黃風嶺先鋒，衝在最前頭！",huangfeng:"三昧神風，這回只吹向妖魔！",
@@ -1967,7 +1967,7 @@ const startBattle=async()=>{
     update();await sleep(1300)}
   const apv=allies.filter(p=>ALLYPV[p.id]);
   if(mons.length||apv.length){sayOne([apv.length?"隊友被動："+apv.map(p=>`${p.s}「${ALLYPV[p.id].n}」`).join("、"):"",mons.length?"妖怪被動："+mons.map(p=>`${p.s}「${MPASSIVE[p.mid].n}」`).join("、"):""].filter(Boolean).join("　"),2400,"被動發動："+[...apv.map(p=>ALLYPV[p.id].n),...mons.map(p=>MPASSIVE[p.mid].n)].join("、"));update();await sleep(1200)}
-  {const aw=mons.filter(p=>p.awk&&AWAKE_LINE[p.mid]);if(aw.length){const p=aw[Math.floor(Math.random()*aw.length)];bubble(p,"覺醒！");sayOne(`覺醒・${p.n}：${AWAKE_LINE[p.mid]}`,2000,`${p.s}覺醒！`);await sleep(1100)}}
+  {const nMon=party.filter(p=>p.kind==="mon").length,aw=mons.filter(p=>p.awk&&AWAKE_LINE[p.mid]&&rateOf(p.mid,nMon,p.mst,sfNow)<=0); /* 2026-12-05 使用者：反叛率降到 0% 才說覺醒台詞（有台詞還偷打隊友不合理） */if(aw.length){const p=aw[Math.floor(Math.random()*aw.length)];bubble(p,"覺醒！");sayOne(`覺醒・${p.n}：${AWAKE_LINE[p.mid]}`,2000,`${p.s}覺醒！`);await sleep(1100)}}
   /* 神佛加持 */
   if(sfNow){const s=SF[sfNow];
     if(sfNow==="taibai"){morale=Math.min(10,morale+2);party.forEach(p=>p.atk=Math.round(p.atk*1.15))} /* 2026-11-29 平衡：1.1→1.15 */
@@ -2174,7 +2174,7 @@ const HELP_PAGES=[
  <li>魔王血量越少越容易收：剛到 20% 時 <b>60%</b>、快沒血時接近 <b>80%</b>、只剩 1 滴血時 <b>85%</b>（按鈕上會顯示機率）。<b>失敗</b>時魔王會掙脫並回復 5% 血。</li>
  <li>隊友不會搶著打死還沒收服的魔王，但你自己的攻擊會。</li>
  <li><b>熟練度</b>：收服的妖怪帶上場，打贏時牠還站著，就累積 1 場「同行」；每 <b>10 場</b>升一顆星，最高 3 星。每顆星血量和攻擊 +10%。</li>
- <li><b>妖怪覺醒</b>：已收服的妖怪，如果又在籤筒抽到牠的魔王卡，就會<b>覺醒</b>，多一顆金色的覺醒星 ✦：血量和攻擊再 +10%、反叛率再少 5%，開戰時會說一句覺醒台詞。</li>
+ <li><b>妖怪覺醒</b>：已收服的妖怪，如果又在籤筒抽到牠的魔王卡，就會<b>覺醒</b>，多一顆金色的覺醒星 ✦：血量和攻擊再 +10%、反叛率再少 5%。等牠的反叛率降到 <b>0%</b>，開戰時才會說一句覺醒台詞。</li>
  <li><b>窩裡反</b>：隊上帶 1 隻妖怪，每次輪到牠有 15% 機會打自己人；2 隻 30%、3 隻 45%。每顆星反叛率少 5%。</li>
  <li><b>妖怪被動</b>：帶上場就發動，例如寅將軍「猛虎下山」第一次攻擊傷害加倍、熊山君「山君厚皮」受傷減 25%。</li>
  </ul>`},
