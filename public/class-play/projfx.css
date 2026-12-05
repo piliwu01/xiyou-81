@@ -1,0 +1,109 @@
+/* 共同討伐・投影專用出招演出（2026-12-05）。只在老師端出現；配合 projfx.js */
+/* 第一段：蓄力 */
+.pjc{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden}
+.pjc .tint{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(20,0,30,.1),rgba(20,0,30,.75) 80%);animation:pjcDark 3s forwards}
+.pjc .cloud{position:absolute;left:50%;top:50%;width:104vw;height:104vh;object-fit:fill;transform:translate(-50%,-50%) scale(1.5);opacity:0;animation:pjcCloud 3s cubic-bezier(.2,.7,.3,1) forwards}
+.pjc .foe{position:absolute;right:4vw;bottom:8vh;height:52vh;transform:scaleX(-1);image-rendering:pixelated;filter:brightness(.35) drop-shadow(0 0 22px #b03cff);animation:pjcGlow .5s infinite alternate}
+.pjc .num{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:900 min(34vh,30vw)/1 "Noto Serif TC",serif;color:#ffe9c8;-webkit-text-stroke:4px #4a0a20;text-shadow:0 0 40px #ff3a5a,0 0 90px #b02040}
+.pjc .num.tick{animation:pjcNum .9s cubic-bezier(.2,1.6,.4,1) both}
+.pjc .say{position:absolute;left:50%;bottom:10vh;transform:translateX(-50%);margin:0;padding:10px 28px;border-radius:999px;background:#2a0612e8;border:3px solid #ff8a6a;color:#ffe9c8;font:900 clamp(22px,4.2vh,48px)/1.3 "Noto Serif TC",serif;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.pjc.big .say{border-color:#ff4a5a;background:#4a0610ee}
+@keyframes pjcDark{from{opacity:0}to{opacity:1}}
+@keyframes pjcCloud{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}30%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes pjcGlow{to{filter:brightness(.55) drop-shadow(0 0 40px #ff3a6a)}}
+@keyframes pjcNum{0%{opacity:0;scale:2.2}60%{opacity:1;scale:.92}100%{scale:1}}
+/* 第二、三段：出招與命中 */
+.pjh{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;animation:pjhOut 4.8s both}
+.pjh.big{animation-duration:5.6s}
+.pjh .tint{position:absolute;inset:0;background:radial-gradient(ellipse at 62% 45%,rgba(60,10,0,.45),rgba(30,4,0,.94) 75%);animation:pjhTint 4.8s both}
+.pjh .fx{position:absolute;left:55%;top:45%;width:max(115vw,115vh);transform:translate(-50%,-50%);mix-blend-mode:screen;opacity:0;animation:pjhFx 4.8s both}
+.pjh .speed{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;mix-blend-mode:screen;animation:pjhSpeed 1.2s both}
+.pjh .foe{position:absolute;right:2vw;bottom:4vh;height:78vh;transform:scaleX(-1);image-rendering:pixelated;filter:drop-shadow(0 0 26px #ffb300);animation:pjhLunge 4.8s both}
+.pjh .seal{position:absolute;left:5vw;top:10vh;width:min(30vh,26vw);aspect-ratio:1;display:grid;place-items:center;background:url("../art/raid-seal.webp") center/contain no-repeat;animation:pjhSeal 4.8s both}
+.pjh .seal span{writing-mode:vertical-rl;font:900 min(10vh,8.5vw)/1.05 "Noto Serif TC",serif;color:#fff6e6;letter-spacing:.04em;max-height:82%;text-shadow:0 2px 0 #6a0a00}
+.pjh .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:pjhFlash 4.8s both}
+.pjh .crack{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;opacity:0;animation:pjhCrack 4.8s both}
+.pjh .dmg{position:absolute;left:46%;top:46%;transform:translate(-50%,-50%);text-align:center;color:#fff;animation:pjhDmg 4.8s both}
+.pjh .dmg small{display:block;font:900 clamp(22px,4vh,44px)/1 "Noto Serif TC",serif;color:#ffd98a;-webkit-text-stroke:1px #4a1200}
+.pjh .dmg b{display:block;font:900 min(24vh,20vw)/1 "Noto Serif TC",serif;color:#fff0d0;-webkit-text-stroke:4px #6a0a00;text-shadow:0 0 30px #ff4a1a,6px 8px 0 #3a0600}
+.pjh .dmg em{display:inline-block;margin-top:8px;padding:6px 18px;border-radius:8px;background:#3a0a06e8;border:2px solid #ffcf6a;font:700 clamp(18px,2.8vh,30px)/1.3 "Noto Sans TC",sans-serif;font-style:normal;white-space:nowrap}
+.pjh .ts{position:absolute;left:3vw;bottom:4vh;display:flex;align-items:center;gap:10px;animation:pjhTs 4.8s both}
+.pjh .ts img{width:clamp(90px,15vh,170px);aspect-ratio:1;object-fit:cover;border:4px solid #ffcf6a;border-radius:50%;background:#f4e3bd}
+.pjh .ts q{background:#fff6dd;border:3px solid #7a5428;border-radius:12px;padding:8px 16px;font:900 clamp(20px,3.2vh,36px) "Noto Serif TC",serif;color:#2a1c0e;quotes:none;white-space:nowrap}
+.pjh .seal.long span{font-size:min(7vh,6vw);max-height:84%}
+.pjh.big .tint,.pjh.big .fx,.pjh.big .foe,.pjh.big .seal,.pjh.big .flash,.pjh.big .crack,.pjh.big .dmg,.pjh.big .ts{animation-duration:5.6s}
+/* 時間軸（一般 4.8 秒）：0 魔王衝進＋速度線；0.55s 朱印蓋下；1.15s 白光、裂痕、傷害砸下；1.4s 起背景變淡，讓全班看見自己被打飛；最後淡出 */
+@keyframes pjhOut{0%{opacity:0}4%{opacity:1}88%{opacity:1}100%{opacity:0}}
+@keyframes pjhTint{0%,28%{opacity:1}42%,100%{opacity:.18}}
+@keyframes pjhFx{0%,20%{opacity:0;transform:translate(-50%,-50%) scale(.7) rotate(-10deg)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}50%{opacity:.9}45%,100%{opacity:.12;transform:translate(-50%,-50%) scale(1.2) rotate(4deg)}}
+@keyframes pjhSpeed{0%{opacity:0}15%{opacity:1}70%{opacity:.9}100%{opacity:0}}
+@keyframes pjhLunge{0%{transform:scaleX(-1) translateX(-90vw);opacity:0}9%{transform:scaleX(-1) translateX(6vw);opacity:1}14%{transform:scaleX(-1) translateX(0)}24%{transform:scaleX(-1) translateX(-3vw)}32%{transform:scaleX(-1) translateX(0);opacity:1}44%,100%{transform:scaleX(-1) translateX(-8vw);opacity:.3}}
+@keyframes pjhSeal{0%,10%{opacity:0;transform:rotate(-18deg) translateY(-30vh)}15%{opacity:1;transform:rotate(-6deg) translateY(1vh)}18%,100%{opacity:1;transform:rotate(-6deg)}}
+@keyframes pjhFlash{0%,23%{opacity:0}24%{opacity:.95}29%{opacity:0}100%{opacity:0}}
+@keyframes pjhCrack{0%,23%{opacity:0}25%{opacity:1}36%{opacity:.75}52%,100%{opacity:0}}
+@keyframes pjhDmg{0%,23%{opacity:0;transform:translate(-50%,-160%)}28%{opacity:1;transform:translate(-50%,-44%)}31%{transform:translate(-50%,-54%)}34%,100%{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes pjhTs{0%,32%{opacity:0;translate:0 30px}38%,100%{opacity:1;translate:0 0}}
+.pjquake{animation:pjquake .6s}
+@keyframes pjquake{15%{transform:translate(-16px,8px)}30%{transform:translate(14px,-10px)}45%{transform:translate(-10px,6px)}60%{transform:translate(8px,-4px)}80%{transform:translate(-4px,2px)}}
+/* 全班被打飛：往上彈起、轉一下、落回原位（只位移與旋轉，不縮放原圖） */
+.figure.knock img{animation:pjKnock .9s var(--d,1600ms) cubic-bezier(.3,.7,.4,1) both}
+@keyframes pjKnock{0%{transform:none;filter:none}12%{filter:brightness(2) sepia(1) hue-rotate(-40deg) saturate(5)}35%{transform:translateY(-38%) rotate(var(--r,10deg))}70%{transform:translateY(4%) rotate(calc(var(--r,10deg) * -.3))}100%{transform:none;filter:none}}
+/* C 專屬大招（大招才有；目前黃風怪、紅孩兒、銀角大王）。整段 6.4 秒 */
+.pjh.ult{animation-duration:6.4s}
+.pjh.ult .tint,.pjh.ult .fx{animation-duration:4.4s}/* 專屬大招背景提早變淡，讓全班看見自己的反應 */
+/* 黃風怪・三昧神風：兩道風沙由右往左掃過 */
+.pjh .uw{position:absolute;left:0;top:14vh;width:100vw;height:66vh;object-fit:fill;opacity:0;animation:pjUw 3.4s 1.15s linear both}
+.pjh .uw.b{top:32vh;animation-delay:1.9s}
+@keyframes pjUw{0%{opacity:0;transform:translateX(80vw)}15%,75%{opacity:1}100%{opacity:0;transform:translateX(-80vw)}}
+/* 紅孩兒・三昧真火：火牆從底部燒上來 */
+.pjh .uf{position:absolute;left:0;bottom:0;width:100vw;height:82vh;object-fit:fill;opacity:0;animation:pjUf 4.4s 1.15s both}
+@keyframes pjUf{0%{opacity:0;transform:translateY(70%)}14%{opacity:1;transform:translateY(0)}24%{transform:translateY(-2%)}34%{transform:translateY(45%)}48%{transform:translateY(40%)}62%{transform:translateY(46%)}82%{opacity:1;transform:translateY(42%)}100%{opacity:0;transform:translateY(70%)}}
+/* 銀角大王・移山壓頂：三座山依序砸下 */
+.pjh .um{position:absolute;bottom:1vh;height:64vh;opacity:0;filter:drop-shadow(0 0 20px #9a4cff);animation:pjUm 3.8s var(--md,1150ms) cubic-bezier(.55,0,1,.45) both}
+@keyframes pjUm{0%{opacity:1;transform:translateY(-115vh) scaleX(var(--f,1))}14%{transform:translateY(0) scaleX(var(--f,1));animation-timing-function:ease-out}18%{transform:translateY(-2.5vh) scaleX(var(--f,1))}22%,82%{opacity:1;transform:translateY(0) scaleX(var(--f,1))}100%{opacity:0;transform:translateY(-8vh) scaleX(var(--f,1))}}
+/* 熊山君・熊掌震地：地面裂開、震波往兩邊擴散 */
+.pjh .uq{position:absolute;left:0;bottom:0;width:100vw;height:70vh;object-fit:fill;opacity:0;animation:pjUq 3.6s 1.15s both}
+@keyframes pjUq{0%{opacity:0;transform:translateY(30%)}8%{opacity:1;transform:translateY(0)}12%{transform:translate(-1.5vw,1vh)}16%{transform:translate(1.5vw,-1vh)}20%{transform:translate(-1vw,0)}24%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(20%)}}
+/* 牛魔王・火牛衝陣：三頭火牛由左往右衝過 */
+.pjh .ub{position:absolute;left:0;height:36vh;opacity:0;animation:pjUb 1.6s var(--md,1150ms) linear both}
+@keyframes pjUb{0%{opacity:1;transform:translateX(-45vw)}10%{transform:translateX(-25vw) translateY(-1vh)}20%{transform:translateX(-7vw)}30%{transform:translateX(11vw) translateY(-1vh)}40%{transform:translateX(29vw)}50%{transform:translateX(47vw) translateY(-1vh)}60%{transform:translateX(65vw)}70%{transform:translateX(83vw) translateY(-1vh)}80%{transform:translateX(101vw)}100%{opacity:1;transform:translateX(137vw)}}
+/* 白骨精・屍魔三變：鬼霧飄過 */
+.pjh .ug{position:absolute;left:0;top:10vh;width:100vw;height:80vh;object-fit:fill;opacity:0;animation:pjUg 3.8s 1.15s ease-in-out both}
+.pjh .ug.b{top:20vh;animation-delay:1.7s;animation-direction:reverse}
+@keyframes pjUg{0%{opacity:0;transform:translateX(-25vw)}20%{opacity:.95}35%{opacity:.6}50%{opacity:.95}65%{opacity:.5}80%{opacity:.9}100%{opacity:0;transform:translateX(25vw)}}
+/* 六耳獼猴・真假難辨：分身一個接一個閃現 */
+.pjh .ul{position:absolute;height:38vh;opacity:0;image-rendering:pixelated;filter:drop-shadow(0 0 16px #ffd84a);animation:pjUl 2.6s var(--md,1150ms) both}
+@keyframes pjUl{0%{opacity:0;transform:translateX(var(--dx)) scaleX(var(--f))}10%{opacity:1;transform:translateX(0) scaleX(var(--f))}20%{opacity:.3}28%{opacity:1}60%{opacity:.85;transform:translateX(calc(var(--dx) * -1)) scaleX(var(--f))}100%{opacity:0;transform:translateX(calc(var(--dx) * -1)) scaleX(var(--f))}}
+/* 黃眉大王・人種袋：袋子從天而降，把全班往上吸 */
+.pjh .us{position:absolute;left:50vw;top:0;height:50vh;opacity:0;filter:drop-shadow(0 0 24px #ffcf4a);animation:pjUs 3.8s 1.15s both}
+@keyframes pjUs{0%{opacity:0;transform:translate(-50%,-60vh)}14%{opacity:1;transform:translate(-50%,-4vh)}20%{transform:translate(-50%,-6vh) rotate(-3deg)}26%{transform:translate(-50%,-4vh) rotate(3deg)}32%,70%{opacity:1;transform:translate(-50%,-4vh) rotate(0)}100%{opacity:0;transform:translate(-50%,-60vh)}}
+/* 大鵬・陰陽二氣瓶：倒過來的寶瓶罩下 */
+.pjh .uv{position:absolute;left:58vw;top:0;height:58vh;opacity:0;filter:drop-shadow(0 0 28px #fff);animation:pjUv 3.8s 1.15s both}
+@keyframes pjUv{0%{opacity:0;transform:translate(-50%,-70vh)}16%{opacity:1;transform:translate(-50%,0)}22%{transform:translate(-50%,-2vh) rotate(4deg)}28%{transform:translate(-50%,0) rotate(-4deg)}34%{transform:translate(-50%,-1vh) rotate(2deg)}40%,72%{opacity:1;transform:translate(-50%,0) rotate(0)}100%{opacity:0;transform:translate(-50%,-70vh)}}
+/* 九靈元聖・九頭銜人：九顆獅頭輪流咬下來 */
+.pjh .un{position:absolute;height:30vh;opacity:0;filter:drop-shadow(0 0 14px #6ac8ff);animation:pjUn 1.8s var(--md,1250ms) cubic-bezier(.5,0,.8,.6) both}
+@keyframes pjUn{0%{opacity:1;transform:translateY(-90vh) scaleX(var(--f))}30%{transform:translateY(0) scaleX(var(--f))}38%{transform:translateY(-2vh) scaleX(var(--f))}46%,70%{opacity:1;transform:translateY(0) scaleX(var(--f))}100%{opacity:0;transform:translateY(-90vh) scaleX(var(--f))}}
+/* 全班反應：被風吹到左邊、被火燒得跳腳、被山壓住（只位移、旋轉、濾色） */
+.figure.ult-wind img{animation:pjWind 2.4s var(--d,1500ms) cubic-bezier(.3,.6,.4,1) both}
+@keyframes pjWind{0%{transform:none}30%{transform:translateX(var(--x)) rotate(var(--r))}45%{transform:translateX(calc(var(--x) + 6%)) rotate(calc(var(--r) * .6))}60%{transform:translateX(var(--x)) rotate(var(--r))}100%{transform:none}}
+.figure.ult-fire img{animation:pjFire 2.6s var(--d,1700ms) both}
+@keyframes pjFire{0%{transform:none;filter:none}8%{filter:brightness(1.6) sepia(1) hue-rotate(-30deg) saturate(6)}15%{transform:translateY(-30%) rotate(var(--r))}25%{transform:none}35%{transform:translateY(-22%) rotate(calc(var(--r) * -1))}45%{transform:none;filter:brightness(.45) sepia(.6)}55%{transform:translateY(-12%)}65%{transform:none;filter:brightness(.45) sepia(.6)}100%{transform:none;filter:none}}
+.figure.ult-mountain img{animation:pjPress 2.8s var(--d,1650ms) both}
+@keyframes pjPress{0%{transform:none;filter:none}6%{transform:translateY(10%);filter:brightness(.35)}10%{transform:translateY(8%) translateX(-3%)}14%{transform:translateY(10%) translateX(3%)}18%,70%{transform:translateY(10%) rotate(var(--r));filter:brightness(.35)}85%{transform:translateY(-8%);filter:none}100%{transform:none;filter:none}}
+.figure.ult-quake img{animation:pjQuake 1.6s var(--d,1500ms) cubic-bezier(.3,.7,.4,1) both}
+@keyframes pjQuake{0%{transform:none}25%{transform:translateY(-34%) rotate(var(--r))}45%{transform:translateY(0)}60%{transform:translateY(-12%) rotate(calc(var(--r) * -.5))}75%{transform:none}85%{transform:translateY(-4%)}100%{transform:none}}
+.figure.ult-bull img{animation:pjBull 1.8s var(--d,1700ms) cubic-bezier(.2,.7,.4,1) both}
+@keyframes pjBull{0%{transform:none;filter:none}8%{filter:brightness(1.6) sepia(1) hue-rotate(-30deg) saturate(5)}30%{transform:translate(18%,-55%) rotate(var(--r))}55%{transform:translate(10%,0) rotate(calc(var(--r) * .3))}65%{transform:translate(8%,-8%)}80%{transform:translate(4%,0);filter:none}100%{transform:none}}
+.figure.ult-ghost img{animation:pjGhost 2.6s var(--d,1700ms) both}
+@keyframes pjGhost{0%{transform:none;filter:none}10%{filter:grayscale(1) brightness(1.5) contrast(.8)}15%{transform:translateX(-4%)}20%{transform:translateX(4%)}25%{transform:translateX(-4%) translateY(-6%)}30%{transform:translateX(3%) translateY(-8%)}40%,70%{transform:translateY(-8%);filter:grayscale(1) brightness(1.5) contrast(.8)}85%{transform:none}100%{transform:none;filter:none}}
+.figure.ult-mirror img{animation:pjMirror 2.4s var(--d,1600ms) ease-in-out both}
+@keyframes pjMirror{0%,100%{transform:none;filter:none}15%{transform:translateX(var(--x)) rotate(var(--r));filter:hue-rotate(90deg)}30%{transform:translateX(calc(var(--x) * -1)) rotate(calc(var(--r) * -1))}45%{transform:translateX(var(--x)) rotate(var(--r));filter:hue-rotate(200deg)}60%{transform:translateX(calc(var(--x) * -1)) rotate(calc(var(--r) * -1))}75%{transform:translateX(calc(var(--x) * .5)) rotate(calc(var(--r) * .5));filter:hue-rotate(300deg)}}
+.figure.ult-sack img{animation:pjSack 2.8s var(--d,1900ms) cubic-bezier(.5,0,.5,1) both}
+@keyframes pjSack{0%{transform:none;opacity:1}30%{transform:translate(var(--x),-120%) rotate(var(--r));opacity:.15}50%{transform:translate(var(--x),-120%) rotate(var(--r));opacity:0}62%{transform:translateY(-40%);opacity:1}75%{transform:none}84%{transform:translateY(-8%)}100%{transform:none;opacity:1}}
+.figure.ult-vase img{animation:pjVase 2.8s var(--d,1900ms) both}
+@keyframes pjVase{0%{transform:none;filter:none}10%{filter:brightness(.6) sepia(.4) hue-rotate(200deg) saturate(2)}20%{transform:rotate(var(--r))}35%{transform:rotate(calc(var(--r) * -1))}50%{transform:rotate(var(--r)) translateY(-6%)}65%{transform:rotate(calc(var(--r) * -1))}80%{transform:none;filter:brightness(.6) sepia(.4) hue-rotate(200deg) saturate(2)}100%{transform:none;filter:none}}
+.figure.ult-lion img{animation:pjLion 1.9s var(--d,1750ms) both}
+@keyframes pjLion{0%{transform:none;filter:none}10%{filter:brightness(1.8) saturate(0)}25%{transform:translateY(-42%) rotate(var(--r))}35%{transform:translateY(-38%) translateX(4%)}45%{transform:translateY(-42%) translateX(-4%)}60%{transform:translateY(0) rotate(calc(var(--r) * -.4));filter:none}75%{transform:translateY(-6%)}100%{transform:none}}
+/* 音效開關 */
+.sfx-toggle[aria-pressed="false"]{opacity:.75}
+@media(prefers-reduced-motion:reduce){.pjc *,.pjh,.pjh *{animation-duration:1.6s!important}.pjh .speed,.pjh .flash{display:none}.figure.knock img,.figure[class*=ult-] img{animation:none}.pjh .uw,.pjh .uf,.pjh .um,.pjh .uq,.pjh .ub,.pjh .ug,.pjh .ul,.pjh .us,.pjh .uv,.pjh .un{display:none}}

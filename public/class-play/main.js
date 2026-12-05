@@ -1,3 +1,4 @@
+import {projCharge,projHit,continueFig,sfxOn,setSfx} from './projfx.js?v=20261205c';
 const element=id=>document.getElementById(id);
 const root=element('content');
 const roles={
@@ -20,6 +21,7 @@ let offset=0,lastEvent=0,nextRequested=false,dismissed=null,pendingRequest=null;
 const moves={xiong:['熊掌拍擊','熊掌震地'],huangfeng:['三股鋼叉','三昧神風'],honghai:['火尖槍','三昧真火'],niumo:['混鐵棍','火牛衝陣'],baigu:['白骨陰風','屍魔三變'],
   yinjiao:['七星寶劍','移山壓頂'],liuer:['如意鐵棒','真假難辨'],huangmei:['狼牙棒','人種袋'],dapeng:['方天戟','陰陽二氣瓶'],jiuling:['九頭猛撲','九頭銜人']};
 const tangLines=[['悟空救我！','徒弟們，快救為師！','阿彌陀佛……好險！','這妖怪好生厲害！'],['悟空！悟空救我！','為師要被拖進洞了！','徒弟們，快想辦法！']];
+const ult={huangfeng:'wind',honghai:'fire',yinjiao:'mountain',xiong:'quake',niumo:'bull',baigu:'ghost',liuer:'mirror',huangmei:'sack',dapeng:'vase',jiuling:'lion'};/* 有專屬大招動畫的魔王（projfx.js 的 ULT） */
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seenHit=null,lastGuard=null,slapped=0,burning=0,preloaded=null;
 const tangFace=g=>'../art/ts-'+(g>70?'happy':g>40?'frown':g>15?'sweat':'cry')+'.webp';
@@ -245,14 +247,21 @@ function playHit(event){
   if(!calm())document.querySelectorAll('.team .figure').forEach((f,i)=>{f.style.setProperty('--d',400+(i%12)*60+'ms');f.classList.remove('hurt');void f.offsetWidth;f.classList.add('hurt');});
   setTimeout(()=>{layer.remove();document.querySelectorAll('.figure.hurt').forEach(f=>f.classList.remove('hurt'));},big?3200:2600);
 }
+/* 投影（老師端）：出招→命中的大畫面版本，全班角色被打飛 */
+function playHitProj(event){
+  const hit=event.hit,big=hit.big,lines=tangLines[big?1:0];
+  const note=hit.extra?hit.wrong.length+' 人答錯，加重 +'+hit.extra:hit.guarded?'八戒擋下一半':'';
+  projHit({boss:room.boss,bossName:bosses[room.boss],move:moves[room.boss]?.[big?1:0]||'魔王反擊',big,damage:hit.damage,note,
+    face:tangFace(room.guard),line:lines[event.id%lines.length],host:document.fullscreenElement||document.body,figures:[...document.querySelectorAll('.team .figure')]});
+}
 function watchHits(){
-  if(preloaded!==room.boss){preloaded=room.boss;for(const f of ['raid-fx-'+room.boss,'raid-fu','raid-fuburn'])new Image().src='../art/'+f+'.webp';}
+  if(preloaded!==room.boss){preloaded=room.boss;for(const f of ['raid-fx-'+room.boss,'raid-fu','raid-fuburn',...(teacher()?['raid-cloud','raid-crack','raid-speed','raid-seal','px-'+room.boss,...(ult[room.boss]&&ult[room.boss]!=='mirror'?['raid-ult-'+ult[room.boss]]:[])]:[])])new Image().src='../art/'+f+'.webp';}
   const latest=room?.events?.findLast(x=>x.hit);
   if(!latest){seenHit??=0;return;}
   const first=seenHit===null;
   if(first||latest.id<=seenHit){seenHit=Math.max(seenHit??0,latest.id);return;}
   seenHit=latest.id;
-  if(Date.now()+offset-latest.hit.at<4000)playHit(latest);
+  if(Date.now()+offset-latest.hit.at<4000)(teacher()?playHitProj:playHit)(latest);
 }
 function figure(name,art,boss=false){
   const wrap=node('div',undefined,boss?'figure boss':'figure');
@@ -267,11 +276,13 @@ function showFormation(parent){
   const cols=innerWidth<=620?6:8;
   team.style.setProperty('--cols',cols);
   team.style.setProperty('--rows',Math.max(1,Math.ceil(room.members.length/cols)));
-  for(const member of room.members){
+  room.members.forEach((member,i)=>{
     const card=figure(member.name,roles[member.role][1]);
+    /* 投影出招演出進行中重畫陣型時，接續「被打飛」動畫（不然新資料一到動畫就斷掉） */
+    continueFig(card,i,cols);
     if(lastEvent&&room.events.some(x=>x.id>lastEvent&&x.actor===member.id))card.classList.add('strike');
     team.append(card);
-  }
+  });
   formation.append(figure(bosses[room.boss],room.boss,true),team);
   arena.replaceChildren(formation);
   lastEvent=room.events.at(-1)?.id||0;
@@ -310,6 +321,8 @@ function renderRaid(){
       controls.append(button({start:'開始討伐',pause:'暫停',resume:'繼續'}[command],()=>action(command),command==='start'&&!room.members.length),
         button('結束討伐',()=>{if(confirm('要結束這場討伐嗎？'))action('end');}));
     }
+    const sfx=button(sfxOn()?'音效：開':'音效：關',()=>{setSfx(!sfxOn());sfx.textContent=sfxOn()?'音效：開':'音效：關';sfx.setAttribute('aria-pressed',sfxOn())});
+    sfx.className='sfx-toggle';sfx.setAttribute('aria-pressed',sfxOn());sfx.title='魔王出招時的鼓聲、鑼聲（只在老師這台播放）';controls.append(sfx);
     controls.append(button('全螢幕投影',()=>{const main=document.querySelector('main');if(document.fullscreenElement)document.exitFullscreen();else main.requestFullscreen().catch(()=>report('此瀏覽器無法切換全螢幕。'));}));
     root.append(controls);
     if(oldArena)root.append(oldArena);
@@ -381,6 +394,8 @@ function tick(){
   /* 魔王蓄力：攻擊前 3 秒，畫面上方出現警告 */
   let charge=element('charge');
   const wait=room.status==='active'&&room.attackAt?room.attackAt-now:0;
+  /* 投影（老師端）：改播大畫面的蓄力演出（妖雲壓境＋大字倒數＋鼓聲） */
+  if(teacher()){charge?.remove();const big=room.nextHit?.base>10;projCharge({boss:room.boss,bossName:bosses[room.boss],move:moves[room.boss]?.[big?1:0]||'妖法',big,wait,host:document.fullscreenElement||document.body});return;}
   if(wait>0&&wait<=3000){
     if(!charge){charge=node('div',undefined,'charge');charge.id='charge';charge.setAttribute('role','status');(document.fullscreenElement||document.body).append(charge);}
     const big=room.nextHit?.base>10;
