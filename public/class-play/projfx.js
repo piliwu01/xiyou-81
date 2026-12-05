@@ -117,6 +117,41 @@ function sfxUlt(kind){
   }
 }
 
+/* ---------- 配樂（2026-12-05 老師選 boss.mp3：從頭到尾都很緊張）----------
+   只在老師端播：討伐中循環播 boss，暫停時停住，打贏接 win、失敗接 lose。出招時自動變小聲，讓鼓聲、鑼聲聽得清楚。 */
+const BKEY='xiyou81-raid-bgm',MUSIC='../music/',VOL=.45;
+let bgmEl=null,bgmName='',want='',bgmMemo=null,duckTimer=0,fadeTimer=0;
+export const bgmOn=()=>{try{return localStorage.getItem(BKEY)!=='0'}catch{return bgmMemo!==false}};
+function fadeTo(v,ms=600){
+  if(!bgmEl)return;clearInterval(fadeTimer);const from=bgmEl.volume,t0=performance.now();
+  fadeTimer=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);if(bgmEl)bgmEl.volume=from+(v-from)*k;if(k>=1)clearInterval(fadeTimer)},40);
+}
+function startBgm(name){
+  if(bgmName!==name||!bgmEl){bgmEl?.pause();bgmEl=new Audio(MUSIC+name+'.mp3');bgmEl.loop=name==='boss';bgmEl.volume=0;bgmName=name}
+  bgmEl.play().then(()=>fadeTo(VOL)).catch(()=>{});/* 還沒點過畫面時會被瀏覽器擋下，下次點擊再播 */
+}
+function stopBgm(){if(bgmEl){bgmEl.pause();bgmEl=null;bgmName=''}}
+/* 每次房間狀態更新時呼叫 */
+export function raidBgm(status){
+  const prev=want;
+  const next=status==='active'?'boss':status==='paused'?'pause':status==='won'&&prev&&prev!=='win'&&prev!=='lose'?'win':(status==='lost'||status==='timeout')&&prev&&prev!=='win'&&prev!=='lose'?'lose':['won','lost','timeout'].includes(status)?prev:'';
+  if(next===prev)return;
+  want=next;
+  if(!bgmOn())return;
+  if(next==='boss')startBgm('boss');
+  else if(next==='pause')bgmEl?.pause();
+  else if(next==='win'||next==='lose')startBgm(next);
+  else stopBgm();
+}
+export function setBgm(on){
+  bgmMemo=!!on;try{localStorage.setItem(BKEY,on?'1':'0')}catch{}
+  if(!on)stopBgm();else if(want==='boss'||want==='win'||want==='lose')startBgm(want);
+}
+function duckBgm(ms,v=.12){
+  if(!bgmEl)return;clearTimeout(duckTimer);fadeTo(v,250);duckTimer=setTimeout(()=>fadeTo(VOL,900),ms);
+}
+addEventListener('pointerdown',()=>{if(bgmOn()&&want==='boss'&&(!bgmEl||bgmEl.paused))startBgm('boss')},{capture:true});
+
 /* ---------- 全班角色的反應 ----------
    一般：往上彈飛再落回。C 專屬大招：被風吹到左邊、被火燒得跳腳、被大山壓住。只用位移、旋轉與濾色，不縮放原圖。 */
 const ULT={huangfeng:'wind',honghai:'fire',yinjiao:'mountain',xiong:'quake',niumo:'bull',baigu:'ghost',liuer:'mirror',huangmei:'sack',dapeng:'vase',jiuling:'lion'};
@@ -160,7 +195,7 @@ export function projCharge({boss,bossName,move,big,wait,host=document.body}){
     chargeLayer=el('div','pjc'+(big?' big':''));chargeLayer.setAttribute('role','status');
     const foe=img(ART+'px-'+boss+'.webp','foe');
     chargeLayer.append(el('i','tint'),img(ART+'raid-cloud.webp','cloud'),foe,el('b','num'),el('p','say',bossName+(big?'運起「'+move+'」！':'舉起'+move+'！')));
-    host.append(chargeLayer);sfxCharge(Math.min(3,wait/1000));
+    host.append(chargeLayer);sfxCharge(Math.min(3,wait/1000));duckBgm(4500,.22);
   }
   const n=hold?'！':String(Math.min(3,Math.max(1,Math.ceil(wait/1000)))),num=chargeLayer.querySelector('.num');
   if(num.textContent!==n){num.textContent=n;num.classList.remove('tick');void num.offsetWidth;num.classList.add('tick')}
@@ -195,7 +230,7 @@ export function projHit({boss,bossName,move,big,damage,note,face,line,host=docum
   const T=RM()?[0,0,0]:[0,550,1150];
   const life=ult?6400:big?5600:4800;
   fig={cls:ult?'ult-'+ult:'knock',at:performance.now(),span:life-600};
-  sfxWhoosh();
+  sfxWhoosh();duckBgm(life-400);
   setTimeout(()=>sfxGong(big),T[1]);
   setTimeout(()=>{sfxBoom(big);if(ult)sfxUlt(ult);
     if(!RM()){const m=document.querySelector('main');m?.classList.remove('pjquake');void m?.offsetWidth;m?.classList.add('pjquake');

@@ -1,4 +1,4 @@
-import {projCharge,projHit,continueFig,sfxOn,setSfx} from './projfx.js?v=20261205c';
+import {projCharge,projHit,continueFig,sfxOn,setSfx,raidBgm,bgmOn,setBgm} from './projfx.js?v=20261205d';
 const element=id=>document.getElementById(id);
 const root=element('content');
 const roles={
@@ -123,6 +123,7 @@ async function load(){
   disconnect();
   report('');
   root.replaceChildren();
+  raidBgm('');/* 換班級或換頁面時先停配樂 */
   if(!cls){report('請先選擇班級。');return;}
   if(view==='raid'){
     room=null;signature='';lastEvent=0;nextRequested=false;
@@ -189,6 +190,7 @@ function accept(next){
   if(next)offset=next.serverNow-Date.now();
   if(room?.code!==next?.code){lastEvent=0;disconnect();}
   room=next;
+  if(teacher())raidBgm(next?.status||'');
   if(next&&['active','paused'].includes(next.status))watchHits();else{seenHit=null;lastGuard=null;}
   const nextSignature=JSON.stringify(next&&{...next,serverNow:0});
   if(nextSignature!==signature){
@@ -323,6 +325,8 @@ function renderRaid(){
     }
     const sfx=button(sfxOn()?'音效：開':'音效：關',()=>{setSfx(!sfxOn());sfx.textContent=sfxOn()?'音效：開':'音效：關';sfx.setAttribute('aria-pressed',sfxOn())});
     sfx.className='sfx-toggle';sfx.setAttribute('aria-pressed',sfxOn());sfx.title='魔王出招時的鼓聲、鑼聲（只在老師這台播放）';controls.append(sfx);
+    const music=button(bgmOn()?'配樂：開':'配樂：關',()=>{setBgm(!bgmOn());music.textContent=bgmOn()?'配樂：開':'配樂：關';music.setAttribute('aria-pressed',bgmOn())});
+    music.className='sfx-toggle';music.setAttribute('aria-pressed',bgmOn());music.title='討伐中的魔王戰配樂（只在老師這台播放）';controls.append(music);
     controls.append(button('全螢幕投影',()=>{const main=document.querySelector('main');if(document.fullscreenElement)document.exitFullscreen();else main.requestFullscreen().catch(()=>report('此瀏覽器無法切換全螢幕。'));}));
     root.append(controls);
     if(oldArena)root.append(oldArena);
