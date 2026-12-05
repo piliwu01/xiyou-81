@@ -46,7 +46,7 @@ window.__sim=async(ids,P,N,sf="")=>{
         if(performance.now()-t0>60000){errs.push('timeout '+id);break}
         if($('qov').classList.contains('on')&&!$('q-o').querySelector('.opt:disabled')){
           const tag=$('q-tag').textContent,p=P+(/易|基本/.test(tag)?.15:/難|挑戰/.test(tag)?-.15:0),ok=Math.random()<p;
-          [...$('q-o').querySelectorAll('.opt')].find(x=>ok?x.textContent==='a':x.textContent!=='a').click();
+          [...$('q-o').querySelectorAll('.opt')].find(x=>ok?x.textContent.slice(1,2)==='a':x.textContent.slice(1,2)!=='a').click();
         }else if($('menu').classList.contains('on')){
           const m=$('menu'),g=k=>{const b=m.querySelector('[data-cmd='+k+']');return b&&!b.disabled?b:null};
           if(m.querySelector('[data-cmd=back]'))m.querySelector('[data-cmd=back]').click();

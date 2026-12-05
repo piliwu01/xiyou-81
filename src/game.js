@@ -117,6 +117,13 @@ const bondLeft=cy=>mstStars(cy)>=3?0:BOND_PER-bondN(cy)%BOND_PER;
 /* 妖怪覺醒（2026-12-04 使用者選「收服＋集卡＝妖怪覺醒」）：已收服、又在籤筒抽到這隻魔王的收集卡（卡片編號 b-魔王代號），
    就多一顆「覺醒星」：血量、攻擊再 +10%，反叛率再 −5%（和熟練度星一樣算），反叛率降到 0% 時開戰說一句覺醒台詞（2026-12-05 改），戰場上身上有金光。 */
 const awake=id=>!!(save.caught&&save.caught[id]&&save.gacha&&save.gacha.own&&save.gacha.own["b-"+id]);
+/* 神佛開光、師徒真身（2026-12-05 使用者選推薦方案，比照妖怪覺醒）：
+   開光＝已加入的神佛＋籤筒抽到祂的神佛卡（s-代號）：請祂加持時，打贏一場道行額外 +2（不改戰鬥數值）。
+   真身＝籤筒抽到師徒仙品卡（h-代號）：這位徒弟上場時血量、攻擊 +5%；當主角時開戰能量 +1（最多 3）。 */
+const ZS_UP=.05,LIT_DAO=2;
+const gcHas=id=>!!(save.gacha&&save.gacha.own&&save.gacha.own[id]);
+const sfLit=k=>gcHas("s-"+k);
+const zhen=id=>!!CH[id]&&gcHas("h-"+id);
 const AWAKE_LINE={yin:"雙叉嶺的虎威，借給師父開路！",xiong:"熊山君站穩了，誰也別想過去！",te:"特處士在此，替大家擋下一陣！",liuzei:"眼耳鼻舌身意，六路齊心助陣！",
  bai:"蛻下舊皮，從此只走正道！",heixiong:"袈裟已還，這回換我守護取經人！",hu:"黃風嶺先鋒，衝在最前頭！",huangfeng:"三昧神風，這回只吹向妖魔！",
  baigu:"三變都是假，這一戰是真心！",huangpao:"奎木狼的星光，照亮取經路！",yinjiao:"紫金紅葫蘆，這回只裝妖怪！",qingshi:"文殊座下青獅，前來護法！",
@@ -1094,7 +1101,7 @@ const talentBlInterrupt=c=>{
   stats.tlBlGuardRound=round;stats.tlBlGuardCount=(stats.tlBlGuardCount||0)+1;stats.tlBlGuard=true;bubble(main,'乘風護身！');update();
 };
 const unitOf=id=>{ // 隊伍成員：師徒或已收服的魔王
-  if(CH[id])return {...CH[id],id,kind:"pc",max:Math.round(BAL.baseHP*BAL.role[ROLE[id]]*lvMul()),atk:Math.round(CH[id].atk*lvMul())};
+  if(CH[id]){const z=zhen(id),zm=z?1+ZS_UP:1;return {...CH[id],id,kind:"pc",max:Math.round(BAL.baseHP*BAL.role[ROLE[id]]*lvMul()*zm),atk:Math.round(CH[id].atk*lvMul()*zm),zs:z}}
   const b=BOSS[id];const aw=awake(id),m=mstStars(b.cy)+(aw?1:0),mm=(1+BAL.mstUp*(m-1))*lvMul(); /* m＝熟練度星＋覺醒星 */
   return {n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,cy:b.cy,...b.ally,max:Math.round(BAL.baseHP*BAL.role[ROLE[b.ally.ai]]*mm),atk:Math.round(b.ally.atk*mm),id:"m-"+id,mid:id,kind:"mon",flip:true,mst:m,awk:aw};
 };
@@ -1140,7 +1147,7 @@ if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{layoutBattle();ka
 window.addEventListener("resize",layoutBattle);
 const build=()=>{
   const all=[...foes,...party];
-  $("units").innerHTML=all.map(u=>{const p=u.pos,isF=!!u.shMax;return `<div class="u ${isF?"foe":"pc"} ${u.flip?"flip":""} ${u.mini?"mini":""} ${u.awk?"awk":""}" id="u-${u.id}" style="left:${p.l}%;bottom:${p.b}%;height:${p.h}%;z-index:${60-Math.round(p.b)}" ${isF?`role="button" tabindex="0" aria-label="選擇目標：${u.n}"`:""}><div class="bub"></div><div class="arrow">▼</div><div class="spr"><img src="${u.img}" alt="${u.n}"></div>${isF?`<div class="dizzy" style="left:${u.head[0]}%;top:${u.head[1]}%" aria-hidden="true"><i>★</i><i>✦</i><i>★</i></div>`:""}</div>`}).join("");
+  $("units").innerHTML=all.map(u=>{const p=u.pos,isF=!!u.shMax;return `<div class="u ${isF?"foe":"pc"} ${u.flip?"flip":""} ${u.mini?"mini":""} ${u.awk?"awk":""} ${u.zs?"zs":""}" id="u-${u.id}" style="left:${p.l}%;bottom:${p.b}%;height:${p.h}%;z-index:${60-Math.round(p.b)}" ${isF?`role="button" tabindex="0" aria-label="選擇目標：${u.n}"`:""}><div class="bub"></div><div class="arrow">▼</div><div class="spr"><img src="${u.img}" alt="${u.n}"></div>${isF?`<div class="dizzy" style="left:${u.head[0]}%;top:${u.head[1]}%" aria-hidden="true"><i>★</i><i>✦</i><i>★</i></div>`:""}</div>`}).join("");
   /* 徽章與血量放在最上層，誰站在前面都擋不到 */
   $("tags").innerHTML=all.map(u=>{const p=u.pos,isF=!!u.shMax;return isF?`<div class="badge foe ${u.mini?"mini":u.partner?"partner":""}" id="t-${u.id}" style="left:${p.l}%;top:${100-p.b+1}%"></div>`:`<div class="hpt" id="t-${u.id}" style="left:${p.l}%;bottom:${p.b+p.h}%"></div>`}).join("");
   all.forEach(u=>{const im=elOf(u).querySelector("img");if(im.complete)fitBattleUnit(u,im);else im.addEventListener("load",()=>fitBattleUnit(u,im),{once:true});});
@@ -1166,7 +1173,7 @@ const update=()=>{
   const tf=foes[target]||foes[0];
   if(tf)$("bossbar").innerHTML=`<div class="nm"><b>${tf.n}</b><small>${tf.boss?"BOSS":tf.role}</small></div><div class="bar"><i style="width:${tf.hp/tf.max*100}%"></i></div><div class="weakrow">妖氣盾 ${tf.broken>0?"<b style='color:#ff8f82'>破防中</b>":tf.sh+" / "+tf.shMax}　弱點 ${chips(tf)}${tf.charging?`<span class="warn">⚠ 下回合：${tf.sp.name}</span>`:""}${tf.tip?`<span class="tipx">${tf.tip}</span>`:""}</div>`;
   $("plist").style.setProperty("--n",party.length);$("plist").style.setProperty("--n2",Math.ceil(party.length/2));
-  $("plist").innerHTML=tsFace()+party.map(p=>{const r=p.hp/p.max;return `<div class="pr ${cur===p.id?"now":""} ${r<=0?"ko":r<.25?"crit":r<.5?"low":""}"><span class="n">${p===main?'<span style="color:var(--gold2)">★</span>':""}${p.s}<small>${p===main?"你":p.kind==="mon"?p.type:"電腦"}</small></span><span class="hpn">${p.hp}<small> / ${p.max}</small></span><div class="bar"><i style="width:${r*100}%"></i></div></div>`}).join("")+
+  $("plist").innerHTML=tsFace()+party.map(p=>{const r=p.hp/p.max;return `<div class="pr ${cur===p.id?"now":""} ${r<=0?"ko":r<.25?"crit":r<.5?"low":""}"><span class="n">${p===main?'<span style="color:var(--gold2)">★</span>':""}${p.s}${p.zs?'<b class="zs-mk" title="真身">真</b>':""}<small>${p===main?"你":p.kind==="mon"?p.type:"電腦"}</small></span><span class="hpn">${p.hp}<small> / ${p.max}</small></span><div class="bar"><i style="width:${r*100}%"></i></div></div>`}).join("")+
     `<div class="morale">士氣<div class="bar"><i style="width:${morale*10}%"></i></div><b>${morale}</b></div><div class="morale" style="border:0;padding:0">戰術<span></span><b style="color:var(--gold2)">${TAC[tactic]}</b></div><button class="buffbtn" type="button">查看加成狀態</button>`;
   const ord=[main,...allies,...foes];
   $("order").innerHTML='<span class="lab">行動順序</span>'+ord.map(u=>`<span class="pt ${u.shMax?"foe":""} ${u===main?"me":""} ${cur===u.id?"now":""} ${u.hp<=0?"out":""}" title="${u.n}"><img src="${u.img}" alt="${u.n}"></span>`).join("");
@@ -1193,7 +1200,7 @@ const drawMenu=()=>{
     <button class="mi" data-cmd="rev" ${cmdOn&&canRev?"":"disabled"}><span>揭露弱點</span><em>${tf&&tf.mini?"小妖不用":tf&&!tf.weak.some(w=>!w[1])?"已全揭露":(boost?"追擊×"+boost+"・":"")+"中題"}</em></button>
     <button class="mi" data-cmd="skill" ${cmdOn?"":"disabled"}><span>${main?main.skill:"招式"}</span><em>${boost?"×"+(boost+1)+"・":""}${boost>=3?"難題":"中題"}</em></button>
     ${sp?`<button class="mi spc" data-cmd="spc" ${cmdOn&&spReady?"":"disabled"} title="${sp.d}"><span>${sp.n}</span><em>${spReady?"難題":"能量 "+energy+"/3"}</em></button>`:""}
-    ${sfNow?`<button class="mi sfm" data-cmd="sf" ${cmdOn&&round>=sfReady?"":"disabled"} title="${SF[sfNow].sp[1]}"><span>${SF[sfNow].sp[0]}</span><em>${round>=sfReady?"中題":"等 "+(sfReady-round)+" 回合"}</em></button>`:""}
+    ${sfNow?`<button class="mi sfm${sfLit(sfNow)?" lit":""}" data-cmd="sf" ${cmdOn&&round>=sfReady?"":"disabled"} title="${SF[sfNow].sp[1]}"><span>${SF[sfNow].sp[0]}</span><em>${round>=sfReady?"中題":"等 "+(sfReady-round)+" 回合"}</em></button>`:""}
     ${sfNow&&morale>=10&&energy>=3?`<button class="mi ult" data-cmd="ult" ${cmdOn?"":"disabled"} title="用掉全部能量，士氣回到 5"><span>全隊合擊</span><em>難題</em></button>`:""}
     ${canCatch(foes.find(x=>x.boss))?`<button class="mi gourd" data-cmd="gourd" ${cmdOn&&gourdReady(tf)?"":"disabled"}><span>收服</span><em>${gourdReady(tf)?"難題・"+Math.round(gourdRate(tf)*100)+"%":"魔王血≤20%"}</em></button>`:""}
     <button class="mi" data-cmd="more" ${cmdOn?"":"disabled"}><span>道具・戰術</span><em>▸</em></button>
@@ -1923,6 +1930,7 @@ const startBattle=async()=>{
   energy=1;boost=0;morale=5;tactic="brk";skipAllies=false;reviveUsed=false;round=1;target=0;cur="";stats={asked:0,right:0,learned:new Set(),wrongs:[],dan:0,pills:0,pillUses:{},revives:0,reviveSources:{}};menuMode="main";cmdOn=false;
   build();update();
   if(isMain("bl"))energy=2;
+  if(main&&main.zs)energy=Math.min(3,energy+1); /* 師徒真身：當主角開戰能量 +1 */
   /* 2026-12-03 平衡：悟空當主角最大血量 +20%、白龍馬 +10%（答對率低時兩位最容易先倒） */
   if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
@@ -2021,7 +2029,7 @@ const endBattle=r=>{
    `<div><span>妖丹</span><b class="gold">+${stats.dan}（共 ${save.dan} 顆）</b></div>`+
    (stats.talentNew?`<div><span>天賦點數</span><b>+${stats.talentNew}（已取得 ${talentCapacity()} / 9）<br><small>到編隊選主角，再按「天賦」配點</small></b></div>`:'')+
    (sfNow&&stats.daoLost?`<div><span>神佛道行</span><b style="font-size:15px">這場沒打贏，道行沒有增加（答對累積的 ${stats.daoLost} 點不算）</b></div>`:"")+
-   (sfNow&&stats.dao?`<div><span>神佛道行</span><b style="font-size:15px">${SF[sfNow].n} +${stats.dao}（${sfDao(sfNow)} / ${SF_MAX}）${stats.sfNew?`　<span class="gold">學會：${stats.sfNew.join("、")}！到神佛譜放進靈台方寸</span>`:""}</b></div>`:"")+
+   (sfNow&&stats.dao?`<div><span>神佛道行</span><b style="font-size:15px">${SF[sfNow].n} +${stats.dao}${stats.daoLit&&stats.dao?`（含開光 +${Math.min(stats.dao,stats.daoLit)}）`:""}（${sfDao(sfNow)} / ${SF_MAX}）${stats.sfNew?`　<span class="gold">學會：${stats.sfNew.join("、")}！到神佛譜放進靈台方寸</span>`:""}</b></div>`:"")+
    (bondUp.length||bondLost.length?`<div style="display:grid;gap:4px"><span>妖怪同行</span>${bondUp.map(x=>`<b style="font-size:15px">${x.n}　同行 ${bondN(x.cy)} 場　${"★".repeat(mstStars(x.cy))}${"☆".repeat(3-mstStars(x.cy))}${x.up?'　<span class="gold">熟練度升星！</span>':bondLeft(x.cy)?`　再 ${bondLeft(x.cy)} 場升星`:""}</b>`).join("")}${bondLost.map(n=>`<b style="font-size:15px;color:#ff8f82">${n}　這場倒下了，不算同行</b>`).join("")}</div>`:"")+
    (stats.wrongs.length?`<div class="review"><span>答錯的題目（已收進錯題本）</span>${stats.wrongs.slice(0,5).map(q=>`<p><b>${q.img?"（圖片題）":""}${esc(q.q)}</b><br>正解：<em>${esc(q.a[0])}</em>${explain(q)&&!explain(q).includes(q.a[0])?`<br><small>${esc(explain(q))}</small>`:""}</p>`).join("")}</div>`:"");
   $("end-btns").innerHTML=tw?(r==="win"&&stage.floor<20?`<button class="go" id="e-tnext">挑戰第 ${stage.floor+1} 層</button>`:r==="win"?"":`<button class="go" id="e-retry">再戰一次</button>`)+`<button class="go2" id="e-tower">返回鎮妖塔</button>`
@@ -2190,6 +2198,8 @@ const HELP_PAGES=[
  <li>隊友不會搶著打死還沒收服的魔王，但你自己的攻擊會。</li>
  <li><b>熟練度</b>：收服的妖怪帶上場，打贏時牠還站著，就累積 1 場「同行」；每 <b>10 場</b>升一顆星，最高 3 星。每顆星血量和攻擊 +10%。</li>
  <li><b>妖怪覺醒</b>：已收服的妖怪，如果又在籤筒抽到牠的魔王卡，就會<b>覺醒</b>，多一顆金色的覺醒星 ✦：血量和攻擊再 +10%、反叛率再少 5%。等牠的反叛率降到 <b>0%</b>，開戰時才會說一句覺醒台詞。</li>
+ <li><b>神佛開光</b>：已加入的神佛，又在籤筒抽到祂的神佛卡，就會<b>開光</b>（神佛譜卡片有金光）：請祂加持時打贏一場，道行額外 +2，比較快學會能力。</li>
+ <li><b>師徒真身</b>：在籤筒抽到徒弟的仙品卡，這位徒弟就<b>現出真身</b>（戰場上腳下有金光、名字旁有「真」字）：上場時血量、攻擊 +5%；當主角時開戰能量 +1。</li>
  <li><b>窩裡反</b>：隊上帶 1 隻妖怪，每次輪到牠有 15% 機會打自己人；2 隻 30%、3 隻 45%。每顆星反叛率少 5%。</li>
  <li><b>妖怪被動</b>：帶上場就發動，例如寅將軍「猛虎下山」第一次攻擊傷害加倍、熊山君「山君厚皮」受傷減 25%。</li>
  </ul>`},
@@ -2252,10 +2262,10 @@ const ptInfo=()=>{let h="";
   if(ptSlot==="sf"){const k=ptEq();
     if(!k)h=`<h3>不加持</h3><div class="sub">選一位神佛，主角會得到加成，還多一個「法術」指令。</div>`;
     else{const s=SF[k],kin=Object.keys(SF_KIN).filter(id=>SF_KIN[id][0]===k).map(id=>save.caught[id]?BOSS[id].n:"？？？");
-      h=`<h3>${s.n} ${sfTag(s.r)}</h3><div class="sub">道行 ${sfDao(k)} / ${SF_MAX}</div><dl><dt>加成</dt><dd>${s.bonus}</dd><dt>法術「${s.sp[0]}」</dt><dd>${s.sp[1]}</dd><dt>全隊合擊</dt><dd>${s.ult}</dd>${kin.length?`<dt>鎮妖</dt><dd>${kin.join("、")}：一起上場時反叛率最高 5%</dd>`:""}</dl>`}}
+      h=`<h3>${s.n} ${sfTag(s.r)}</h3><div class="sub">道行 ${sfDao(k)} / ${SF_MAX}</div><dl><dt>開光</dt><dd>${sfLit(k)?`<b class="awk-on">光 已開光</b>：加持時打贏一場，道行額外 +2`:`在籤筒抽到「${s.n}」卡就會開光（加持時打贏一場，道行額外 +2）`}</dd><dt>加成</dt><dd>${s.bonus}</dd><dt>法術「${s.sp[0]}」</dt><dd>${s.sp[1]}</dd><dt>全隊合擊</dt><dd>${s.ult}</dd>${kin.length?`<dt>鎮妖</dt><dd>${kin.join("、")}：一起上場時反叛率最高 5%</dd>`:""}</dl>`}}
   else{const id=ptSlot==="main"?pickMain:pickAllies[+ptSlot],u=ptSlot==="main"?talentUnitOf(id):unitOf(id);
     if(u.kind==="pc"){const asMain=ptSlot==="main";
-      h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd>${asMain?`<dt>主角被動「${PASSIVE[id].n}」</dt><dd>${PASSIVE[id].d}</dd><dt>絕技「${SPC[id].n}」</dt><dd>${SPC[id].d}</dd>`:`<dt>隊友被動「${ALLYPV[id].n}」</dt><dd>${ALLYPV[id].d}</dd><dt>當主角時</dt><dd>被動「${PASSIVE[id].n}」、絕技「${SPC[id].n}」</dd>`}</dl>`}
+      h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>真身</dt><dd>${u.zs?`<b class="awk-on">真 已現真身</b>：血量、攻擊 +5%，當主角開戰能量 +1`:`在籤筒抽到「${u.n}」仙品卡就會現出真身（血量、攻擊 +5%，當主角開戰能量 +1）`}</dd>${asMain?`<dt>主角被動「${PASSIVE[id].n}」</dt><dd>${PASSIVE[id].d}</dd><dt>絕技「${SPC[id].n}」</dt><dd>${SPC[id].d}</dd>`:`<dt>隊友被動「${ALLYPV[id].n}」</dt><dd>${ALLYPV[id].d}</dd><dt>當主角時</dt><dd>被動「${PASSIVE[id].n}」、絕技「${SPC[id].n}」</dd>`}</dl>`}
     else{const b=BOSS[id],st=u.mst,nm=pickAllies.filter(x=>!CH[x]).length,eq=ptEq();
       h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>熟練度</dt><dd>${starStr(mstStars(b.cy))}${mstStars(b.cy)<3?`（再同行 ${bondLeft(b.cy)} 場升星）`:"（已滿）"}</dd><dt>覺醒</dt><dd>${u.awk?`<b class="awk-on">✦ 已覺醒</b>：血量、攻擊 +10%，反叛率 −5%`:`在籤筒抽到「${b.n}」卡就會覺醒（血量、攻擊 +10%，反叛率 −5%）`}</dd><dt>妖怪被動「${MPASSIVE[id].n}」</dt><dd>${MPASSIVE[id].d}</dd><dt>窩裡反</dt><dd>${pickAllies.includes(id)?`這隊帶了 ${nm} 隻妖怪，牠的反叛率 <b>${Math.round(rateOf(id,nm,st,eq)*100)}%</b>${kinOf(id,eq)?`（${SF[eq].n}鎮著）`:""}`:"放進隊伍後才會計算"}</dd></dl>`}}
   if(ptSlot==='main')h+=`<button class="pt-back tl-entry" data-talents="${pickMain}">天賦　${talentCost(talentBuild(pickMain))} / ${talentCapacity()} 點</button><p class="tl-entry-note">僅當主角生效；免費重配，各角色分別記住。</p>`;
@@ -2269,10 +2279,10 @@ const ptDraw=()=>{
   $("pt-rt").innerHTML=tabs.map(([k,n])=>`<button class="pt-rtab" data-t="${k}" aria-pressed="${ptTab===k}">${n}</button>`).join("");
   let cards="";
   if(ptTab==="sf"){const sk=Object.keys(SF).filter(sfOpen);
-    cards=sk.length?`<button class="pt-card" data-sf="" aria-pressed="${!eq}"><span style="height:64px;display:grid;place-items:center;font:900 30px 'Noto Serif TC',serif;color:rgba(243,213,138,.6)">無</span><b>不加持</b><small>&nbsp;</small></button>`+sk.map(k=>`<button class="pt-card sf" data-sf="${k}" aria-pressed="${eq===k}"><img src="art/sf-${k}.webp" alt=""><b>${SF[k].n}</b><small>${SFR[SF[k].r][0]}・道行 ${sfDao(k)}</small></button>`).join(""):"<p>打贏第一卷的「卷末試煉」，太白金星就會來加持。</p>"}
+    cards=sk.length?`<button class="pt-card" data-sf="" aria-pressed="${!eq}"><span style="height:64px;display:grid;place-items:center;font:900 30px 'Noto Serif TC',serif;color:rgba(243,213,138,.6)">無</span><b>不加持</b><small>&nbsp;</small></button>`+sk.map(k=>`<button class="pt-card sf" data-sf="${k}" aria-pressed="${eq===k}"><img src="art/sf-${k}.webp" alt=""><b>${SF[k].n}</b><small>${SFR[SF[k].r][0]}・道行 ${sfDao(k)}${sfLit(k)?"・光":""}</small></button>`).join(""):"<p>打贏第一卷的「卷末試煉」，太白金星就會來加持。</p>"}
   else{const ids=ptTab==="ch"?Object.keys(CH):Object.keys(BOSS).filter(k=>save.caught[k]),cur=ptSlot==="main"?pickMain:pickAllies[+ptSlot];
     cards=ids.map(id=>{const u=unitOf(id),inT=id===pickMain?"主角":pickAllies.includes(id)?"隊伍":"",dis=ptSlot!=="main"&&id===pickMain;
-      return `<button class="pt-card" data-id="${id}" aria-pressed="${id===cur}" ${dis?"disabled":""}>${inT&&id!==cur?`<span class="pt-in">${inT}</span>`:""}<img src="${u.img}" alt="" class="${u.flip?"flip":""}"><b>${u.n}</b><small>${u.kind==="mon"?u.type+" "+"★".repeat(u.mst-(u.awk?1:0))+(u.awk?"✦":""):etag(u.e).replace(/<[^>]+>/g,"")+"屬性"}</small></button>`}).join("")||"<p>還沒有收服的妖怪。在關卡裡把魔王打到兩成血以下，按「收服」就能收服。</p>"}
+      return `<button class="pt-card" data-id="${id}" aria-pressed="${id===cur}" ${dis?"disabled":""}>${inT&&id!==cur?`<span class="pt-in">${inT}</span>`:""}<img src="${u.img}" alt="" class="${u.flip?"flip":""}"><b>${u.n}</b><small>${u.kind==="mon"?u.type+" "+"★".repeat(u.mst-(u.awk?1:0))+(u.awk?"✦":""):etag(u.e).replace(/<[^>]+>/g,"")+"屬性"+(u.zs?"・真身":"")}</small></button>`}).join("")||"<p>還沒有收服的妖怪。在關卡裡把魔王打到兩成血以下，按「收服」就能收服。</p>"}
   $("pt-grid").innerHTML=cards;
   $("pt-grid").querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.style.visibility="hidden",{once:true}));
   ptInfo();
@@ -2433,7 +2443,9 @@ const sfGain=(label="")=>{
   if(!sfNow)return;const g=/難題/.test(label)?2:/中題/.test(label)?1:0;if(g)stats.dao=(stats.dao||0)+g;
 };
 const sfSettle=win=>{
-  if(!sfNow||!stats.dao)return;if(!win){stats.daoLost=stats.dao;stats.dao=0;return}
+  if(!sfNow)return;if(!win){if(stats.dao){stats.daoLost=stats.dao;stats.dao=0}return}
+  if(sfLit(sfNow)){stats.dao=(stats.dao||0)+LIT_DAO;stats.daoLit=LIT_DAO} /* 神佛開光：打贏一場道行額外 +2 */
+  if(!stats.dao)return;
   const k=sfNow,b=sfDao(k),a=Math.min(SF_MAX,b+stats.dao);stats.dao=a-b;save.sf.dao[k]=a;
   SF_NODES.forEach((n,i)=>{if(b<n&&a>=n)(stats.sfNew=stats.sfNew||[]).push(SF[k].ab[i][0])});
 };
@@ -2525,11 +2537,11 @@ const sfTab=t=>["pu","det","wx"].forEach(x=>{const on=x===t;$("sft-"+x).setAttri
 const drawSf=()=>{
   if(!sfSel)sfSel=save.sf.eq||Object.keys(SF).find(sfOpen)||"taibai";
   $("sf-grid").innerHTML=SF_ALL().map(x=>{const op=!x.later&&sfOpen(x.k),img=x.later?(x.art?`art/sf-${x.k}.webp`:""):`art/sf-${x.k}.webp`;
-    return `<button class="sfcard ${op?"":"lock"}" data-k="${x.k}" ${x.later?"disabled":""} aria-pressed="${sfSel===x.k}">${save.sf.eq===x.k&&op?'<span class="sfeq">加持中</span>':""}<span class="pic">${img?`<img src="${img}" alt="">`:"？"}</span><b${x.n.length>=5?' class="ln"':""}>${x.n}</b>${sfTag(x.r)}<small>${op?"道行 "+sfDao(x.k)+" / "+SF_MAX:x.later?x.from:"第"+"一二三四五六七八九"[SF[x.k].vol-1]+"卷通關後加入"}</small></button>`}).join("");
+    return `<button class="sfcard ${op?"":"lock"} ${op&&sfLit(x.k)?"lit":""}" data-k="${x.k}" ${x.later?"disabled":""} aria-pressed="${sfSel===x.k}">${save.sf.eq===x.k&&op?'<span class="sfeq">加持中</span>':""}<span class="pic">${img?`<img src="${img}" alt="">`:"？"}</span><b${x.n.length>=5?' class="ln"':""}>${x.n}</b>${sfTag(x.r)}<small>${op?"道行 "+sfDao(x.k)+" / "+SF_MAX:x.later?x.from:"第"+"一二三四五六七八九"[SF[x.k].vol-1]+"卷通關後加入"}</small></button>`}).join("");
   const k=sfSel,s=SF[k],v=sfDao(k),op=sfOpen(k);
   $("sf-img").src=`art/sf-${k}.webp`;$("sf-img").classList.toggle("lock",!op);$("sf-img").alt=s.n;
   $("sf-n").innerHTML=`${s.n}　${sfTag(s.r)}`;$("sf-from").textContent=op?(save.sf.eq===k?"加持中":"已加入，可以請來加持"):"取得："+s.from;
-  $("sf-rows").innerHTML=`<div><span>加成</span>${s.bonus}</div><div><span>法術</span><b>${s.sp[0]}</b>（中題，用完等 3 回合）：${s.sp[1]}</div><div><span>合擊</span>${s.ult}</div>`+(()=>{const ks=Object.keys(SF_KIN).filter(id=>SF_KIN[id][0]===k);return ks.length?`<div><span>鎮妖</span>${ks.map(id=>save.caught[id]?BOSS[id].n:"？？？").join("、")}：一起上場時反叛率最高 5%</div>`:""})();
+  $("sf-rows").innerHTML=`<div><span>加成</span>${s.bonus}</div><div><span>法術</span><b>${s.sp[0]}</b>（中題，用完等 3 回合）：${s.sp[1]}</div><div><span>合擊</span>${s.ult}</div><div><span>開光</span>${op&&sfLit(k)?'<b class="awk-on">已開光</b>：加持時打贏一場，道行額外 +2':sfLit(k)?"已有神佛卡，祂加入後就會開光：加持時打贏一場，道行額外 +2":`在籤筒抽到「${s.n}」卡就會開光：加持時打贏一場，道行額外 +2`}</div>`+(()=>{const ks=Object.keys(SF_KIN).filter(id=>SF_KIN[id][0]===k);return ks.length?`<div><span>鎮妖</span>${ks.map(id=>save.caught[id]?BOSS[id].n:"？？？").join("、")}：一起上場時反叛率最高 5%</div>`:""})();
   $("sf-dao").textContent=`${v} / ${SF_MAX}`;
   $("sf-bar").innerHTML=`<i style="width:${v/SF_MAX*100}%"></i>`+SF_NODES.map(n=>`<span class="node ${v>=n?"on":""}" style="left:${n/SF_MAX*100}%"><em>${n}</em></span>`).join("");
   $("sf-abil").innerHTML=s.ab.map((a,i)=>`<div class="sfab ${v>=SF_NODES[i]?"":"no"}"><span class="cost">慧根 ${i+1}</span><div><b>${a[0]}</b>：${a[1]}${v>=SF_NODES[i]?"":`<br><small>道行 ${SF_NODES[i]} 學會</small>`}</div></div>`).join("");

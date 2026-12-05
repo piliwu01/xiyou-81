@@ -646,6 +646,14 @@
 .u.awk:not(.flash):not(.swing):not(.broken) .spr img{filter:drop-shadow(0 0 1px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(255,206,84,.9)) drop-shadow(0 0 2px rgba(255,236,160,.9))}
 .awk-on{color:#d79a12}
 #pt-info .awk-on,.dx .awk-on{color:#f0c14b}
+/* 師徒真身：腳下淡金光圈、狀態欄「真」字；神佛開光：神佛譜卡片金光、法術鈕「光」字（2026-12-05） */
+.u.zs::after{width:104%;height:15%;bottom:-5%;background:radial-gradient(closest-side,rgba(255,236,150,.95),rgba(255,196,60,.6) 45%,rgba(255,170,40,.18) 75%,transparent);animation:zs-glow 2.4s ease-in-out infinite}
+@keyframes zs-glow{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.u.zs::after{animation:none}}
+.zs-mk{display:inline-block;margin-left:1px;padding:0 1px;border-radius:2px;background:#c8901a;color:#fff6d8;font:900 .7em/1.3 "Noto Serif TC",serif;vertical-align:.08em}
+.mi.sfm.lit>span::after{content:"光";display:inline-grid;place-items:center;width:1.35em;height:1.35em;margin-left:.35em;border-radius:50%;background:radial-gradient(#ffe9a6,#d79a12);color:#5a2a00;font:900 .72em/1 "Noto Serif TC",serif;vertical-align:.12em;box-shadow:0 0 5px rgba(255,210,90,.85)}
+.sfcard.lit .pic{position:relative;box-shadow:0 0 0 2px #e0b040,0 0 12px 3px rgba(255,206,84,.75)}
+.sfcard.lit .pic::after{content:"光";position:absolute;top:3px;right:3px;width:1.45em;height:1.45em;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#ffe9a6,#d79a12);color:#5a2a00;font:900 12px/1 "Noto Serif TC",serif}
 /* 2026-12-04 戰鬥待機呼吸（使用者參考歧路旅人 2，選方案一）：以腳底為軸、等比例微微起伏（不改原圖比例、腳底不動）。
    每隻節奏錯開；魔王較慢較沉；出招、蓄力、亮閃、暈眩、倒下時停止。系統「減少動態」時不動（base-battle 已設定）。 */
 .u .spr img{transform-origin:50% 100%;animation:breathe var(--bt,2.8s) ease-in-out var(--bd,0s) infinite}
