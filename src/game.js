@@ -2064,11 +2064,26 @@ const showCatch=b=>new Promise(res=>{
 });
 
 /* ---------- 劇情 ---------- */
+/* 劇情頭像（2026-12-05）：從站姿圖裁出頭部，[圖寬÷圖高, 頭中心 x%, 上緣 y%, 正方形邊長佔圖高%]；
+   師徒、唐僧用現成頭像；師徒與神佛在右、妖怪在左（和戰場站位一致）；沒有圖的說話者只顯示名字 */
+const ST_PF={"寅將軍":[1.557,43.0,0.0,61.7],"熊山君":[1.085,68,0,45],"特處士":[1.074,55,2,55],"六賊":[1.374,55,12,52],"白衣秀士":[1.096,65.9,0.0,61.7],"黑熊精":[1.335,37.9,0.0,61.7],"虎先鋒":[1.417,47.2,0.0,61.7],"黃風怪":[1.461,41.1,0.0,61.7],"白骨精":[1.052,49.6,0.0,61.7],"黃袍怪":[1.487,52,4,58],"銀角大王":[1.291,39.4,0.0,61.7],"青毛獅子怪":[1.272,47.9,0.0,61.7],"紅孩兒":[1.52,31.3,0.0,61.7],"鼉龍":[2.024,68,3,55],"虎力大仙":[1.43,36.8,0.0,61.7],"靈感大王":[1.585,39.6,0.0,61.7],"獨角兕大王":[1.393,55,6,58],"蠍子精":[1.087,31.7,0.0,61.7],"六耳獼猴":[1.95,40.5,0.0,61.7],"牛魔王":[1.5,43.7,0.0,61.7],"九頭蟲":[1.452,46.5,0.0,61.7],"黃眉大王":[1.028,50,10,55],"賽太歲":[1.478,43.7,0.0,61.7],"百眼魔君":[1.296,34.0,0.0,61.7],"黃牙白象":[1.507,52,4,58],"大鵬金翅鵰":[1.509,44.6,0.0,61.7],"白鹿國丈":[0.92,47.8,0.0,61.7],"地湧夫人":[1.207,50.9,0.0,61.7],"南山大王":[1.515,42.9,0.0,61.7],"九靈元聖":[1.072,51.3,0.0,61.7],"辟寒大王":[1.387,58,9,55],"玉兔精":[0.976,49.4,0.0,61.7],"金角大王":[1.102,46.1,0.0,61.7],"鐵扇公主":[1.446,46,12,48],"鹿力大仙":[1.013,53.6,0.0,61.7],"羊力大仙":[0.95,40.6,0.0,61.7],"辟暑大王":[1.454,58,9,55],"辟塵大王":[1.415,58,9,55],"太白金星":[0.504,50,1,34]};
+const ST_PF_IMG={"寅將軍":"art/px-yin.webp","熊山君":"art/px-xiong.webp","特處士":"art/px-te.webp","六賊":"art/px-liuzei.webp","白衣秀士":"art/px-bai.webp","黑熊精":"art/px-heixiong.webp","虎先鋒":"art/px-hu.webp","黃風怪":"art/px-huangfeng.webp","白骨精":"art/px-baigu.webp","黃袍怪":"art/px-huangpao.webp","銀角大王":"art/px-yinjiao.webp","青毛獅子怪":"art/px-qingshi.webp","紅孩兒":"art/px-honghai.webp","鼉龍":"art/px-tuolong.webp","虎力大仙":"art/px-huli.webp","靈感大王":"art/px-linggan.webp","獨角兕大王":"art/px-dujiao.webp","蠍子精":"art/px-xiezi.webp","六耳獼猴":"art/px-liuer.webp","牛魔王":"art/px-niumo.webp","九頭蟲":"art/px-jiutou.webp","黃眉大王":"art/px-huangmei.webp","賽太歲":"art/px-saitaisui.webp","百眼魔君":"art/px-baiyan.webp","黃牙白象":"art/px-baixiang.webp","大鵬金翅鵰":"art/px-dapeng.webp","白鹿國丈":"art/px-bailu.webp","地湧夫人":"art/px-laoshu.webp","南山大王":"art/px-baozi.webp","九靈元聖":"art/px-jiuling.webp","辟寒大王":"art/px-xiniu.webp","玉兔精":"art/px-yutu.webp","金角大王":"art/px-jinjiao.webp","鐵扇公主":"art/px-tieshan.webp","鹿力大仙":"art/px-luli.webp","羊力大仙":"art/px-yangli.webp","辟暑大王":"art/px-bishu.webp","辟塵大王":"art/px-bichen.webp","太白金星":"art/sf-taibai.webp"};
+const ST_AV={"孫悟空":CH_AV.wk,"豬八戒":CH_AV.bj,"沙悟淨":CH_AV.ss,"白龍馬":CH_AV.bl};
+const stFace=t=>/唉|不見|小心|謀害|錯怪|救我/.test(t)?"frown":"happy";
+const stPortrait=(who,t)=>{
+  if(!who)return null;
+  if(who==="唐僧"||who==="唐三藏")return {ally:1,html:`<img class="full" src="art/ts-${stFace(t)}.webp" alt="">`};
+  if(ST_AV[who])return {ally:1,html:`<img class="full" src="${ST_AV[who]}" alt="">`};
+  const d=ST_PF[who];if(!d)return null;
+  const [ar,cx,y,sz]=d,h=1e4/sz,w=h*ar,ally=Object.values(SF).some(f=>f.n===who);
+  return {ally,html:`<img src="${ST_PF_IMG[who]}" alt="" style="height:${h.toFixed(1)}%;width:${w.toFixed(1)}%;left:${(50-cx/100*w).toFixed(1)}%;top:${(-y*100/sz).toFixed(1)}%">`};
+};
 const story=lines=>new Promise(res=>{
   if(!lines||!lines.length)return res();
   bgm(storyMood||"story");storyMood="";
   let i=0;const ov=$("story");
-  const show=()=>{const [who,t]=lines[i];$("st-who").textContent=who||"旁白";$("st-who").classList.toggle("nar",!who);$("st-t").textContent=t;$("st-next").textContent=i<lines.length-1?"下一句 ▸":"繼續 ▸"};
+  const show=()=>{const [who,t]=lines[i];$("st-who").textContent=who||"旁白";$("st-who").classList.toggle("nar",!who);$("st-t").textContent=t;
+    const pf=stPortrait(who,t),box=ov.querySelector(".stin"),el=$("st-pf");box.className="stin "+(pf?(pf.ally?"ally":"foe"):"nopf");el.innerHTML=pf?pf.html:"";el.style.animation="none";void el.offsetWidth;el.style.animation="";$("st-next").textContent=i<lines.length-1?"下一句 ▸":"繼續 ▸"};
   const next=()=>{i++;if(i>=lines.length){ov.classList.remove("on");res()}else show()};
   $("st-next").onclick=next;$("st-skip").onclick=()=>{ov.classList.remove("on");res()};
   show();ov.classList.add("on");$("st-next").focus();
