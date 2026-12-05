@@ -320,68 +320,117 @@ const PARTNER={
   shMax:3,weak:[["木",0],["金",0]],title:"玄英洞的三大王",line:"塵土飛揚，讓你們連路都看不見！",die:"逃到西洋大海……還是被抓到了……",
   sp:{name:"飛塵迷眼",kind:"one",mult:1.6,line:"一棒捲起漫天沙塵！"},lore:[]}
 };
+/* ---------- 中頭目（2026-12-05 預覽：第一卷先做；每關撤一隻突擊兵，換一位中頭目和魔王同場）----------
+   做法沿用搭檔魔王：不能收服、不進圖鑑；血量＝魔王的 CHIEF_HP、攻擊＝CHIEF_ATK、妖氣盾 2 格（比小妖厚、比魔王薄）。
+   from：沿用現有魔王的圖與五行；招式只用兩種：蓄力重擊（sp，2 格盾打破就打斷）或護主（guard：替魔王擋下一次單體攻擊，之後只普攻）。 */
+const CHIEF_HP=.3,CHIEF_ATK=.5,CHIEF_SH=2;
+/* hp：該關中頭目血量（沒寫＝CHIEF_HP），2026-12-05 依自動對戰逐關調到和改前勝率相近 */
+const CHIEF={
+ /* 第一卷 */
+ xiong:{from:"xiong",title:"雙叉嶺的熊山君",sp:{name:"熊掌拍擊",kind:"one",mult:1.6,line:"一掌拍下去，看你站不站得起來！"}},
+ te:{from:"te",title:"雙叉嶺的特處士",guard:1},
+ yin:{from:"yin",title:"雙叉嶺的寅將軍",sp:{name:"猛虎撲擊",kind:"one",mult:1.6,line:"虎視眈眈，就等這一撲！"}},
+ banlan:{hp:.25,hs:.72, /* 第四關倍率維持 1（跨過 1 攻擊力會跳一階），改用較低血量調難度；四腳獸身體寬，站姿高度縮小 */n:"斑斕猛虎",s:"猛虎",e:"木",img:"art/px-banlan.webp",fr:"banlan",weak:[["金",0],["火",0]],
+  title:"兩界山的斑斕猛虎",line:"吼——！",die:"嗚……（原著裡，牠的皮成了悟空的虎皮裙）",sp:{name:"猛虎下山",kind:"one",mult:1.6,line:"吼——！猛虎下山！"}},
+ /* 第二卷 */
+ lingxu:{n:"凌虛子",s:"凌虛子",e:"木",fr:"lingxu",weak:[["金",0],["火",0]],title:"黑風山的蒼狼道士",line:"熊兄的佛衣會，貧道也來湊個熱鬧。",die:"貧道……現出原形了……",sp:{name:"蒼狼撲咬",kind:"one",mult:1.6,line:"道袍底下，可是一張狼嘴！"}},
+ bai:{from:"bai",title:"黑風山的白衣秀士",reshield:"替熊兄補盾！"},
+ hukui:{hp:.24,n:"剝皮虎傀",s:"虎傀",e:"土",fr:"hukui",weak:[["木",0],["火",0]],title:"虎先鋒脫下的虎皮",line:"（空蕩蕩的虎皮，竟然自己站了起來……）",die:"（虎皮軟軟地垂了下來）",guard:1},
+ hu:{hp:.18,from:"hu",title:"黃風洞的虎先鋒",sp:{name:"虎爪撕擊",kind:"one",mult:1.6,line:"這一爪，撕你個皮開肉綻！"}},
+ /* 第三卷 */
+ shimo:{n:"屍魔化身",s:"化身",e:"金",fr:"shimo",weak:[["火",0],["木",0]],title:"白骨精變成的白髮老婦",line:"長老，可曾見到我的女兒？",die:"（老婦化成一陣陰風散了）",guard:1},
+ boyue:{n:"波月洞頭目",s:"頭目",e:"木",fr:"boyue",weak:[["金",0],["土",0]],title:"黃袍怪手下的巡山頭目",line:"大王有令，誰都不准靠近波月洞！",die:"大王……小的守不住了……",guard:1,late:2},
+ shiwei:{hp:.33,n:"假王侍衛",s:"侍衛",e:"金",fr:"shiwei",weak:[["火",0],["水",0]],title:"假國王身邊的侍衛",line:"陛下有旨：拿下這群和尚！",die:"陛下……您怎麼長出鬃毛了……",guard:1},
+ /* 第四卷 */
+ jiruhuo:{n:"急如火",s:"急如火",e:"火",fr:"jiruhuo",weak:[["水",0],["土",0]],title:"紅孩兒的六健將之一",line:"小車推出來！火要來了！",die:"車……車翻了……",sp:{name:"推車猛撞",kind:"one",mult:1.6,line:"五輛火車，推——！"}},
+ xunjiang:{n:"黑水河巡將",s:"巡將",e:"水",fr:"xunjiang",weak:[["土",0],["木",0]],title:"鼉龍手下的巡河將",line:"黑水河是我家大王的地盤，誰敢過河？",die:"浪……退了……",guard:1},
+ guipo:{hp:.24,n:"斑衣鱖婆",s:"鱖婆",e:"水",fr:"guipo",weak:[["土",0],["木",0]],title:"靈感大王的軍師",line:"大王，老身有一計：今夜凍住河面……",die:"老身的妙計……算錯一步……",sp:{name:"冰封寒流",kind:"one",mult:1.6,line:"寒流一起，凍你個結結實實！"}},
+ /* 第五卷 */
+ niujiang:{hp:.34,fromMini:"niutou",n:"兜洞牛頭將",s:"牛頭將",title:"金兜洞的牛頭將",line:"大王的金剛琢在此，你們的兵器都留下吧！",die:"哞……撐不住了……",sp:{name:"牛角衝撞",kind:"one",mult:1.6,line:"低頭——衝！"}},
+ xiewei:{n:"蠍尾護衛",s:"蠍衛",e:"土",fr:"xiewei",weak:[["木",0],["金",0]],title:"琵琶洞的護衛",line:"誰敢打擾娘娘，先嚐嚐我的毒尾！",die:"毒尾……斷了……",sp:{name:"毒尾刺",kind:"one",mult:1.6,low:1,line:"專挑最弱的下手！"}},
+ jiasha:{hp:.24,n:"假沙僧",s:"假沙僧",e:"土",fr:"jiasha",weak:[["木",0],["水",0]],title:"六耳獼猴手下猴精變的",line:"我才是真沙僧，你們是假的！",die:"吱！尾巴露出來了……",guard:1},
+ /* 第六卷 */
+ benbo:{n:"奔波兒灞",s:"奔波兒灞",e:"水",fr:"benbo",weak:[["土",0],["火",0]],title:"萬聖龍王手下的鯰魚精",line:"舍利子是我們偷的又怎樣？",die:"灞波兒奔，快逃啊……",sp:{name:"奪寶突襲",kind:"one",mult:1.6,line:"看刀！搶了就跑！"}},
+ jialuohan:{hp:.34,n:"假羅漢",s:"假羅漢",e:"金",fr:"jialuohan",weak:[["火",0],["水",0]],title:"小雷音寺的假羅漢",line:"佛祖（假的）在上，還不跪下！",die:"光環……碎了……",guard:1},
+ youlai:{hp:.2,n:"有來有去",s:"有來有去",e:"木",fr:"youlai",weak:[["金",0],["火",0]],title:"賽太歲手下下戰書的小妖",line:"我家大王的戰書到——！",die:"有來……沒有去了……",guard:1},
+ zhizhu:{hp:.2,n:"蜘蛛精大姊",s:"蛛大姊",e:"木",fr:"zhizhu",weak:[["金",0],["火",0]],title:"盤絲洞七姊妹的大姊",line:"師兄，這幾個和尚交給我們姊妹！",die:"絲……斷了……",sp:{name:"蛛網纏身",kind:"web",mult:1,line:"蛛絲一張，看你往哪裡跑！"}},
+ /* 第七卷 */
+ qingshi:{hp:.2,from:"qingshi",title:"獅駝洞的大大王",sp:{name:"獅吼撲擊",kind:"one",mult:1.6,line:"吼——！一口吞了你們！"}},
+ baixiang:{hp:.45,from:"baixiang",title:"獅駝洞的二大王",sp:{name:"象鼻橫掃",kind:"one",mult:1.6,line:"長鼻一甩，掃你們下山！"}},
+ baimian:{hp:.24,n:"白面狐狸",s:"狐狸",e:"火",fr:"baimian",weak:[["水",0],["土",0]],title:"國丈獻給國王的美后",line:"陛下的藥引，就是一千一百一十一個孩子的心……",die:"父親……救我……",guard:1},
+ shujiang:{hp:.12,n:"守洞鼠將",s:"鼠將",e:"水",fr:"shujiang",weak:[["土",0],["木",0]],title:"無底洞的守洞將",line:"無底洞三百多里深，你們找得到夫人嗎？",die:"吱……鑽不回洞了……",guard:1},
+ /* 第八卷 */
+ baoshao:{hp:.15,fromMini:"baobing",n:"花皮豹哨長",s:"豹哨長",title:"隱霧山的哨長",line:"霧裡看不見？我可看得一清二楚！",die:"霧……散了……",sp:{name:"霧中撲擊",kind:"one",mult:1.6,line:"從霧裡撲出來——！"}},
+ huangshi:{hp:.15,n:"黃獅精",s:"黃獅精",e:"金",fr:"huangshi",weak:[["火",0],["木",0]],title:"豹頭山虎口洞的黃獅精",line:"偷來的三件兵器，正好開個釘鈀宴！",die:"祖翁……孫兒不孝……",sp:{name:"四明鏟",kind:"one",mult:1.6,line:"四明鏟，鏟你個四腳朝天！"}},
+ tuying:{hp:.2,n:"月宮兔影",s:"兔影",e:"水",fr:"tuying",weak:[["土",0],["火",0]],title:"玉兔精分出的月光影子",line:"（月光凝成的兔影，靜靜擋在公主前面）",die:"（兔影化成月光散了）",guard:1}
+};
+const chiefOf=k=>{const c=CHIEF[k],b=c.from?BOSS[c.from]:null,m=c.fromMini?MINI[c.fromMini]:null;
+  const base=b?{n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,head:b.head,weak:b.foe.weak,line:b.foe.line,die:b.foe.die}:m?{e:m.e,img:m.img,fr:m.fr,head:m.head,weak:m.weak}:{img:`art/px-${c.fr}.webp`,head:[45,4]};
+  return {...base,...c,shMax:CHIEF_SH,chief:true,noCharge:!c.sp,sp:c.sp||{name:c.guard?"護主":"補盾",kind:"one",mult:1,line:""},lore:[]}};
+/* 開場說明（一行）：依招式自動產生 */
+const chiefTip=(c,bn)=>c.guard?`會護主，替${bn}擋一擊${c.late?"，第 "+(c.late+1)+" 回合才出手":""}`:c.reshield?`會在${bn}剩半血時補 1 格盾`:c.sp.kind==="web"?`會蓄力「${c.sp.name}」定住一位隊友，破盾可打斷`:`會蓄力「${c.sp.name}」${c.sp.low?"打最弱的人":""}，破盾可打斷`;
 
 /* ---------- 關卡（沒有妖怪的難併入前後關；vol＝第幾卷，沒寫就是第一卷） ---------- */
 const STAGES=[
- {id:1,nan:[1,5],mult:.7,name:"出城逢虎",bg:"art/bg-shuangcha.webp",boss:"yin",mini:["wolf","pangolin","fox"],
+ {id:1,nan:[1,5],mult:.7,name:"出城逢虎",bg:"art/bg-shuangcha.webp",boss:"yin",chief:"xiong",mini:["pangolin","fox"], /* 2026-12-05 中頭目預覽：撤狼兵 */
   pre:[["","取經功成多年，八十一難裡的妖怪卻一隻隻回到人間作亂。"],["","師徒四人奉命重走取經路，要把八十一難的妖怪一一收服。"],["唐僧","第一難到第四難，說的是為師的身世：前世金蟬子不專心聽佛法，被貶下凡；還沒出生，父親陳光蕊就遭人謀害；剛滿月，就被放在木板上順江漂流；長大後才替父母報了仇。"],["孫悟空","師父命真大！那第五難呢？"],["唐僧","第五難，出城逢虎。為師剛離開長安，就在雙叉嶺遇上虎精……"],["寅將軍","哈！又來一批和尚！雙叉嶺是我寅將軍的地盤！"]],
   post:[["孫悟空","寅將軍解決了！師父，下一難是什麼？"],["唐僧","第六難，折從落坑。那一夜為師跌進坑裡，兩個隨從……唉。"]]},
- {id:2,nan:[6,6],mult:1.2,name:"折從落坑",bg:"art/bg-shuangcha.webp",boss:"xiong",mini:["pangolin","wolf","fox"],
+ {id:2,nan:[6,6],mult:1.05, /* 2026-12-05 加中頭目後 1.2→1.05 */name:"折從落坑",bg:"art/bg-shuangcha.webp",boss:"xiong",chief:"te",mini:["pangolin","wolf"], /* 2026-12-05 中頭目預覽：撤狐狸醫妖（考驗已會替魔王補血） */
   pre:[["","原著第六難：唐僧摸黑趕路，連人帶馬跌進坑裡，兩個隨從被妖怪吃了。"],["熊山君","上回只吃到兩個隨從，這回把你們四個一起吞了！"]],
   post:[["沙悟淨","熊山君也解決了。師父，那時是誰救了您？"],["唐僧","是一位白髮老人，後來才知道是太白金星。"]]},
- {id:3,nan:[7,7],name:"雙叉嶺上",bg:"art/bg-shuangcha.webp",boss:"te",mini:["fox","pangolin","wolf"],
+ {id:3,nan:[7,7],mult:.86, /* 2026-12-05 加中頭目後 1→.86 */name:"雙叉嶺上",bg:"art/bg-shuangcha.webp",boss:"te",chief:"yin",mini:["fox","pangolin"], /* 2026-12-05 中頭目預覽：撤狼兵 */
   pre:[["","原著第七難：太白金星化成老人救出唐僧。唐僧在雙叉嶺上又遇猛虎，幸好獵戶劉伯欽趕來打退老虎，一路護送。"],["豬八戒","寅將軍、熊山君都收了，還剩一隻野牛精吧？"],["特處士","在下特處士，清修多年……今天就拿你們當點心。"]],
   post:[["唐僧","劉伯欽送為師到兩界山就回去了。山腳下壓著的，正是……"],["孫悟空","嘿嘿，就是俺老孫！"]]},
- {id:4,nan:[8,9],mult:1, /* 2026-12-03 平衡：1.3→1 */name:"兩界山頭",bg:"art/bg-liangjie.webp",boss:"liuzei",mini:["wolf","fox","pangolin"],
+ {id:4,nan:[8,9],mult:1, /* 2026-12-03 平衡：1.3→1 */name:"兩界山頭",bg:"art/bg-liangjie.webp",boss:"liuzei",chief:"banlan",mini:["fox","pangolin"], /* 2026-12-05 中頭目預覽：撤狼兵 */
   pre:[["","原著第八難：悟空被壓在兩界山（五行山）下五百年。唐僧揭下山頂的金字封條，悟空才重獲自由。"],["","不久，六個強盜跳出來攔路。"],["孫悟空","又是你們這六個傢伙！"],["六賊","眼看喜、耳聽怒、鼻嗅愛、舌嘗思、意見欲、身本憂——六賊到！"]],
   post:[["","原著第九難，陡澗換馬：鷹愁澗的白龍吃了唐僧的馬，觀音讓牠化成白龍馬，從此一路相隨。"],["白龍馬","這一難嘛……說的就是我自己啦。"],["","第一卷四關都打完了！最後還有「卷末試煉」：隨機兩隻本卷魔王一起上，打贏才能拿到通關之證、開啟第二卷。"]]},
  /* ---------- 第二卷：觀音院到黃風嶺（第 10～18 難） ---------- */
- {id:5,vol:2,nan:[10,10],mult:.9,name:"夜被火燒",bg:"art/bg-chanyuan.webp",boss:"bai",mini:["diao","gui","mao"],
+ {id:5,vol:2,nan:[10,10],mult:.9,name:"夜被火燒",bg:"art/bg-chanyuan.webp",boss:"bai",chief:"lingxu",mini:["gui","mao"], /* 2026-12-05 中頭目：撤diao */
   pre:[["","第二卷・觀音院到黃風嶺。"],["","原著第十難：師徒借住觀音禪院。老院主金池長老貪圖唐僧的錦襴袈裟，半夜放火想燒死他們。"],["孫悟空","還好俺老孫借來避火罩，罩住師父的禪房。"],["","大火引來了黑風山的妖怪。和黑熊精稱兄道弟的白衣秀士，也跟著來湊熱鬧。"],["白衣秀士","在下白衣秀士，特來赴熊兄的佛衣會……順便嚐嚐唐僧肉。"]],
   post:[["唐僧","大火燒了一夜，天亮時……袈裟不見了！"],["孫悟空","八成是被黑風山的那頭黑熊趁亂拿走了！"]]},
- {id:6,vol:2,nan:[11,12],mult:1,name:"失卻袈裟",bg:"art/bg-chanyuan.webp",boss:"heixiong",mini:["gui","diao","mao"],
+ {id:6,vol:2,nan:[11,12],mult:1,name:"失卻袈裟",bg:"art/bg-chanyuan.webp",boss:"heixiong",chief:"bai",mini:["gui","mao"], /* 2026-12-05 中頭目：撤diao */
   pre:[["","原著第十一難：袈裟被黑熊精偷走，悟空打上黑風山，最後請觀音菩薩出手才收服牠。"],["黑熊精","那袈裟可是寶貝！老熊我趁火打劫，有什麼不對？"]],
   post:[["","原著第十二難，收降八戒：師徒來到高老莊，悟空收服了強娶高家小姐的豬剛鬣，他就是後來的豬八戒。"],["豬八戒","咳咳，那段往事就別再提了……"],["沙悟淨","二師兄，前面就是黃風嶺了。"]]},
- {id:7,vol:2,nan:[13,13],name:"黃風怪阻",bg:"art/bg-huangfeng.webp",boss:"hu",mini:["diao","mao","gui"],
+ {id:7,vol:2,nan:[13,13],name:"黃風怪阻",bg:"art/bg-huangfeng.webp",boss:"hu",chief:"hukui",mini:["mao","gui"], /* 2026-12-05 中頭目：撤diao */
   pre:[["","原著第十三難：黃風嶺上，黃風怪的先鋒是一隻猛虎。牠把虎皮一脫，用「金蟬脫殼」之計捉走唐僧。"],["虎先鋒","大王要拿唐僧下酒，先鋒我先來開路！"]],
   post:[["孫悟空","先鋒打發了，下一個就是黃風怪本人。"],["唐僧","那妖怪的三昧神風，連你的火眼金睛都吹傷了，千萬小心。"]]},
- {id:8,vol:2,nan:[14,18],mult:1, /* 2026-12-03 平衡：1.3→1 */name:"請求靈吉",bg:"art/bg-huangfeng.webp",boss:"huangfeng",mini:["gui","diao","mao"],
+ {id:8,vol:2,nan:[14,18],mult:1, /* 2026-12-03 平衡：1.3→1 */name:"請求靈吉",bg:"art/bg-huangfeng.webp",boss:"huangfeng",chief:"hu",mini:["gui","mao"], /* 2026-12-05 中頭目：撤diao */
   pre:[["","原著第十四難：悟空被三昧神風吹傷了眼睛，只好去小須彌山請靈吉菩薩；菩薩帶著如來所賜的定風丹與飛龍寶杖前來降妖。"],["黃風怪","吹你一口三昧神風，叫你們飛沙走石、睜不開眼！"]],
   post:[["","第十五、十六難：流沙河難渡，師徒收了河裡的妖怪沙悟淨。"],["沙悟淨","嘿嘿，說的是我。"],["","第十七難，四聖顯化：四位菩薩變成母女試探師徒的禪心，只有八戒被吊在樹上一整夜。"],["豬八戒","……這段也別提了。"],["","第十八難，五莊觀中：師徒來到鎮元大仙的五莊觀，觀裡種著三千年才開花的人參果樹。"],["","第二卷的關卡都打完了！最後還有「卷末試煉」，打贏就能拿到第二卷通關之證。打贏試煉就能開啟第三卷「白虎嶺到烏雞國」。"]]},
  /* ---------- 第三卷：白虎嶺到烏雞國（第 19～27 難） ---------- */
- {id:9,vol:3,nan:[19,20],mult:.9,name:"屍魔三戲",bg:"art/bg-baihu.webp",boss:"baigu",mini:["kulou","chanchu","lujiao"],
+ {id:9,vol:3,nan:[19,20],mult:.9,name:"屍魔三戲",bg:"art/bg-baihu.webp",boss:"baigu",chief:"shimo",mini:["chanchu","lujiao"], /* 2026-12-05 中頭目：撤kulou */
   pre:[["","第三卷・白虎嶺到烏雞國。"],["","原著第十九難，難活人參：五莊觀裡，悟空一氣之下推倒了人參果樹，最後請觀音菩薩用淨瓶甘露救活了它。"],["","離開五莊觀，師徒來到白虎嶺。一個提著飯罐的村姑笑盈盈地迎了上來……"],["孫悟空","師父別過去！那是妖怪變的！"],["白骨精","變個村姑、變個老婦、再變個老翁……唐僧肉，我吃定了！"]],
   post:[["","原著第二十難，貶退心猿：原著裡唐僧不信悟空，以為他亂殺好人，寫下貶書把他趕回花果山。"],["唐僧","悟空，這一回為師看清楚了。"],["孫悟空","嘿嘿，師父總算信俺老孫一次。"]]},
- {id:10,vol:3,nan:[21,23],mult:1,name:"寶象國捎書",bg:"art/bg-baihu.webp",boss:"huangpao",mini:["chanchu","kulou","lujiao"],
+ {id:10,vol:3,nan:[21,23],mult:1.1, /* 2026-12-05 加中頭目後 1→1.1 */name:"寶象國捎書",bg:"art/bg-baihu.webp",boss:"huangpao",chief:"boyue",mini:["chanchu","lujiao"], /* 2026-12-05 中頭目：撤kulou */
   pre:[["","原著第二十一、二十二難：唐僧在黑松林和徒弟走散，誤入波月洞，被黃袍怪捉住。"],["","洞裡的百花羞公主是寶象國的公主，被黃袍怪擄來十三年。她偷偷放了唐僧，託他捎一封家書回寶象國。"],["黃袍怪","寶象國的駙馬就是我！唐僧，你來得正好。"]],
   post:[["","原著第二十三難，金鑾殿變虎：黃袍怪施法把唐僧變成一隻老虎，八戒只好到花果山請回悟空。"],["豬八戒","大師兄，那時候俺可是低聲下氣去請你的。"],["孫悟空","知道就好！"],["","原來黃袍怪是天上的奎木狼星，最後被玉帝召回天庭。"]]},
  {id:11,vol:3,nan:[24,25],mult:.9,name:"平頂山逢魔",bg:"art/bg-pingding.webp",boss:"yinjiao",partner:"jinjiao",mini:["chanchu","lujiao"],
   pre:[["","原著第二十四難：平頂山蓮花洞住著金角、銀角兩位大王，手上有五件寶貝，其中一件就是會「叫名收妖」的紫金紅葫蘆。"],["沙悟淨","大師兄，咱們收妖用的葫蘆，該不會……"],["銀角大王","我叫你一聲，你敢答應嗎？"],["金角大王","兄弟，葫蘆收和尚，我用幌金繩捆猴子！"]],
   post:[["","原著第二十五難，蓮花洞高懸：唐僧被吊在洞裡。悟空變來變去，騙走了寶貝，最後用紫金紅葫蘆把兩位大王都收了進去。"],["","原來金角、銀角是太上老君看守爐子的童子，偷了寶貝下凡。"],["孫悟空","這葫蘆叫名就收，好用！俺老孫就借來收妖了。"]]},
- {id:12,vol:3,nan:[26,27],mult:1,name:"烏雞國救主",bg:"art/bg-wuji.webp",boss:"qingshi",mini:["chanchu","kulou","lujiao"],
+ {id:12,vol:3,nan:[26,27],mult:1,name:"烏雞國救主",bg:"art/bg-wuji.webp",boss:"qingshi",chief:"shiwei",mini:["chanchu","lujiao"], /* 2026-12-05 中頭目：撤kulou */
   pre:[["","原著第二十六難：烏雞國的國王三年前被一個道士推下御花園的井裡，道士變成國王的模樣坐上了王位。"],["","國王的鬼魂夜裡託夢給唐僧，請師徒救他。"],["青毛獅子怪","三年前我把國王推下井，現在這王位是我的！"]],
   post:[["","原來那道士是文殊菩薩的坐騎青毛獅子。國王從井裡被救起，悟空討來仙丹讓他還陽。"],["","原著第二十七難，被魔化身：離開烏雞國，路邊一個被綁在樹上的小孩哭著求救……"],["孫悟空","師父，那孩子身上有妖氣！"],["","第三卷的關卡都打完了！最後還有「卷末試煉」，打贏就能開啟第四卷「號山到通天河」。"]]},
  /* ---------- 第四卷：號山到通天河（第 28～38 難） ---------- */
- {id:13,vol:4,nan:[28,31],mult:.9,name:"號山逢怪",bg:"art/bg-haoshan.webp",boss:"honghai",mini:["huoyun","xiejiang","liyu"],
+ {id:13,vol:4,nan:[28,31],mult:.9,name:"號山逢怪",bg:"art/bg-haoshan.webp",boss:"honghai",chief:"jiruhuo",mini:["xiejiang","liyu"], /* 2026-12-05 中頭目：撤huoyun */
   pre:[["","第四卷・號山到通天河。"],["","原著第二十八難，號山逢怪：那個被綁在樹上的小孩，正是火雲洞的紅孩兒。他騙悟空背著他走，半路卻把悟空壓得動彈不得。"],["","原著第二十九難，風攝聖僧：一陣旋風颳過，唐僧不見了。"],["孫悟空","論起來，俺老孫跟你爹牛魔王是結拜兄弟，你該叫俺一聲叔叔！"],["紅孩兒","我爹是牛魔王！唐僧肉，本大王要定了！"]],
   post:[["","原著第三十難，心猿遭害：悟空被三昧真火燒得滿身是傷，又跳進冷澗裡，一冷一熱，差點沒了性命。"],["","原著第三十一難，請聖降妖：觀音菩薩用天罡刀變成蓮台，收服了紅孩兒，讓他做了善財童子。"],["豬八戒","大師兄，這回你可是燒成烤猴子啦。"],["孫悟空","呆子，少說兩句！"]]},
- {id:14,vol:4,nan:[32,32],mult:1,name:"黑河沉沒",bg:"art/bg-heishui.webp",boss:"tuolong",mini:["xiejiang","huoyun","liyu"],
+ {id:14,vol:4,nan:[32,32],mult:.95, /* 2026-12-05 加中頭目後 1→.95 */name:"黑河沉沒",bg:"art/bg-heishui.webp",boss:"tuolong",chief:"xunjiang",mini:["xiejiang","liyu"], /* 2026-12-05 中頭目：撤huoyun */
   pre:[["","原著第三十二難，黑河沉沒：黑水河上，一個艄公撐著小船來接。唐僧和八戒一上船，船就連人帶貨沉進了河底。"],["沙悟淨","那艄公是妖怪變的！師父和二師兄被拖下水了！"],["鼉龍","我舅舅是西海龍王！抓個和尚蒸來吃，誰敢管我？"]],
   post:[["","原來鼉龍是西海龍王的外甥。悟空拿著請帖去西海告狀，龍王嚇壞了，連忙派太子摩昂把鼉龍綁回去。"],["孫悟空","你這舅舅，可得好好管管外甥。"]]},
  {id:15,vol:4,nan:[33,35],mult:.75, /* 2026-12-03 加鹿力、羊力大仙後 .9→.75（答對 60% 勝率 55%→48%） */name:"車遲鬥法",bg:"art/bg-chechi.webp",boss:"huli",partner:["luli","yangli"],iname:"虎力・鹿力・羊力大仙",mini:["xiejiang"],
   pre:[["","原著第三十三難，搬運車遲：車遲國的國王只信虎力、鹿力、羊力三位大仙，城裡的和尚都被罰去拉車做苦工。"],["","原著第三十四難，大賭輸贏：三位大仙要和悟空比本事——求雨、坐禪、隔板猜物。"],["虎力大仙","比求雨？我的令牌一響，風雲雷雨就來！"],["孫悟空","嘿嘿，風婆、雷公都是俺老孫的老朋友，你叫得動嗎？"],["鹿力大仙","大哥求雨，我和三弟也不閒著！"],["羊力大仙","坐禪、猜物、下油鍋，樣樣奉陪！"]],
   post:[["","原著第三十五難，祛道興僧：比到砍頭、剖腹、下油鍋，三位大仙都現了原形——一隻黃毛虎、一隻白毛角鹿、一隻羚羊。"],["","國王這才醒悟，放了城裡的和尚。"],["唐僧","往後敬僧也敬道，好好照顧百姓吧。"]]},
- {id:16,vol:4,nan:[36,38],mult:.9,name:"通天河",bg:"art/bg-tongtian.webp",boss:"linggan",mini:["liyu","xiejiang","huoyun"],
+ {id:16,vol:4,nan:[36,38],mult:.9,name:"通天河",bg:"art/bg-tongtian.webp",boss:"linggan",chief:"guipo",mini:["liyu","xiejiang"], /* 2026-12-05 中頭目：撤huoyun */
   pre:[["","原著第三十六難，路逢大水：通天河寬八百里。河邊的陳家莊，每年都要把一對童男童女獻給靈感大王。"],["","悟空變成男孩，八戒變成女孩，坐在供桌上等妖怪來。"],["豬八戒","大師兄，俺這女娃娃扮得像不像？"],["靈感大王","今年的童男童女，怎麼一個毛臉、一個長嘴？"]],
   post:[["","原著第三十七難，身落天河：靈感大王作法讓河面結冰，唐僧走在冰上，冰一裂，掉進了河底。"],["","原著第三十八難，魚籃現身：觀音菩薩連妝都來不及梳，提著竹籃趕來，把妖怪收了——原來牠是蓮花池裡的金魚。"],["","老黿馱著師徒四人渡過了通天河。"],["","第四卷的關卡都打完了！最後還有「卷末試煉」，打贏就能開啟第五卷「金兜山到火焰山」。"]]},
  /* ---------- 第五卷：金兜山到火焰山（第 39～49 難） ---------- */
- {id:17,vol:5,nan:[39,41],mult:.9,name:"金兜山遇怪",bg:"art/bg-jindou.webp",boss:"dujiao",mini:["niutou","xieji","yuhu"],
+ {id:17,vol:5,nan:[39,41],mult:.9,name:"金兜山遇怪",bg:"art/bg-jindou.webp",boss:"dujiao",chief:"niujiang",mini:["xieji","yuhu"], /* 2026-12-05 中頭目：撤niutou */
   pre:[["","第五卷・金兜山到火焰山。"],["","原著第三十九難，金兜山遇怪：悟空用金箍棒畫了一個圈，要師父待在裡面別出來。八戒卻勸唐僧走出圈外，進了一間空屋，拿了三件納錦背心，一穿上就被綁住了。"],["孫悟空","叫你們別出圈子，偏不聽！"],["獨角兕大王","我這金剛琢，什麼兵器都套得走！"]],
   post:[["","原著第四十難，普天神難伏：哪吒的兵器、火德星君的火、水德星君的水，全被金剛琢套走了。"],["","原著第四十一難，問佛根源：悟空到靈山問如來，才知道妖怪的來歷——原來是太上老君的坐騎青牛，偷了金剛琢下凡。老君拿芭蕉扇一搧，就把青牛收回去了。"],["孫悟空","老倌兒，你家的牛可得看緊點！"]]},
- {id:18,vol:5,nan:[42,44],mult:1,name:"琵琶洞受苦",bg:"art/bg-pipa.webp",boss:"xiezi",mini:["xieji","niutou","yuhu"],
+ {id:18,vol:5,nan:[42,44],mult:1,name:"琵琶洞受苦",bg:"art/bg-pipa.webp",boss:"xiezi",chief:"xiewei",mini:["xieji","yuhu"], /* 2026-12-05 中頭目：撤niutou */
   pre:[["","原著第四十二難，吃水遭毒：唐僧和八戒喝了子母河的水，竟然懷了胎，悟空到落胎泉取水才解了。"],["","原著第四十三難，西梁國留婚：女兒國國王想招唐僧為夫，師徒好不容易才脫身。"],["","正要出城，一陣旋風把唐僧捲走了。"],["蠍子精","唐御弟，留在我琵琶洞，不比去西天快活？"]],
   post:[["","原著第四十四難，琵琶洞受苦：蠍子精的倒馬毒樁扎得悟空頭痛、八戒嘴腫。"],["","觀音菩薩指點悟空去請昴日星官。星官現出原形——一隻雙冠大公雞，一聲雞啼，蠍子精就現形倒地。"],["豬八戒","原來公雞專門剋蠍子！"]]},
- {id:19,vol:5,nan:[45,46],mult:.9,name:"真假美猴王",bg:"art/bg-huaguo.webp",boss:"liuer",mini:["niutou","yuhu","xieji"],
+ {id:19,vol:5,nan:[45,46],mult:.9,name:"真假美猴王",bg:"art/bg-huaguo.webp",boss:"liuer",chief:"jiasha",mini:["yuhu","xieji"], /* 2026-12-05 中頭目：撤niutou */
   pre:[["","原著第四十五難，再貶心猿：悟空打死了一群強盜，唐僧又一次把他趕走。"],["","不久，一個「孫悟空」回來打昏唐僧、搶走行李，還在花果山另組了一支取經隊伍。"],["沙悟淨","兩個大師兄？到底哪個才是真的？"],["六耳獼猴","我才是齊天大聖孫悟空！"]],
   post:[["","原著第四十六難，難辨獼猴：觀音、玉帝、地藏王的諦聽都分不出真假，最後到了靈山，如來說出真相——那是六耳獼猴，善聆音、能察理。"],["","真悟空一棒打死了六耳獼猴，回到唐僧身邊。"],["唐僧","悟空，是為師錯怪你了。"]]},
  {id:20,vol:5,nan:[47,49],mult:.8, /* 2026-12-03 加鐵扇公主後 .9→.8 */name:"火焰山",bg:"art/bg-huoyan.webp",boss:"niumo",partner:"tieshan",mini:["xieji","yuhu"],
@@ -389,44 +438,44 @@ const STAGES=[
   post:[["","原著第四十九難，收縛魔王：哪吒用縛妖索穿了牛魔王的鼻子，鐵扇公主只好交出芭蕉扇。"],["","悟空連搧四十九扇，熄滅了火焰山的大火。"],["","第五卷的關卡都打完了！最後還有「卷末試煉」，打贏就能開啟第六卷「祭賽國到盤絲洞」。"]]},
 
  /* ---------- 第六卷：祭賽國到盤絲洞（第 50～60 難） ---------- */
- {id:21,vol:6,nan:[50,51],mult:.9,name:"賽城掃塔",bg:"art/bg-jisai.webp",boss:"jiutou",mini:["jiaobing","naoseng","zhuyi"],
+ {id:21,vol:6,nan:[50,51],mult:.73, /* 2026-12-05 加中頭目後 .9→.73 */name:"賽城掃塔",bg:"art/bg-jisai.webp",boss:"jiutou",chief:"benbo",mini:["jiaobing","naoseng"], /* 2026-12-05 中頭目：撤zhuyi */
   pre:[["","第六卷・祭賽國到盤絲洞。"],["","原著第五十難，賽城掃塔：祭賽國金光寺寶塔頂上的佛寶舍利被偷了，寺裡的和尚被冤枉受苦。唐僧夜裡掃塔，悟空在塔頂抓到兩個小妖。"],["","原來是碧波潭萬聖龍王的女婿——九頭駙馬偷的。"],["九頭蟲","佛寶舍利是我偷的，又怎樣？"]],
   post:[["","原著第五十一難，取寶救僧：正巧二郎神帶著梅山兄弟打獵經過，哮天犬一口咬下九頭蟲的一顆頭，牠帶傷逃走了。"],["","悟空取回舍利，金光寺的和尚也洗清了冤屈。"],["孫悟空","二郎真君，咱們當年打過一架，今天算是交個朋友！"]]},
- {id:22,vol:6,nan:[52,54],mult:1,name:"小雷音寺",bg:"art/bg-xiaoleiyin.webp",boss:"huangmei",mini:["naoseng","jiaobing","zhuyi"],
+ {id:22,vol:6,nan:[52,54],mult:1,name:"小雷音寺",bg:"art/bg-xiaoleiyin.webp",boss:"huangmei",chief:"jialuohan",mini:["naoseng","zhuyi"], /* 2026-12-05 中頭目：撤jiaobing */
   pre:[["","原著第五十二難，棘林吟詠：荊棘嶺的木仙庵裡，幾個樹精請唐僧吟詩作對，八戒一氣之下把它們都築倒了。"],["","原著第五十三難，小雷音遇難：前面出現一座「雷音寺」，唐僧以為到了靈山，進門就拜。"],["孫悟空","師父別拜！這是假的！"],["黃眉大王","我就是佛，佛就是我！還不快拜！"]],
   post:[["","原著第五十四難，諸天神遭困：悟空被金鐃罩住，二十八宿的亢金龍用角鑽進去才把他救出來；請來的天兵也全被人種袋收走。"],["","最後彌勒佛來了，原來黃眉大王是他敲磬的童子，偷了人種袋下凡。"],["豬八戒","連佛都有人敢假扮，這妖怪膽子真大。"]]},
- {id:23,vol:6,nan:[55,58],mult:1,name:"朱紫國",bg:"art/bg-qilin.webp",boss:"saitaisui",mini:["zhuyi","naoseng","jiaobing"],
+ {id:23,vol:6,nan:[55,58],mult:1,name:"朱紫國",bg:"art/bg-qilin.webp",boss:"saitaisui",chief:"youlai",mini:["zhuyi","naoseng"], /* 2026-12-05 中頭目：撤jiaobing */
   pre:[["","原著第五十五難，稀柿衕穢阻：八百里爛柿子堵住山路，八戒變成大豬，拱出一條路來。"],["","原著第五十六、五十七難，朱紫國行醫、拯救疲癃：悟空做了藥丸，治好了國王的病。"],["","國王會生病，是因為王后被妖怪擄走，思念成疾。"],["賽太歲","我這紫金鈴一搖，火、煙、黃沙一起來！"]],
   post:[["","原著第五十八難，降妖取后：悟空偷走紫金鈴，觀音菩薩趕來，原來賽太歲是她的坐騎金毛犼。"],["","金聖娘娘回到國王身邊。"],["孫悟空","八戒，那一路的爛柿子是你拱開的，算你一功！"]]},
- {id:24,vol:6,nan:[59,60],mult:1, /* 2026-12-03 平衡：1.2→1 */name:"盤絲洞",bg:"art/bg-panshi.webp",boss:"baiyan",mini:["naoseng","zhuyi","jiaobing"],
+ {id:24,vol:6,nan:[59,60],mult:1, /* 2026-12-03 平衡：1.2→1 */name:"盤絲洞",bg:"art/bg-panshi.webp",boss:"baiyan",chief:"zhizhu",mini:["naoseng","zhuyi"], /* 2026-12-05 中頭目：撤jiaobing */
   pre:[["","原著第五十九難，七情迷沒：唐僧到盤絲洞化齋，被七個蜘蛛精用絲綑住。"],["","蜘蛛精逃到黃花觀，找她們的師兄幫忙。"],["百眼魔君","喝了我的毒茶，還想走？"]],
   post:[["","原著第六十難，多目遭傷：百眼魔君脅下一千隻眼睛放出金光，悟空怎麼撞都撞不出去。"],["","毘藍婆菩薩拿出一根繡花針破了金光——這根針，是她兒子昴日星官在眼裡煉成的。原來百眼魔君是一條蜈蚣精。"],["","第六卷的關卡都打完了！最後還有「卷末試煉」，打贏就能開啟第七卷「獅駝嶺到無底洞」。"]]},
 
  /* ---------- 第七卷：獅駝嶺到無底洞（第 61～69 難） ---------- */
- {id:25,vol:7,nan:[61,62],mult:.9,name:"獅駝嶺",bg:"art/bg-shituo.webp",boss:"baixiang",mini:["xiaozuan","xiangdun","shuyi"],
+ {id:25,vol:7,nan:[61,62],mult:.9,name:"獅駝嶺",bg:"art/bg-shituo.webp",boss:"baixiang",chief:"qingshi",mini:["xiangdun","shuyi"], /* 2026-12-05 中頭目：撤xiaozuan */
   pre:[["","第七卷・獅駝嶺到無底洞。"],["","原著第六十一難，路阻獅駝：太白金星化成老人來報信，說獅駝嶺上有三個魔頭，四萬七八千個小妖。"],["","悟空變成巡山的「小鑽風」混進洞裡，聽到了三個魔王的來歷。"],["","原著第六十二難，怪分三色：大大王是青毛獅子，二大王是黃牙白象，三大王是大鵬金翅鵰。"],["黃牙白象","我這鼻子一捲，管你是銅頭鐵臂！"]],
   post:[["","白象的鼻子一捲，把八戒捲進了洞裡；悟空鑽進大大王的肚子裡，一路折騰。"],["","青毛獅子——又是文殊菩薩的那頭青獅——和白象被打得落荒而逃，逃進了獅駝城。"],["豬八戒","被鼻子捲著走，比被葫蘆收還難受……"]]},
- {id:26,vol:7,nan:[63,64],mult:1,name:"獅駝城",bg:"art/bg-shituocheng.webp",boss:"dapeng",mini:["xiangdun","xiaozuan","shuyi"],
+ {id:26,vol:7,nan:[63,64],mult:.99, /* 2026-12-05 加中頭目後 1→.99 */name:"獅駝城",bg:"art/bg-shituocheng.webp",boss:"dapeng",chief:"baixiang",mini:["xiangdun","shuyi"], /* 2026-12-05 中頭目：撤xiaozuan */
   pre:[["","原著第六十三難，城裏遇災：獅駝城的人早就被大鵬吃光了，滿城都是妖怪。"],["","唐僧師徒全被抓住，悟空被裝進陰陽二氣瓶，差點化成膿水。"],["大鵬金翅鵰","我一翅九萬里，你筋斗雲也追不上！"]],
   post:[["","原著第六十四難，請佛收魔：悟空到靈山請來如來佛祖。文殊、普賢兩位菩薩收回了青獅和白象。"],["","大鵬怎麼飛也飛不出佛祖的手掌，只好皈依，當了佛祖的護法。"],["孫悟空","這大鵬，算起來還是佛祖的「舅舅」呢！"]]},
- {id:27,vol:7,nan:[65,66],mult:1.15,name:"比丘國",bg:"art/bg-biqiu.webp",boss:"bailu",mini:["shuyi","xiangdun","xiaozuan"],
+ {id:27,vol:7,nan:[65,66],mult:1.01, /* 2026-12-05 加中頭目後 1.15→1.01 */name:"比丘國",bg:"art/bg-biqiu.webp",boss:"bailu",chief:"baimian",mini:["shuyi","xiangdun"], /* 2026-12-05 中頭目：撤xiaozuan */
   pre:[["","原著第六十五難，比丘救子：比丘國的國王被一個「國丈」迷惑，身體越來越差。"],["","國丈說要用一千多個小孩的心肝做藥引，城裡家家戶戶的孩子都被關進了鵝籠。悟空連夜請土地、城隍把孩子們都藏了起來。"],["白鹿國丈","國丈說話，滿朝文武誰敢不從？"]],
   post:[["","原著第六十六難，辨認真邪：悟空識破國丈是妖怪，一路追打。"],["","南極壽星趕來，原來國丈是他走失的坐騎白鹿；那個迷惑國王的美后，是一隻白面狐狸。"],["唐三藏","孩子們都平安回家了，阿彌陀佛。"]]},
- {id:28,vol:7,nan:[67,69],mult:1.2,name:"無底洞",bg:"art/bg-wudi.webp",boss:"laoshu",mini:["shuyi","xiaozuan","xiangdun"],
+ {id:28,vol:7,nan:[67,69],mult:1.2,name:"無底洞",bg:"art/bg-wudi.webp",boss:"laoshu",chief:"shujiang",mini:["shuyi","xiangdun"], /* 2026-12-05 中頭目：撤xiaozuan */
   pre:[["","原著第六十七難，松林救怪：黑松林裡，一個被綁在樹上的女子哭著求救，唐僧心軟救了她。"],["","原著第六十八難，僧房臥病：一路上唐僧病倒在寺裡，寺中卻接連有和尚失蹤。"],["","原著第六十九難，無底洞遭困：那女子把唐僧擄進陷空山的無底洞，要和他成親。"],["地湧夫人","進了我的無底洞，就別想出去！"]],
   post:[["","悟空在洞裡找到一塊牌位，寫著「尊父李天王之位」，原來老鼠精拜了托塔李天王當義父。"],["","悟空一狀告到天庭，李天王和哪吒帶著天兵來，把老鼠精收走了。"],["","第七卷的關卡都打完了！最後還有「卷末試煉」，打贏就能開啟第八卷「隱霧山到靈山」。"]]},
 
  /* ---------- 第八卷：隱霧山到靈山（第 70～81 難，最後一卷） ---------- */
- {id:29,vol:8,nan:[70,71],mult:1.05,name:"隱霧山",bg:"art/bg-yinwu.webp",boss:"baozi",mini:["baobing","xidun","tuyao"],
+ {id:29,vol:8,nan:[70,71],mult:1.05,name:"隱霧山",bg:"art/bg-yinwu.webp",boss:"baozi",chief:"baoshao",mini:["xidun","tuyao"], /* 2026-12-05 中頭目：撤baobing */
   pre:[["","第八卷・隱霧山到靈山。這是取經路的最後一段了！"],["","原著第七十難，滅法國難行：滅法國王發誓要殺一萬個和尚。師徒四人扮成俗人，躲在客店的大櫃子裡才過了關。"],["","悟空一夜之間把國王和大臣的頭髮全剃光，國王這才回心轉意，把國名改成「欽法國」。"],["","原著第七十一難，隱霧山遭魔：隱霧山的南山大王用「分瓣梅花計」，把唐僧擄進了洞裡。"],["南山大王","我這分瓣梅花計，管叫你們分不清東西南北！"]],
   post:[["","南山大王拿一顆假人頭，騙大家說唐僧已經被吃了，八戒哭得好傷心。"],["","悟空識破詭計救出師父。原來南山大王是一隻艾葉花皮豹子精，被八戒一耙打倒了。"],["豬八戒","哼，敢騙俺老豬的眼淚！"]]},
- {id:30,vol:8,nan:[72,75],mult:1,name:"竹節山",bg:"art/bg-zhujie.webp",boss:"jiuling",mini:["xidun","baobing","tuyao"],
+ {id:30,vol:8,nan:[72,75],mult:1,name:"竹節山",bg:"art/bg-zhujie.webp",boss:"jiuling",chief:"huangshi",mini:["xidun","tuyao"], /* 2026-12-05 中頭目：撤baobing */
   pre:[["","原著第七十二難，鳳仙郡求雨：鳳仙郡的郡侯一時生氣，把供品推倒餵狗，觸怒玉帝，三年不下雨。郡侯誠心懺悔，大雨才落下來。"],["","原著第七十三、七十四難，失落兵器、會慶釘鈀：到了玉華州，三個徒弟各收了一位王子當徒弟，兵器卻被黃獅精偷走，還辦了「釘鈀會」慶祝。"],["","原著第七十五難，竹節山遭難：黃獅精被打死，牠的祖翁——竹節山的九靈元聖——替孫兒報仇來了。"],["九靈元聖","敢傷我的孫兒，九張嘴一起討回來！"]],
   post:[["","九靈元聖九張嘴一張，把唐僧、八戒、沙僧連同玉華王父子都叼回洞裡。"],["","悟空到東極妙巖宮請來太乙救苦天尊。原來九靈元聖是天尊的坐騎九頭獅子，趁看守的獅奴偷喝酒，溜下凡來。"],["孫悟空","這一路上的坐騎，怎麼一個個都愛偷跑？"]]},
  {id:31,vol:8,nan:[76,77],mult:1, /* 2026-12-03 加辟暑、辟塵後 1.15→1（答對 60% 勝率 46%→42%） */name:"玄英洞",bg:"art/bg-xuanying.webp",boss:"xiniu",partner:["bishu","bichen"],iname:"辟寒・辟暑・辟塵大王",mini:["xidun"],
   pre:[["","原著第七十六難，玄英洞受苦：金平府元宵節賞燈，三個妖怪假扮佛爺來偷燈油，順手把唐僧也攝走了。"],["","牠們是青龍山玄英洞的辟寒、辟暑、辟塵三位大王。"],["辟寒大王","元宵的燈油香得很，連和尚一起收下！"],["辟暑大王","大熱天也不怕，燈油我們三兄弟包了！"],["辟塵大王","塵土飛揚，讓你們連路都看不見！"]],
   post:[["","原著第七十七難，趕捉犀牛：悟空上天請來二十八宿的四木禽星——角木蛟、斗木獬、奎木狼、井木犴。"],["","三隻犀牛精一見就逃，一路被追進西洋大海，全被收服了。"],["沙悟淨","原來是三隻犀牛精，難怪又怕冷又怕熱。"]]},
- {id:32,vol:8,nan:[78,81],mult:1.6,name:"天竺國",bg:"art/bg-tianzhu.webp",boss:"yutu",mini:["tuyao","baobing","xidun"],
+ {id:32,vol:8,nan:[78,81],mult:1.2, /* 2026-12-05 加中頭目後 1.6→1.2 */name:"天竺國",bg:"art/bg-tianzhu.webp",boss:"yutu",chief:"tuying",mini:["tuyao","xidun"], /* 2026-12-05 中頭目：撤baobing */
   pre:[["","原著第七十八難，天竺招婚：天竺國的公主拋繡球招親，偏偏打中了唐僧。"],["","原來真公主早就被妖怪攝走，宮裡這一位是假公主。"],["玉兔精","繡球都打中了，這門親事你跑不掉！"]],
   post:[["","太陰星君駕到。原來假公主是月宮搗藥的玉兔，真公主則是月宮的素娥轉世。"],["","原著第七十九難，銅台府監禁：師徒又被誤當成強盜，關進銅台府的大牢。"],["","原著第八十難，凌雲渡脫胎：到了靈山腳下，坐上無底船，唐僧脫去了凡胎。師徒拜見如來佛祖，取得了真經。"],["","可是觀音菩薩一算，八十一難還少一難……"],["","原著第八十一難，通天河遇黿：回程時，老黿把他們翻進通天河，經書泡濕了，曬經時還黏破了幾頁。"],["唐三藏","經書不全，也應了天地不全的道理。"],["","第八卷的關卡都打完了！最後還有「卷末試煉」，打贏就完成八十一難！"]]},
 ];
@@ -1001,9 +1050,11 @@ const FPOS2_D={l:38,b:8,h:32,w:16},FPOS2_M={l:40,b:10,h:30,w:19}; /* 卷末試�
 const PPOS_D=[{l:36,b:4,h:30,w:15},{l:46,b:28,h:15,w:11},{l:49,b:8,h:16,w:11}],PPOS_M=[{l:42,b:30,h:24,w:21},{l:28,b:16,h:13,w:13},{l:47,b:3,h:13,w:13}]; /* 手機戰場窄、血量牌寬：搭檔站後排，兩隻小妖高低錯開，血量牌才不會疊在一起 */
 /* 兩位搭檔（車遲國三大仙）：[搭檔1, 搭檔2, 小妖] */
 const PPOS2_D=[{l:36,b:4,h:30,w:15},{l:44,b:27,h:26,w:13},{l:50,b:8,h:16,w:11}],PPOS2_M=[{l:27,b:3,h:24,w:16},{l:43,b:30,h:24,w:21},{l:51,b:4,h:13,w:13}];
-const pkeys=()=>stage&&stage.partner?[].concat(stage.partner):[]; /* partner 可以是一個 key 或陣列 */
+/* 中頭目關：[中頭目站後排中間, 小妖前排左, 小妖前排右]；小妖不站魔王血量牌底下 */
+const CPOS_D=[{l:40,b:25,h:28,w:15},{l:35,b:4,h:16,w:11},{l:50,b:6,h:16,w:11}],CPOS_M=[{l:42,b:30,h:24,w:21},{l:31,b:2,h:13,w:13},{l:47,b:8,h:13,w:13}];
+const pkeys=()=>stage?[].concat(stage.partner||[],stage.chief||[]):[]; /* partner 可以是一個 key 或陣列；中頭目站搭檔的位置 */
 const pnum=()=>pkeys().length||(stage&&stage.boss2&&stage.mini.length?1:0); /* 鎮妖塔守關：雙魔王又有小妖時，第二隻魔王站搭檔的位置 */
-const ppos=()=>pkeys().length>1?(PHONE()?PPOS2_M:PPOS2_D):(PHONE()?PPOS_M:PPOS_D);
+const ppos=()=>stage&&stage.chief&&!stage.partner?(PHONE()?CPOS_M:CPOS_D):pkeys().length>1?(PHONE()?PPOS2_M:PPOS2_D):(PHONE()?PPOS_M:PPOS_D);
 const FPOS_M=[{l:17,b:27,h:39,w:30},{l:44,b:30,h:13,w:13},{l:33,b:16,h:13,w:13},{l:44,b:8,h:14,w:14}];/* 手機 4:3 戰場 */
 const slots=()=>PHONE()?SLOT_M:SLOT_D;
 const fpos=()=>PHONE()?FPOS_M:FPOS_D;
@@ -1082,7 +1133,7 @@ const layoutBattle=()=>{
   party.forEach((p,i)=>{p.pos=slots()[i];fitBattleUnit(p,elOf(p)?.querySelector(".spr img"))});
   let bossN=0,miniN=0;
   const np=pnum();
-  foes.forEach(f=>{f.pos=f.boss?(bossN++===0?fpos()[0]:np?ppos()[bossN-2]:(PHONE()?FPOS2_M:FPOS2_D)):(np?ppos()[np+miniN++]:fpos()[++miniN]);fitBattleUnit(f,elOf(f)?.querySelector(".spr img"))});
+  foes.forEach(f=>{f.pos=f.boss?(bossN++===0?fpos()[0]:np?(q=>f.hs?{...q,h:Math.round(q.h*f.hs)}:q)(ppos()[bossN-2]):(PHONE()?FPOS2_M:FPOS2_D)):(np?ppos()[np+miniN++]:fpos()[++miniN]);fitBattleUnit(f,elOf(f)?.querySelector(".spr img"))});
   if($("sub").classList.contains("one"))fitSub();
 };
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>layoutBattle()).observe($("stage"));
@@ -1185,7 +1236,7 @@ const bubble=(u,t,ms=1200)=>{ms=Math.max(1700,ms*MSG);const el=elOf(u);if(!el)re
 const floatNum=(u,t,cls="")=>{const el=elOf(u);if(!el)return;const s=document.createElement("span");s.className="num "+cls;s.textContent=t;el.appendChild(s);setTimeout(()=>s.remove(),950)};
 
 /* 攻擊逐格：素材均沿用站姿基準高度，姿勢寬度依圖片原比例自然變化。 */
-const FRAME_POSES={"bishu":["wind","atk","fol"],"bichen":["wind","atk","fol"],"luli":["wind","atk","fol"],"yangli":["wind","atk","fol"],"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
+const FRAME_POSES={"banlan":["wind","atk","fol"],"lingxu":["wind","atk","fol"],"hukui":["wind","atk","fol"],"shimo":["wind","atk","fol"],"boyue":["wind","atk","fol"],"shiwei":["wind","atk","fol"],"jiruhuo":["wind","atk","fol"],"xunjiang":["wind","atk","fol"],"guipo":["wind","atk","fol"],"xiewei":["wind","atk","fol"],"jiasha":["wind","atk","fol"],"benbo":["wind","atk","fol"],"jialuohan":["wind","atk","fol"],"youlai":["wind","atk","fol"],"zhizhu":["wind","atk","fol"],"baimian":["wind","atk","fol"],"shujiang":["wind","atk","fol"],"huangshi":["wind","atk","fol"],"tuying":["wind","atk","fol"],"bishu":["wind","atk","fol"],"bichen":["wind","atk","fol"],"luli":["wind","atk","fol"],"yangli":["wind","atk","fol"],"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
 const frBad=new Set();
 Object.entries(FRAME_POSES).forEach(([fr,poses])=>["wind","atk","fol"].forEach(k=>{if(!poses.includes(k)){frBad.add(k+fr);return}const i=new Image();i.onerror=()=>frBad.add(k+fr);i.src=`art/${k}-${fr}.webp`}));
 const setFrame=(a,k)=>{
@@ -1287,6 +1338,8 @@ const yjCall=async f=>{
   await sleep(400);elOf(f).classList.add("down");update();
 };
 const strike=async(c,f,{hits=1,mult=1,chip=false,ally=false,credit=false,extraShield=false,boosted=false}={})=>{
+  /* 中頭目「護主」：打魔王的第一下由牠擋下（整場一次） */
+  if(f&&f.boss&&!f.partner){const g=foes.find(x=>x.chief&&x.guard>0&&x.hp>0&&x.broken===0);if(g){g.guard--;bubble(g,"護主！");sayOne(`${g.n}跳出來護主，替${f.n}擋下這一擊！`,1600,`${g.s}護主！`);await sleep(500);f=g}}
   if(credit&&boosted&&talentOn('war',3,c))mult*=1.08;
   if(c.mid==="yin"&&!c.firstDone){c.firstDone=true;mult*=2;bubble(c,"猛虎下山！")}
   await swingIn(c,f);
@@ -1719,6 +1772,12 @@ const foeTurn=async f=>{
   f.turns=(f.turns||0)+1;
   const alive=party.filter(p=>p.hp>0);if(!alive.length)return;
   const boss=bossOf();
+  if(f.chief){ /* 中頭目：晚出手、補盾（各一次性規則） */
+    f.acted=(f.acted||0)+1;
+    if(f.late&&f.acted<=f.late){bubble(f,"在一旁觀望…");await sleep(700);return}
+    const mb=foes.find(x=>x.boss&&!x.partner&&x.hp>0);
+    if(f.reshield&&mb&&!f.reshieldDone&&mb.hp<=mb.max*.5&&mb.broken===0&&mb.sh<mb.shMax){f.reshieldDone=1;mb.sh++;bubble(f,f.reshield);bubble(mb,"妖氣盾 +1");sayOne(`${f.n}替${mb.n}補了 1 格妖氣盾！`,1600,`${f.s}補盾！`);update();await sleep(900);return}
+  }
   if(f.ai==="shield"&&boss&&boss.hp>0&&boss.broken===0&&boss.sh<boss.shMax){
     if(abOn("lijing-1")&&Math.random()<.5){bubble(f,"補盾失敗！");await sleep(800);return}
     boss.sh++;bubble(f,"補盾！");bubble(boss,"妖氣盾 +1");update();await sleep(900);return;
@@ -1740,12 +1799,14 @@ const foeTurn=async f=>{
     if(sp.kind==="all"){
       await enemyAttack(f,alive,sp.dmg,{special:true,all:true});await sleep(700);return;
     }
+    if(sp.kind==="web"){const t=allies.filter(c=>c.hp>0&&!(c.kaoTo>=round+1));if(t.length){const x=t[Math.floor(Math.random()*t.length)];await foeHit(f,x,1,{special:true});x.kaoTo=round+1;bubble(x,"被蛛網纏住了！");update();await sleep(400);return}}
+    if(sp.low){const x=alive.reduce((a,b)=>b.hp/b.max<a.hp/a.max?b:a);await foeHit(f,x,sp.mult||1.5,{special:true});await sleep(400);return}
     if(sp.kind==="morale"){if(abOn("lingji-2"))bubble(main,"風不能侵！");else{const before=morale;setMorale(-2);if(morale<before)bubble(f,"士氣 −"+(before-morale))}}
     await foeHit(f,alive[Math.floor(Math.random()*alive.length)],sp.mult||1.5,{special:true});await sleep(400);return;
   }
   await foeHit(f,alive[Math.floor(Math.random()*alive.length)]);await sleep(350);
   /* 每 3 回合前先預告：下回合放大招；這段時間打破妖氣盾或用定身符就能打斷 */
-  if(f.boss&&f.hp>0&&f.turns%3===2){f.charging=true;update();banner(`下回合：${f.sp.name}！`);sayOne(`${f.n}正在蓄力！打破牠的妖氣盾，或用定身符，就能打斷大招。`,2400,`${f.n}蓄力中！破盾或定身符能打斷`);await sleep(900);await coach("charge")}
+  if(f.boss&&f.hp>0&&!f.noCharge&&f.turns%3===2){f.charging=true;update();banner(`下回合：${f.sp.name}！`);sayOne(`${f.n}正在蓄力！打破牠的妖氣盾，或用定身符，就能打斷大招。`,2400,`${f.n}蓄力中！破盾或定身符能打斷`);await sleep(900);await coach("charge")}
 };
 
 /* ---------- 新手教學：第一關才出現，每則只出現一次，可整個跳過 ---------- */
@@ -1851,7 +1912,7 @@ const startBattle=async()=>{
   if(stage.trial){bf.max=Math.round(bf.max*TRIAL.hp);bf.atk=Math.round(bf.atk*TRIAL.atk)}
   const b2=stage.boss2&&BOSS[stage.boss2];
   /* 搭檔魔王（可以一位或兩位）；和主魔王錯開回合蓄力 */
-  const pfs=b2?[]:pkeys().map((k,j)=>{const pb=PARTNER[k];return {id:"f-"+k,...pb,boss:true,partner:true,max:Math.round(H*sm*PARTNER_HP),atk:Math.round(A*PARTNER_ATK*aF()),sp:{...pb.sp,dmg:Math.round((pb.sp.dmg||0)*A*PARTNER_ATK)},pos:ppos()[j]}});
+  const pfs=b2?[]:pkeys().map((k,j)=>{const ch=!PARTNER[k],pb=ch?chiefOf(k):PARTNER[k],HP=ch?(pb.hp||CHIEF_HP):PARTNER_HP,AT=ch?CHIEF_ATK:PARTNER_ATK;return {id:"f-"+(ch?"c-":"")+k,...pb,boss:true,partner:true,max:Math.round(H*sm*HP),atk:Math.round(A*AT*aF()),sp:{...pb.sp,dmg:Math.round((pb.sp.dmg||0)*A*AT)},pos:(q=>pb.hs?{...q,h:Math.round(q.h*pb.hs)}:q)(ppos()[j])}});
   const bf2=b2?{id:"f-"+stage.boss2,n:b2.n,s:b2.s,e:b2.e,img:b2.img,fr:b2.fr,head:b2.head,boss:true,...b2.foe,max:Math.round(H*TRIAL.hp*sm),atk:Math.round(A*TRIAL.atk*aF(1)),sp:{...b2.foe.sp,dmg:Math.round((b2.foe.sp.dmg||0)*A*TRIAL.atk)},pos:pnum()?ppos()[0]:PHONE()?FPOS2_M:FPOS2_D}:null;
   if(stage.trial)bf.sp={...bf.sp,dmg:Math.round((bf.sp.dmg||0)*TRIAL.atk)};
   const ms=stage.mini.map((k,i)=>{const n=seen[k]=(seen[k]||0)+1,suf=dup(k)?"甲乙丙"[n-1]:"";const r=BAL.mini[MINI[k].ai];return {...MINI[k],max:Math.round(H*r.hp),atk:Math.round(A*r.atk),n:MINI[k].n+suf,s:MINI[k].s+suf,id:"f-"+k+i,mini:true,pos:pnum()?ppos()[pnum()+i]:fpos()[i+1]}});
@@ -1869,7 +1930,8 @@ const startBattle=async()=>{
   $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`${stage.tower?"鎮妖塔守關":"卷末試煉"}　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
   /* 開場介紹放在戰場上方的空白處，台詞與小妖說明一起放進去，不用字幕（字幕會壓到角色） */
   $("intro-q").textContent=bf.line;
-  $("intro-m").textContent=pfs.length?`${pn}是搭檔，不能收服；${"兩三四"[pfs.length-1]}位輪流蓄力大招。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。"+(stage.mini.length?"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):""):"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
+  const chf=pfs.find(f=>f.chief);
+  $("intro-m").textContent=chf?`中頭目${chf.n}${chiefTip(chf,bf.n)}。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):pfs.length?`${pn}是搭檔，不能收服；${"兩三四"[pfs.length-1]}位輪流蓄力大招。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。"+(stage.mini.length?"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):""):"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
   $("game").classList.add("introing");$("intro").classList.add("on");await sleep(4200);$("intro").classList.remove("on");$("game").classList.remove("introing");await sleep(200);
   /* 收服妖怪的被動提示 */
   const mons=party.filter(p=>p.mid&&MPASSIVE[p.mid]);
@@ -2323,7 +2385,7 @@ const openTeam=()=>{
   for(const id of Object.keys(CH))if(pickAllies.length<allyCap()&&id!==pickMain&&!pickAllies.includes(id)&&ok(id))pickAllies.push(id);
   $("tm-back").textContent=stage.tower?"返回鎮妖塔":retHub==="lobby"?"返回大廳":"返回地圖";
   $("tm-h").textContent=stage.trial||stage.tower?stage.name:`第 ${stage.nan[0]===stage.nan[1]?stage.nan[0]:stage.nan[0]+"～"+stage.nan[1]} 難・${stage.name}`;
-  $("tm-foe").textContent=stage.tower?`對手：${[stage.boss,...(stage.boss2?[stage.boss2]:[])].map(k=>BOSS[k].n).concat(pkeys().map(k=>PARTNER[k].n)).join("、")}${stage.mini.length?"＋"+stage.mini.map(k=>MINI[k].n).join("、"):""}（塔裡不能收服）`:stage.trial?`對手：${BOSS[stage.boss].n}、${BOSS[stage.boss2].n}（兩隻魔王，不能收服）`:`對手：${BOSS[stage.boss].n}${pkeys().length?"、"+pkeys().map(k=>PARTNER[k].n).join("、")+"（搭檔，不能收服）":""}＋${stage.mini.map(k=>MINI[k].n).join("、")}`;
+  $("tm-foe").textContent=stage.tower?`對手：${[stage.boss,...(stage.boss2?[stage.boss2]:[])].map(k=>BOSS[k].n).concat([].concat(stage.partner||[]).map(k=>PARTNER[k].n)).join("、")}${stage.mini.length?"＋"+stage.mini.map(k=>MINI[k].n).join("、"):""}（塔裡不能收服）`:stage.trial?`對手：${BOSS[stage.boss].n}、${BOSS[stage.boss2].n}（兩隻魔王，不能收服）`:`對手：${BOSS[stage.boss].n}${stage.partner?"、"+[].concat(stage.partner).map(k=>PARTNER[k].n).join("、")+"（搭檔，不能收服）":""}${stage.chief?"、中頭目"+chiefOf(stage.chief).n+"（不能收服）":""}＋${stage.mini.map(k=>MINI[k].n).join("、")}`;
   drawTeam();$("team").classList.add("on");$("tm-go").focus({preventScroll:true});
   if(Object.keys(SF).some(sfOpen))coach("sfteam");
 };

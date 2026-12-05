@@ -1,0 +1,516 @@
+{
+  "method": "actual game code, headless, 4 heroes rotating main; p85/p60 no SF, p60sf taibai (vol1 none); not human play",
+  "N": 60,
+  "SETS": [
+    "p85",
+    "p60"
+  ],
+  "MINI_SWAP": "",
+  "rows": [
+    {
+      "stage": 1,
+      "bySet": {
+        "p85": {
+          "win": 0.988,
+          "n": 240,
+          "rounds": 8.5,
+          "hpLeft": 0.727
+        },
+        "p60": {
+          "win": 0.692,
+          "n": 240,
+          "rounds": 12.5,
+          "hpLeft": 0.573
+        }
+      },
+      "vol": 1
+    },
+    {
+      "stage": 2,
+      "bySet": {
+        "p85": {
+          "win": 0.9,
+          "n": 240,
+          "rounds": 10.1,
+          "hpLeft": 0.7
+        },
+        "p60": {
+          "win": 0.333,
+          "n": 240,
+          "rounds": 10.9,
+          "hpLeft": 0.542
+        }
+      },
+      "vol": 1
+    },
+    {
+      "stage": 3,
+      "bySet": {
+        "p85": {
+          "win": 0.967,
+          "n": 240,
+          "rounds": 9.9,
+          "hpLeft": 0.709
+        },
+        "p60": {
+          "win": 0.521,
+          "n": 240,
+          "rounds": 12.8,
+          "hpLeft": 0.563
+        }
+      },
+      "vol": 1
+    },
+    {
+      "stage": 4,
+      "bySet": {
+        "p85": {
+          "win": 0.938,
+          "n": 240,
+          "rounds": 10.5,
+          "hpLeft": 0.703
+        },
+        "p60": {
+          "win": 0.392,
+          "n": 240,
+          "rounds": 11.9,
+          "hpLeft": 0.559
+        }
+      },
+      "vol": 1
+    },
+    {
+      "stage": 5,
+      "bySet": {
+        "p85": {
+          "win": 0.971,
+          "n": 240,
+          "rounds": 9.8,
+          "hpLeft": 0.621
+        },
+        "p60": {
+          "win": 0.542,
+          "n": 240,
+          "rounds": 12.7,
+          "hpLeft": 0.43
+        }
+      },
+      "vol": 2
+    },
+    {
+      "stage": 6,
+      "bySet": {
+        "p85": {
+          "win": 0.938,
+          "n": 240,
+          "rounds": 10.3,
+          "hpLeft": 0.695
+        },
+        "p60": {
+          "win": 0.388,
+          "n": 240,
+          "rounds": 13.2,
+          "hpLeft": 0.632
+        }
+      },
+      "vol": 2
+    },
+    {
+      "stage": 7,
+      "bySet": {
+        "p85": {
+          "win": 0.938,
+          "n": 240,
+          "rounds": 11.5,
+          "hpLeft": 0.722
+        },
+        "p60": {
+          "win": 0.429,
+          "n": 240,
+          "rounds": 14,
+          "hpLeft": 0.59
+        }
+      },
+      "vol": 2
+    },
+    {
+      "stage": 8,
+      "bySet": {
+        "p85": {
+          "win": 0.938,
+          "n": 240,
+          "rounds": 11.2,
+          "hpLeft": 0.698
+        },
+        "p60": {
+          "win": 0.379,
+          "n": 240,
+          "rounds": 12.6,
+          "hpLeft": 0.528
+        }
+      },
+      "vol": 2
+    },
+    {
+      "stage": 9,
+      "bySet": {
+        "p85": {
+          "win": 0.975,
+          "n": 240,
+          "rounds": 12.9,
+          "hpLeft": 0.759
+        },
+        "p60": {
+          "win": 0.475,
+          "n": 240,
+          "rounds": 18.9,
+          "hpLeft": 0.567
+        }
+      },
+      "vol": 3
+    },
+    {
+      "stage": 10,
+      "bySet": {
+        "p85": {
+          "win": 0.867,
+          "n": 240,
+          "rounds": 12.2,
+          "hpLeft": 0.609
+        },
+        "p60": {
+          "win": 0.25,
+          "n": 240,
+          "rounds": 11.6,
+          "hpLeft": 0.449
+        }
+      },
+      "vol": 3
+    },
+    {
+      "stage": 12,
+      "bySet": {
+        "p85": {
+          "win": 0.825,
+          "n": 240,
+          "rounds": 11.5,
+          "hpLeft": 0.581
+        },
+        "p60": {
+          "win": 0.225,
+          "n": 240,
+          "rounds": 10.8,
+          "hpLeft": 0.437
+        }
+      },
+      "vol": 3
+    },
+    {
+      "stage": 13,
+      "bySet": {
+        "p85": {
+          "win": 0.917,
+          "n": 240,
+          "rounds": 10.9,
+          "hpLeft": 0.589
+        },
+        "p60": {
+          "win": 0.367,
+          "n": 240,
+          "rounds": 12.9,
+          "hpLeft": 0.415
+        }
+      },
+      "vol": 4
+    },
+    {
+      "stage": 14,
+      "bySet": {
+        "p85": {
+          "win": 0.971,
+          "n": 240,
+          "rounds": 13.5,
+          "hpLeft": 0.742
+        },
+        "p60": {
+          "win": 0.404,
+          "n": 240,
+          "rounds": 17.8,
+          "hpLeft": 0.588
+        }
+      },
+      "vol": 4
+    },
+    {
+      "stage": 16,
+      "bySet": {
+        "p85": {
+          "win": 0.921,
+          "n": 240,
+          "rounds": 11.2,
+          "hpLeft": 0.599
+        },
+        "p60": {
+          "win": 0.354,
+          "n": 240,
+          "rounds": 12.2,
+          "hpLeft": 0.461
+        }
+      },
+      "vol": 4
+    },
+    {
+      "stage": 17,
+      "bySet": {
+        "p85": {
+          "win": 0.992,
+          "n": 240,
+          "rounds": 12,
+          "hpLeft": 0.746
+        },
+        "p60": {
+          "win": 0.654,
+          "n": 240,
+          "rounds": 17,
+          "hpLeft": 0.595
+        }
+      },
+      "vol": 5
+    },
+    {
+      "stage": 18,
+      "bySet": {
+        "p85": {
+          "win": 0.863,
+          "n": 240,
+          "rounds": 11.6,
+          "hpLeft": 0.562
+        },
+        "p60": {
+          "win": 0.308,
+          "n": 240,
+          "rounds": 11.6,
+          "hpLeft": 0.425
+        }
+      },
+      "vol": 5
+    },
+    {
+      "stage": 19,
+      "bySet": {
+        "p85": {
+          "win": 0.942,
+          "n": 240,
+          "rounds": 12.6,
+          "hpLeft": 0.65
+        },
+        "p60": {
+          "win": 0.358,
+          "n": 240,
+          "rounds": 13.8,
+          "hpLeft": 0.478
+        }
+      },
+      "vol": 5
+    },
+    {
+      "stage": 21,
+      "bySet": {
+        "p85": {
+          "win": 0.988,
+          "n": 240,
+          "rounds": 11.3,
+          "hpLeft": 0.708
+        },
+        "p60": {
+          "win": 0.429,
+          "n": 240,
+          "rounds": 14.9,
+          "hpLeft": 0.527
+        }
+      },
+      "vol": 6
+    },
+    {
+      "stage": 22,
+      "bySet": {
+        "p85": {
+          "win": 0.958,
+          "n": 240,
+          "rounds": 14.1,
+          "hpLeft": 0.68
+        },
+        "p60": {
+          "win": 0.313,
+          "n": 240,
+          "rounds": 16.4,
+          "hpLeft": 0.558
+        }
+      },
+      "vol": 6
+    },
+    {
+      "stage": 23,
+      "bySet": {
+        "p85": {
+          "win": 0.833,
+          "n": 240,
+          "rounds": 12.6,
+          "hpLeft": 0.514
+        },
+        "p60": {
+          "win": 0.229,
+          "n": 240,
+          "rounds": 13,
+          "hpLeft": 0.398
+        }
+      },
+      "vol": 6
+    },
+    {
+      "stage": 24,
+      "bySet": {
+        "p85": {
+          "win": 0.917,
+          "n": 240,
+          "rounds": 11.7,
+          "hpLeft": 0.676
+        },
+        "p60": {
+          "win": 0.412,
+          "n": 240,
+          "rounds": 13.8,
+          "hpLeft": 0.526
+        }
+      },
+      "vol": 6
+    },
+    {
+      "stage": 25,
+      "bySet": {
+        "p85": {
+          "win": 1,
+          "n": 240,
+          "rounds": 9.2,
+          "hpLeft": 0.791
+        },
+        "p60": {
+          "win": 0.75,
+          "n": 240,
+          "rounds": 14.1,
+          "hpLeft": 0.602
+        }
+      },
+      "vol": 7
+    },
+    {
+      "stage": 26,
+      "bySet": {
+        "p85": {
+          "win": 0.979,
+          "n": 240,
+          "rounds": 15.8,
+          "hpLeft": 0.696
+        },
+        "p60": {
+          "win": 0.463,
+          "n": 240,
+          "rounds": 18.4,
+          "hpLeft": 0.53
+        }
+      },
+      "vol": 7
+    },
+    {
+      "stage": 27,
+      "bySet": {
+        "p85": {
+          "win": 0.942,
+          "n": 240,
+          "rounds": 13,
+          "hpLeft": 0.715
+        },
+        "p60": {
+          "win": 0.375,
+          "n": 240,
+          "rounds": 15.2,
+          "hpLeft": 0.563
+        }
+      },
+      "vol": 7
+    },
+    {
+      "stage": 28,
+      "bySet": {
+        "p85": {
+          "win": 0.925,
+          "n": 240,
+          "rounds": 13.9,
+          "hpLeft": 0.745
+        },
+        "p60": {
+          "win": 0.287,
+          "n": 240,
+          "rounds": 16.5,
+          "hpLeft": 0.694
+        }
+      },
+      "vol": 7
+    },
+    {
+      "stage": 29,
+      "bySet": {
+        "p85": {
+          "win": 0.983,
+          "n": 240,
+          "rounds": 11,
+          "hpLeft": 0.779
+        },
+        "p60": {
+          "win": 0.646,
+          "n": 240,
+          "rounds": 15.5,
+          "hpLeft": 0.619
+        }
+      },
+      "vol": 8
+    },
+    {
+      "stage": 30,
+      "bySet": {
+        "p85": {
+          "win": 0.971,
+          "n": 240,
+          "rounds": 10.2,
+          "hpLeft": 0.751
+        },
+        "p60": {
+          "win": 0.529,
+          "n": 240,
+          "rounds": 13.1,
+          "hpLeft": 0.625
+        }
+      },
+      "vol": 8
+    },
+    {
+      "stage": 32,
+      "bySet": {
+        "p85": {
+          "win": 0.912,
+          "n": 240,
+          "rounds": 14.6,
+          "hpLeft": 0.657
+        },
+        "p60": {
+          "win": 0.217,
+          "n": 240,
+          "rounds": 15.2,
+          "hpLeft": 0.572
+        }
+      },
+      "vol": 8
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,43 @@
+// 中頭目規則測試：node tools/chief_rules_test.cjs
+// 2026-12-05 使用者：每關撤一隻小妖、加一位中頭目。用實際遊戲程式驗證護主、晚出手、補盾、蛛網、打最弱、不能收服與圖檔。
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const tests=fs.readFileSync('tools/battle_rules_test.cjs','utf8');
+const prefix=tests.slice(0,tests.indexOf('const pc=')).replace("[...visual,'ask']","[...visual,'ask','playerTurn']");
+const fixture=new Function('require',prefix+'\nreturn fixture;')(require);
+const J=(c,e)=>JSON.parse(c.run('JSON.stringify('+e+')'));
+let pass=0;const queue=[];const test=(name,fn)=>queue.push([name,fn]);
+const open=async sid=>{const c=fixture();c.SID=sid;c.run(`loop=()=>{};save.tut={skip:1,sfskip:1};
+  EASY=[];MED=[];HARD=[];for(const l of [EASY,MED,HARD])for(let i=0;i<20;i++)l.push({q:'測'+i,a:['a','b','c','d'],t:'',x:''});
+  stage=STAGES.find(s=>s.id===SID);pickMain='wk';pickAllies=['bj','ss','bl'];`);
+  await c.run('startBattle()');c.run('chf=foes.find(f=>f.chief);mb=foes.find(f=>f.boss&&!f.partner)');return c};
+const game=fs.readFileSync('src/game.js','utf8');
+test('28 關有中頭目、4 個搭檔關沒有；每關剩 2 隻小妖',async()=>{const c=fixture();
+  const r=J(c,'STAGES.map(s=>[s.id,s.chief||"",s.partner?1:0,s.mini.length])');
+  for(const [id,ch,p,m] of r){if([11,15,20,31].includes(id)){assert.equal(ch,'',id);assert.equal(p,1)}else{assert.ok(ch,'第 '+id+' 關沒有中頭目');assert.equal(m,2,'第 '+id+' 關小妖數')}}});
+test('每位中頭目的站姿圖與新角色的三張動作圖都存在',async()=>{const c=fixture();
+  const r=J(c,'Object.keys(CHIEF).map(k=>{const u=chiefOf(k);return [k,u.img,u.fr,!CHIEF[k].from&&!CHIEF[k].fromMini]})');
+  for(const [k,img,fr,own] of r){assert.ok(fs.existsSync('public/'+img),img);if(own)for(const f of ['wind','atk','fol'])assert.ok(fs.existsSync(`public/art/${f}-${fr}.webp`),f+'-'+fr)}});
+test('中頭目數值：2 格盾、血量依 hp 設定、不能收服',async()=>{const c=await open(28);const r=J(c,'[chf.shMax,chf.max/mb.max,canCatch(chf),chf.partner]');
+  assert.equal(r[0],2);assert.ok(Math.abs(r[1]-.12)<.01,r[1]);assert.equal(r[2],false);assert.equal(r[3],true)});
+test('護主：打魔王的第一下由中頭目擋下，第二下才打到魔王',async()=>{const c=await open(2);
+  const h0=J(c,'[mb.hp,chf.hp]');await c.run('strike(main,mb)');const h1=J(c,'[mb.hp,chf.hp,chf.guard]');
+  assert.equal(h1[0],h0[0]);assert.ok(h1[1]<h0[1]);assert.equal(h1[2],0);
+  await c.run('strike(main,mb)');assert.ok(J(c,'mb.hp')<h0[0])});
+test('護主的中頭目不蓄力',async()=>{const c=await open(2);for(let i=0;i<7;i++){await c.run('foeTurn(chf)');assert.equal(J(c,'!!chf.charging'),false)}});
+test('蓄力型中頭目每 3 回合會蓄力，破盾就打斷',async()=>{const c=await open(13);let seen=false;
+  for(let i=0;i<4&&!seen;i++){await c.run('foeTurn(chf)');seen=J(c,'!!chf.charging')}
+  assert.ok(seen);await c.run('openingShield(chf,2)');assert.equal(J(c,'!!chf.charging'),false)});
+test('晚出手：波月洞頭目前 2 回合不攻擊，第 3 回合才出手',async()=>{const c=await open(10);
+  const hp=()=>J(c,'party.reduce((a,p)=>a+p.hp,0)');const a=hp();await c.run('foeTurn(chf)');await c.run('foeTurn(chf)');assert.equal(hp(),a);
+  await c.run('foeTurn(chf)');assert.ok(hp()<a)});
+test('補盾：黑熊精剩一半血時，白衣秀士補 1 格盾，整場一次',async()=>{const c=await open(6);
+  c.run('mb.hp=Math.floor(mb.max*.5);mb.sh=1');await c.run('foeTurn(chf)');assert.equal(J(c,'mb.sh'),2);
+  c.run('mb.sh=1');await c.run('foeTurn(chf)');assert.equal(J(c,'mb.sh'),1)});
+test('蛛網：蜘蛛精大姊的大招讓一位隊友下一回合不能出手',async()=>{const c=await open(24);
+  c.run('chf.charging=true');await c.run('foeTurn(chf)');const r=J(c,'allies.filter(a=>a.kaoTo===round+1).length');assert.equal(r,1)});
+test('打最弱：蠍尾護衛的大招打血量比例最低的人',async()=>{const c=await open(18);
+  c.run('allies[1].hp=Math.round(allies[1].max*.3);chf.charging=true;w0=allies[1].hp');await c.run('foeTurn(chf)');assert.ok(J(c,'allies[1].hp<w0'))});
+test('開場說明一句話、編隊對手欄標出中頭目',async()=>{const c=fixture();
+  const r=J(c,'Object.keys(CHIEF).map(k=>chiefTip(chiefOf(k),"魔王"))');for(const t of r)assert.ok(t.length<=26,t);
+  assert.ok(game.includes('"、中頭目"+chiefOf(stage.chief).n'))});
+(async()=>{for(const [n,f] of queue){await f();pass++;console.log('通過：'+n)}console.log(pass+' 項中頭目規則測試通過')})().catch(e=>{console.error(e);process.exit(1)});
