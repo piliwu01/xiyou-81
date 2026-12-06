@@ -115,7 +115,7 @@ const gcAwakeTalk=async res=>{const L=res.filter(x=>x.isNew).flatMap(x=>{const i
 const gcOpenCard=c=>{const g=gcG();$("gc-m-card").innerHTML=gcCard(c,{});
   $("gc-m-txt").innerHTML=`<h3>${c.n}<span class="gc-chip">${GC_RN[c.r]}</span></h3>${c.cy?`<div class="gc-cy">${c.cy}</div>`:""}${c.mean?`<p>${c.mean}</p>`:""}${c.note?`<p>${c.note}</p>`:""}${c.story?`<p class="gc-hint">原著典故：${c.story}</p>`:""}<p>${c.sub}</p>${c.r===1&&g.own[c.id]&&typeof awake==="function"?`<p class="gc-hint">${awake(c.id.slice(2))?"<b>✦ 已覺醒</b>：帶牠上場時血量、攻擊 +10%，反叛率 −5%。":"收服這隻妖怪後就會覺醒（血量、攻擊 +10%，反叛率 −5%）。"}</p>`:""}${c.r===2&&g.own[c.id]&&typeof sfLit==="function"?`<p class="gc-hint">${sfOpen(c.id.slice(2))?"<b>光 已開光</b>：請祂加持時打贏一場，道行額外 +2。":"這位神佛加入後就會開光（加持時打贏一場，道行額外 +2）。"}</p>`:""}${c.r===3&&g.own[c.id]?`<p class="gc-hint"><b>真 已現真身</b>：${c.n}上場時血量、攻擊 +5%，當主角開戰能量 +1。</p>`:""}<p class="gc-hint">已擁有 ${g.own[c.id]||0} 張</p><button class="go2" id="gc-m-close">關閉</button>`;
   $("gc-modal").classList.add("on");$("gc-m-close").focus()};
-const openGacha=()=>{leaveLobby();stage=null;bgm("menu");gcTop();$("gc-res").innerHTML=gcLast;gcShow(gcTab);$("gacha").classList.add("on")};
+const openGacha=()=>{leaveLobby();stage=null;bgm("menu");gcTop();$("gc-res").innerHTML=gcLast;gcShow(gcTab);$("gacha").classList.add("on");$("gc-back").focus({preventScroll:true});coach("gacha").then(()=>$("gc-back").focus({preventScroll:true}))};
 $("gc-free").onclick=()=>gcDraw(1,()=>{gcG().free=gcDay()});
 $("gc-one").onclick=()=>gcDraw(1,()=>{const g=gcG();if(g.tix>0)g.tix--;else save.dan-=GC.one});
 $("gc-ten").onclick=()=>gcDraw(10,()=>{save.dan-=GC.ten});

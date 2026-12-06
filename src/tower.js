@@ -102,7 +102,7 @@ const openTower=()=>{leaveLobby();stage=null;bgm("menu");
   $("tw-tab-teach").hidden=!teacher;$("tw-tab-rank").hidden=teacher;
   twSel=Math.min(20,t.best+1);twRank=null;if(teacher)twTeach=null;
   twDrawTower();twShow(twTab==="teach"&&!teacher||twTab==="rank"&&teacher?"floor":twTab);$("tower").classList.add("on");
-  twLoad().then(()=>{if(twTab==="rank")twDrawRank()})};
+  twLoad().then(()=>{if(twTab==="rank")twDrawRank()});coach("tower").then(()=>$("tw-back").focus({preventScroll:true}))};
 const towerGo=async f=>{$("tower").classList.remove("on");twBuildPools();await goStage(towerStage(f))};
 $("tw-tower").addEventListener("click",ev=>{const b=ev.target.closest(".twf");if(!b)return;twSel=+b.dataset.f;twDrawTower();twShow("floor")});
 document.querySelectorAll("[data-twtab]").forEach(b=>b.onclick=()=>twShow(b.dataset.twtab));

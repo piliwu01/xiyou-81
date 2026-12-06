@@ -1841,7 +1841,9 @@ const foeTurn=async f=>{
 /* ---------- 新手教學：第一關才出現，每則只出現一次，可整個跳過 ---------- */
 save.tut=save.tut||{};
 const TUT={
- start:{t:"歡迎來到戰鬥！",d:"右邊是你的隊伍，你操作的是有★的主角；左邊是魔王和三隻小妖。輪到你時，畫面中間會出現指令選單。小妖各有本事：盾兵會替魔王補盾、醫妖會補血、狼兵會打斷你的蓄力。"},
+ start:{t:"歡迎來到戰鬥！",d:"右邊是你的隊伍，你操作的是有★的主角；左邊是魔王、中頭目和小妖。中頭目會幫魔王出招，但不能收服；小妖各有本事：盾兵會替魔王補盾、醫妖會補血。輪到你時，畫面中間會出現指令選單。"},
+ /* 2026-12-06 補：第一關考驗小牌 */
+ kao:{t:"這一關的考驗",d:"每一關都有一條照原著設計的「考驗」，寫在戰場上的「考驗」小牌（滑鼠移上去或長按看說明）。這關是跌進雙叉嶺陷坑：開戰時全隊先損 10% 血。"},
  turn1:{t:"第一步：攻擊",d:"先按「攻擊」試試看：答對一題易題，就打頭上有 ▼ 的那隻妖怪。想換目標，就點那隻妖怪。",sel:'[data-cmd="atk"]'},
  turn2:{t:"第二步：招式",d:"這次試試主角的「招式」（例如如意金箍棒）。要答一題中題，答對傷害更高，還能打穿妖氣盾。",sel:'[data-cmd="skill"]'},
  boost:{t:"蓄力",d:"能量累積到 2 格了！先點選單下方的圓點「蓄力」，再選指令：招式、攻擊蓄幾格就多打幾下（招式蓄滿 3 格改出難題，攻擊蓄滿改出中題）；揭露弱點蓄力會看穿全部弱點並追擊。蓄力會用掉能量。",sel:'.boostrow'},
@@ -1855,23 +1857,36 @@ const TUT={
  sfteam:{any:1,t:"神佛來助陣了！",d:"打贏卷末試煉，有神佛加入了。在下面的「神佛加持」點一位神佛，祂就會加持主角：有數值加成，戰鬥中多一個「法術」指令。不想加持就選「不加持」。"},
  sfspell:{any:1,t:"神佛的法術",d:"選單多了一個法術（就是加持神佛的招式）。要答一題中題，答對就發動；用完要等 3 回合才能再用。",sel:'[data-cmd="sf"]'},
  sfult:{any:1,t:"全隊合擊",d:"士氣滿 10、能量滿 3 格，可以發動「全隊合擊」！要答一題難題，全隊一起重擊魔王（答錯只有一半威力）。用完能量歸零、士氣回到 5。",sel:'[data-cmd="ult"]'},
- sfpu:{any:1,t:"神佛譜怎麼看",d:"加持中答對中題 +1、難題 +2 道行（打贏才算數）。道行到 10、30、60 會學會能力；學會的能力要到「靈台方寸」勾起來才有效，換神佛也能帶。能帶多少看「慧根」，每拿到一張通關之證，慧根 +2。"}};
+ sfpu:{any:1,t:"神佛譜怎麼看",d:"加持中答對中題 +1、難題 +2 道行（打贏才算數）。道行到 10、30、60 會學會能力；學會的能力要到「靈台方寸」勾起來才有效，換神佛也能帶。能帶多少看「慧根」，每拿到一張通關之證，慧根 +2。"},
+ /* 畫面與功能說明（2026-12-06 使用者要補齊）：g:"feat"＝第一次打開那個畫面時出現，不限第一關，有自己的「跳過」 */
+ party:{g:"feat",t:"編隊怎麼用",d:"上面一排是出戰位置：先點一格（主角、隊友或神佛加持），再從右邊挑人放進去。主角是你操作的人；收服的妖怪也能當隊友。點角色可以看詳細資料。"},
+ talent:{g:"feat",t:"主角天賦",d:"第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置，只有當場主角生效。"},
+ gacha:{g:"feat",t:"籤筒抽收集卡",d:"每天免費抽一支（台北時間 0:00 更新），錯題本一輪全對、鎮妖塔守關層也會送籤。抽到已收服妖怪的魔王卡會讓牠覺醒；重複的卡換成香火，可以換沒收集到的卡。詳細機率看「機率與規則」。"},
+ tower:{g:"feat",t:"鎮妖塔",d:"共 20 層，由下往上一層一層闖，每層有自己的規則（看「本層規則」）。第一次通過有妖丹，第 5、10、15、20 層還送籤。每月 1 日（台北時間）重置，敵人和規則會換一組；在「本月排行」可以和同學比。"},
+ lab:{g:"feat",t:"煉丹爐",d:"打倒小妖得 1 顆妖丹、魔王 3 顆，錯題本答對也有。用妖丹買道具，每種最多帶 5 件。戰鬥中在「道具・戰術」使用，每場共用 2 次。"},
+ book:{g:"feat",t:"錯題本",d:"答錯的題目會收進這裡。按「開始練習」一次最多練 10 題，答對就畫掉並得 2 顆妖丹；一輪全部答對再加 3 顆，每天第一次還送一支籤。"},
+ dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
+ items:{g:"feat",t:"使用道具",d:"你身上有煉丹爐買的道具了！輪到你時按「道具・戰術」就能使用，每場共用 2 次，用了不必答題。",sel:'[data-cmd="more"]'},
+ monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"收服的妖怪當隊友很強，但輪到牠時可能「窩裡反」打自己人：隊上 1 隻妖怪 15%、2 隻 30%、3 隻 45%。牠陪你打贏越多場，星星越多，反叛率越低；覺醒也能再降。"}};
 let pulseSel="";
 const coach=k=>new Promise(res=>{
   if(!TUT[k]||save.tut[k])return res();
-  const any=!!TUT[k].any;
-  if(any?save.tut.sfskip:(!stage||stage.id!==1||save.tut.skip))return res();
+  const g=TUT[k].g||(TUT[k].any?"sf":""),sk=g?g+"skip":"skip"; /* 三類各自跳過：戰鬥教學 skip、神佛 sfskip、畫面說明 featskip */
+  if(save.tut[sk]||!g&&(!stage||stage.id!==1))return res();
   save.tut[k]=1;persist();
-  $("co-t").textContent=TUT[k].t;$("co-d").textContent=TUT[k].d;$("coach").classList.add("on");$("co-ok").focus();
-  const done=()=>{$("coach").classList.remove("on");pulseSel=TUT[k].sel||"";drawMenu();res()};
-  $("co-ok").onclick=done;$("co-skip").onclick=()=>{if(any)save.tut.sfskip=1;else save.tut.skip=1;persist();done()};
+  $("co-t").textContent=TUT[k].t;$("co-d").textContent=TUT[k].d;$("co-skip").textContent=g==="feat"?"跳過畫面說明":g?"跳過神佛教學":"跳過戰鬥教學";
+  $("coach").classList.add("on");$("co-ok").focus();
+  const done=()=>{$("coach").classList.remove("on");if(inBattle){pulseSel=TUT[k].sel||"";drawMenu()}res()};
+  $("co-ok").onclick=done;$("co-skip").onclick=()=>{save.tut[sk]=1;persist();done()};
 });
 /* 輪到玩家前，依情況出教學 */
 const tutorTurn=async()=>{
   if(sfNow&&round===1)await coach("sfspell");
   if(sfNow&&morale>=10&&energy>=3)await coach("sfult");
+  if(party.some(p=>p.kind==="mon"))await coach("monmate");
+  if(round>1&&pillMax()>stats.pills&&Object.values(save.items).some(n=>n>0)&&!twR("noItem")&&!(kao("noItem")&&round<=kao("noItem"))&&!(stage&&stage.id===1&&!save.tut.skip&&!save.tut.map))await coach("items"); /* 第一關戰鬥教學還沒走完時先不提，免得和「招式」教學搶高亮 */
   if(!stage||stage.id!==1)return;
-  if(round===1){await coach("start");await coach("turn1");return}
+  if(round===1){await coach("start");if(kaoOf(stage))await coach("kao");await coach("turn1");return}
   if(round===2){await coach("turn2");return}
   const b=bossOf();
   if(b&&gourdReady(b)){await coach("gourd");return}
@@ -2321,7 +2336,7 @@ const ptDraw=()=>{
   ptInfo();
   const hasWk=pickMain==="wk"||pickAllies.includes("wk")||abOn("weituo-2"),nm=pickAllies.filter(x=>!CH[x]).length;
   $("pt-note").innerHTML=[hasWk?`這組陣容可用「救命毫毛」${hairMax()} 次`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>",nm?`<span class='warn'>帶了 ${nm} 隻妖怪，牠們有機會窩裡反</span>`:"全是師徒，不會窩裡反","這組陣容會用在下一次出戰"].join("　｜　")};
-const openParty=()=>{bgm("menu");ptFill();ptSave();ptSlot="main";ptTab="ch";const nx=nextStage();$("pt-bg").style.backgroundImage=`url(${nx?nx.bg:"art/bg-huaguo.webp"})`;ptDraw();$("party").classList.add("on");$("pt-back").focus({preventScroll:true})};
+const openParty=()=>{bgm("menu");ptFill();ptSave();ptSlot="main";ptTab="ch";const nx=nextStage();$("pt-bg").style.backgroundImage=`url(${nx?nx.bg:"art/bg-huaguo.webp"})`;ptDraw();$("party").classList.add("on");$("pt-back").focus({preventScroll:true});coach("party").then(()=>$("pt-back").focus({preventScroll:true}))};
 $("pt-back").onclick=()=>{$("party").classList.remove("on");openLobby()};
 $("pt-slots").onclick=ev=>{const b=ev.target.closest(".pt-slot");if(!b)return;ptSlot=b.dataset.slot;
   ptTab=ptSlot==="sf"?"sf":(ptSlot!=="main"&&!CH[pickAllies[+ptSlot]]?"mon":"ch");ptDraw()};
@@ -2362,7 +2377,7 @@ const editTalent=(branch,delta)=>{
 };
 const openTalents=id=>{
   if(inBattle||!CH[id])return false;
-  talentHero=id;drawTalents();$('tl-msg').textContent='';$('tl-body').scrollTop=0;$('talentov').classList.add('on');queueTalentFit();$('tl-close').focus({preventScroll:true});return true;
+  talentHero=id;drawTalents();$('tl-msg').textContent='';$('tl-body').scrollTop=0;$('talentov').classList.add('on');queueTalentFit();$('tl-close').focus({preventScroll:true});coach('talent').then(()=>$('tl-close').focus({preventScroll:true}));return true;
 };
 $('pt-info').addEventListener('click',ev=>{const b=ev.target.closest('[data-talents]');if(b)openTalents(b.dataset.talents)});
 /* 重聽開光／真身台詞（2026-12-06 使用者選）：神佛譜詳情與編隊詳情都有，播完游標回到按鈕 */
@@ -2646,7 +2661,7 @@ const dexKin=k=>{const kin=SF_KIN[k];if(!kin)return '<p class="dxkin dim">神佛
 const openDex=()=>{bgm("menu");
   $("dex-list").innerHTML=Object.entries(BOSS).map(([k,b])=>{const c=save.caught[k],s=STAGES.find(x=>x.boss===k);
     return `<div class="dx ${c?"":"no"}"><img src="${b.img}" alt=""><div><b>${c?b.n:"？？？"}</b><span class="dxs">第 ${s.nan[0]===s.nan[1]?s.nan[0]:s.nan[0]+"～"+s.nan[1]} 難・${c?etag(b.e)+"・"+b.ally.type:"尚未收服"}</span>${c?`<p>被動「<b>${MPASSIVE[k].n}</b>」：${MPASSIVE[k].d}</p>${dexKin(k)}<p class="dxm">熟練度 <span>${starStr(mstStars(b.cy),awake(k))}</span>　同行 ${bondN(b.cy)} 場${bondLeft(b.cy)?`（再 ${bondLeft(b.cy)} 場升星）`:"（已滿星）"}${awake(k)?"　<b class=\"awk-on\">已覺醒</b>":""}</p>${CATCH_TALK[k]?`<button type="button" class="dxtalk" data-k="${k}">▶ 重看收服對話</button>`:""}`:"<p>在這一關把牠打到血量 20% 以下，按「收服」答對難題就能收服。</p>"}</div></div>`}).join("");
-  $("dex").classList.add("on");$("dex-close").focus();
+  $("dex").classList.add("on");$("dex-close").focus();coach("dex").then(()=>$("dex-close").focus());
 };
 /* 圖鑑重看收服對話（2026-12-05）：已覺醒的會連覺醒台詞一起播 */
 $("dex-list").addEventListener("click",ev=>{const b=ev.target.closest(".dxtalk");if(!b)return;storyTop(catchTalk(b.dataset.k)).then(()=>b.focus())});
@@ -2656,7 +2671,7 @@ const openBook=()=>{bgm("menu");
   const list=Object.values(save.wrong).sort((a,b)=>b.miss-a.miss);
   $("book-list").innerHTML=list.length?list.map(w=>`<div class="bk"><b>${esc(w.q)}</b><p>正解：<em>${esc(w.a[0])}</em>　<small>錯過 ${w.miss} 次</small></p>${explain(w)&&!explain(w).includes(w.a[0])?`<p class="bkx">${esc(explain(w))}</p>`:""}</div>`).join(""):"<p class='note'>目前沒有錯題，太厲害了！</p>";
   $("book-go").disabled=!list.length;$("book-n").textContent=list.length;
-  $("book").classList.add("on");$("book-close").focus();
+  $("book").classList.add("on");$("book-close").focus();coach("book").then(()=>$("book-close").focus());
 };
 $("map-book").onclick=()=>{$("map").classList.remove("on");openBook()};
 $("book-close").onclick=()=>{$("book").classList.remove("on");goBack()};
@@ -2716,7 +2731,7 @@ $("bk-dl").onclick=async()=>{
 const openLab=()=>{bgm("menu");
   $("lab-dan").textContent=save.dan;$("lab-msg").textContent="";
   $("lab-list").innerHTML='<div class="item-grid">'+Object.entries(PILLS).map(([k,v])=>{const n=save.items[k]||0;return `<div class="lb item-card"><div class="item-head">${pillIcon(v)}<div><b>${v.n}</b><small>持有 ${n} / ${PILL_MAX}</small></div></div><p>${v.d}</p>${v.lore?`<p class="item-lore">${v.lore}<small>戰鬥效果為遊戲改編</small></p>`:'<p class="item-lore">取經路上的常備補給</p>'}<button class="go2 lbgo" data-k="${k}" ${save.dan>=pillCost(v)&&n<PILL_MAX?"":"disabled"}>${n>=PILL_MAX?'已達上限':`購買・妖丹 ${pillCost(v)}`}</button></div>`}).join("")+'</div>';
-  $("lab").classList.add("on");$("lab-close").focus();
+  $("lab").classList.add("on");$("lab-close").focus();coach("lab").then(()=>$("lab-close").focus());
 };
 $("map-lab").onclick=()=>{$("map").classList.remove("on");openLab()};
 $("lab-close").onclick=()=>{$("lab").classList.remove("on");goBack()};
