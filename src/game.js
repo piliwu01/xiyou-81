@@ -1061,17 +1061,21 @@ const hairSource=()=>abOn("weituo-2")||party.some(p=>p.id==="wk"&&(p.hp>0||p===m
 const hairLeft=()=>twR("noHair")?0:hairSource()?Math.max(0,hairMax()-((stats&&stats.hairUsed)||0)):0;
 /* 站位：敵方在左（約 3～50%），我方在右（約 55～97%），中間留空給衝刺。w＝寬度上限（戰場寬度 %），太寬的圖會等比縮小 */
 const PHONE=()=>matchMedia("(max-width:1100px) and (orientation:portrait)").matches;
-const SLOT_D=[{l:62,b:8,h:25,w:13},{l:71.5,b:23,h:22,w:15},{l:81,b:7,h:25,w:16},{l:90.5,b:22,h:22,w:15}];
-const SLOT_M=[{l:61,b:6,h:25,w:15},{l:71,b:25,h:22,w:17},{l:81,b:5,h:25,w:18},{l:91,b:24,h:22,w:16}];
+/* 2026-12-06 使用者：收服的六耳獼猴當隊友特別小 → 寬度放到同排間距 19%，寬圖妖怪不再被擠矮；高度上限不變，師徒大小不變 */
+const SLOT_D=[{l:62,b:8,h:25,w:19},{l:71.5,b:23,h:22,w:19},{l:81,b:7,h:25,w:19},{l:90.5,b:22,h:22,w:17}];
+const SLOT_M=[{l:61,b:6,h:25,w:19},{l:71,b:25,h:22,w:19},{l:81,b:5,h:25,w:19},{l:91,b:24,h:22,w:17}];
 /* 所有地面角色腳底都要踩在地面（離底部 30% 以內）；之後若要有飛行小妖，要設計成鳥形 */
 const FPOS_D=[{l:18,b:24,h:40,w:26},{l:44,b:27,h:15,w:11},{l:33,b:13,h:16,w:11},{l:45,b:5,h:17,w:12}];
-const FPOS2_D={l:38,b:8,h:32,w:16},FPOS2_M={l:40,b:10,h:30,w:19}; /* 卷末試煉的第二隻魔王 */
+const FPOS2_D={l:38,b:8,h:32,w:16},FPOS2_M={l:40,b:10,h:30,w:19}; /* 卷末試煉的第二隻魔王（舊站位，已改用 FDUO） */
+/* 2026-12-06 使用者：卷末試煉（及沒有小妖的雙魔王）兩隻魔王地位相等 → 同樣大小、站同一條地平線並排 */
+const FDUO_D=[{l:15,b:14,h:36,w:22},{l:39,b:14,h:36,w:22}],FDUO_M=[{l:14,b:16,h:34,w:24},{l:40,b:16,h:34,w:24}];
+const duo=()=>!!(stage&&stage.boss2&&!pnum());const dpos=()=>PHONE()?FDUO_M:FDUO_D;
 /* 有搭檔魔王的關卡：[搭檔, 小妖1, 小妖2] */
-const PPOS_D=[{l:36,b:4,h:30,w:15},{l:46,b:28,h:15,w:11},{l:49,b:8,h:16,w:11}],PPOS_M=[{l:42,b:30,h:24,w:21},{l:28,b:16,h:13,w:13},{l:47,b:3,h:13,w:13}]; /* 手機戰場窄、血量牌寬：搭檔站後排，兩隻小妖高低錯開，血量牌才不會疊在一起 */
+const PPOS_D=[{l:36,b:4,h:30,w:21},{l:46,b:28,h:15,w:11},{l:49,b:8,h:16,w:11}],PPOS_M=[{l:42,b:30,h:24,w:21},{l:28,b:16,h:13,w:13},{l:47,b:3,h:13,w:13}]; /* 手機戰場窄、血量牌寬：搭檔站後排，兩隻小妖高低錯開，血量牌才不會疊在一起 */
 /* 兩位搭檔（車遲國三大仙）：[搭檔1, 搭檔2, 小妖] */
-const PPOS2_D=[{l:36,b:4,h:30,w:15},{l:44,b:27,h:26,w:13},{l:50,b:8,h:16,w:11}],PPOS2_M=[{l:27,b:3,h:24,w:16},{l:43,b:30,h:24,w:21},{l:51,b:4,h:13,w:13}];
+const PPOS2_D=[{l:36,b:4,h:30,w:21},{l:44,b:27,h:26,w:18},{l:50,b:8,h:16,w:11}],PPOS2_M=[{l:27,b:3,h:24,w:20},{l:43,b:30,h:24,w:21},{l:51,b:4,h:13,w:13}];
 /* 中頭目關：[中頭目站後排中間, 小妖前排左, 小妖前排右]；小妖不站魔王血量牌底下 */
-const CPOS_D=[{l:40,b:25,h:28,w:15},{l:35,b:4,h:16,w:11},{l:50,b:6,h:16,w:11}],CPOS_M=[{l:42,b:30,h:24,w:21},{l:31,b:2,h:13,w:13},{l:47,b:8,h:13,w:13}];
+const CPOS_D=[{l:40,b:25,h:28,w:21},{l:35,b:4,h:16,w:11},{l:50,b:6,h:16,w:11}],CPOS_M=[{l:42,b:30,h:24,w:25},{l:31,b:2,h:13,w:13},{l:47,b:8,h:13,w:13}];
 const pkeys=()=>stage?[].concat(stage.partner||[],stage.chief||[]):[]; /* partner 可以是一個 key 或陣列；中頭目站搭檔的位置 */
 const pnum=()=>pkeys().length||(stage&&stage.boss2&&stage.mini.length?1:0); /* 鎮妖塔守關：雙魔王又有小妖時，第二隻魔王站搭檔的位置 */
 const ppos=()=>stage&&stage.chief&&!stage.partner?(PHONE()?CPOS_M:CPOS_D):pkeys().length>1?(PHONE()?PPOS2_M:PPOS2_D):(PHONE()?PPOS_M:PPOS_D);
@@ -1140,7 +1144,10 @@ const idleSpriteRatio=(u,im)=>{
 };
 const fitBattleUnit=(u,im)=>{
   const p=u.pos,el=elOf(u),tag=$("t-"+u.id),st=$("stage");if(!el||!tag||!st.clientWidth||!st.clientHeight)return;
-  const ratio=idleSpriteRatio(u,im),h=Math.min(p.h,p.w/(ratio*(st.clientHeight/st.clientWidth)));
+  const asp=st.clientHeight/st.clientWidth,hOf=(q,r)=>Math.min(q.h,q.w/(r*asp));
+  let h=hOf(p,idleSpriteRatio(u,im));
+  if(u.boss&&duo())foes.forEach(o=>{if(o!==u&&o.boss&&o.pos)h=Math.min(h,hOf(o.pos,idleSpriteRatio(o)))}); /* 雙魔王一樣高：取較矮的那隻 */
+  if(u.partner){const mb=foes.find(o=>o.boss&&!o.partner&&o.pos);if(mb)h=Math.min(h,hOf(mb.pos,idleSpriteRatio(mb))*.9)} /* 2026-12-06 中頭目／搭檔不比主魔王高（最多 90%） */
   const acting=["windup","posing","swing"].some(k=>el.classList.contains(k));
   Object.assign(el.style,{left:p.l+"%",bottom:p.b+"%",height:h+"%",zIndex:acting?90:60-Math.round(p.b)});
   const tw=tag.offsetWidth||0,th=tag.offsetHeight||0;
@@ -1153,7 +1160,8 @@ const layoutBattle=()=>{
   party.forEach((p,i)=>{p.pos=slots()[i];fitBattleUnit(p,elOf(p)?.querySelector(".spr img"))});
   let bossN=0,miniN=0;
   const np=pnum();
-  foes.forEach(f=>{f.pos=f.boss?(bossN++===0?fpos()[0]:np?(q=>f.hs?{...q,h:Math.round(q.h*f.hs)}:q)(ppos()[bossN-2]):(PHONE()?FPOS2_M:FPOS2_D)):(np?ppos()[np+miniN++]:fpos()[++miniN]);fitBattleUnit(f,elOf(f)?.querySelector(".spr img"))});
+  const du=duo();
+  foes.forEach(f=>{f.pos=f.boss&&du?dpos()[Math.min(bossN++,1)]:f.boss?(bossN++===0?fpos()[0]:np?(q=>f.hs?{...q,h:Math.round(q.h*f.hs)}:q)(ppos()[bossN-2]):(PHONE()?FPOS2_M:FPOS2_D)):(np?ppos()[np+miniN++]:fpos()[++miniN]);fitBattleUnit(f,elOf(f)?.querySelector(".spr img"))});
   if($("sub").classList.contains("one"))fitSub();
 };
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{layoutBattle();kaoPlace()}).observe($("stage"));/* 劇情結束後右欄出現、戰場變窄時，考驗標籤也跟著重新定位 */
@@ -1927,13 +1935,13 @@ const startBattle=async()=>{
   const nn=stage.nan[1],sm=stage.mult||1,H=bossHP(nn),A=bossAtk(nn);
   /* 攻擊倍率：一般關卡倍率 >1 乘 1.15、<1 乘 0.8；鎮妖塔改成隨倍率平滑變化（0.8～1.3），調難度時才不會跨過 1 就突然變難 */
   const aF=(lo=.8)=>stage.tower?clamp(.8+(sm-.6)*.75,.8,1.3):sm>1?1.15:sm<1?lo:1;
-  const bf={id:"f-"+stage.boss,n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,head:b.head,boss:true,...b.foe,max:Math.round(H*sm),atk:Math.round(A*aF()),sp:{...b.foe.sp,dmg:Math.round((b.foe.sp.dmg||0)*A)},pos:fpos()[0]};
+  const bf={id:"f-"+stage.boss,n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,head:b.head,boss:true,...b.foe,max:Math.round(H*sm),atk:Math.round(A*aF()),sp:{...b.foe.sp,dmg:Math.round((b.foe.sp.dmg||0)*A)},pos:duo()?dpos()[0]:fpos()[0]};
   const dup=k=>stage.mini.filter(x=>x===k).length>1,seen={};
   if(stage.trial){bf.max=Math.round(bf.max*TRIAL.hp);bf.atk=Math.round(bf.atk*TRIAL.atk)}
   const b2=stage.boss2&&BOSS[stage.boss2];
   /* 搭檔魔王（可以一位或兩位）；和主魔王錯開回合蓄力 */
   const pfs=b2?[]:pkeys().map((k,j)=>{const ch=!PARTNER[k],pb=ch?chiefOf(k):PARTNER[k],HP=ch?(pb.hp||CHIEF_HP):PARTNER_HP,AT=ch?CHIEF_ATK:PARTNER_ATK;return {id:"f-"+(ch?"c-":"")+k,...pb,boss:true,partner:true,max:Math.round(H*sm*HP),atk:Math.round(A*AT*aF()),sp:{...pb.sp,dmg:Math.round((pb.sp.dmg||0)*A*AT)},pos:(q=>pb.hs?{...q,h:Math.round(q.h*pb.hs)}:q)(ppos()[j])}});
-  const bf2=b2?{id:"f-"+stage.boss2,n:b2.n,s:b2.s,e:b2.e,img:b2.img,fr:b2.fr,head:b2.head,boss:true,...b2.foe,max:Math.round(H*TRIAL.hp*sm),atk:Math.round(A*TRIAL.atk*aF(1)),sp:{...b2.foe.sp,dmg:Math.round((b2.foe.sp.dmg||0)*A*TRIAL.atk)},pos:pnum()?ppos()[0]:PHONE()?FPOS2_M:FPOS2_D}:null;
+  const bf2=b2?{id:"f-"+stage.boss2,n:b2.n,s:b2.s,e:b2.e,img:b2.img,fr:b2.fr,head:b2.head,boss:true,...b2.foe,max:Math.round(H*TRIAL.hp*sm),atk:Math.round(A*TRIAL.atk*aF(1)),sp:{...b2.foe.sp,dmg:Math.round((b2.foe.sp.dmg||0)*A*TRIAL.atk)},pos:pnum()?ppos()[0]:dpos()[1]}:null;
   if(stage.trial)bf.sp={...bf.sp,dmg:Math.round((bf.sp.dmg||0)*TRIAL.atk)};
   const ms=stage.mini.map((k,i)=>{const n=seen[k]=(seen[k]||0)+1,suf=dup(k)?"甲乙丙"[n-1]:"";const r=BAL.mini[MINI[k].ai];return {...MINI[k],max:Math.round(H*r.hp),atk:Math.round(A*r.atk),n:MINI[k].n+suf,s:MINI[k].s+suf,id:"f-"+k+i,mini:true,pos:pnum()?ppos()[pnum()+i]:fpos()[i+1]}});
   foes=[bf,...(bf2?[bf2]:[]),...pfs,...ms].map((f,i)=>({...f,hp:f.max,sh:f.shMax,broken:0,dazed:false,turns:f.boss&&i>0?i:0,heals:0,weak:f.weak.map(w=>w.slice()),lore:f.boss?shuffle((LORE[f.n]||[]).slice()):[]}));
