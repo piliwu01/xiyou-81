@@ -3,7 +3,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const g=fs.readFileSync('src/game.js','utf8');let pass=0;const ok=(n,f)=>{f();pass++;console.log('通過：'+n)};
 const D=new Function(g.match(/const FDUO_D=[^;]+;/)[0].replace('const ','var ')+';return [FDUO_D,FDUO_M]')();
-ok('電腦、手機兩個站位框一樣大、站同一條地平線，左右不重疊',()=>{for(const [a,b] of D){assert.equal(a.h,b.h);assert.equal(a.w,b.w);assert.equal(a.b,b.b);assert.ok(a.l+a.w/2<=b.l-b.w/2+1,'重疊');assert.ok(a.l-a.w/2>=0&&b.l+b.w/2<=53,'出界或靠近我方')}});
+ok('電腦、手機兩個站位框一樣大、一前一後上下錯開（落差 8～15%），左右不重疊',()=>{for(const [a,b] of D){assert.equal(a.h,b.h);assert.equal(a.w,b.w);assert.ok(b.b-a.b>=8&&b.b-a.b<=15,'上下錯開');assert.ok(a.l+a.w/2<=b.l-b.w/2+1,'重疊');assert.ok(a.l-a.w/2>=0&&b.l+b.w/2<=53,'出界或靠近我方')}});
 ok('沒有小妖的雙魔王才用並排站位；兩隻都取較矮那隻的高度',()=>{assert.match(g,/const duo=\(\)=>!!\(stage&&stage\.boss2&&!pnum\(\)\)/);
   assert.match(g,/if\(u\.boss&&duo\(\)\)foes\.forEach\(o=>\{if\(o!==u&&o\.boss&&o\.pos\)h=Math\.min\(h,hOf\(o\.pos,idleSpriteRatio\(o\)\)\)\}\)/)});
 ok('開戰時兩隻魔王都放在並排站位',()=>{assert.match(g,/pos:duo\(\)\?dpos\(\)\[0\]:fpos\(\)\[0\]\}/);assert.match(g,/pos:pnum\(\)\?ppos\(\)\[0\]:dpos\(\)\[1\]\}/);assert.match(g,/f\.boss&&du\?dpos\(\)\[Math\.min\(bossN\+\+,1\)\]/)});
