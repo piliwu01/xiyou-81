@@ -59,7 +59,7 @@ const bgm=key=>{
   if(!key)return;const a=new Audio(`music/${key}.mp3`);a.loop=true;a.volume=0;a.preload="auto";bgmEl=a;
   if(bgmVol()>0)bgmPlay(a,900); /* 瀏覽器規定要先點一下才能出聲，被擋就等第一次點擊 */
 };
-const bgmSet=v=>{localStorage.setItem(BGM_KEY,v);document.querySelectorAll("[data-bgm]").forEach(b=>b.textContent="♪ 音樂："+BGM_TXT[BGM_LV.indexOf(v)]);
+const bgmSet=v=>{localStorage.setItem(BGM_KEY,v);document.querySelectorAll("[data-bgm]").forEach(b=>{const t=BGM_TXT[BGM_LV.indexOf(v)];if(b.dataset.bgm==="round"){b.lastElementChild.textContent=t;b.setAttribute("aria-label","切換音樂，目前："+t)}else b.textContent="♪ 音樂："+t});
   const a=bgmEl;if(!a)return;if(v>0)bgmPlay(a,400);else bgmFade(a,0,300,()=>a.pause())};
 const bgmCycle=()=>{const i=BGM_LV.indexOf(bgmVol());bgmSet(BGM_LV[(i<0?0:i+1)%3])};
 const bgmUnlock=()=>{if(bgmEl&&bgmEl.paused&&bgmVol()>0)bgmPlay(bgmEl,900)};
@@ -1240,7 +1240,7 @@ const sayWait=(line,who="")=>new Promise(res=>{
   if(inBattle){line=who?`${who}：${line}`:line;who=""}
   $("sub-who").textContent=who;$("sub-line").textContent=line;
   const s=$("sub");s.classList.add("on","wait");if(inBattle)fitSub();let done=false;
-  const fin=e=>{if(done)return;if(e.type==="keydown"&&!["Enter"," "].includes(e.key))return;
+  const fin=e=>{if(done)return;if(e.type==="keydown"&&!["Enter"," "].includes(e.key))return;if(e.type==="click"&&e.target.closest&&e.target.closest("[data-bgm]"))return; /* 點音樂鈕只切音樂，不跳過台詞 */
     e.preventDefault();e.stopPropagation();done=true;s.classList.remove("on","wait");
     document.removeEventListener("click",fin,true);document.removeEventListener("keydown",fin,true);res()};
   setTimeout(()=>{document.addEventListener("click",fin,true);document.addEventListener("keydown",fin,true)},300);

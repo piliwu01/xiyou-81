@@ -665,3 +665,20 @@
 /* 圖鑑「重看收服對話」木牌（2026-12-05） */
 .dxtalk{margin-top:8px;min-height:38px;padding:0 6px;border-style:solid;border-color:transparent;border-width:7px 12px;border-image:url(art/btn-wood.webp) 42 75 fill/7px 12px;background:none;color:#fff3d6;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .dxtalk:active{transform:translateY(1px)}
+/* 右下角音樂圓鈕（2026-12-06 使用者選方案 B）：每個畫面同一位置；大廳、開頭畫面已有自己的音樂鈕就藏起來；說明框（45）蓋在上面 */
+#musfab{position:fixed;right:12px;bottom:12px;z-index:44;width:52px;height:52px;border-radius:50%;padding:0;background:rgba(22,12,6,.82);border:2px solid rgba(216,178,90,.75);color:#f4e2b0;font:700 13px/1.05 "Noto Sans TC",sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.5);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#musfab b{font-size:20px;line-height:1}
+#musfab:active{transform:translateY(1px)}
+#musfab:focus-visible{outline:3px solid #f4d27a;outline-offset:2px}
+body:has(#titlescr.on) #musfab,body:has(#lobby.on) #musfab{display:none}
+@media(max-width:540px){#musfab{width:44px;height:44px;right:8px;bottom:8px;font-size:11px}#musfab b{font-size:17px}}
+/* 留出右下角給音樂圓鈕：編隊、天賦一律；手機與直立平板的彈出畫面、籤筒、鎮妖塔底部也留 58px，面板改用容器高度，不會被圓鈕蓋住按鈕 */
+body #party{padding-bottom:58px}
+body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
+@media(max-width:900px){
+ body .ov:not(#coach):not(#buffov):not(#qov):not(#story){padding-bottom:58px}
+ body .ov:not(#coach):not(#qov)>.panel{max-height:100%}
+ body #lab .panel{max-height:100%}
+ body #help .panel.hp{height:100%}
+ body .gcbox,body .twbox{padding-bottom:58px}
+}
