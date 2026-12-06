@@ -128,7 +128,7 @@
 .pt-slot .empty{font:900 34px "Noto Serif TC";color:rgba(243,213,138,.5)}
 .pt-crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);padding:0 10px;background:#a3301f;border:1.5px solid #f3d58a;font:900 12px/20px "Noto Serif TC";color:#fff3cf;white-space:nowrap}
 /* 中間：名單＋說明 */
-.pt-mid{display:grid;grid-template-columns:1fr 340px;gap:12px;min-height:0;flex:1}
+.pt-mid{display:grid;grid-template-columns:1fr 340px;gap:12px;min-height:0;flex:1 0 auto} /* 2026-12-06 iPad：不能壓縮到比內容矮，否則右欄（天賦鈕）會溢出、被下方提示條蓋住；改由整頁捲動 */
 .pt-roster,.pt-info{background:rgba(22,12,6,.78);border:1.5px solid rgba(216,178,90,.55);padding:10px;box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .pt-rtabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
 .pt-rtab{padding:0 12px;min-height:38px!important;font:900 14px "Noto Serif TC",serif;color:#f6e7c1;border-style:solid;border-color:transparent;border-width:7px 10px;border-image:url(art/btn-wood.webp) 42 75 fill/7px 10px;image-rendering:pixelated;white-space:nowrap}

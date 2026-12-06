@@ -644,6 +644,8 @@
 .kaotag b{flex:none;padding:0 6px;background:#8e2617;color:#ffe08a;border-radius:3px;font-size:.85em}
 /* 妖怪覺醒（2026-12-04）：戰場上覺醒的妖怪身上有金光（只加光暈，不縮放圖）；說明文字裡的「已覺醒」用金色 */
 .u.awk:not(.flash):not(.swing):not(.broken) .spr img{filter:drop-shadow(0 0 1px rgba(0,0,0,.6)) drop-shadow(0 0 7px rgba(255,206,84,.9)) drop-shadow(0 0 2px rgba(255,236,160,.9))}
+/* 2026-12-06 iPad 省資源：觸控裝置的覺醒金光只用一層光暈（三層濾鏡在呼吸動畫時每格都要重算，平板負擔大） */
+@media (hover:none) and (pointer:coarse){.u.awk:not(.flash):not(.swing):not(.broken) .spr img{filter:drop-shadow(0 0 6px rgba(255,206,84,.95))}}
 .awk-on{color:#d79a12}
 #pt-info .awk-on,.dx .awk-on{color:#f0c14b}
 /* 師徒真身：腳下淡金光圈、狀態欄「真」字；神佛開光：神佛譜卡片金光、法術鈕「光」字（2026-12-05） */
