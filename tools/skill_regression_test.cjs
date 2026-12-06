@@ -39,7 +39,7 @@ async function battle(cfg,seed){
     };
     for(let v=1;v<=8;v++)save.cleared['t'+v]=3;
     Object.keys(BOSS).forEach(k=>save.caught[k]=true);
-    save.tut={skip:1,sfskip:1};
+    save.tut={skip:1,sfskip:1,featskip:1};
     const sf=cfg.sf||'';save.sf={eq:sf,dao:Object.fromEntries(Object.keys(SF).map(k=>[k,60])),on:sf?[sf+'-0',sf+'-1',sf+'-2']:[]};
     EASY=[];MED=[];HARD=[];LORE={};pools={e:[],m:[],h:[]};
     for(const list of [EASY,MED,HARD])for(let i=0;i<40;i++)list.push({q:'測試'+i,a:['a','b','c','d'],t:'',x:'',noBook:true});

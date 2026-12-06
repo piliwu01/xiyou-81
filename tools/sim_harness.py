@@ -15,7 +15,7 @@ const q=[];for(const d of["基本","進階","挑戰"])for(let i=0;i<40;i++)q.pus
 localStorage.setItem('%BANK%',JSON.stringify({mode:"replace",at:Date.now(),data:{題目:q}}));
 const c={};for(let i=1;i<=%SN%;i++)c[i]=3;for(let v=1;v<=%VN%;v++)c["t"+v]=3;
 const old=JSON.parse(localStorage.getItem('%SAVE%')||'{}');
-localStorage.setItem('%SAVE%',JSON.stringify({cleared:c,caught:{},tut:{skip:1,sfskip:1},sf:old.sf||{eq:"",dao:{},on:[]}}));
+localStorage.setItem('%SAVE%',JSON.stringify({cleared:c,caught:{},tut:{skip:1,sfskip:1,featskip:1},sf:old.sf||{eq:"",dao:{},on:[]}}));
 const rST=window.setTimeout.bind(window),rCT=window.clearTimeout.bind(window);window.__rST=rST;
 let vnow=0,seq=0,pumping=false;const Q=[];const mc=new MessageChannel();
 const sched=()=>{if(!pumping&&Q.length){pumping=true;mc.port1.postMessage(0)}};
