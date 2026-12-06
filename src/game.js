@@ -919,8 +919,8 @@ const PILLS={
  sleep:{n:"瞌睡蟲",cost:5,icon:4,d:"所有存活小妖停止行動 1 回合，魔王不受影響",lore:"第 86 回：悟空以毫毛變出瞌睡蟲，使洞中眾妖入睡。"},
  needle:{n:"繡花針",cost:6, /* 2026-12-03 平衡：8→6 */icon:5,d:"選取魔王削減 2 格妖氣盾，削至 0 照常破防；選小妖時改對首位存活魔王",lore:"第 73 回：毗藍婆菩薩用寶針破解百眼魔君的金光。"},
  wind:{n:"定風丹",cost:5,icon:6,d:"本回合與下回合士氣不會下降；答錯仍受傷，效果不累積",lore:"第 59 回：靈吉菩薩贈丹，讓悟空不被芭蕉扇搧走。"},
- ginseng:{n:"人參果",cost:12,icon:0,art:"items-rare.png",cols:2,zoom:1.35,once:true,d:"全體存活隊員回復 30% 最大血量，不會復活；每場限用 1 次",lore:"第 24 回：五莊觀的人參果又名草還丹，是鎮元大仙的仙果。"},
- fan:{n:"芭蕉扇",cost:15,icon:1,art:"items-rare.png",cols:2,once:true,d:"借用一次，吹離所有小妖，不影響魔王、不掉妖丹；魔王仍能再召喚。每場限用 1 次",lore:"第 59 回：鐵扇公主的寶扇能將人搧走，悟空為過火焰山前來借扇。"}};
+ ginseng:{n:"人參果",cost:12,icon:0,art:"items-rare.webp",cols:2,zoom:1.35,once:true,d:"全體存活隊員回復 30% 最大血量，不會復活；每場限用 1 次",lore:"第 24 回：五莊觀的人參果又名草還丹，是鎮元大仙的仙果。"},
+ fan:{n:"芭蕉扇",cost:15,icon:1,art:"items-rare.webp",cols:2,once:true,d:"借用一次，吹離所有小妖，不影響魔王、不掉妖丹；魔王仍能再召喚。每場限用 1 次",lore:"第 59 回：鐵扇公主的寶扇能將人搧走，悟空為過火焰山前來借扇。"}};
 const PILL_MAX=5,PILL_PER_BATTLE=2;
 const pillIcon=v=>{const cols=v.cols||7,z=v.zoom||1,x=((v.icon+.5)*z-.5)/(cols*z-1)*100;return `<i class="item-icon" style="--item-x:${x}%;${v.art?`--item-sheet:url(art/${v.art});--item-size:${cols*z*100}%;`:''}" aria-hidden="true"></i>`};
 /* 無效道具不能消耗庫存、回合或共用額度；選單與執行入口共用檢查。 */
@@ -2315,7 +2315,7 @@ $("pt-grid").onclick=ev=>{const b=ev.target.closest(".pt-card");if(!b||b.disable
   ptSave();ptDraw()};
 /* 天賦只從編隊主角資訊進入；即時儲存，戰鬥中鎖定。 */
 let talentHero='wk';
-const talentIcon=(id,branch)=>branch==='self'?`art/av-${CH[id].fr}.webp`:`art/talent-${branch}.png`;
+const talentIcon=(id,branch)=>branch==='self'?`art/av-${CH[id].fr}.webp`:`art/talent-${branch}.webp`;
 let talentFitFrame=0;
 const fitTalentCards=()=>{
   if(!$('talentov').classList.contains('on'))return;
