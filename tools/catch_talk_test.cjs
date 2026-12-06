@@ -27,4 +27,17 @@ ok('籤筒只播新卡：魔王卡要已收服，神佛卡播開光、師徒卡�
   assert.match(gc,/x\.c\.r===2\)return SF\[id\]\?litTalk/);assert.match(gc,/x\.c\.r===3\)return CH\[id\]\?zsTalk/);assert.match(gc,/await gcAwakeTalk\(res\);\s*gcBusy=false/);
   assert.match(g,/ov\.style\.zIndex="45";storyMood="catch";try\{await story\(lines\)\}finally\{ov\.style\.zIndex=""\}/)});
 ok('圖鑑：有收服對話的已收服魔王才出現「重看收服對話」，點了播 catchTalk',()=>{assert.match(g,/CATCH_TALK\[k\]\?`<button type="button" class="dxtalk"/);assert.match(g,/closest\("\.dxtalk"\).*storyTop\(catchTalk\(b\.dataset\.k\)\)/)});
+// 2026-12-06 加：神佛譜／編隊可重聽開光、真身台詞；每卷通關師徒感想
+ok('神佛譜與編隊詳情：有神佛卡出「重聽開光台詞」、有師徒卡出「重聽真身台詞」，點了播 litTalk／zsTalk',()=>{
+  assert.equal((g.match(/sfLit\(k\)\?`(<br>)?<button type="button" class="dxtalk" data-lit="\$\{k\}">▶ 重聽開光台詞<\/button>`/g)||[]).length,2);
+  assert.match(g,/u\.zs\?`<br><button type="button" class="dxtalk" data-zs="\$\{id\}">▶ 重聽真身台詞/);
+  assert.match(g,/b\.dataset\.lit\?litTalk\(b\.dataset\.lit\):zsTalk\(b\.dataset\.zs\);storyTop\(L\)/);
+  assert.match(g,/\$\('pt-info'\)\.addEventListener\('click',replayTalk\);\$\('sf-rows'\)\.addEventListener\('click',replayTalk\)/)});
+const VT=new Function(grab(g,'VOL_TALK')+';return VOL_TALK')();
+ok('8 卷都有通關感想：每卷 3 句、說話的是師徒、唐僧標表情、每句不超過 26 字，接在通關之證後面',()=>{
+  assert.deepEqual(Object.keys(VT),['1','2','3','4','5','6','7','8']);
+  const who=['孫悟空','豬八戒','沙悟淨','唐僧','白龍馬'];
+  for(const [v,L] of Object.entries(VT)){assert.equal(L.length,3,v);for(const t of L){assert.ok(who.includes(t[0]),v+t[0]);assert.ok(t[1].length<=26,t[1]);if(t[0]==='唐僧')assert.ok(FACE.includes(t[2]),v+' 表情');else assert.equal(t[2],undefined)}}
+  for(const t of [...VT[1]])assert.ok(!['豬八戒','沙悟淨'].includes(t[0]),'第一卷八戒、沙僧還沒入門');
+  assert.match(g,/卷通關之證」！`\]\]\.concat\(VOL_TALK\[v\]\|\|\[\],VOLS/)});
 console.log(pass+' 項收服小對話測試通過');

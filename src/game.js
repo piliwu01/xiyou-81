@@ -499,12 +499,22 @@ const sealOf=v=>save.cleared["t"+v]||0;
 const trialOpen=v=>volStages(v).every(s=>save.cleared[s.id]);
 /* 各卷試煉的額外血量倍率；倍率 >1 時普通攻擊另乘 1.15，大招不乘此倍率。保留既有平衡。 */
 const TRIAL_V={7:1.3,8:1.5};
+/* 每卷通關（打贏卷末試煉）時師徒說兩三句心得、帶出下一卷（2026-12-06 使用者選）。唐僧那句標表情。 */
+const VOL_TALK={
+ 1:[["唐僧","出了長安才知道，取經路這麼不好走。","sweat"],["孫悟空","師父別怕，有俺老孫在，妖怪來一個打一個！"],["唐僧","前面觀音院有寶物，悟空可別又逞強。","frown"]],
+ 2:[["唐僧","八戒、悟淨都入了門，咱們師徒總算到齊了。","happy"],["豬八戒","師父，人多了，齋飯也要多化一點啊！"],["沙悟淨","前面白虎嶺陰氣很重，大家跟緊師父。"]],
+ 3:[["唐僧","白虎嶺錯怪了悟空，為師一直放在心上。","cry"],["孫悟空","師父，過去的事就別提了，俺不記仇！"],["豬八戒","聽說下一卷有個會噴火的小孩，好可怕……"]],
+ 4:[["唐僧","通天河冰裂那一刻，為師以為上不來了。","sweat"],["沙悟淨","多虧觀音菩薩提著魚籃趕來。"],["孫悟空","前面金兜山，聽說有個專套兵器的圈子！"]],
+ 5:[["豬八戒","火焰山熱得俺差點變成烤豬……"],["孫悟空","芭蕉扇借了三次，總算把火搧熄了。"],["唐僧","往西是祭賽國，聽說寶塔不再放光了。","frown"]],
+ 6:[["唐僧","小雷音寺竟是假的，為師差點拜錯了佛。","sweat"],["沙悟淨","盤絲洞的蜘蛛網，好像還黏在身上。"],["孫悟空","前面獅駝嶺有三個大魔頭，得打起精神！"]],
+ 7:[["孫悟空","連如來佛祖都出手，大鵬才肯低頭。"],["唐僧","無底洞那一回，多虧你們找到為師。","happy"],["豬八戒","快到靈山了吧？俺的腳都走大了一號！"]],
+ 8:[["唐僧","十四年寒暑、八十一難，總算走完了。","cry"],["豬八戒","以後再也不用挑擔子了吧？嘿嘿。"],["沙悟淨","大師兄、二師兄，這一路謝謝你們。"]]};
 const makeTrial=v=>{
   const vs=volStages(v),pool=shuffle(vs.map(s=>s.boss)).slice(0,2),last=vs[vs.length-1];
   const nm=pool.map(k=>BOSS[k].n);
   return {id:"t"+v,trial:true,vol:v,nan:[last.nan[1],last.nan[1]],name:`卷末試煉・${VOLS[v]}`,bg:last.bg,boss:pool[0],boss2:pool[1],mini:[],mult:TRIAL_V[v]||1,
     pre:[["",`第${"一二三四五六七八九"[v-1]}卷的妖怪不服氣，${nm[0]}和${nm[1]}聯手殺回來了！`],["",`這一戰沒有小妖，兩隻都是魔王，而且不能收服。打贏就能拿到「第${"一二三四五六七八九"[v-1]}卷通關之證」。`]],
-    post:[["",`取得「第${"一二三四五六七八九"[v-1]}卷通關之證」！`]].concat(VOLS[v+1]?[["",`第${"一二三四五六七八九"[v]}卷「${VOLS[v+1]}」開放了，到地圖上方切換。`]]:v===8?[["","八十一難，全部圓滿！"],["","恭喜你陪著唐僧師徒，走完了十萬八千里的取經路。"],["孫悟空","師父，咱們終於到家啦！"]]:[["","後面的卷還在製作中，敬請期待。"]])};
+    post:[["",`取得「第${"一二三四五六七八九"[v-1]}卷通關之證」！`]].concat(VOL_TALK[v]||[],VOLS[v+1]?[["",`第${"一二三四五六七八九"[v]}卷「${VOLS[v+1]}」開放了，到地圖上方切換。`]]:v===8?[["","八十一難，全部圓滿！"],["","恭喜你陪著唐僧師徒，走完了十萬八千里的取經路。"],["孫悟空","師父，咱們終於到家啦！"]]:[["","後面的卷還在製作中，敬請期待。"]])};
 };
 
 /* ---------- 鎮妖塔（2026-12-04 使用者：「類似霸者之塔」，20 層、每月 1 日台北時間重置） ----------
@@ -2276,10 +2286,10 @@ const ptInfo=()=>{let h="";
   if(ptSlot==="sf"){const k=ptEq();
     if(!k)h=`<h3>不加持</h3><div class="sub">選一位神佛，主角會得到加成，還多一個「法術」指令。</div>`;
     else{const s=SF[k],kin=Object.keys(SF_KIN).filter(id=>SF_KIN[id][0]===k).map(id=>save.caught[id]?BOSS[id].n:"？？？");
-      h=`<h3>${s.n} ${sfTag(s.r)}</h3><div class="sub">道行 ${sfDao(k)} / ${SF_MAX}</div><dl><dt>開光</dt><dd>${sfLit(k)?`<b class="awk-on">光 已開光</b>：加持時打贏一場，道行額外 +2`:`在籤筒抽到「${s.n}」卡就會開光（加持時打贏一場，道行額外 +2）`}</dd><dt>加成</dt><dd>${s.bonus}</dd><dt>法術「${s.sp[0]}」</dt><dd>${s.sp[1]}</dd><dt>全隊合擊</dt><dd>${s.ult}</dd>${kin.length?`<dt>鎮妖</dt><dd>${kin.join("、")}：一起上場時反叛率最高 5%</dd>`:""}</dl>`}}
+      h=`<h3>${s.n} ${sfTag(s.r)}</h3><div class="sub">道行 ${sfDao(k)} / ${SF_MAX}</div><dl><dt>開光</dt><dd>${sfLit(k)?`<b class="awk-on">光 已開光</b>：加持時打贏一場，道行額外 +2`:`在籤筒抽到「${s.n}」卡就會開光（加持時打贏一場，道行額外 +2）`}${sfLit(k)?`<br><button type="button" class="dxtalk" data-lit="${k}">▶ 重聽開光台詞</button>`:""}</dd><dt>加成</dt><dd>${s.bonus}</dd><dt>法術「${s.sp[0]}」</dt><dd>${s.sp[1]}</dd><dt>全隊合擊</dt><dd>${s.ult}</dd>${kin.length?`<dt>鎮妖</dt><dd>${kin.join("、")}：一起上場時反叛率最高 5%</dd>`:""}</dl>`}}
   else{const id=ptSlot==="main"?pickMain:pickAllies[+ptSlot],u=ptSlot==="main"?talentUnitOf(id):unitOf(id);
     if(u.kind==="pc"){const asMain=ptSlot==="main";
-      h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>真身</dt><dd>${u.zs?`<b class="awk-on">真 已現真身</b>：血量、攻擊 +5%，當主角開戰能量 +1`:`在籤筒抽到「${u.n}」仙品卡就會現出真身（血量、攻擊 +5%，當主角開戰能量 +1）`}</dd>${asMain?`<dt>主角被動「${PASSIVE[id].n}」</dt><dd>${PASSIVE[id].d}</dd><dt>絕技「${SPC[id].n}」</dt><dd>${SPC[id].d}</dd>`:`<dt>隊友被動「${ALLYPV[id].n}」</dt><dd>${ALLYPV[id].d}</dd><dt>當主角時</dt><dd>被動「${PASSIVE[id].n}」、絕技「${SPC[id].n}」</dd>`}</dl>`}
+      h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>真身</dt><dd>${u.zs?`<b class="awk-on">真 已現真身</b>：血量、攻擊 +5%，當主角開戰能量 +1`:`在籤筒抽到「${u.n}」仙品卡就會現出真身（血量、攻擊 +5%，當主角開戰能量 +1）`}${u.zs?`<br><button type="button" class="dxtalk" data-zs="${id}">▶ 重聽真身台詞</button>`:""}</dd>${asMain?`<dt>主角被動「${PASSIVE[id].n}」</dt><dd>${PASSIVE[id].d}</dd><dt>絕技「${SPC[id].n}」</dt><dd>${SPC[id].d}</dd>`:`<dt>隊友被動「${ALLYPV[id].n}」</dt><dd>${ALLYPV[id].d}</dd><dt>當主角時</dt><dd>被動「${PASSIVE[id].n}」、絕技「${SPC[id].n}」</dd>`}</dl>`}
     else{const b=BOSS[id],st=u.mst,nm=pickAllies.filter(x=>!CH[x]).length,eq=ptEq();
       h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>熟練度</dt><dd>${starStr(mstStars(b.cy))}${mstStars(b.cy)<3?`（再同行 ${bondLeft(b.cy)} 場升星）`:"（已滿）"}</dd><dt>覺醒</dt><dd>${u.awk?`<b class="awk-on">✦ 已覺醒</b>：血量、攻擊 +10%，反叛率 −5%`:`在籤筒抽到「${b.n}」卡就會覺醒（血量、攻擊 +10%，反叛率 −5%）`}</dd><dt>妖怪被動「${MPASSIVE[id].n}」</dt><dd>${MPASSIVE[id].d}</dd><dt>窩裡反</dt><dd>${pickAllies.includes(id)?`這隊帶了 ${nm} 隻妖怪，牠的反叛率 <b>${Math.round(rateOf(id,nm,st,eq)*100)}%</b>${kinOf(id,eq)?`（${SF[eq].n}鎮著）`:""}`:"放進隊伍後才會計算"}</dd></dl>`}}
   if(ptSlot==='main')h+=`<button class="pt-back tl-entry" data-talents="${pickMain}">天賦　${talentCost(talentBuild(pickMain))} / ${talentCapacity()} 點</button><p class="tl-entry-note">僅當主角生效；免費重配，各角色分別記住。</p>`;
@@ -2346,6 +2356,10 @@ const openTalents=id=>{
   talentHero=id;drawTalents();$('tl-msg').textContent='';$('tl-body').scrollTop=0;$('talentov').classList.add('on');queueTalentFit();$('tl-close').focus({preventScroll:true});return true;
 };
 $('pt-info').addEventListener('click',ev=>{const b=ev.target.closest('[data-talents]');if(b)openTalents(b.dataset.talents)});
+/* 重聽開光／真身台詞（2026-12-06 使用者選）：神佛譜詳情與編隊詳情都有，播完游標回到按鈕 */
+const replayTalk=ev=>{const b=ev.target.closest(".dxtalk[data-lit],.dxtalk[data-zs]");if(!b)return;
+  const L=b.dataset.lit?litTalk(b.dataset.lit):zsTalk(b.dataset.zs);storyTop(L).then(()=>b.focus({preventScroll:true}))};
+$('pt-info').addEventListener('click',replayTalk);$('sf-rows').addEventListener('click',replayTalk);
 $('tl-branches').onclick=ev=>{
   const buy=ev.target.closest('[data-branch]'),refund=ev.target.closest('[data-refund]');if((!buy&&!refund)||(buy||refund).disabled)return;
   const branch=buy?buy.dataset.branch:refund.dataset.refund;
@@ -2555,7 +2569,7 @@ const drawSf=()=>{
   const k=sfSel,s=SF[k],v=sfDao(k),op=sfOpen(k);
   $("sf-img").src=`art/sf-${k}.webp`;$("sf-img").classList.toggle("lock",!op);$("sf-img").alt=s.n;
   $("sf-n").innerHTML=`${s.n}　${sfTag(s.r)}`;$("sf-from").textContent=op?(save.sf.eq===k?"加持中":"已加入，可以請來加持"):"取得："+s.from;
-  $("sf-rows").innerHTML=`<div><span>加成</span>${s.bonus}</div><div><span>法術</span><b>${s.sp[0]}</b>（中題，用完等 3 回合）：${s.sp[1]}</div><div><span>合擊</span>${s.ult}</div><div><span>開光</span>${op&&sfLit(k)?'<b class="awk-on">已開光</b>：加持時打贏一場，道行額外 +2':sfLit(k)?"已有神佛卡，祂加入後就會開光：加持時打贏一場，道行額外 +2":`在籤筒抽到「${s.n}」卡就會開光：加持時打贏一場，道行額外 +2`}</div>`+(()=>{const ks=Object.keys(SF_KIN).filter(id=>SF_KIN[id][0]===k);return ks.length?`<div><span>鎮妖</span>${ks.map(id=>save.caught[id]?BOSS[id].n:"？？？").join("、")}：一起上場時反叛率最高 5%</div>`:""})();
+  $("sf-rows").innerHTML=`<div><span>加成</span>${s.bonus}</div><div><span>法術</span><b>${s.sp[0]}</b>（中題，用完等 3 回合）：${s.sp[1]}</div><div><span>合擊</span>${s.ult}</div><div><span>開光</span>${op&&sfLit(k)?'<b class="awk-on">已開光</b>：加持時打贏一場，道行額外 +2':sfLit(k)?"已有神佛卡，祂加入後就會開光：加持時打贏一場，道行額外 +2":`在籤筒抽到「${s.n}」卡就會開光：加持時打贏一場，道行額外 +2`}${sfLit(k)?`<br><button type="button" class="dxtalk" data-lit="${k}">▶ 重聽開光台詞</button>`:""}</div>`+(()=>{const ks=Object.keys(SF_KIN).filter(id=>SF_KIN[id][0]===k);return ks.length?`<div><span>鎮妖</span>${ks.map(id=>save.caught[id]?BOSS[id].n:"？？？").join("、")}：一起上場時反叛率最高 5%</div>`:""})();
   $("sf-dao").textContent=`${v} / ${SF_MAX}`;
   $("sf-bar").innerHTML=`<i style="width:${v/SF_MAX*100}%"></i>`+SF_NODES.map(n=>`<span class="node ${v>=n?"on":""}" style="left:${n/SF_MAX*100}%"><em>${n}</em></span>`).join("");
   $("sf-abil").innerHTML=s.ab.map((a,i)=>`<div class="sfab ${v>=SF_NODES[i]?"":"no"}"><span class="cost">慧根 ${i+1}</span><div><b>${a[0]}</b>：${a[1]}${v>=SF_NODES[i]?"":`<br><small>道行 ${SF_NODES[i]} 學會</small>`}</div></div>`).join("");

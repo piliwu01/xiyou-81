@@ -663,5 +663,5 @@
 @keyframes breathe{50%{transform:scale(1.018)}}
 
 /* 圖鑑「重看收服對話」木牌（2026-12-05） */
-.dx .dxtalk{margin-top:8px;min-height:38px;padding:0 6px;border-style:solid;border-color:transparent;border-width:7px 12px;border-image:url(art/btn-wood.webp) 42 75 fill/7px 12px;background:none;color:#fff3d6;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.dx .dxtalk:active{transform:translateY(1px)}
+.dxtalk{margin-top:8px;min-height:38px;padding:0 6px;border-style:solid;border-color:transparent;border-width:7px 12px;border-image:url(art/btn-wood.webp) 42 75 fill/7px 12px;background:none;color:#fff3d6;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.dxtalk:active{transform:translateY(1px)}
