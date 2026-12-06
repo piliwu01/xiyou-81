@@ -193,7 +193,7 @@ export function projCharge({boss,bossName,move,big,wait,host=document.body}){
   if(!hold&&!(wait>0&&wait<=3200)){chargeLayer?.remove();chargeLayer=null;return false}
   if(!chargeLayer){
     chargeLayer=el('div','pjc'+(big?' big':''));chargeLayer.setAttribute('role','status');
-    const foe=img(ART+'px-'+boss+'.webp','foe');
+    const foe=img(ART+'raid-front-'+boss+'-raise.webp','foe');/* 2026-12-07 正面高舉武器，正對全班 */
     chargeLayer.append(el('i','tint'),img(ART+'raid-cloud.webp','cloud'),foe,el('b','num'),el('p','say',bossName+(big?'運起「'+move+'」！':'舉起'+move+'！')));
     host.append(chargeLayer);sfxCharge(Math.min(3,wait/1000));duckBgm(4500,.22);
   }
@@ -225,7 +225,7 @@ export function projHit({boss,bossName,move,big,damage,note,face,line,host=docum
   if(ult==='vase')put('raid-ult-vase.webp','uv');
   if(ult==='lion')[10,19,28,37,46,55,64,73,82].forEach((l,k)=>put('raid-ult-lion.webp','un',{left:l+'vw',bottom:(k%2?38:20)+'vh'},{'--md':(1250+k*110)+'ms','--f':k%2?-1:1}));
   if(ult)L.classList.add('ult','ult-'+ult);
-  L.append(el('i','tint'),img(ART+'raid-fx-'+boss+'.webp','fx'),img(ART+'raid-speed.webp','speed'),img(ART+'px-'+boss+'.webp','foe'),...U,seal,el('i','flash'),img(ART+'raid-crack.webp','crack'),dmg,ts);
+  L.append(el('i','tint'),img(ART+'raid-fx-'+boss+'.webp','fx'),img(ART+'raid-speed.webp','speed'),img(ART+'raid-front-'+boss+'-raise.webp','raise'),img(ART+'raid-front-'+boss+'-strike.webp','strike'),...U,seal,el('i','flash'),img(ART+'raid-crack.webp','crack'),dmg,ts);
   host.append(L);
   const T=RM()?[0,0,0]:[0,550,1150];
   const life=ult?6400:big?5600:4800;

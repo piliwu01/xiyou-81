@@ -107,3 +107,19 @@
 /* 音效開關 */
 .sfx-toggle[aria-pressed="false"]{opacity:.75}
 @media(prefers-reduced-motion:reduce){.pjc *,.pjh,.pjh *{animation-duration:1.6s!important}.pjh .speed,.pjh .flash{display:none}.figure.knock img,.figure[class*=ult-] img{animation:none}.pjh .uw,.pjh .uf,.pjh .um,.pjh .uq,.pjh .ub,.pjh .ug,.pjh .ul,.pjh .us,.pjh .uv,.pjh .un{display:none}}
+
+/* 2026-12-07 正面出招（使用者：「出招圖片可以是正面嗎，很像自己真的被攻擊」）：
+   蓄力時魔王正對全班、高舉武器從暗處逼近；出招時先往上一舉，換成武器攻向鏡頭的特寫並越變越大，白光＋螢幕碎裂後退後變淡。
+   圖：art/raid-front-<魔王>-raise.webp、-strike.webp（Codex 生圖，原圖在 chinese-raid-online/work/xiyou-art/front/） */
+.pjc .foe{right:auto;left:50%;bottom:-2vh;height:90vh;max-width:96vw;object-fit:contain;transform:translateX(-50%);filter:brightness(.3) drop-shadow(0 0 30px #b03cff);animation:pjcApproach 3s ease-in forwards,pjcGlow .5s infinite alternate}
+.pjc .num{top:30%;font-size:min(24vh,22vw)}
+@keyframes pjcApproach{from{translate:0 6vh;scale:.82}to{translate:0 0;scale:1}}
+.pjh .raise{position:absolute;left:50%;bottom:-2vh;height:90vh;max-width:96vw;object-fit:contain;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 0 30px #ffb300);animation:pjhRaise 4.8s both}
+.pjh .strike{position:absolute;left:50%;top:62%;height:92vh;max-width:110vw;object-fit:contain;transform:translate(-50%,-50%);image-rendering:pixelated;filter:drop-shadow(0 0 30px #ffb300);animation:pjhStrike 4.8s both}
+.pjh .crack{animation-name:pjhCrack2}
+@keyframes pjhRaise{0%{opacity:1;translate:0 0}8%{translate:0 -5vh}11%{translate:0 -6vh;opacity:1}12%,100%{opacity:0}}
+@keyframes pjhStrike{0%,11%{opacity:0;scale:.55}12%{opacity:1;scale:.6}22%{scale:1.38}24%{scale:1.48}30%{scale:1.42;opacity:1}44%{scale:1.2;opacity:.35}100%{scale:1.15;opacity:.25}}
+@keyframes pjhCrack2{0%,23%{opacity:0}25%{opacity:1}55%{opacity:.85}70%,100%{opacity:0}}
+.pjh.big .raise,.pjh.big .strike{animation-duration:5.6s}
+@media(prefers-reduced-motion:reduce){.pjc .foe{animation:none}.pjh .raise{display:none}.pjh .strike{animation:pjhStrikeRM 1.6s both}}
+@keyframes pjhStrikeRM{from{opacity:0}20%,100%{opacity:1}}

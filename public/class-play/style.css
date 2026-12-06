@@ -153,3 +153,19 @@ button.skill small{font:700 13px/1.3 "Noto Sans TC",sans-serif;letter-spacing:0;
 @keyframes burnAway{0%{filter:drop-shadow(0 6px 10px #0007)}100%{filter:brightness(.2) sepia(1);opacity:0;transform:rotate(-3deg) translateY(-20px)}}
 @media(max-width:620px){.hitfx .move{font-size:clamp(44px,12vw,64px);top:12%}.hitfx .foe{height:min(48vh,92vw);top:20%}.charge{top:auto;bottom:12px}}
 @media(prefers-reduced-motion:reduce){.hitfx,.hitfx *{animation-duration:1.4s!important}.hitfx .foe{animation:none}.fu{animation:none}.charge{animation:none}.quake{animation:none}}
+
+/* 2026-12-07 學生手機正面出招（使用者：「學生版畫面也可以改成正面攻擊嗎？」→ 套用正面版）
+   魔王正面舉起武器 → 換成武器攻向螢幕的特寫並放大 → 白光、螢幕碎裂（配合 .quake 0.35 秒）→ 退後變淡。總長不變（2.6／3.2 秒）。 */
+.hitfx .raise{position:absolute;left:50%;top:16%;height:min(58vh,96vw);max-width:96vw;object-fit:contain;transform:translateX(-50%);image-rendering:pixelated;filter:drop-shadow(0 0 18px #ffb300);animation:sRaise 2.6s both}
+.hitfx .strike{position:absolute;left:50%;top:42%;height:min(62vh,100vw);max-width:110vw;object-fit:contain;transform:translate(-50%,-50%);image-rendering:pixelated;filter:drop-shadow(0 0 18px #ffb300);animation:sStrike 2.6s both}
+.hitfx .crack{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;opacity:0;animation:sCrack 2.6s both}
+.hitfx .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:sFlash 2.6s both}
+.hitfx.big .raise,.hitfx.big .strike,.hitfx.big .crack,.hitfx.big .flash{animation-duration:3.2s}
+@keyframes sRaise{0%{opacity:0;translate:0 4vh}4%{opacity:1;translate:0 0}9%{translate:0 -3vh;opacity:1}10%,100%{opacity:0}}
+@keyframes sStrike{0%,9%{opacity:0;scale:.55}10%{opacity:1;scale:.6}16%{scale:1.45}19%{scale:1.38}30%{scale:1.3;opacity:1}45%,100%{scale:1.2;opacity:.3}}
+@keyframes sCrack{0%,15%{opacity:0}17%{opacity:1}55%{opacity:.8}75%,100%{opacity:0}}
+@keyframes sFlash{0%,15%{opacity:0}16%{opacity:.9}21%,100%{opacity:0}}
+@media(min-width:900px) and (orientation:landscape){.hitfx .raise{top:6%;height:80vh}.hitfx .strike{top:52%;height:86vh}}
+@media(prefers-reduced-motion:reduce){.hitfx .raise,.hitfx .flash{display:none}.hitfx .strike{animation:sStrikeRM 1.4s both}.hitfx .crack{animation:sCrackRM 1.4s both}}
+@keyframes sStrikeRM{from{opacity:0}25%,100%{opacity:1}}
+@keyframes sCrackRM{0%,20%{opacity:0}30%{opacity:.8}100%{opacity:0}}

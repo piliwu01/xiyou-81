@@ -1,4 +1,4 @@
-import {projCharge,projHit,continueFig,sfxOn,setSfx,raidBgm,bgmOn,setBgm} from './projfx.js?v=20261205d';
+import {projCharge,projHit,continueFig,sfxOn,setSfx,raidBgm,bgmOn,setBgm} from './projfx.js?v=20261207b';
 const element=id=>document.getElementById(id);
 const root=element('content');
 const roles={
@@ -235,13 +235,15 @@ function playHit(event){
   const hit=event.hit,big=hit.big,mine=room.me&&hit.wrong?.includes(user?.id);
   const layer=node('div',undefined,'hitfx'+(big?' big':'')+(mine?' mine':''));layer.setAttribute('role','alert');
   const fx=node('img',undefined,'fx');fx.src='../art/raid-fx-'+room.boss+'.webp';fx.alt='';
-  const boss=node('img',undefined,'foe');boss.src='../art/px-'+room.boss+'.webp';boss.alt='';
+  /* 2026-12-07 學生手機也改正面出招：舉起武器 → 攻向螢幕、碎裂（圖與老師投影共用） */
+  const front=k=>{const m=node('img',undefined,k);m.src='../art/raid-front-'+room.boss+'-'+k+'.webp';m.alt='';return m};
+  const crack=node('img',undefined,'crack');crack.src='../art/raid-crack.webp';crack.alt='';
   const name=node('div',moves[room.boss]?.[big?1:0]||'魔王反擊','move');
   const note=mine?'你剛才答錯了——妖法加重了！':hit.extra?hit.wrong.length+' 人答錯，加重 +'+hit.extra:hit.guarded?'八戒擋下一半':'';
   const dmg=node('div','唐僧護持 −'+hit.damage,'dmg');if(note)dmg.append(node('small',note));
   const lines=tangLines[big?1:0],ts=node('div',undefined,'ts'),face=node('img');
   face.src=tangFace(room.guard);face.alt='';ts.append(face,node('q',lines[event.id%lines.length]));
-  layer.append(node('i',undefined,'tint'),fx,boss,name,dmg,ts);
+  layer.append(node('i',undefined,'tint'),fx,front('raise'),front('strike'),node('i',undefined,'flash'),crack,name,dmg,ts);
   (document.fullscreenElement||document.body).append(layer);
   if(!calm()){const main=document.querySelector('main');main.classList.remove('quake');void main.offsetWidth;main.classList.add('quake');
     try{navigator.vibrate?.(big?[160,60,220]:[120,60,120]);}catch{}}
@@ -257,7 +259,7 @@ function playHitProj(event){
     face:tangFace(room.guard),line:lines[event.id%lines.length],host:document.fullscreenElement||document.body,figures:[...document.querySelectorAll('.team .figure')]});
 }
 function watchHits(){
-  if(preloaded!==room.boss){preloaded=room.boss;for(const f of ['raid-fx-'+room.boss,'raid-fu','raid-fuburn',...(teacher()?['raid-cloud','raid-crack','raid-speed','raid-seal','px-'+room.boss,...(ult[room.boss]&&ult[room.boss]!=='mirror'?['raid-ult-'+ult[room.boss]]:[])]:[])])new Image().src='../art/'+f+'.webp';}
+  if(preloaded!==room.boss){preloaded=room.boss;for(const f of ['raid-fx-'+room.boss,'raid-fu','raid-fuburn','raid-crack','raid-front-'+room.boss+'-raise','raid-front-'+room.boss+'-strike',...(teacher()?['raid-cloud','raid-speed','raid-seal','px-'+room.boss,...(ult[room.boss]&&ult[room.boss]!=='mirror'?['raid-ult-'+ult[room.boss]]:[])]:[])])new Image().src='../art/'+f+'.webp';}
   const latest=room?.events?.findLast(x=>x.hit);
   if(!latest){seenHit??=0;return;}
   const first=seenHit===null;

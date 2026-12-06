@@ -134,3 +134,58 @@
 /* 劇情對話、出戰選角時戰鬥還沒開始，隊伍框與指令區是空框：先藏起來，戰場背景補滿；開戰時再出現（2026-12-05） */
 body:has(#story.on) #plist,body:has(#story.on) #menu,body:has(#team.on) #plist,body:has(#team.on) #menu{display:none}
 @media (orientation:landscape) and (max-height:600px){body:has(#story.on) #game,body:has(#team.on) #game{grid-template-columns:minmax(0,1fr)}}
+
+/* 手機字級加大（方案 B，2026-12-06）：手機直拿與橫拿的招式提示、血量、隊伍欄小字原本 9～11 px，看不清。
+   招式提示改放在招式名稱下方一行；只限手機直拿（寬 699 px 以下）與橫拿（高 600 px 以下），iPad 與電腦不受影響。 */
+@media (max-width:699px) and (orientation:portrait){
+ #game{--battle-stage-h:min(67vw,41dvh)}
+ #game #menu{gap:3px}
+ #game #menu .ttl{font-size:13px}
+ #game #menu .mi em{font-size:13px}
+ #game #menu .mi[data-cmd]:not([data-cmd=more]):not([data-cmd=tac]):not([data-cmd=back]){min-height:44px;font-size:17px;flex-direction:column;justify-content:center;align-items:center;line-height:1.15;gap:0}
+ #game #menu .mi[data-cmd]:not([data-cmd=more]):not([data-cmd=tac]):not([data-cmd=back]) em{margin-left:0}
+ #game #menu .mi[data-cmd=more],#game #menu .mi[data-cmd=tac]{font-size:17px}
+ #game .hpx{height:20px;font-size:13px;padding:2px 3px}
+ #game .badge .sh{min-width:20px;height:20px;font-size:12px}
+ #game .badge .chip,#game #tags .hpt .chip{width:18px;height:18px;font-size:12px}
+ #game #plist .pr .n{font-size:14px}
+ #game #plist .pr .n small{font-size:12px}
+ #game #plist .pr .hpn{font-size:16px}
+ #game #plist .pr .hpn small{font-size:12px}
+ #game #plist .morale{font-size:13px}
+ #game .tsface q{font-size:12px}
+ #game .weakrow{font-size:13px}
+}
+/* 375 px 以下的小手機：魔王與搭檔血量牌會擠在一起，護盾與屬性小方塊稍微縮小（仍比原本大） */
+@media (max-width:380px) and (orientation:portrait){
+ #game .badge .sh{min-width:18px;height:18px}
+ #game .badge .chip,#game #tags .hpt .chip{width:16px;height:16px}
+ #game .hpx{font-size:12px;padding:2px}
+}
+@media (orientation:landscape) and (max-height:600px){
+ #game{grid-template-columns:minmax(0,1fr) clamp(290px,39vw,400px)}
+ #game .bossbar{width:calc((100% - clamp(290px,39vw,400px)) * .58)}
+ #game .intro{width:calc(100% - clamp(290px,39vw,400px) - 2%)}
+ #game #plist{grid-template-columns:clamp(40px,7vw,56px) repeat(2,minmax(0,1fr))}
+ #game #menu{gap:2px}
+ #game #menu .mi{font-size:13px}
+ #game #menu .mi em{font-size:11px}
+ #game #menu .mi[data-cmd]:not([data-cmd=more]):not([data-cmd=tac]):not([data-cmd=back]){font-size:14px;min-height:40px;flex-direction:column;justify-content:center;align-items:center;line-height:1.1;gap:0;padding:0 4px}
+ #game #menu .mi[data-cmd]:not([data-cmd=more]):not([data-cmd=tac]):not([data-cmd=back]) em{margin-left:0}
+ #game #menu .mi[data-cmd=more],#game #menu .mi[data-cmd=tac]{font-size:14px}
+ #game #menu .ttl,#game #menu .boostrow{font-size:12px}
+ #game .hpx{height:19px;font-size:12px}
+ #game .badge .sh{min-width:19px;height:19px;font-size:12px}
+ #game .badge .chip,#game #tags .hpt .chip{width:17px;height:17px;font-size:12px}
+ #game #plist .pr .n{font-size:13px}
+ #game #plist .pr .n small{font-size:11px}
+ #game #plist .pr .hpn{font-size:15px}
+ #game #plist .morale,#game #plist .buffbtn{font-size:12px}
+ #game .bossbar b{font-size:15px}
+ #game .bossbar small{font-size:11px}
+ #game .weakrow{font-size:12px}
+ #game .tsface q{font-size:10px}
+ #game .badge.partner .chip{display:none} /* 和直拿一樣：搭檔血量牌不放屬性小方塊（點選後魔王框看得到），才不會壓到旁邊小妖 */
+}
+/* 劇情、選角時橫拿戰場要佔滿（上面加寬右欄後要再寫一次，否則被蓋掉） */
+@media (orientation:landscape) and (max-height:600px){body:has(#story.on) #game,body:has(#team.on) #game{grid-template-columns:minmax(0,1fr)}}
