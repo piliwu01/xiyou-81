@@ -1163,7 +1163,7 @@ const unitOf=id=>{ // 隊伍成員：師徒或已收服的魔王
   if(CH[id]){const z=zhen(id),zm=z?1+ZS_UP:1;return {...CH[id],id,kind:"pc",max:Math.round(BAL.baseHP*BAL.role[ROLE[id]]*lvMul()*zm),atk:Math.round(CH[id].atk*lvMul()*zm),zs:z}}
   const b=BOSS[id];const aw=awake(id),m=mstStars(b.cy)+(aw?1:0),mm=(1+BAL.mstUp*(m-1))*lvMul(); /* m＝熟練度星＋覺醒星 */
   const sh=!!(save.shiny&&save.shiny[id]);
-  return {n:b.n,s:b.s,e:b.e,img:sh?shinyImg(id):b.img,fr:sh?undefined:b.fr,shiny:sh,cy:b.cy,...b.ally,max:Math.round(BAL.baseHP*BAL.role[ROLE[b.ally.ai]]*mm),atk:Math.round(b.ally.atk*mm),id:"m-"+id,mid:id,kind:"mon",flip:true,mst:m,awk:aw};
+  return {n:b.n,s:b.s,e:b.e,img:sh?shinyImg(id):b.img,fr:sh?"s-"+id:b.fr,shiny:sh,cy:b.cy,...b.ally,max:Math.round(BAL.baseHP*BAL.role[ROLE[b.ally.ai]]*mm),atk:Math.round(b.ally.atk*mm),id:"m-"+id,mid:id,kind:"mon",flip:true,mst:m,awk:aw};
 };
 const talentUnitOf=id=>{const u=unitOf(id),t=talentBuild(id);return {...u,talents:{...t},max:Math.round(u.max*(t.guard>=1?1.05:1)),atk:Math.round(u.atk*(t.war>=1?1.03:1))}};
 
@@ -1309,6 +1309,8 @@ const floatNum=(u,t,cls="")=>{const el=elOf(u);if(!el)return;const s=document.cr
 
 /* 攻擊逐格：素材均沿用站姿基準高度，姿勢寬度依圖片原比例自然變化。 */
 const FRAME_POSES={"banlan":["wind","atk","fol"],"lingxu":["wind","atk","fol"],"hukui":["wind","atk","fol"],"shimo":["wind","atk","fol"],"boyue":["wind","atk","fol"],"shiwei":["wind","atk","fol"],"jiruhuo":["wind","atk","fol"],"xunjiang":["wind","atk","fol"],"guipo":["wind","atk","fol"],"xiewei":["wind","atk","fol"],"jiasha":["wind","atk","fol"],"benbo":["wind","atk","fol"],"jialuohan":["wind","atk","fol"],"youlai":["wind","atk","fol"],"zhizhu":["wind","atk","fol"],"baimian":["wind","atk","fol"],"shujiang":["wind","atk","fol"],"huangshi":["wind","atk","fol"],"tuying":["wind","atk","fol"],"bishu":["wind","atk","fol"],"bichen":["wind","atk","fol"],"luli":["wind","atk","fol"],"yangli":["wind","atk","fol"],"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
+/* 2026-12-07 使用者「讓異色魔王也會換姿勢」：異色版的蓄力／出招／收招圖 art/<格>-s-<魔王>.webp，動作名 "s-<魔王>" */
+Object.keys(SHINY).forEach(b=>{FRAME_POSES["s-"+b]=["wind","atk","fol"]});
 const frBad=new Set();
 /* 2026-12-06 iPad 又出現「此網站反覆發生問題」：以前一開網頁就下載全部角色的動作圖（約 200 張、解碼後約 250 MB），
    iPad Safari 記憶體不夠會被重開。改成開戰時只預載這一場上場角色的動作圖。 */
@@ -1439,7 +1441,7 @@ const shinyRight=()=>{if(!inBattle||!party)return;
 const shinyAfter=async f=>{
   if(!f||!f.shinyK)return;
   if(f.shinyK==="niumo"&&!f.bull&&f.hp>0&&f.hp<=f.max*.5){f.bull=true;await sleep(250);
-    const el=elOf(f);f.img=shinyImg("niumo");f.fr=undefined;setFrame(f,"idle");if(el)el.animate([{filter:"brightness(3)"},{filter:"brightness(1)"}],{duration:700});
+    const el=elOf(f);f.img=shinyImg("niumo");f.fr="s-niumo";setFrame(f,"idle");if(el)el.animate([{filter:"brightness(3)"},{filter:"brightness(1)"}],{duration:700});
     const h=Math.round(f.max*.2);f.hp=Math.min(f.max,f.hp+h);f.atk=Math.round(f.atk*1.1);if(f.sp&&f.sp.dmg)f.sp={...f.sp,dmg:Math.round(f.sp.dmg*1.1)};
     banner("現出白牛原形！",true,1600);floatNum(f,"+"+h,"heal");sayOne("牛魔王現出白牛原形：回復 20% 血量、攻擊 +10%！",2000,"牛魔王現出白牛原形！");update();await sleep(1300)}
   if(f.shinyK==="baigu"&&f.hp<=0&&!f.dead&&f.fakeLeft>0){f.fakeLeft--;const el=elOf(f);
@@ -2078,7 +2080,7 @@ const startBattle=async()=>{
   if(twR("atk20"))foes.filter(f=>f.boss).forEach(f=>{f.atk=Math.round(f.atk*1.2);if(f.sp&&f.sp.dmg)f.sp={...f.sp,dmg:Math.round(f.sp.dmg*1.2)}});
   shinyNow=!stage.trial&&!stage.tower&&SHINY[stage.boss]&&save.cleared[stage.id]&&(window.__shinyForce||Math.random()<SHINY_P)?stage.boss:"";
   if(shinyNow){const f0=foes[0];f0.shinyK=shinyNow;
-    if(shinyNow!=="niumo"){f0.img=shinyImg(shinyNow);f0.fr=undefined}else{const i=new Image();i.src=shinyImg("niumo")}
+    if(shinyNow!=="niumo"){f0.img=shinyImg(shinyNow);f0.fr="s-"+shinyNow}else{const i=new Image();i.src=shinyImg("niumo");preFrames([{fr:"s-niumo"}])}
     if(shinyNow==="honghai")f0.weak=[["土",0]];
     if(shinyNow==="baigu")f0.fakeLeft=party.some(p=>p.id==="wk")?1:2}
   $("stage").classList.toggle("shiny-on",!!shinyNow);

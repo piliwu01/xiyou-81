@@ -27,10 +27,10 @@ ok('紅孩兒水攻只剩 3 成、其他屬性不受影響；三條傷害路徑�
 ok('大白牛變身、白骨精假死：所有會打倒魔王的地方都先檢查（一般攻擊、絕技、反擊、合擊）',()=>{
   assert.equal((g.match(/await shinyAfter\((f|x|t)\);\r?\n\s*if\((f|x|t)\.hp<=0&&!(f|x|t)\.dead\)/g)||[]).length,4);
   assert.match(g,/f0\.fakeLeft=party\.some\(p=>p\.id==="wk"\)\?1:2/)});
-ok('異色戰：打倒多 3 顆妖丹；收服後存 save.shiny，雲端合併不會弄丟；隊友換異色圖、不用一般版動作圖',()=>{
+ok('異色戰：打倒多 3 顆妖丹；收服後存 save.shiny，雲端合併不會弄丟；隊友換異色圖、用異色版動作圖',()=>{
   assert.match(g,/\(f\.boss\?3:1\)\+\(f\.shinyK\?3:0\)/);
   assert.match(g,/save\.shiny\[bf\.shinyK\]=1/);assert.match(g,/for\(const k in R\.shiny\|\|\{\}\)if\(R\.shiny\[k\]\)m\.shiny\[k\]=1/);
-  assert.match(g,/img:sh\?shinyImg\(id\):b\.img,fr:sh\?undefined:b\.fr/)});
+  assert.match(g,/img:sh\?shinyImg\(id\):b\.img,fr:sh\?\"s-\"\+id:b\.fr/)});
 ok('戰場泛紅光、異色魔王身上有光，減少動態時不閃',()=>{assert.match(css,/#stage\.shiny-on::after/);assert.match(css,/\.u\.shy:not\(\.flash\)/);assert.match(css,/prefers-reduced-motion:reduce\)\{#stage\.shiny-on::after\{animation:none\}/)});
 ok('圖鑑與遊戲規則有說明',()=>{assert.match(g,/SHINY\[k\]\?`<p>異色「/);assert.match(g,/<li><b>異色魔王<\/b>/)});
 // 2026-12-07 第一、二卷 8 隻
@@ -93,4 +93,9 @@ ok('第一次遇到異色魔王：跳出畫面說明框，寫上這一隻的異�
   assert.match(g,/ shiny:\{g:"feat",t:"異色魔王",d:"[^"]*5% [^"]*"/);
   const i=g.indexOf('await coach("shiny")');assert.ok(i>0);assert.ok(g.indexOf('if(shinyNow==="heixiong")',i)>i,'要在偷道具之前');
   assert.match(g,/TUT\.shiny\.d=TUT\.shiny\.d\.split\("這一隻的"\)\[0\]\+`這一隻的異色招「\$\{sv\.k\}」：\$\{sv\.d\}。`/)});
+// 2026-12-07 異色魔王也會換姿勢
+ok('異色魔王與異色隊友用異色動作圖（蓄力／出招／收招三張都有），大白牛變身後換成大白牛動作圖',()=>{
+  assert.match(g,/Object\.keys\(SHINY\)\.forEach\(b=>\{FRAME_POSES\["s-"\+b\]=\["wind","atk","fol"\]\}\);/);
+  assert.match(g,/f0\.img=shinyImg\(shinyNow\);f0\.fr="s-"\+shinyNow/);assert.match(g,/f\.img=shinyImg\("niumo"\);f\.fr="s-niumo";/);
+  for(const k of Object.keys(SH))for(const p of ['wind','atk','fol'])assert.ok(fs.existsSync(`public/art/${p}-s-${k}.webp`),`${p}-s-${k}.webp 圖`)});
 console.log(pass+' 項異色魔王測試通過');
