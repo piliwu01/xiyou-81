@@ -3873,7 +3873,7 @@ const shinyAfter=async f=>{
     banner("假死脫逃！",true,1500);sayOne(`白骨精留下假身逃走了，又換個樣子回來！（還剩 ${f.fakeLeft} 次假身）`,2000,`白骨精假死脫逃！（剩 ${f.fakeLeft} 次）`);
     await sleep(800);f.hp=Math.round(f.max*.25);f.sh=f.shMax;f.broken=0;f.charging=false;floatNum(f,"+"+f.hp,"heal");update();await sleep(700)}
 };
-const strike=async(c,f,{hits=1,mult=1,chip=false,ally=false,credit=false,extraShield=false,boosted=false}={})=>{
+const strike=async(c,f,{hits=1,mult=1,chip=false,ally=false,credit=false,extraShield=false,boosted=false,allyBossChip=false}={})=>{
   /* 中頭目「護主」：打魔王的第一下由牠擋下（整場一次） */
   if(f&&f.boss&&!f.partner){const g=foes.find(x=>x.chief&&x.guard>0&&x.hp>0&&x.broken===0);if(g){g.guard--;bubble(g,"護主！");sayOne(`${g.n}跳出來護主，替${f.n}擋下這一擊！`,1600,`${g.s}護主！`);await sleep(500);f=g}}
   if(credit&&boosted&&talentOn('war',3,c))mult*=1.08;
@@ -3893,10 +3893,11 @@ const strike=async(c,f,{hits=1,mult=1,chip=false,ally=false,credit=false,extraSh
     if(!wasReady&&gourdReady(f))setTimeout(()=>{banner("快按「收服」！",true,1600);say("牠快撐不住了！用紫金葫蘆把牠收進來！","孫悟空",2200)},350);
     impact(c,f,hits>1||!!w||f.broken>0);floatNum(f,d,w?"weak":"");shake(f);
     talentPrime(c,f,credit);
-    if(f.broken===0&&(w||chip)){
-      const floor=ally&&main.hp>0&&f.boss&&!stage.trial?1:0;
+    const followUpChip=allyBossChip&&f.boss&&!f.chief;
+    if(f.broken===0&&(w||chip||followUpChip)){
+      const floor=ally&&main.hp>0&&f.boss&&!stage.trial&&!followUpChip?1:0;
       if(f.sh>floor){f.sh--;if(f.sh===0)await breakFoe(f,credit?c:null)}
-      if(ally&&f.boss&&!stage.trial&&f.sh===1&&f.broken===0)banner("最後一擊交給你！",true,1300);
+      if(ally&&f.boss&&!stage.trial&&!followUpChip&&f.sh===1&&f.broken===0)banner("最後一擊交給你！",true,1300);
     }
     if(h===0&&extraShield&&c===main&&isMain("bl")&&f.boss&&f.broken===0&&f.sh>0){f.sh--;bubble(f,"踏浪突襲：盾 −1");if(f.sh===0)await breakFoe(f,credit?c:null)}
     if(c===main&&w&&abOn("maori-1")&&f.hp>0&&f.broken===0&&f.sh>0){f.sh--;bubble(f,"星火：盾 −1");if(f.sh===0)await breakFoe(f,credit?c:null)}
@@ -4183,20 +4184,69 @@ const betray=async c=>{
   hurt(t,Math.round(c.atk*.8*rnd(.9,1.1)));bubble(t,"被自己人打了！");
   await swingOut(c);setMorale(-1);await sleep(400);return true;
 };
+const allyBlocked=c=>round<=(kao("lone")||0)||c.kaoTo>=round;
 const allyTurn=async c=>{
-  if(c.hp<=0)return;
+  if(c===main||c.hp<=0)return;
   c.taunt=false;
   if(c.kind==="mon"&&Math.random()<rateOf(c.mid,party.filter(p=>p.kind==="mon").length,c.mst,sfNow)){if(await betray(c))return}
-  const m=moraleMult()*(tactic==="atk"?1.3:1);
+  /* 隊伍每次開戰會重建；未觸發 → pending → used 只存在於這一場。 */
+  const followUp=c.reaction==="pending";
+  if(followUp)c.reaction="used";
+  let f,allyBossChip=false;
+  if(c.id==="wk"&&(followUp||(!c.reaction&&main.hp>0&&main.hp<main.max*.3))){
+    const bosses=liveBosses().filter(x=>!x.chief);
+    if(followUp&&bosses.length){
+      f=bosses.includes(foes[target])?foes[target]:bosses[0];
+      allyBossChip=true;
+      bubble(c,"找到正主！");
+      sayOne("悟空：好，這回找著你了！",1800);
+    }else if(!followUp&&bosses.length){
+      const mini=foes.filter(x=>x.mini&&x.hp>0).sort((a,b)=>b.hp-a.hp)[0];
+      if(mini&&Math.random()<.25){
+        c.reaction="pending";
+        f=mini;
+        bubble(c,"急了就亂打一氣！");
+        sayOne("悟空：急死俺老孫了！小妖，給俺閃開！",1900,"悟空：小妖，給俺閃開！");
+      }
+    }
+  }
   if(c.id==="bj"){
-    if(Math.random()<Math.max(.05,.4-morale*.04)){bubble(c,"偷懶中…");say("八戒趁亂偷懶了一回合。士氣越高，他越認真。","",1800);await sleep(900);return}
+    if(followUp){
+      bubble(c,"老豬這就來！");
+      sayOne("八戒：老豬這就來！",1800);
+      await sleep(650);
+    }else if(Math.random()<Math.max(.05,.4-morale*.04)){
+      if(!c.reaction)c.reaction="pending";
+      bubble(c,"偷懶中…");
+      sayOne("八戒趁亂偷懶了一回合。士氣越高，他越認真。",1800,"八戒趁亂偷懶了一回合。");
+      await sleep(900);
+      return;
+    }
     if(tactic==="pro"||party.some(p=>p.hp>0&&p.hp<p.max*.35)){c.taunt=true;bubble(c,"我來擋！");say("大家躲我後面！","豬八戒",1600);update();await sleep(900);return}
   }
   if(c.id==="ss"){
     const thr=tactic==="pro"?.8:.55;
     const guardMain=main!==c&&main.hp>0&&main.hp/main.max<.4; /* 捲簾護駕 */
     const low=guardMain?main:party.filter(p=>p.hp>0&&p.hp/p.max<thr).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+    if(followUp){
+      setMorale(2);
+      bubble(c,"同心救師！");
+      sayOne("沙悟淨：先穩住，咱們合力救師父！",1900,"沙悟淨：咱們合力救師父！");
+      await sleep(650);
+    }else if(!low&&!c.reaction&&foes.some(x=>x.boss&&!x.chief&&x.hp>0&&x.charging)&&Math.random()<.25){
+      c.reaction="pending";
+      bubble(c,"引敵落空！");
+      sayOne("沙悟淨：我引牠過來……咦，怎麼沒跟上？",1900,"沙悟淨：咦，怎麼沒跟上？");
+      await sleep(900);
+      return;
+    }
     if(low){const amt=Math.min(low.max-low.hp,Math.round(low.max*(guardMain?.3:.2)));if(guardMain)bubble(main,"捲簾護駕");low.hp+=amt;bubble(c,"補血！");floatNum(low,"+"+amt,"heal");update();await sleep(900);return}
+  }
+  if(c.id==="bl"&&followUp){
+    bubble(c,"帶傷退避！");
+    sayOne("白龍馬：師父可還好？我這條腿……得緩一緩。",1900,"白龍馬：我這條腿得緩一緩。");
+    await sleep(900);
+    return;
   }
   if(c.id==="bl"&&main.hp>0&&main!==c&&(main.buff||1)===1&&round%2===1){
     main.buff=1.3;bubble(c,"加速！");bubble(main,"攻擊提升");await sleep(900);return;
@@ -4204,12 +4254,14 @@ const allyTurn=async c=>{
   if(c.ai==="sup"&&main.hp>0&&main!==c&&(main.buff||1)===1&&round%2===0){
     main.buff=1.3;bubble(c,c.skill+"！");bubble(main,"攻擊提升");await sleep(900); /* 2026-12-03 平衡：加完攻擊同回合照常出手（原本直接 return） */
   }
-  let f;
-  if(c.ai==="brk"){f=foes.find(x=>x.hp>0&&x.ai==="shield")||foes.find(x=>x.hp>0&&x.boss&&x.broken===0&&!gourdReady(x))||pickFoe(c,false)}
-  else f=pickFoe(c,tactic==="brk"||c.id==="wk"||c.ai==="atk");
+  if(!f){
+    if(c.ai==="brk"){f=foes.find(x=>x.hp>0&&x.ai==="shield")||foes.find(x=>x.hp>0&&x.boss&&x.broken===0&&!gourdReady(x))||pickFoe(c,false)}
+    else f=pickFoe(c,tactic==="brk"||c.id==="wk"||c.ai==="atk");
+  }
   if(!f)return;
-  bubble(c,c.skill,900);
-  await strike(c,f,{mult:m*(c.ai==="atk"?1.1:1),ally:true,chip:c.ai==="brk"});
+  if(!allyBossChip&&!(c.id==="wk"&&c.reaction==="pending"))bubble(c,c.skill,900);
+  const m=moraleMult()*(tactic==="atk"?1.3:1);
+  await strike(c,f,{mult:m*(c.ai==="atk"?1.1:1),ally:true,chip:c.ai==="brk",allyBossChip});
   if(c.ai==="dis"&&f.hp>0&&!f.dazed&&Math.random()<.35){f.dazed=true;bubble(f,c.daze||"停一回合！");f.dazeMsg=(c.daze||"").replace("！","…");await sleep(600)}
 };
 
@@ -4288,7 +4340,8 @@ const evadeHit=(f,p,wrong=false)=>{
   if(hasMon("liuzei")&&Math.random()<.12){bubble(f,"打偏了！");floatNum(p,"打偏");say("六賊在旁邊擾亂，妖怪的攻擊打偏了！","",1600);return true}
   return false;
 };
-const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false}={})=>{
+const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeAction=false}={})=>{
+  const mainHpBefore=main.hp,revivesBefore=stats.revives||0;
   const alive=party.filter(x=>x.hp>0),guard=alive.find(x=>x.guard>0);
   let list=targets.filter(x=>x&&x.hp>0);
   if(guard)list=[guard];
@@ -4307,8 +4360,22 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false}={})
   }
   await swingOut(f);
   if(guard&&hits.includes(guard)&&guard.hp>0&&guard.counter)await counterHit(guard,f);
+  if(!foeAction||wrong||!f.boss||f.chief||f.hp<=0||f.broken>0||f.sh<=0)return;
+  if(!hits.includes(main)||mainHpBefore<main.max*.25||main.hp<=0||main.hp>=main.max*.25||(stats.revives||0)!==revivesBefore)return;
+  const dragon=allies.find(c=>c.id==="bl"&&c.hp>0&&!c.reaction&&!allyBlocked(c));
+  if(!dragon)return;
+  dragon.reaction="pending";
+  bubble(dragon,"掙韁救主！");
+  sayOne("白龍馬：再等下去，師父就危險了！看我的！",1900,"白龍馬：師父有危險！看我的！");
+  await swingIn(dragon,f);
+  impact(dragon,f,true);
+  bubble(f,"妖氣盾 −1");
+  await swingOut(dragon);
+  await openingShield(f);
+  update();
+  await sleep(600);
 };
-const foeHit=async(f,p,mult=1,opts={})=>enemyAttack(f,[p],f.atk*mult,opts);
+const foeHit=async(f,p,mult=1,opts={})=>enemyAttack(f,[p],f.atk*mult,{foeAction:!opts.wrong,...opts});
 const foeTurn=async f=>{
   if(f.hp<=0)return;
   if(f.broken>0){f.broken--;bubble(f,"暈眩中…");if(f.broken===0){f.sh=f.shMax;await sleep(500);bubble(f,"妖氣盾恢復！")}update();await sleep(800);return}
@@ -4320,7 +4387,7 @@ const foeTurn=async f=>{
   if(f.shinyK==="qingshi"&&f.turns%4===2&&!party.some(p=>p.well)){const t=allies.filter(c=>c.hp>0&&!(c.kaoTo>=round+1));if(t.length){const x=t[Math.floor(Math.random()*t.length)];x.well=1;banner("推落御井！",true,1300);x.kaoTo=round+999;bubble(x,"掉進井裡了！");sayOne(`獅子精把${x.s}推下御井！答對一題才能救上來。`,2000,`${x.s}掉進井裡！答對才救得上來`);update();await sleep(900)}}
   if(f.shinyK==="xiezi"&&f.turns%3===0){const t=alive.filter(p=>!p.poison),x=t.length?t[Math.floor(Math.random()*t.length)]:null;if(x){banner("倒馬毒樁！",true,1300);await foeHit(f,x,.8);if(x.hp>0){x.poison=1;bubble(x,"中毒了！");sayOne(`蠍子精扎了${x.s}一下，中毒了！答對一題才能解毒。`,1800,`${x.s}中毒！答對才解毒`)}update();await sleep(700);return}}
   if(f.shinyK==="huangmei"&&f.turns%4===2&&!party.some(p=>p.nao)){const t=allies.filter(c=>c.hp>0&&!(c.kaoTo>=round+1));if(t.length){const x=t[Math.floor(Math.random()*t.length)];x.nao=2;x.kaoTo=round+999;banner("金鐃罩頂！",true,1300);bubble(x,"被金鐃罩住了！");sayOne(`黃眉用金鐃罩住了${x.s}！連答對兩題才敲得開。`,2000,`${x.s}被金鐃罩住！連對兩題救`);update();await sleep(900)}}
-  if(f.shinyK==="saitaisui"&&f.turns%3===0){const k=(f.turns/3)%3;if(k===1){banner("紫金鈴・火！",true,1300);await enemyAttack(f,alive,f.atk*.6,{all:true});await sleep(600);return}
+  if(f.shinyK==="saitaisui"&&f.turns%3===0){const k=(f.turns/3)%3;if(k===1){banner("紫金鈴・火！",true,1300);await enemyAttack(f,alive,f.atk*.6,{all:true,foeAction:true});await sleep(600);return}
     if(k===2){banner("紫金鈴・煙！",true,1300);foes.forEach(x=>x.weak.forEach(w=>w[1]=0));sayOne("紫金鈴放出濃煙，看穿的弱點全被遮住了！",1800,"濃煙遮住了弱點！");await sleep(900)}
     else{banner("紫金鈴・沙！",true,1300);f.sandRound=round+1;sayOne("紫金鈴揚起黃沙，下回合我方攻擊容易打偏！",1800,"黃沙迷眼！下回合易打偏");await sleep(900)}}
   if(f.shinyK==="yutu"&&f.turns%4===0&&f.hp<f.max){const h=Math.round(f.max*.1);f.hp=Math.min(f.max,f.hp+h);banner("搗藥回春！",true,1300);floatNum(f,"+"+h,"heal");sayOne(`玉兔搗了一臼仙藥，回復 ${h} 點血！`,1600,"玉兔搗藥回血！");update();await sleep(900);return}
@@ -4357,7 +4424,7 @@ const foeTurn=async f=>{
     f.charging=false;f.waited=false;update();
     const sp=f.sp;banner(sp.name+"！");sayOne(`${f.n}：${sp.line}`,1800,sp.line);
     if(sp.kind==="all"){
-      await enemyAttack(f,alive,sp.dmg,{special:true,all:true});await sleep(700);return;
+      await enemyAttack(f,alive,sp.dmg,{special:true,all:true,foeAction:true});await sleep(700);return;
     }
     if(sp.kind==="web"){const t=allies.filter(c=>c.hp>0&&!(c.kaoTo>=round+1));if(t.length){const x=t[Math.floor(Math.random()*t.length)];await foeHit(f,x,1,{special:true});x.kaoTo=round+1;bubble(x,"被蛛網纏住了！");update();await sleep(400);return}}
     if(sp.low){const x=alive.reduce((a,b)=>b.hp/b.max<a.hp/a.max?b:a);await foeHit(f,x,sp.mult||1.5,{special:true});await sleep(400);return}
@@ -4365,9 +4432,9 @@ const foeTurn=async f=>{
     await foeHit(f,alive[Math.floor(Math.random()*alive.length)],sp.mult||1.5,{special:true});await sleep(400);return;
   }
   await foeHit(f,alive[Math.floor(Math.random()*alive.length)]);await sleep(350);
-  if(f.shinyK==="jiutou"&&f.hp>0){const a2=party.filter(p=>p.hp>0);if(a2.length){bubble(f,"另一顆頭咬過來！");await foeHit(f,a2[Math.floor(Math.random()*a2.length)],.5);await sleep(300)}}
+  if(f.shinyK==="jiutou"&&f.hp>0&&f.broken===0){const a2=party.filter(p=>p.hp>0);if(a2.length){bubble(f,"另一顆頭咬過來！");await foeHit(f,a2[Math.floor(Math.random()*a2.length)],.5);await sleep(300)}}
   /* 每 3 回合前先預告：下回合放大招；這段時間打破妖氣盾或用定身符就能打斷 */
-  if(f.boss&&f.hp>0&&!f.noCharge&&f.turns%3===2){f.charging=true;update();banner(`下回合：${f.sp.name}！`);sayOne(`${f.n}正在蓄力！打破牠的妖氣盾，或用定身符，就能打斷大招。`,2400,`${f.n}蓄力中！破盾或定身符能打斷`);await sleep(900);await coach("charge")}
+  if(f.boss&&f.hp>0&&f.broken===0&&!f.noCharge&&f.turns%3===2){f.charging=true;update();banner(`下回合：${f.sp.name}！`);sayOne(`${f.n}正在蓄力！打破牠的妖氣盾，或用定身符，就能打斷大招。`,2400,`${f.n}蓄力中！破盾或定身符能打斷`);await sleep(900);await coach("charge")}
 };
 
 /* ---------- 新手教學：第一關才出現，每則只出現一次，可整個跳過 ---------- */
@@ -4456,7 +4523,7 @@ const loop=async()=>{
     await kaoRise();let r=over();if(r)return endBattle(r);
     const skip=skipAllies;skipAllies=false;
     if(skip&&allies.some(c=>c.hp>0)){banner("隊友亂了陣腳！",true,1200);say("剛才答錯，隊友這回合無法行動。","",1600);await sleep(1300)}
-    else for(const c of allies){if(c.hp<=0)continue;if(round<=(kao("lone")||0)||c.kaoTo>=round){bubble(c,round<=(kao("lone")||0)?"師徒分散，趕不過來！":"動彈不得！");await sleep(450);continue}cur=c.id;update();await sleep(550);await allyTurn(c);await kaoRise();r=over();if(r)return endBattle(r)}
+    else for(const c of allies){if(c.hp<=0)continue;if(allyBlocked(c)){bubble(c,round<=(kao("lone")||0)?"師徒分散，趕不過來！":"動彈不得！");await sleep(450);continue}cur=c.id;update();await sleep(550);await allyTurn(c);await kaoRise();r=over();if(r)return endBattle(r)}
     for(const f of foes){if(f.hp<=0||f.iceRound===round)continue;cur=f.id;update();await sleep(550);await foeTurn(f);r=over();if(r)return endBattle(r)}
     if(hasMon("jiuling")&&Math.random()<.2){const x=foes.find(f=>f.mini&&f.hp>0);if(x){bubble(party.find(p=>p.mid==="jiuling"),"叼走！");await bagFoe(x,"被九頭獅子叼走了！")}}
     if(hasMon("yutu")&&main.hp>0&&main.hp<main.max){const h=Math.round(main.max*.04);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
@@ -4796,7 +4863,14 @@ const HELP_PAGES=[
  <section><h4><img src="art/av-bajie.webp" alt="">八戒</h4><p><b>主角「皮糙肉厚」</b>受傷減 15%，每打倒一隻妖怪回 8% 血。</p><p><b>隊友「天蓬元帥」</b>開戰全隊血量 +8%。</p><p><b>絕技「鐵壁招架」</b>2 回合內敵人只能打他、傷害剩 4 成，還會全力反打。</p></section>
  <section><h4><img src="art/av-shaseng.webp" alt="">沙僧</h4><p><b>主角「任勞任怨」</b>士氣不低於 3、答錯被反擊傷害減 30%；每回合答對中題或難題，替血量比例最低的隊員補 5% 最大血量（最多 1 次）。</p><p><b>隊友</b>一般補血回 20%；「捲簾護駕」主角血量低於 40% 時優先救援，回 30%。</p><p><b>絕技「捲簾護體」</b>全隊回 40% 最大血量，含當回合 2 回合減傷 15%。</p></section>
  <section><h4><img src="art/av-bailongma.webp" alt="">龍馬</h4><p><b>主角「乘風破陣」</b>開戰能量多 1 格；自己答對後用攻擊、招式或絕技讓魔王破防或打斷大招，回 1 格能量（每回合最多 1 次）。「踏浪突襲」攻擊蓄力中的魔王，額外削 1 格盾。</p><p><b>隊友「腳力千里」</b>開戰主角能量 +1。</p><p><b>絕技「龍馬精神」</b>衝撞所有敵人（每隻 1.4 倍傷害）、每隻削 1 格盾、打斷大招、士氣 +2。</p></section>
- </div>`},
+ </div>
+ <p><b>隊友接續反應</b>　每位隊友每場各能接續一次，第二段在下次能行動時發動。</p>
+ <ul>
+ <li><b>悟空</b>　主角低於 30% 血、魔王與小妖都在場時，有 25% 機率先打血最多的小妖。下次優先打魔王，命中時削 1 格盾。</li>
+ <li><b>八戒</b>　士氣越低越容易偷懶。第一次偷懶後，下次照常行動，符合保護條件時會護隊。</li>
+ <li><b>沙悟淨</b>　魔王蓄力且隊伍無需補血時，有 25% 機率引敵落空。下次照常行動，士氣 +2。</li>
+ <li><b>白龍馬</b>　帶盾的魔王把主角從至少 25% 血打到低於 25%、主角仍存活時，白龍馬可掙韁削牠 1 格盾，自己下次休息一次。</li>
+ </ul>`},
 {t:"收服妖怪",art:`<img class="hp-big" src="art/gourd.webp" alt=""><figcaption>紫金葫蘆</figcaption>`,
  body:`<ul>
  <li><b>收服</b>：魔王血量剩 <b>20% 以下</b>，就能按「收服」拿出紫金葫蘆，答對一題難題就有機會收進葫蘆。</li>

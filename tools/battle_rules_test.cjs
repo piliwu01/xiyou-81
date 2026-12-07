@@ -71,5 +71,116 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
   await test('只打斷未破盾也能回能',async()=>{const c=fixture();c.f=foe({sh:5,charging:true});c.run('foes=[f];cmdOn=true;resolveTurn=()=>{};energy=3');await c.run("act('spc')");assert.equal(c.f.sh,4);assert.equal(c.run('energy'),1)});
   for(const mode of ['minion','ally','spell','combined','otherHero','broken'])await test('白龍回能排除 '+mode,async()=>{const c=fixture();c.f=foe({sh:1,charging:false});c.other=pc();c.run('foes=[f];energy=1');if(mode==='minion'){c.f.boss=false;c.f.mini=true;await c.run('strike(main,f,{chip:true,credit:true})')}if(mode==='ally')await c.run('strike(other,f,{chip:true,credit:true})');if(mode==='spell'){c.run("sfNow='lijing'");await c.run('sfSpell(f)')}if(mode==='combined'){c.run("sfNow='lijing'");await c.run('ultEffect()')}if(mode==='otherHero'){c.run("main.id='wk'");await c.run('strike(main,f,{chip:true,credit:true})')}if(mode==='broken'){c.f.broken=2;await c.run('strike(main,f,{chip:true,credit:true,extraShield:true})')}assert.equal(c.run('energy'),1);assert.equal(c.run('stats.blEnergyRound'),undefined)});
   for(const kind of ['atk','skill','spc'])await test('白龍答錯無回能或額外削盾 '+kind,async()=>{const c=fixture();c.f=foe({sh:2,shMax:2,weak:[],charging:true});c.run('foes=[f];energy=3;boost=0;cmdOn=true;resolveTurn=()=>{};ask=async()=>false');await c.run(`act('${kind}')`);assert.equal(c.run('stats.blEnergyRound'),undefined);assert.equal(c.f.sh,2);assert.equal(c.run('energy'),kind==='spc'?0:3)});
+  await test('悟空只在低於三成血時亂打，追打削最後一盾，每場一組',async()=>{
+    const c=fixture();c.wk=pc('wk');c.f=foe({sh:1,charging:true,weak:[]});
+    c.a=foe({id:'a',boss:false,mini:true,hp:600,weak:[],sh:0});
+    c.b=foe({id:'b',boss:false,mini:true,hp:900,weak:[],sh:0});
+    c.run("stage.trial=false;main.hp=300;party.push(wk);allies=[wk];foes=[f,a,b]");
+    c.Math.random=()=>.24;
+    await c.run('allyTurn(wk)');
+    assert.equal(c.wk.reaction,undefined);
+    c.run('main.hp=299;a.hp=600;b.hp=900;f.hp=10000');
+    c.Math.random=()=>.25;
+    await c.run('allyTurn(wk)');
+    assert.equal(c.wk.reaction,undefined);
+    c.run('a.hp=600;b.hp=900;f.hp=10000');
+    c.Math.random=()=>.24;
+    await c.run('allyTurn(wk)');
+    assert.equal(c.wk.reaction,'pending');
+    assert.equal(c.a.hp,600);
+    assert.ok(c.b.hp<900);
+    assert.equal(c.f.hp,10000);
+    await c.run('round++;allyTurn(wk)');
+    assert.equal(c.wk.reaction,'used');
+    assert.equal(c.f.sh,0);
+    assert.equal(c.f.charging,false);
+    await c.run('round++;allyTurn(wk)');
+    assert.equal(c.wk.reaction,'used');
+  });
+  await test('悟空接續保留中頭目護主與普通隊友留盾規則',async()=>{
+    const c=fixture();c.wk={...pc('wk'),reaction:'pending'};c.f=foe({sh:1,weak:[['木',1]]});
+    c.chief=foe({id:'chief',chief:true,partner:true,guard:1,sh:1,weak:[]});
+    c.run('stage.trial=false;party.push(wk);allies=[wk];foes=[f,chief]');
+    await c.run('allyTurn(wk)');
+    assert.equal(c.chief.guard,0);
+    assert.ok(c.chief.hp<10000);
+    assert.equal(c.f.sh,1);
+    await c.run('strike(wk,f,{ally:true})');
+    assert.equal(c.f.sh,1);
+  });
+  await test('八戒第一次偷懶後優先守護，之後可以再偷懶但不再接續',async()=>{
+    const c=fixture();c.bj=pc();c.Math.random=()=>.01;
+    c.run("party.push(bj);allies=[bj];tactic='pro'");
+    await c.run('allyTurn(bj)');
+    assert.equal(c.bj.reaction,'pending');
+    assert.equal(c.bj.taunt,false);
+    await c.run('round++;allyTurn(bj)');
+    assert.equal(c.bj.reaction,'used');
+    assert.equal(c.bj.taunt,true);
+    await c.run('round++;allyTurn(bj)');
+    assert.equal(c.bj.reaction,'used');
+    assert.equal(c.bj.taunt,false);
+  });
+  await test('沙僧先補血，引敵落空後照樣照顧隊友並回士氣',async()=>{
+    const c=fixture();c.ss=pc('ss');c.f=foe({charging:true,weak:[]});c.Math.random=()=>.24;
+    c.run('party.push(ss);allies=[ss];foes=[f];main.hp=300;morale=2');
+    await c.run('allyTurn(ss)');
+    assert.equal(c.run('main.hp'),600);
+    assert.equal(c.ss.reaction,undefined);
+    await c.run('round++;allyTurn(ss)');
+    assert.equal(c.ss.reaction,'pending');
+    assert.equal(c.f.hp,10000);
+    assert.equal(c.f.charging,true);
+    c.run('main.hp=300');
+    await c.run('round++;allyTurn(ss)');
+    assert.equal(c.run('main.hp'),600);
+    assert.equal(c.run('morale'),4);
+    assert.equal(c.ss.reaction,'used');
+    await c.run('round++;allyTurn(ss)');
+    assert.ok(c.f.hp<10000);
+    assert.equal(c.run('morale'),4);
+  });
+  for(const mode of ['normal','all','wrong','opening','chief','blocked','below','at threshold','revived','main','no shield']){
+    await test('白龍馬救主觸發與排除 '+mode,async()=>{
+      const c=fixture();c.bl=pc('bl');c.Math.random=()=>.5;
+      c.f=foe({sh:1,weak:[],turns:1,charging:mode==='all',sp:{kind:'all',name:'大招',dmg:100,line:'出招！'}});
+      c.run("main.id='bj';main.hp=300;foes=[f];if("+JSON.stringify(mode)+"!=='main'){party.push(bl);allies=[bl]}else main.id='bl'");
+      if(mode==='chief')c.f.chief=true;
+      if(mode==='blocked')c.bl.kaoTo=5;
+      if(mode==='below')c.run('main.hp=249');
+      if(mode==='at threshold'){c.run('main.hp=335')}
+      if(mode==='revived'){enable(c,['weituo-2']);c.run('stats.hairUsed=2');c.f.atk=1000}
+      if(mode==='no shield')c.f.sh=0;
+      if(mode==='wrong')await c.run('foeHit(f,main,1,{wrong:true})');
+      else if(mode==='opening')await c.run('enemyAttack(f,[main],100,{all:true})');
+      else if(mode==='all')await c.run('foeTurn(f)');
+      else if(mode==='normal'){c.Math.random=()=>0;await c.run('foeTurn(f)')}
+      else await c.run('foeHit(f,main)');
+      if(['normal','all'].includes(mode)){
+        assert.equal(c.bl.reaction,'pending');
+        assert.equal(c.f.sh,0);
+        assert.equal(c.f.broken,2);
+        assert.equal(c.f.charging,false);
+        await c.run('round++;allyTurn(bl)');
+        assert.equal(c.bl.reaction,'used');
+        assert.equal(c.f.hp,10000);
+        assert.equal(c.run('main.buff'),1);
+        await c.run('round++;allyTurn(bl)');
+        assert.equal(c.run('main.buff'),1.3);
+      }else{
+        assert.equal(c.bl.reaction,undefined);
+        assert.equal(c.f.sh,mode==='no shield'?0:1);
+      }
+    });
+  }
+  await test('換一場清除上一場接續狀態，只由隊友發動',async()=>{
+    const c=fixture();c.run("stage=STAGES[0];pickMain='bj';pickAllies=['wk','ss','bl']");
+    await c.run('startBattle()');
+    c.run("party.forEach(p=>p.reaction='pending')");
+    await c.run('allyTurn(main)');
+    assert.equal(c.run('main.reaction'),'pending');
+    await c.run('startBattle()');
+    assert.ok(c.run('party.every(p=>p.reaction===undefined)'));
+  });
   console.log(`\n${passed} 項戰鬥規則測試通過`);
 })().catch(e=>{console.error(e);process.exitCode=1});
