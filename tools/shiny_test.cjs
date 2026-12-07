@@ -88,4 +88,9 @@ ok('第七、八卷：捲人、叼走、二氣瓶（答對放出、時間到放�
   assert.match(g,/fz\.shinyK==="bailu"&&fz\.hp>0/);
   const B=[...new Set((g.match(/\bboss:"[a-z]+"/g)||[]).map(x=>x.slice(6,-1)))];
   assert.ok(B.length>=32,B.length);for(const k of B)assert.ok(SH[k],k+' 沒有異色版')});
+// 2026-12-07 第一次遇到異色魔王的說明框（畫面說明，可跳過）
+ok('第一次遇到異色魔王：跳出畫面說明框，寫上這一隻的異色招，在開戰異色招發動之前',()=>{
+  assert.match(g,/ shiny:\{g:"feat",t:"異色魔王",d:"[^"]*5% [^"]*"/);
+  const i=g.indexOf('await coach("shiny")');assert.ok(i>0);assert.ok(g.indexOf('if(shinyNow==="heixiong")',i)>i,'要在偷道具之前');
+  assert.match(g,/TUT\.shiny\.d=TUT\.shiny\.d\.split\("這一隻的"\)\[0\]\+`這一隻的異色招「\$\{sv\.k\}」：\$\{sv\.d\}。`/)});
 console.log(pass+' 項異色魔王測試通過');

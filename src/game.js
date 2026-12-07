@@ -1969,6 +1969,7 @@ const TUT={
  book:{g:"feat",t:"錯題本",d:"答錯的題目會收進這裡。按「開始練習」一次最多練 10 題，答對就畫掉並得 2 顆妖丹；一輪全部答對再加 3 顆，每天第一次還送一支籤。"},
  dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
  items:{g:"feat",t:"使用道具",d:"你身上有煉丹爐買的道具了！輪到你時按「道具・戰術」就能使用，每場共用 2 次，用了不必答題。",sel:'[data-cmd="more"]'},
+ shiny:{g:"feat",t:"異色魔王",d:"重打已通關的關卡，有 5% 機率遇到：配色不同，多一招原著法寶招。打倒多 3 顆妖丹；收服過一般版也能再收服異色版。"}, /* 2026-12-07 使用者「就這樣做」：第一次遇到異色魔王時說明 */
  monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"收服的妖怪當隊友很強，但輪到牠時可能「窩裡反」打自己人：隊上 1 隻妖怪 15%、2 隻 30%、3 隻 45%。牠陪你打贏越多場，星星越多，反叛率越低；覺醒也能再降。"}};
 let pulseSel="";
 const coach=k=>new Promise(res=>{
@@ -2094,7 +2095,7 @@ const startBattle=async()=>{
   const chf=pfs.find(f=>f.chief);
   $("intro-m").textContent=chf?`中頭目${chf.n}${chiefTip(chf,bf.n)}。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):pfs.length?`${pn}是搭檔，不能收服；${"兩三四"[pfs.length-1]}位輪流蓄力大招。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。"+(stage.mini.length?"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):""):"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
   $("game").classList.add("introing");$("intro").classList.add("on");await sleep(4200);$("intro").classList.remove("on");$("game").classList.remove("introing");await sleep(200);
-  if(shinyNow){const sv=SHINY[shinyNow],f0=foes[0];banner("此劫非比尋常！",true,1600);sayOne(`異色${BOSS[shinyNow].n}・${sv.k}：${sv.d}。`,3000,`異色${sv.t}：${sv.m}！`);await sleep(2200);
+  if(shinyNow){const sv=SHINY[shinyNow],f0=foes[0];banner("此劫非比尋常！",true,1600);sayOne(`異色${BOSS[shinyNow].n}・${sv.k}：${sv.d}。`,3000,`異色${sv.t}：${sv.m}！`);await sleep(2200);if(TUT.shiny)TUT.shiny.d=TUT.shiny.d.split("這一隻的")[0]+`這一隻的異色招「${sv.k}」：${sv.d}。`;await coach("shiny");
     if(shinyNow==="heixiong"){const ks=Object.keys(PILLS).filter(k=>save.items[k]>0);if(ks.length){const k=ks[Math.floor(Math.random()*ks.length)];save.items[k]--;stats.stolen=k;persist();bubble(f0,`偷走了${PILLS[k].n}！`);sayOne(`黑熊精偷走了你的「${PILLS[k].n}」！打贏才拿得回來。`,2200,`被偷走「${PILLS[k].n}」！`);update();await sleep(1500)}else{bubble(f0,"什麼都沒得偷……");await sleep(900)}}
     if(shinyNow==="dujiao"){const t=party.filter(p=>p.hp>0&&p!==main),x=t.length?t[Math.floor(Math.random()*t.length)]:main;x.ringAtk=x.atk;x.atk=Math.max(1,Math.round(x.atk*.5));bubble(x,"兵器被套走了！");sayOne(`金剛琢套走了${x.s}的兵器，攻擊減半！打破妖氣盾才拿得回來。`,2200,`${x.s}的兵器被套走！`);update();await sleep(1400)}
     if(shinyNow==="huangfeng"){setMorale(-2);bubble(f0,"三昧神風！");await sleep(900)}
