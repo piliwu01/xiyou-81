@@ -1034,7 +1034,7 @@ const SF={
  /* 第六卷：祭賽國二郎神（哮天犬咬九頭蟲）、小雷音寺韋陀護法 */
  erlang:{n:"二郎神",r:"atk",vol:6,from:"第六卷通關（哮天犬咬下九頭蟲一顆頭）",bonus:"主角攻擊 +15%、全隊血量 +10%",
   sp:["天眼神光","對目標造成 2.5 倍傷害（打中弱點再 ×1.5）"],ult:"合擊傷害 ×1.4（威力最高）",
-  ab:[["天眼","打中弱點時傷害再 +15%"],["哮天犬","主角攻擊或招式後，25% 機率哮天犬追咬一口"],["八九玄功","救命毫毛每場可以用 2 次"]]},
+  ab:[["天眼","打中弱點時傷害再 +15%"],["哮天犬","主角攻擊或招式後，25% 機率哮天犬追咬一口"],["八九玄功","救命毫毛每根多救回 15% 血"]]},
  weituo:{n:"韋陀護法",r:"def",vol:6,from:"第六卷通關（佛門護法，一路護持取經人）",bonus:"全隊血量 +15%；全隊受到的傷害 −8%",
   sp:["金剛護法","接下來 2 回合，主角不會被一擊打倒（留 1 滴血），全隊受傷 −25%"],ult:"合擊後全隊護身 1 回合（傷害 −50%）",
   ab:[["降魔","對破防中的妖怪傷害 +15%"],["護持","每回合結束主角回 3% 血"],["韋陀天尊","隊上沒有悟空也能用救命毫毛"]]},
@@ -1093,7 +1093,10 @@ let party=[],foes=[],main=null,allies=[],energy=1,boost=0,morale=5,tactic="brk",
 let stage=null,pickMain=save.lastMain||"wk",pickAllies=save.lastAllies||["bj","ss","bl"];
 let sfNow="",sfReady=1,inBattle=false,sfGuardTo=0,sfGuardM=1,sfSoak=false; /* 這場加持的神佛、法術可用的回合、是否在戰鬥中 */
 const TAC={atk:"全力進攻",brk:"專心破盾",pro:"保護我"};
-const hairMax=()=>abOn("erlang-2")?2:1;
+/* 救命毫毛（2026-12-07 使用者選「方案一：越救越少」）：和原著第 15 回一樣三根，每場 3 次，救回血量逐根遞減；二郎「八九玄功」改成每根多救回 15% */
+const HAIR_PCT=[.5,.25,.1];
+const hairMax=()=>HAIR_PCT.length;
+const hairPct=()=>HAIR_PCT[Math.min((stats&&stats.hairUsed)||0,HAIR_PCT.length-1)]+(abOn("erlang-2")?.15:0);
 const hairSource=()=>abOn("weituo-2")||party.some(p=>p.id==="wk"&&(p.hp>0||p===main));
 const hairLeft=()=>twR("noHair")?0:hairSource()?Math.max(0,hairMax()-((stats&&stats.hairUsed)||0)):0;
 /* 站位：敵方在左（約 3～50%），我方在右（約 55～97%），中間留空給衝刺。w＝寬度上限（戰場寬度 %），太寬的圖會等比縮小 */
@@ -1821,14 +1824,15 @@ const hurt=(p,d)=>{
   if(p.hp<=0&&p===main&&hairLeft()>0){lifeHair();return}
   if(p.hp<=0)bubble(p,"倒下了…");update();
 };
-/* 所有實際復活皆影響評星；毫毛使用次數另記，基本 1 次，八九玄功 2 次。 */
+/* 所有實際復活皆影響評星；毫毛每場 3 根，救回血量逐根遞減（hairPct）。 */
 /* 二郎神「哮天犬」：主角攻擊、招式後 25% 追咬 */
 const xtq=async f=>{if(abOn("erlang-1")&&f&&f.hp>0&&Math.random()<.25){bubble(main,"哮天犬！");await strike(main,f,{mult:.6})}};
 const lifeHair=()=>{
-  if(!reviveUnit(main,.5,'救命毫毛'))return;
-  stats.hairUsed=(stats.hairUsed||0)+1;
+  const n=((stats&&stats.hairUsed)||0)+1;
+  if(!reviveUnit(main,hairPct(),'救命毫毛'))return;
+  stats.hairUsed=n;
   const wk=party.find(x=>x.id==="wk");
-  banner("救命毫毛！");say(main.id==="wk"?"拔根毫毛，吹口仙氣——俺老孫又站起來了！":`拔根毫毛，吹口仙氣——${main.s}，起來！`,"孫悟空",2000);
+  banner(`救命毫毛！（第 ${"一二三"[n-1]||n} 根）`);say(main.id==="wk"?"拔根毫毛，吹口仙氣——俺老孫又站起來了！":`拔根毫毛，吹口仙氣——${main.s}，起來！`,"孫悟空",2000);
   if(wk&&wk!==main)bubble(wk,"毫毛，變！");
   setTimeout(()=>{floatNum(main,"+"+main.hp,"heal");const el=elOf(main);if(el)sparks(el,"#ffe066",12,90)},250);
   update();
@@ -2394,7 +2398,7 @@ const HELP_PAGES=[
  body:`<ul>
  <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳到「煉丹」直接購買九種道具，每種最多 5 件。</li>
  <li>戰鬥中從「道具・戰術」使用，共用<b>每場 2 次</b>（裝備「八卦爐」後 3 次），使用會花掉主角這回合。人參果補全隊 30% 血、不復活；芭蕉扇吹離所有小妖、不掉妖丹。這兩種每場各限 1 次。定風丹有效時也會保護合擊後的士氣下降。</li>
- <li><b>救命毫毛</b>：悟空還能施救時，主角倒下會立刻回復一半血，每場 1 次；裝備「八九玄功」後 2 次，裝備「韋陀天尊」後沒帶悟空也能用。</li>
+ <li><b>救命毫毛</b>：悟空還能施救時，主角倒下會立刻被救起。和原著第 15 回觀音給的一樣有三根，每場 3 次，但越救越少：第一根回一半血、第二根回 25%、第三根回 10%。裝備「八九玄功」後每根多回 15%；裝備「韋陀天尊」後沒帶悟空也能用。</li>
  <li><b>主角天賦</b>：第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。到「編隊」選主角再按「天賦」，戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置。只有當場主角生效。</li>
  </ul>`},
 {t:"評星細節",art:`<div class="hp-stars">★★★</div><figcaption>三個條件各得 1 星</figcaption>`,
@@ -2464,7 +2468,7 @@ const ptDraw=()=>{
   $("pt-grid").querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.style.visibility="hidden",{once:true}));
   ptInfo();
   const hasWk=pickMain==="wk"||pickAllies.includes("wk")||abOn("weituo-2"),nm=pickAllies.filter(x=>!CH[x]).length;
-  $("pt-note").innerHTML=[hasWk?`這組陣容可用「救命毫毛」${hairMax()} 次`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>",nm?`<span class='warn'>帶了 ${nm} 隻妖怪，牠們有機會窩裡反</span>`:"全是師徒，不會窩裡反","這組陣容會用在下一次出戰"].join("　｜　")};
+  $("pt-note").innerHTML=[hasWk?`這組陣容可用「救命毫毛」${hairMax()} 根（越救越少）`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>",nm?`<span class='warn'>帶了 ${nm} 隻妖怪，牠們有機會窩裡反</span>`:"全是師徒，不會窩裡反","這組陣容會用在下一次出戰"].join("　｜　")};
 const openParty=()=>{bgm("menu");ptFill();ptSave();ptSlot="main";ptTab="ch";const nx=nextStage();$("pt-bg").style.backgroundImage=`url(${nx?nx.bg:"art/bg-huaguo.webp"})`;ptDraw();$("party").classList.add("on");$("pt-back").focus({preventScroll:true});coach("party").then(()=>$("pt-back").focus({preventScroll:true}))};
 $("pt-back").onclick=()=>{$("party").classList.remove("on");openLobby()};
 $("pt-slots").onclick=ev=>{const b=ev.target.closest(".pt-slot");if(!b)return;ptSlot=b.dataset.slot;
@@ -2576,7 +2580,7 @@ const drawTeam=()=>{
   const apvs=pickAllies.filter(id=>ALLYPV[id]).map(id=>`${CH[id].s}「<b>${ALLYPV[id].n}</b>」：${ALLYPV[id].d}`).join("；");
   const tws=stage&&stage.tower?`<span class="pvline twline">鎮妖塔規則：${stage.rules.map(r=>`<b>${twRuleInfo(r)[0]}</b>`).join("、")||"雙魔王"}${allyCap()<3?`（隊友最多 ${allyCap()} 位）`:""}${twV("el")||twR("noMon")?"；不符合的隊友不能選":""}</span><br>`:"";
   const ko=kaoOf(stage),kos=ko?`<span class="pvline twline">關卡考驗「<b>${ko.n}</b>」：${ko.d}</span><br>`:"";
-  $("tm-note").innerHTML=tws+kos+(pv?`<span class="pvline">主角被動「<b>${pv.n}</b>」：${pv.d}（只有當主角時發動）</span><br>`:"")+(apvs?`<span class="pvline">隊友被動　${apvs}</span><br>`:"")+`隊友已選 <b>${pickAllies.length} / ${allyCap()}</b>　${hasWk?`救命毫毛 ${hairMax()} 次　`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>　"}${nm?`<br><span class="betray">帶了 ${nm} 隻收服的妖怪，每次輪到牠們行動時窩裡反的機率：${each}。熟練度每多一顆星，反叛率少 5%。</span><br><span class="pvline">妖怪被動　${mpv}</span>`:Object.keys(save.caught).length?"":"收服的魔王會出現在這裡"}`;
+  $("tm-note").innerHTML=tws+kos+(pv?`<span class="pvline">主角被動「<b>${pv.n}</b>」：${pv.d}（只有當主角時發動）</span><br>`:"")+(apvs?`<span class="pvline">隊友被動　${apvs}</span><br>`:"")+`隊友已選 <b>${pickAllies.length} / ${allyCap()}</b>　${hasWk?`救命毫毛 ${hairMax()} 根　`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>　"}${nm?`<br><span class="betray">帶了 ${nm} 隻收服的妖怪，每次輪到牠們行動時窩裡反的機率：${each}。熟練度每多一顆星，反叛率少 5%。</span><br><span class="pvline">妖怪被動　${mpv}</span>`:Object.keys(save.caught).length?"":"收服的魔王會出現在這裡"}`;
   const se=save.sf.eq&&sfOpen(save.sf.eq)?SF[save.sf.eq]:null;
   $("tm-note").innerHTML+=se?`<br><span class="pvline">神佛加持「<b>${se.n}</b>」：${se.bonus}；法術「${se.sp[0]}」</span>`:"";
   const sk=Object.keys(SF).filter(sfOpen);
@@ -2774,7 +2778,7 @@ const openBuff=()=>{
   if(round<=sfGuardTo)st.push(buffRow("神佛護身","我方受到的傷害 ×"+sfGuardM+"（到第 "+sfGuardTo+" 回合）"));
   if(round<=(stats.ssGuardTo||0))st.push(buffRow("捲簾護體","全隊受到的傷害 −15%（到第 "+stats.ssGuardTo+" 回合，可與神佛護身相乘）"));
   if(party.some(p=>p.guard>0))st.push(buffRow("鐵壁招架","八戒擋下攻擊、受傷 ×0.4"));
-  if(hairSource())st.push(buffRow("救命毫毛",`主角倒下時救回一半血（已用 ${(stats&&stats.hairUsed)||0} 次，還能用 ${hairLeft()} 次）`,hairLeft()?"":"dim"));
+  if(hairSource())st.push(buffRow("救命毫毛",`主角倒下時救回 ${Math.round(hairPct()*100)}% 血（已用 ${(stats&&stats.hairUsed)||0} 根，還有 ${hairLeft()} 根，越救越少）`,hairLeft()?"":"dim"));
   if(round<=(stats.windTo||0))st.push(buffRow("定風丹","士氣不會下降（到第 "+stats.windTo+" 回合結束）；答錯仍會受傷"));
   st.push(buffRow("道具","這場還能用 "+Math.max(0,pillMax()-stats.pills)+" 次"));
   sec.push(`<h3>目前狀態（第 ${round} 回合）</h3><ul>${st.join("")}</ul>`);
