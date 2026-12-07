@@ -684,3 +684,9 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
  body #help .panel.hp{height:100%}
  body .gcbox,body .twbox{padding-bottom:58px}
 }
+/* 異色魔王（2026-12-07）：戰場四周泛紅光（沿用 #stage::after 暗角那一層換色）；異色魔王身上白金光 */
+#stage.shiny-on::after{background:radial-gradient(ellipse at 50% 40%,rgba(120,10,0,.08) 40%,rgba(150,20,5,.6));animation:shinySky 3s ease-in-out infinite alternate}
+@keyframes shinySky{from{opacity:.75}to{opacity:1}}
+.u.shy:not(.flash):not(.swing):not(.broken) .spr img{filter:drop-shadow(0 0 1px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(255,240,190,.85))}
+@media (hover:none) and (pointer:coarse){.u.shy:not(.flash):not(.swing):not(.broken) .spr img{filter:drop-shadow(0 0 6px rgba(255,240,190,.9))}}
+@media (prefers-reduced-motion:reduce){#stage.shiny-on::after{animation:none}}
