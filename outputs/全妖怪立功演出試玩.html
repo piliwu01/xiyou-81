@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全妖怪立功演出試玩</title>
+<style>
+  :root{color-scheme:dark;color:#f1ddae;background:#171311;font-family:"Microsoft JhengHei","Noto Sans TC",sans-serif}
+  *{box-sizing:border-box}
+  main{width:min(1040px,100% - 40px);margin:28px auto}
+  h1{font:800 clamp(24px,4.5vw,39px)/1.2 "Noto Serif TC","Microsoft JhengHei",serif;margin:0 0 15px}
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  select,button{min-height:44px;border:1px solid #886449;border-radius:5px;background:#31231b;
+    padding:5px 10px;color:#f1ddae;font:700 15px "Microsoft JhengHei",sans-serif}
+  button:focus-visible,select:focus-visible{outline:2px solid #f2c879;outline-offset:2px}
+  button{cursor:pointer}button:disabled{opacity:.6;cursor:default}
+  #detail{margin:9px 0 14px;color:#d7c6a6;line-height:1.5}
+  #stage{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:16/8;
+    border:1px solid #7c5a3d;background:#3c2820 url("../public/art/bg-shituo.webp") center 60%/cover}
+  #label{position:absolute;left:50%;top:6%;translate:-50%;z-index:4;max-width:93%;width:max-content;
+    border-block:1px solid #deb269;padding:4px 12px;background:#251309ec;color:#f2cd89;
+    text-align:center;font:800 clamp(16px,4vw,29px) "Noto Serif TC","Microsoft JhengHei",serif}
+  #pose,#idle,#enemy,#effect{position:absolute;object-fit:contain;pointer-events:none}
+  #pose,#idle{left:58%;width:37%;height:62%;bottom:8%;object-position:center bottom}
+  #idle{transform:scaleX(-1)}
+  #enemy{bottom:10%;left:5%;width:32%;height:59%;object-position:center bottom}
+  #pose,#effect{visibility:hidden}
+  #stage.playing #pose,#stage.playing #effect{visibility:visible}
+  #stage.playing #idle{visibility:hidden}
+  #effect{z-index:2;top:23%;left:5%;width:55%;height:67%}
+  #stage.ally #effect{left:53%;width:41%;height:56%;top:32%}
+  #stage.sand #effect{left:3%;width:70%}
+  #stage.gaze #effect{top:35%;left:18%;width:50%;height:42%}
+  #stage.playing #effect{animation:art 1.18s ease-out both}
+  #stage.playing.sand #effect{animation:sweep 1.18s ease-out both}
+  @keyframes art{0%{opacity:0;transform:scale(.9)}22%,72%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.025)}}
+  @keyframes sweep{0%{opacity:0;transform:translateX(40%) scale(.7)}27%,70%{opacity:1}100%{opacity:0;transform:translateX(-20%) scale(1.07)}}
+  @media(max-width:560px){main{width:calc(100% - 24px);margin:18px auto}#stage{aspect-ratio:1.28}select{flex:1;min-width:0}}
+  @media(prefers-reduced-motion:reduce){#stage.playing #effect,#stage.playing.sand #effect{animation:none}}
+</style>
+<main>
+  <h1>全妖怪立功演出試玩</h1>
+  <div class="controls">
+    <label for="monster">選擇妖怪</label>
+    <select id="monster"></select>
+    <button type="button" id="play">播放演出</button>
+  </div>
+  <p id="detail"></p>
+  <div id="stage">
+    <strong id="label" aria-live="polite"></strong>
+    <img id="enemy" src="../public/art/px-baixiang.webp" alt="白象">
+    <img id="idle" alt="">
+    <img id="pose" alt="">
+    <img id="effect" alt="">
+  </div>
+</main>
+<script>
+  const monsters={"yin": {"name": "寅將軍", "skill": "猛虎下山", "detail": "每場第一次攻擊傷害加倍"}, "xiong": {"name": "熊山君", "skill": "山君厚皮", "detail": "自己受到的傷害減少 25%"}, "te": {"name": "特處士", "skill": "九牛之力", "detail": "開戰時全隊士氣 +1"}, "liuzei": {"name": "六賊", "skill": "六根擾亂", "detail": "敵人攻擊時有 12% 機率被擾亂而打偏"}, "bai": {"name": "白衣秀士", "skill": "蛻皮回春", "detail": "每回合結束，全隊回復 2% 血量"}, "heixiong": {"name": "黑熊精", "skill": "趁火打劫", "detail": "每打倒一隻妖怪，多得 1 顆妖丹"}, "hu": {"name": "虎先鋒", "skill": "金蟬脫殼", "detail": "每場一次，自己受到致命傷時留下 1 點血"}, "huangfeng": {"name": "黃風怪", "skill": "三昧神風", "detail": "開戰時吹散所有敵人的 1 格妖氣盾"}, "baigu": {"name": "白骨精", "skill": "屍魔化身", "detail": "開戰前 2 回合，敵人攻擊有 30% 機率被分身騙過而打偏"}, "huangpao": {"name": "黃袍怪", "skill": "星宿下凡", "detail": "開戰時全隊攻擊 +10%"}, "yinjiao": {"name": "銀角大王", "skill": "叫名收妖", "detail": "小妖血量掉到 30% 以下時，銀角喚牠一聲就收進葫蘆（直接打倒），每場最多 2 次"}, "qingshi": {"name": "青毛獅子怪", "skill": "坐騎威風", "detail": "每打倒一隻妖怪，全隊士氣 +1"}, "honghai": {"name": "紅孩兒", "skill": "三昧真火", "detail": "每回合結束，所有敵人被燒掉 2% 最大血量"}, "tuolong": {"name": "鼉龍", "skill": "黑水護身", "detail": "魔王大招打到我方的傷害 −30%"}, "huli": {"name": "虎力大仙", "skill": "求雨鬥法", "detail": "開戰時主角多 1 格能量"}, "linggan": {"name": "靈感大王", "skill": "魚籃甘露", "detail": "每打倒一隻妖怪，全隊回復 5% 血量"}, "dujiao": {"name": "獨角兕大王", "skill": "金剛琢", "detail": "每場一次，套住魔王的大招讓它落空"}, "xiezi": {"name": "蠍子精", "skill": "倒馬毒樁", "detail": "每回合結束，魔王被毒掉 3% 最大血量（不會毒死）"}, "liuer": {"name": "六耳獼猴", "skill": "善聆音", "detail": "開戰時看穿每隻敵人一個弱點"}, "niumo": {"name": "牛魔王", "skill": "大力王", "detail": "全隊受到的傷害 −10%"}, "jiutou": {"name": "九頭蟲", "skill": "九頭齊咬", "detail": "開戰時咬傷所有小妖，各扣 15% 最大血量"}, "huangmei": {"name": "黃眉大王", "skill": "假雷音", "detail": "開戰時全隊士氣 +2"}, "saitaisui": {"name": "賽太歲", "skill": "煙沙迷眼", "detail": "魔王血量低於一半後，所有敵人的攻擊 −15%"}, "baiyan": {"name": "百眼魔君", "skill": "千眼", "detail": "開戰時看穿魔王的全部弱點"}, "baixiang": {"name": "黃牙白象", "skill": "象鼻捲盾", "detail": "開戰時魔王的妖氣盾 −1"}, "dapeng": {"name": "大鵬金翅鵰", "skill": "扶搖萬里", "detail": "隊友（不含主角）的傷害 +10%"}, "bailu": {"name": "白鹿國丈", "skill": "延壽", "detail": "主角最大血量 +10%"}, "laoshu": {"name": "地湧夫人", "skill": "遁地", "detail": "答錯時，30% 機率躲開妖怪的反擊"}, "baozi": {"name": "南山大王", "skill": "霧隱", "detail": "開戰時起霧，讓一隻魔王的第一次攻擊打偏"}, "jiuling": {"name": "九靈元聖", "skill": "九頭銜人", "detail": "每回合結束，20% 機率叼走一隻小妖"}, "xiniu": {"name": "辟寒大王", "skill": "辟寒", "detail": "揭露弱點答對時，士氣多 +1"}, "yutu": {"name": "玉兔精", "skill": "搗藥", "detail": "每回合結束，主角回 4% 血"}};
+  const classes={wind:'sand',eyes:'gaze'};
+  const onAlly=new Set(['xiong','te','bai','heixiong','hu','baigu','tuolong','huli','linggan','niumo','huangmei','huangpao','bailu','laoshu','xiniu','yutu']);
+  const select=document.getElementById('monster'),play=document.getElementById('play'),stage=document.getElementById('stage');
+  const idle=document.getElementById('idle'),pose=document.getElementById('pose'),effect=document.getElementById('effect');
+  const detail=document.getElementById('detail'),label=document.getElementById('label');
+  const art='../public/art/';
+  for(const [key,entry] of Object.entries(monsters))select.add(new Option(entry.name+'・'+entry.skill,key));
+  select.value='huangfeng';
+  function prepare(){
+    const key=select.value, entry=monsters[key];
+    stage.classList.remove('playing','ally','sand','gaze');
+    if(onAlly.has(key))stage.classList.add('ally');
+    const motion=classes[key==='huangfeng'?'wind':key==='baiyan'?'eyes':''];
+    if(motion)stage.classList.add(motion);
+    idle.src=art+'px-'+key+'.webp';idle.alt=entry.name;
+    pose.src=art+'feat-'+key+'-pose.webp';
+    effect.src=art+'feat-'+key+'-fx.webp';
+    label.textContent=entry.name+'・'+entry.skill;
+    detail.textContent=entry.detail;
+  }
+  select.addEventListener('change',prepare);
+  play.addEventListener('click',async()=>{
+    play.disabled=select.disabled=true;
+    try{
+      await Promise.all([pose.decode(),effect.decode()]);
+      stage.classList.add('playing');
+      await new Promise(resolve=>setTimeout(resolve,1180));
+    }catch(error){
+      label.textContent='素材讀取失敗';
+    }finally{
+      stage.classList.remove('playing');
+      play.disabled=select.disabled=false;
+    }
+  });
+  prepare();
+</script>
+</html>

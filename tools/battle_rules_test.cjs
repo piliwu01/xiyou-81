@@ -27,6 +27,74 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name)}
 function enable(c,keys){c.run(`save.sf.on=${JSON.stringify(keys)};save.sf.dao=Object.fromEntries(Object.keys(SF).map(k=>[k,60]));`)}
 async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemyAttack(f,party,f.atk,opts)')}
 (async()=>{
+  await test('黃風怪開戰只為實際削盾的敵人顯示盾 −1',async()=>{
+    const c=fixture();
+    c.run(`save.cleared.t7=3;stage=makeTrial(7);pickMain='bj';pickAllies=['huangfeng'];
+      globalThis.cues=[];bubble=(u,t)=>cues.push([u.mid,t]);floatNum=(u,t)=>cues.push([u.id,t]);`);
+    await c.run('startBattle()');
+    assert(c.cues.some(([id,t])=>id==='huangfeng'&&t==='三昧神風'));
+    const chips=c.cues.filter(([,t])=>t==='盾 −1');
+    assert.equal(chips.length,c.run('foes.filter(f=>f.shMax>0).length'));
+    assert(c.run('foes.every(f=>f.sh===Math.max(0,f.shMax-1))'));
+  });
+  await test('百眼魔君只在看穿新弱點時顯示千眼，紫風黃風怪維持原遮眼判定',async()=>{
+    const c=fixture();c.f=foe({weak:[['火',1],['土',0],['水',0]]});
+    c.run(`foes=[f];globalThis.eye={mid:'baiyan'};globalThis.cues=[];bubble=(u,t)=>cues.push(t)`);
+    assert.equal(c.run('revealWithBaiyan(eye)'),true);
+    assert.deepEqual(c.f.weak,[['火',1],['土',1],['水',1]]);
+    assert.equal(c.run('revealWithBaiyan(eye)'),false);
+    c.run("foes[0].weak[1][1]=0;shinyNow='huangfeng'");
+    assert.equal(c.run('revealWithBaiyan(eye)'),false);
+    assert.deepEqual(Array.from(c.cues),['千眼']);
+  });
+  await test('紅孩兒有灼燒目標才演出，跳字顯示實扣血量且至少留下 1 HP',async()=>{
+    const c=fixture();c.f=foe({hp:5});c.already=foe({id:'low',hp:1});
+    c.run(`foes=[f,already];party.push({id:'m-honghai',mid:'honghai',hp:1});
+      globalThis.cues=[];bubble=(u,t)=>cues.push(t);floatNum=(u,t)=>cues.push(t);`);
+    c.run('burnWithHonghai();burnWithHonghai()');
+    assert.equal(c.f.hp,1);assert.equal(c.already.hp,1);
+    assert.deepEqual(Array.from(c.cues),['三昧真火','−4']);
+  });
+  await test('黑熊精存活且掉落有加成時才顯示趁火打劫',async()=>{
+    const c=fixture();c.f=foe({});
+    c.run(`party.push({id:'m-heixiong',mid:'heixiong',hp:1});globalThis.cues=[];
+      bubble=(u,t)=>cues.push(t);dropDan({...f,called:true});dropDan(f);party[1].hp=0;dropDan(f);`);
+    assert.equal(c.run('stats.dan'),7);
+    assert.deepEqual(Array.from(c.cues),['趁火打劫・妖丹 +1']);
+  });
+  await test('厚皮、大力王和金蟬脫殼保留原本減傷、四捨五入與留血順序',()=>{
+    const c=fixture();
+    c.bear={...pc('m-xiong'),mid:'xiong'};
+    c.bull={...pc('m-niumo'),mid:'niumo'};
+    c.tiger={...pc('m-hu'),mid:'hu',hp:40};
+    c.run(`party.push(bear,bull,tiger);globalThis.cues=[];bubble=(u,t)=>cues.push(t);
+      hurt(bear,80);hurt(tiger,100)`);
+    assert.equal(c.bear.hp,946);
+    assert.equal(c.tiger.hp,1);
+    assert(c.cues.includes('山君厚皮・受傷 −25%'));
+    assert(c.cues.includes('大力王・受傷 −10%'));
+    assert(c.cues.includes('金蟬脫殼・保留 1 HP'));
+  });
+  await test('魚籃甘露只在實際回血時提示，士氣滿時青獅也不誤報',()=>{
+    const c=fixture();
+    c.run(`party.push({id:'m-linggan',mid:'linggan',hp:100,max:100},{id:'m-qingshi',mid:'qingshi',hp:100,max:100});
+      main.hp=990;morale=9;globalThis.cues=[];bubble=(u,t)=>cues.push(t);
+      monsterDefeatSupport();monsterDefeatSupport()`);
+    assert.equal(c.run('main.hp'),1000);
+    assert.equal(c.run('morale'),10);
+    assert.deepEqual(Array.from(c.cues),['坐騎威風・士氣 +1','魚籃甘露']);
+  });
+  await test('金剛琢取消大招時有專屬提示，每場仍只有一次',async()=>{
+    const c=fixture();c.f=foe({charging:true});
+    c.run(`foes=[f];party.push({id:'m-dujiao',mid:'dujiao',hp:100,max:100});
+      globalThis.cues=[];bubble=(u,t)=>cues.push(t)`);
+    await c.run('foeTurn(f)');
+    assert.equal(c.f.charging,false);
+    assert.equal(c.run('stats.zhuo'),1);
+    c.f.charging=true;
+    await c.run('foeTurn(f)');
+    assert.equal(c.cues.filter(t=>t==='金剛琢・大招落空').length,1);
+  });
   await test('太白金星加持讓全隊攻擊增加 10%，開場士氣增加 2',async()=>{
     const c=fixture();
     c.run("save.cleared.t1=3;stage=makeTrial(1);pickMain='wk';pickAllies=['bj','ss','bl']");
