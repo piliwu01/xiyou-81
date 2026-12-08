@@ -13,14 +13,15 @@ Word 題目與詳解 → 取經八十一難題庫 Excel（2026-12-03）
     詳解：……　　（也接受 解析：、【解析】）
     難易度：中
 - 選項可以每個一行，也可以擠在同一行；全形／半形代號都可以。
-- 題目裡的圖片會貼進 Excel 的「圖片」欄；舊版 Word 視窗截圖會自動裁掉工具列。
-- 選項畫在圖片裡（Word 裡沒有選項文字）時，選項先填「（Ａ）～（Ｄ）」，報告會列出來請老師確認。
+- 同一題的多張圖片會按順序合成一張；能對應選項的圖片會標上 A～D。
+- 圖片讀不到或無法確認與選項的對應時，題目會標成「待審」。
 - 複選答案（例如ＡＣ）、沒有答案的題目，狀態設「待審」，遊戲不會出，報告會列出來。
 """
 import os
 import re
 import sys
 from collections import Counter
+from typing import NamedTuple, Optional
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE = os.path.join(HERE, '..', '取經題庫範本.xlsx')
@@ -50,40 +51,41 @@ docx = need('docx', 'python-docx')
 openpyxl = need('openpyxl', 'openpyxl')
 PIL = need('PIL', 'pillow')
 from docx.oxml.ns import qn  # noqa: E402
-from PIL import Image  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont, ImageOps  # noqa: E402
 import io  # noqa: E402
 
 VML_IMG = '{urn:schemas-microsoft-com:vml}imagedata'
 
 
+class Picture(NamedTuple):
+    offset: int
+    blob: Optional[bytes]
+    floating: bool
+
+
 # ---------- 讀 Word ----------
-def para_text(el):
-    """段落文字：<w:br/> 換成換行、<w:tab/> 換成空白。"""
-    out = []
+def read_paragraph(el, part):
+    """同步記下文字與圖片位置，保留讀不到的圖片以供待審。"""
+    text, pictures = [], []
+    length = 0
     for node in el.iter():
         tag = node.tag
+        chunk = ''
         if tag == qn('w:t'):
-            out.append(node.text or '')
+            chunk = (node.text or '').replace('\r', '')
         elif tag in (qn('w:br'), qn('w:cr')):
-            out.append('\n')
+            chunk = '\n'
         elif tag == qn('w:tab'):
-            out.append('\t')
-    return ''.join(out).replace('\r', '')
-
-
-def para_images(el, part):
-    """段落裡的圖片（一般圖片＋舊式物件的預覽圖），回傳 [bytes]。"""
-    blobs = []
-    rids = [b.get(qn('r:embed')) for b in el.iter(qn('a:blip'))]
-    rids += [v.get(qn('r:id')) for v in el.iter(VML_IMG)]
-    for rid in rids:
-        if not rid or rid not in part.rels:
-            continue
-        try:
-            blobs.append(part.rels[rid].target_part.blob)
-        except Exception:
-            pass
-    return blobs
+            chunk = '\t'
+        elif tag in (qn('a:blip'), VML_IMG):
+            rid = node.get(qn('r:embed')) if tag == qn('a:blip') else node.get(qn('r:id'))
+            rel = part.rels.get(rid)
+            blob = rel.target_part.blob if rel and not rel.is_external else None
+            floating = any(a.tag == qn('wp:anchor') for a in node.iterancestors())
+            pictures.append(Picture(length, blob, floating))
+        text.append(chunk)
+        length += len(chunk)
+    return ''.join(text), pictures
 
 
 def read_doc(path):
@@ -91,10 +93,10 @@ def read_doc(path):
     paras = []
     for el in d.element.body.iterchildren():
         if el.tag == qn('w:p'):
-            paras.append((para_text(el), para_images(el, d.part)))
+            paras.append(read_paragraph(el, d.part))
         elif el.tag == qn('w:tbl'):  # 表格：每格當一段
             for p in el.iter(qn('w:p')):
-                paras.append((para_text(p), para_images(p, d.part)))
+                paras.append(read_paragraph(p, d.part))
     return paras
 
 
@@ -105,7 +107,9 @@ def split_questions(paras):
         s = text.strip()
         m = Q_START.match(text)
         if m and (m.group(2) or (mode != 'x' and OPT_RE.search(text))):  # 有「（　）」作答括號，或（不在詳解裡）有選項代號
-            cur = {'n': int(m.group(1)), 'raw': m.group(3), 'imgs': list(imgs), 'ans': '', 'x': '', 'diff': ''}
+            start = m.start(3)
+            cur = {'n': int(m.group(1)), 'raw': m.group(3), 'imgs': [], 'ans': '', 'x': '', 'diff': ''}
+            cur['imgs'] = [p._replace(offset=max(0, p.offset-start)) for p in imgs]
             qs.append(cur)
             mode = 'q'
             continue
@@ -123,19 +127,22 @@ def split_questions(paras):
         elif mode == 'x':
             cur['x'] += '\n' + s
         elif mode == 'q':
+            start = len(cur['raw']) + 1
             cur['raw'] += '\n' + text
-            cur['imgs'] += imgs
+            cur['imgs'].extend(p._replace(offset=p.offset+start) for p in imgs)
     return qs
 
 
 def parse_question(q):
     raw = q['raw']
+    pictures = q['imgs']
     src = ''
-    ms = list(SRC_RE.finditer(raw))
-    if ms:
-        mm = ms[-1]
-        src = mm.group(1).strip()
-        raw = raw[:mm.start()] + raw[mm.end():]
+    sources = list(SRC_RE.finditer(raw))
+    source = sources[-1] if sources else None
+    if source:
+        src = source.group(1).strip()
+        start, end = source.span()
+        raw = raw[:start] + ' '*(end-start) + raw[end:]
     # 找選項代號（Ａ）（Ｂ）（Ｃ）（Ｄ）依序出現的位置
     marks, want = [], 0
     for mo in OPT_RE.finditer(raw):
@@ -145,22 +152,32 @@ def parse_question(q):
             want += 1
     opts = ['', '', '', '']
     after = ''
+    groups = [[] for _ in range(5)]  # 題幹，再依序是 A～D。
     if len(marks) == 4:
         stem = raw[:marks[0].start()]
         for i, mo in enumerate(marks):
             end = marks[i + 1].start() if i < 3 else len(raw)
             opts[i] = raw[mo.end():end]
-        # (Ｄ) 之後換行的內容（例如【注釋】）放回題目
-        if '\n' in opts[3].strip('\n'):
+        note = re.search(r'【注[釋释]】', opts[3])
+        note_start = marks[3].end() + note.start() if note else len(raw)+1
+        for p in pictures:
+            after_source = source and source.start() >= marks[3].end() and p.offset >= source.end()
+            group = 0 if p.offset >= note_start or after_source else sum(p.offset >= mark.end() for mark in marks)
+            groups[group].append(p)
+        if note:
+            after, opts[3] = opts[3][note.start():], opts[3][:note.start()]
+        elif '\n' in opts[3].strip('\n'):
             first, rest = opts[3].strip('\n').split('\n', 1)
             opts[3], after = first, rest
         opts = [re.sub(r'[ \t\r\n]+', ' ', o).strip(' \t\r\n') for o in opts]  # 全形空白是填空用，保留
         opts[3] = re.sub(r'[。．]$', '', opts[3]).strip()
     else:
         stem = raw
+        groups[0] = pictures
     lines = [l.strip() for l in (stem + '\n' + after).split('\n')]
     q['stem'] = '\n'.join(l for l in lines if l)
     q['opts'] = opts
+    q['picture_groups'] = groups
     q['src'] = src
     ans = re.sub(r'[\s、,，]', '', q['ans'])
     ans = ''.join(HALF2FW.get(c, c) for c in ans)
@@ -249,6 +266,90 @@ def prepare_image(blob):
     return buf.getvalue(), cropped
 
 
+def stack_pictures(images, width):
+    """題幹附圖或同一選項的數張圖，依 Word 順序排列。"""
+    fitted = [ImageOps.contain(im, (width, im.height)) for im in images]
+    gap = 12
+    height = sum(im.height for im in fitted) + (len(fitted)-1)*gap
+    page = Image.new('RGB', (width, height), 'white')
+    y = 0
+    for im in fitted:
+        page.paste(im, ((width-im.width)//2, y))
+        y += im.height + gap
+    return page
+
+
+def option_picture_grid(groups):
+    """依 A～D 順序排列選項圖，有文字而無圖的選項不必畫進來。"""
+    width, gap, padding, label_height = 460, 12, 16, 50
+    try:
+        font = ImageFont.truetype('segoeuib.ttf', 31)
+    except OSError:
+        font = ImageFont.load_default()
+    cards = []
+    for images in groups:
+        if not images:
+            cards.append(None)
+            continue
+        body = images[0] if len(images) == 1 else stack_pictures(images, width-2*padding)
+        cards.append(ImageOps.contain(body, (width-2*padding, 390)))
+    rows = [(i, max(im.height for im in cards[i:i+2] if im)+label_height+padding)
+            for i in (0, 2) if any(cards[i:i+2])]
+    board = Image.new('RGB', (width*2+gap*3, sum(h for _,h in rows)+gap*(len(rows)+1)), '#f2efe9')
+    draw = ImageDraw.Draw(board)
+    y = gap
+    for i, height in rows:
+        for j in range(i, i+2):
+            im = cards[j]
+            if im is None:
+                continue
+            x = gap + (j%2)*(width+gap)
+            draw.rounded_rectangle((x, y, x+width, y+height), radius=8, fill='white', outline='#c9c1b4', width=2)
+            draw.rounded_rectangle((x+padding, y+8, x+padding+42, y+44), radius=6, fill='#3b2412')
+            draw.text((x+padding+21, y+26), 'ABCD'[j], font=font, anchor='mm', fill='white')
+            board.paste(im, (x+(width-im.width)//2, y+label_height+(height-label_height-im.height)//2))
+        y += height + gap
+    return board
+
+
+def question_picture(q):
+    """回傳附圖、無法讀取的圖數、裁切狀態與無法定位的選項圖。"""
+    groups = q['picture_groups']
+    converted, failed, cropped = [], 0, False
+    for group in groups:
+        images = []
+        for picture in group:
+            png, did_crop = prepare_image(picture.blob)
+            cropped |= did_crop
+            if png is None:
+                failed += 1
+            else:
+                images.append(png)
+        converted.append(images)
+    uncertain = any(p.floating for group in groups[1:] for p in group)
+    if uncertain:
+        # 待審題保留可讀圖片，避免替浮動圖猜測選項代號。
+        converted = [[png for group in converted for png in group], [], [], [], []]
+    context, options = converted[0], converted[1:]
+    if not any(options) and len(context) <= 1:
+        return (context[0] if context else None), failed, cropped, uncertain, []
+
+    def image(png):
+        with Image.open(io.BytesIO(png)) as im:
+            return im.convert('RGB')
+
+    sections = []
+    if context:
+        sections.append(stack_pictures([image(png) for png in context], 956))
+    lettered = [i for i, group in enumerate(options) if group]
+    if lettered:
+        sections.append(option_picture_grid([[image(png) for png in group] for group in options]))
+    combined = sections[0] if len(sections) == 1 else stack_pictures(sections, 956)
+    buf = io.BytesIO()
+    combined.save(buf, 'PNG', optimize=True)
+    return buf.getvalue(), failed, cropped, uncertain, lettered
+
+
 # ---------- 寫 Excel ----------
 def write_excel(qs, out_path):
     from openpyxl.drawing.image import Image as XImage
@@ -295,44 +396,46 @@ def convert_file(path):
         return {'ok': False, 'text': '找不到題目。請確認是「題目與詳解」的 Word 檔（題號像「1.（　）」）。'}
     if all(not q['ans'] for q in qs):
         return {'ok': False, 'text': '這份 Word 沒有《答案》，可能是只有題目的「題目卷」。請改用「題目與詳解」那一份。'}
-    img_opt, pend, crop, noimg, extra_img = [], [], [], [], []
+    img_opt, pend, crop, merged = [], [], [], []
     for q in qs:
-        q['status'] = ''
+        issues = []
         a = q['ans_fw']
         q['ans_out'] = 'ABCD'[FW.index(a)] if len(a) == 1 and a in FW else ''
         dv = q['diff'].strip()
         q['diff_out'] = dv if dv in ('易', '中', '難') else {'容易': '易', '簡單': '易', '普通': '中', '適中': '中', '困難': '難'}.get(dv, dv)
-        png = None
-        if q['imgs']:
-            png, c = prepare_image(q['imgs'][0])
-            if png is None:
-                noimg.append(q['n'])
-            elif c:
-                crop.append(q['n'])
-            if len(q['imgs']) > 1:
-                extra_img.append(q['n'])
+        png, failed, cropped, uncertain, lettered = question_picture(q)
         q['png'] = png
-        if not any(q['opts']) or any(not o for o in q['opts']):
-            if png:
-                q['opts'] = ['（Ａ）', '（Ｂ）', '（Ｃ）', '（Ｄ）']
-                img_opt.append(q['n'])
-            else:
-                q['status'] = '待審'
-                pend.append((q['n'], '找不到選項'))
+        if failed:
+            issues.append(f'{failed} 張圖片讀不到，請把原圖另存 PNG 或 JPG 再補上')
+        if uncertain:
+            issues.append('浮動圖片和選項的對應無法確認，請核對原圖')
+        if cropped:
+            crop.append(q['n'])
+        read_count = len(q['imgs'])-failed
+        if read_count > 1:
+            merged.append((q['n'], read_count))
+        for index in lettered:
+            if not q['opts'][index].strip():
+                q['opts'][index] = f'（{FW[index]}）'
+        if lettered:
+            img_opt.append(q['n'])
+            if not re.search(r'（[ＡＢＣＤA-D]）|\([A-D]\)', q['x']):
+                # 讓遊戲保留選項代號與圖上標記的對應，即使原題沒有解析。
+                q['x'] = '\n'.join(filter(None, (q['x'], '附圖標記（Ａ）～（Ｄ）沿用原題選項。')))
+        if any(not o.strip() for o in q['opts']):
+            issues.append('圖片或文字不足以確認全部 A～D 選項' if q['imgs'] else '找不到選項')
         elif len(set(q['opts'])) < 4:
-            q['status'] = '待審'
-            pend.append((q['n'], '選項有重複'))
+            issues.append('選項有重複')
         if not q['ans_out']:
-            q['status'] = '待審'
-            pend.append((q['n'], f'答案是「{q["ans"] or "空白"}」，不是單一的 A～D'))
-            if not q['ans_out']:
-                q['ans_out'] = 'A'  # 先填 A 讓格式完整；狀態「待審」遊戲不會出
-                q['x'] = (q['x'] + '\n' if q['x'] else '') + f'（原答案為「{q["ans"] or "空白"}」，請確認後改正答案並清空狀態）'
+            issues.append(f'答案是「{q["ans"] or "空白"}」，不是單一的 A～D')
+            q['ans_out'] = 'A'  # 先填 A 讓格式完整；狀態「待審」遊戲不會出
+            q['x'] = (q['x'] + '\n' if q['x'] else '') + f'（原答案為「{q["ans"] or "空白"}」，請確認後改正答案並清空狀態）'
         if not q['stem']:
             q['stem'] = '（題目在圖片中，請看圖作答）' if png else ''
             if not png:
-                q['status'] = '待審'
-                pend.append((q['n'], '沒有題目文字'))
+                issues.append('沒有題目文字')
+        q['status'] = '待審' if issues else ''
+        pend.extend((q['n'], issue) for issue in issues)
     write_excel(qs, out_x)
     nums = [q['n'] for q in qs]
     dup = [n for n, c in Counter(nums).items() if c > 1]
@@ -351,18 +454,17 @@ def convert_file(path):
         rep.append('\n【待審：遊戲不會出，請在 Excel 修正後把「狀態」欄清空】')
         rep += [f'  第 {n} 題：{why}' for n, why in pend]
     if img_opt:
-        rep.append('\n【選項畫在圖片裡】選項先填「（Ａ）～（Ｄ）」，學生看圖作答即可；想改成文字選項可直接在 Excel 修改：')
+        rep.append('\n【已標記圖像選項】附圖已按 Word 認出的選項加上 A～D。純圖像選項在 Excel 欄位只填代號。')
         rep.append('  第 ' + '、'.join(map(str, img_opt)) + ' 題')
     if crop:
         rep.append('\n【自動裁切的 Word 視窗截圖】請在 Excel 看一下圖片是否完整：')
         rep.append('  第 ' + '、'.join(map(str, crop)) + ' 題')
-    if noimg:
-        rep.append('\n【圖片格式讀不到（例如 EMF）】請在 Word 把圖另存成 PNG，貼進 Excel 的「圖片」欄：')
-        rep.append('  第 ' + '、'.join(map(str, noimg)) + ' 題')
-    if extra_img:
-        rep.append('\n【一題有多張圖，只放第一張】第 ' + '、'.join(map(str, extra_img)) + ' 題')
-    rep.append('\n提醒：解析裡寫（Ａ）～（Ｄ）的題目，遊戲會照 A～D 順序顯示選項並標代號。')
-    open(out_r, 'w', encoding='utf-8-sig').write('\n'.join(rep) + '\n')
+    if merged:
+        rep.append('\n【已合併的附圖】')
+        rep.extend(f'  第 {n} 題合併 {count} 張圖片' for n, count in merged)
+    rep.append('\n純文字題的選項與解析代號會一起重排。已標記的圖像選項會照圖上的 A～D 作答。')
+    with open(out_r, 'w', encoding='utf-8-sig') as report:
+        report.write('\n'.join(rep) + '\n')
     return {'ok': True, 'text': '\n'.join(rep), 'xlsx': out_x, 'report': out_r}
 
 
