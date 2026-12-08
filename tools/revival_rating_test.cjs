@@ -10,6 +10,35 @@ function setup(){const c=fixture();c.a=ally('bj');c.b=ally('ss');c.run('party.pu
 function stars(c){c.run("endBattle('win')");return c.run('lastResult.stars')}
 (async()=>{
   await test('勝利、80% 答對且全隊未復活可獲三星',async()=>{const c=setup();assert.equal(stars(c),3);assert(c.run('$("end-r").textContent')!==undefined);assert(c.run('$("end-r").innerHTML').includes('全隊未使用復活'))});
+  await test('兩星結算顯示差在答對率，數字與實際判定一致',async()=>{
+    const c=setup();c.run('stats.asked=4;stats.right=3');
+    assert.equal(stars(c),2);
+    const html=c.run('$("end-r").innerHTML');
+    assert.equal((html.match(/data-met="true"/g)||[]).length,2);
+    assert.match(html,/data-met="false"[^\n]*75%／80%/);
+    assert.doesNotMatch(html,/戰後接話/);
+  });
+  await test('敗北仍呈現達成條件，但評價維持零星',async()=>{
+    const c=setup();c.run("endBattle('lose')");
+    assert.equal(c.run('lastResult.stars'),0);
+    assert.match(c.run('$("end-r").innerHTML'),/打贏後，其他達成的條件才會計入星等/);
+  });
+  await test('八戒實際替悟空擋傷才有戰後接話，比先前補血事件優先',async()=>{
+    const c=setup();c.f={id:'f',n:'魔王',s:'魔王',boss:true,hp:10000,max:10000,atk:100};
+    c.run("main.id='wk';main.s='悟空';foes=[f];a.guard=1;rememberExchange(1,[['沙僧','治療測試']])");
+    await c.run('enemyAttack(f,[main],100)');
+    assert.equal(c.run('main.hp'),1000);
+    assert.ok(c.a.hp<1000);
+    assert.equal(stars(c),3);
+    const html=c.run('$("end-r").innerHTML');
+    assert.match(html,/戰後接話/);assert.match(html,/這回倒是你救了俺/);assert.doesNotMatch(html,/治療測試/);
+  });
+  await test('八戒只擋自己原本就要挨的攻擊，沒有代擋對話',async()=>{
+    const c=setup();c.f={id:'f',n:'魔王',s:'魔王',boss:true,hp:10000,max:10000,atk:100};
+    c.run('foes=[f];a.guard=1');
+    await c.run('enemyAttack(f,[a],100)');
+    assert.equal(c.run('stats.exchange'),undefined);
+  });
   await test('救命毫毛實際復活主角計一人次，最多兩星',async()=>{const c=setup();enable(c,['weituo-2']);c.run('hurt(main,9999)');assert.equal(c.run('stats.revives'),1);assert.equal(c.run("stats.reviveSources['救命毫毛']"),1);assert.equal(stars(c),2);assert(c.run('$("end-r").innerHTML').includes('1 人次'))});
   await test('兩根毫毛各記一次，首次就失去復活條件星',async()=>{const c=setup();enable(c,['weituo-2']);c.run('hurt(main,9999);hurt(main,9999)');assert.equal(c.run('stats.revives'),2);assert.equal(c.run('stats.hairUsed'),2);assert.equal(stars(c),2)});
   await test('觀音主動法術救起隊友，最多兩星',async()=>{const c=setup();c.run("sfNow='guanyin';a.hp=0");await c.run('sfSpell({})');assert.equal(c.a.hp,300);assert.equal(c.run('stats.revives'),1);assert.equal(c.run("stats.reviveSources['楊柳甘露']"),1);assert.equal(stars(c),2)});

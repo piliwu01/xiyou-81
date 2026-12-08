@@ -212,7 +212,20 @@ button{font:inherit;color:inherit}
 .go2:focus-visible,.go2:hover{background:rgba(216,178,90,.15);outline:none}
 .go:disabled{opacity:.4;cursor:not-allowed}
 .stars{letter-spacing:.15em;font-size:24px!important}
-.starnote span{font-size:12px!important;white-space:normal!important}
+.end-rating,.end-exchange{margin-bottom:8px;padding:9px 12px;border:1px solid #9f7c45;border-radius:6px;background:#ffedc16b}
+.end-rating-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.end-rating-head>*{white-space:nowrap}
+.end-rating ul{list-style:none;margin:4px 0 0;padding:0}
+.end-rating li{display:grid;grid-template-columns:1.1em minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 0;font-size:14px}
+.end-rating li+li{border-top:1px solid #9f7c4540}
+.end-rating li span{white-space:normal}
+.end-rating li b{font-size:14px;white-space:nowrap}
+.end-rating li[data-met=true] .end-criterion-mark{color:#235b37}
+.end-rating li[data-met=false] .end-criterion-mark,.end-rating li[data-met=false] b{color:#893c2a}
+.end-rating>p{margin:4px 0 0;font-size:13px;color:var(--soft)}
+.end-exchange h3{margin:0 0 5px;font-size:15px;color:#735027}
+.end-exchange p{display:grid;grid-template-columns:max-content 1fr;gap:8px;margin:3px 0;font-size:14px;line-height:1.5}
+.end-exchange p b,.end-exchange p span{font-size:inherit;text-align:left;white-space:normal}
 /* 地圖 */
 .mapp{max-width:720px}
 .prog{color:var(--gold2);font-weight:700;margin:2px 0 12px}
@@ -3577,6 +3590,14 @@ const DUO={
   guard:{pair:["bj","ss"],n:"架耙護駕",d:"沙僧替血量比例最低的存活隊員回復最多 30% 最大血量，八戒代擋下一次妖怪攻擊，傷害剩 4 成。"},
   wave:{pair:["wk","bl"],n:"踏浪破陣",d:"白龍以巨浪攻擊全場並打斷蓄力，悟空追打選中的魔王。"}
 };
+const DUO_EXCHANGES={
+  monkey:[["八戒","哥啊，我就知道一提金箍棒，你準會出手。"],["悟空","呆子，你這回倒真替俺開了條路。"]],
+  guard:[["沙僧","二師兄肯守在前頭，我才有空照看傷員。"],["八戒","救人要緊。你管包紮，俺管擋路！"]],
+  wave:[["悟空","小白龍，你那陣浪來得正好！"],["龍馬","大師兄踩得準，我才敢把浪往前送。"]]
+};
+const rememberExchange=(priority,lines)=>{
+  if((stats.exchange?.priority||0)<=priority)stats.exchange={priority,lines};
+};
 const WRONG_SKILL_MULT=.3;
 /* 主角被動：只有擔任主角（玩家操作）時才發動 */
 const PASSIVE={
@@ -4524,6 +4545,7 @@ const useDuo=async key=>{
   if(ok){
     stats.duoUsed=true;stats.duoAlly=option.partner.id;
     await playDuo(key,option.d,f);
+    rememberExchange(2,DUO_EXCHANGES[key]);
   }else{
     setMorale(-1);say("答錯了！合體技沒有發動，能量也用掉了。");await wrongPenalty(f);
   }
@@ -4745,7 +4767,9 @@ const allyTurn=async c=>{
       await sleep(900);
       return;
     }
-    if(low){const amt=Math.min(low.max-low.hp,Math.round(low.max*(guardMain?.3:.2)));if(guardMain)bubble(main,"捲簾護駕");low.hp+=amt;bubble(c,"補血！");floatNum(low,"+"+amt,"heal");update();await sleep(900);return}
+    if(low){const amt=Math.min(low.max-low.hp,Math.round(low.max*(guardMain?.3:.2)));if(guardMain)bubble(main,"捲簾護駕");low.hp+=amt;bubble(c,"補血！");floatNum(low,"+"+amt,"heal");
+      if(amt>0&&low!==c&&CH[low.id])rememberExchange(1,[[low.s,"剛才那口血，多虧你補得及時。"],["沙僧","先把傷養好，咱們還得一起走。"]]);
+      update();await sleep(900);return}
   }
   if(c.id==="bl"&&followUp){
     bubble(c,"帶傷退避！");
@@ -4852,11 +4876,13 @@ const evadeHit=(f,p,wrong=false)=>{
 const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeAction=false}={})=>{
   const mainHpBefore=main.hp,revivesBefore=stats.revives||0;
   const alive=party.filter(x=>x.hp>0),cover=alive.find(x=>x.id===stats.duoCover&&(x===main||!allyBlocked(x)));
-  let list=targets.filter(x=>x&&x.hp>0);
+  let list=targets.filter(x=>x&&x.hp>0),interceptor=null;
   const guard=alive.find(x=>x.guard>0)||(list.length?cover:null);
   if(guard&&guard===cover){stats.duoCover="";update()}
-  if(guard)list=[guard];
-  else if(!all&&!wrong){const tank=alive.find(x=>x.taunt);if(tank&&!f.mini)list=[tank]}
+  if(guard)interceptor=guard;
+  else if(!all&&!wrong&&!f.mini)interceptor=alive.find(x=>x.taunt);
+  const protectedMate=interceptor?.id==="bj"?list.find(p=>p!==interceptor&&party.includes(p)&&CH[p.id]):null;
+  if(interceptor)list=[interceptor];
   if(!list.length)return;
   const brace=guard&&elOf(guard);
   if(brace){setFrame(guard,"wind");brace.classList.add("posing","spc-bracing")}
@@ -4868,6 +4894,9 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
     const defend=p===main&&stats.defendRound===round?.5:1;
     const before=p.hp;
     impact(f,p,p!==guard);hurt(p,Math.round(base*scale*penalty*defend*(p.taunt?.7:1)*rnd(.85,1.15)));
+    if(protectedMate&&p===interceptor&&p.hp<before){
+      rememberExchange(3,[[protectedMate.s,protectedMate.id==="wk"?"這回倒是你救了俺。":"剛才那一下，多虧二師兄替我擋著。"],["八戒","記得請俺吃齋飯！"]]);
+    }
     if(p===main&&guard===main&&isMain('bj')&&talentOn('self',2)&&targets.some(x=>x&&x!==main&&x.hp>0)&&p.hp>0&&p.hp<before&&(stats.tlBjHeal||0)<2){
       const h=Math.min(p.max-p.hp,Math.round(p.max*.03));if(h>0){p.hp+=h;stats.tlBjHeal=(stats.tlBjHeal||0)+1;floatNum(p,'+'+h,'heal');bubble(p,'護隊回氣！');update()}
     }
@@ -4887,6 +4916,7 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
   bubble(f,"妖氣盾 −1");
   await swingOut(dragon);
   await openingShield(f);
+  if(CH[main.id])rememberExchange(2,[[main.s,"剛才那一下，你趕得真及時。"],["龍馬","我還跑得動，哪能丟下你們。"]]);
   update();
   await sleep(600);
 };
@@ -4975,7 +5005,7 @@ const TUT={
  "spc-bj":{later:true,t:"八戒・鐵壁招架",d:"接下來 2 回合由八戒擋下妖怪攻擊，傷害剩 4 成，挨打後會揮耙反擊。適合保護血量低的隊友。"},
  "spc-ss":{later:true,t:"沙僧・捲簾護體",d:"讓存活隊員各回復最多 40% 最大血量，並在護體期間減輕隊伍受到的傷害。"},
  "spc-bl":{later:true,t:"龍馬・龍馬精神",d:"白龍和巨浪掃過敵陣，攻擊所有存活敵人，還能打斷正在蓄力的魔王。看到蓄力警告時可以用。"},
- stars:{g:"feat",t:"三星與首次獎勵",d:"勝利、答對率達 80%、全隊沒有人復活，各算一星。主線或卷末試煉首次拿三星，每關送 10 顆妖丹。指定關卡還會解鎖取經手記。"},
+ stars:{g:"feat",t:"三星與首次獎勵",d:"結算會列出本場評星明細。打贏得一星，答對率達 80%、全隊沒有人復活，各再加一星。主線或卷末試煉首次三星送 10 顆妖丹，指定關卡還會解鎖取經手記。"},
  journal:{g:"feat",t:"取經手記",d:"指定關卡拿到三星後，可從結算或「取經路 → 取經手記」讀《西遊記》原文和白話導讀。未解鎖的篇目會標「三星後解鎖」。"},
  image:{g:"feat",t:"圖片題怎麼看",d:"點題目圖片可放大，再點一下就回到選項。放大時仍會倒數，畫面上也看得到剩餘秒數。"},
  ai:{g:"feat",t:"AI 小老師",d:"有提供 AI 小老師的題目，答錯後可以請它換個方式解釋。等待時可先看原解析，也可按「已理解」繼續。AI 說明僅供參考，以教材與老師的說明為準。"},
@@ -5201,10 +5231,11 @@ let lastResult=null;
 const endBattle=r=>{
   cur="";cmdOn=false;inBattle=false;update();
   const pct=stats.asked?Math.floor(stats.right*1000/stats.asked)/10:0;
+  const won=r==="win",accurate=stats.asked>0&&stats.right*5>=stats.asked*4,noRevival=!reviveUsed;
   let stars=0;const oldTalentCap=talentCapacity();
   const previousStars=save.cleared[stage.id]||0;
   if(r==="win"&&stats.stolen){save.items[stats.stolen]=(save.items[stats.stolen]||0)+1;stats.stolen=""} /* 守山黑熊精偷走的道具，打贏才還 */
-  if(r==="win"){stars=1+(stats.asked>0&&stats.right*5>=stats.asked*4?1:0)+(!reviveUsed?1:0);if(!stage.tower)save.cleared[stage.id]=Math.max(previousStars,stars)}
+  if(won){stars=1+Number(accurate)+Number(noRevival);if(!stage.tower)save.cleared[stage.id]=Math.max(previousStars,stars)}
   let starDan=0;
   if(!stage.tower&&stars===3){
     const claims=threeStarClaims(save),key=String(stage.id);
@@ -5224,8 +5255,20 @@ const endBattle=r=>{
   lastResult={r,stars};bgm(r==="win"?"win":"lose");
   $("end-h").textContent=r==="win"?"戰鬥勝利":"戰鬥失敗";
   $("end-en").textContent=r==="win"?"VICTORY":"DEFEAT";
-  $("end-r").innerHTML=(tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}${tw.tix?"・取經籤 +1":""}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):"")+(r==="win"&&!tw?`<div><span>評價</span><b class="gold stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</b></div><div class="starnote"><span>★ 打贏　★ 正確率 80% 以上　★ 全隊未使用復活</span></div>`:"")+
-   `<div><span>全隊復活</span><b>${stats.revives||0} 人次</b></div><div><span>回合數</span><b>${round}</b></div><div><span>答對題數</span><b>${stats.right} / ${stats.asked}</b></div><div><span>正確率</span><b class="gold">${pct}%</b></div>`+
+  const criteria=[
+    {label:"打贏戰鬥",met:won,value:won?"勝利":"未通關"},
+    {label:"答對率達 80%",met:accurate,value:stats.asked?`${pct}%／80%`:"尚未作答"},
+    {label:"全隊未使用復活",met:noRevival,value:`${stats.revives||0} 人次`}
+  ];
+  const rating=`<section class="end-rating" aria-label="本場評星">
+    <div class="end-rating-head"><b>本場評星</b><b class="gold stars" aria-label="${stars} 星">${"★".repeat(stars)}${"☆".repeat(3-stars)}</b></div>
+    <ul>${criteria.map(({label,met,value})=>`<li data-met="${met}"><span class="end-criterion-mark" role="img" aria-label="${met?"達成":"未達成"}">${met?"✓":"○"}</span><span>${label}</span><b>${value}</b></li>`).join("")}</ul>
+    ${won?"":"<p>打贏後，其他達成的條件才會計入星等。</p>"}
+  </section>`;
+  const exchange=stats.exchange?`<section class="end-exchange" aria-label="戰後接話"><h3>戰後接話</h3>${stats.exchange.lines.map(([speaker,line])=>`<p><b>${esc(speaker)}</b><span>${esc(line)}</span></p>`).join("")}</section>`:"";
+  $("end-r").innerHTML=(tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}${tw.tix?"・取經籤 +1":""}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):rating)+exchange+
+   `<div><span>回合數</span><b>${round}</b></div><div><span>答對題數</span><b>${stats.right} / ${stats.asked}</b></div>`+
+   (tw?`<div><span>全隊復活</span><b>${stats.revives||0} 人次</b></div><div><span>正確率</span><b class="gold">${pct}%</b></div>`:"")+
    (r==="lose"?`<div><span>提示</span><b style="font-size:15px">先打倒盾兵或醫妖，再揭露魔王弱點</b></div>`:"")+
    `<div><span>妖丹</span><b class="gold">+${stats.dan+starDan}（共 ${save.dan} 顆）</b></div>`+
    (starDan?`<div><span>三星獎勵</span><b class="gold">其中 ${starDan} 顆來自首次三星</b></div>`:"")+
@@ -5456,7 +5499,7 @@ const HELP_PAGES=[
  </ul>`},
 {t:"評星細節",art:`<div class="hp-stars">★★★</div><figcaption>三個條件各得 1 星</figcaption>`,
  body:`<ul>
- <li><b>三星條件</b>：打贏、答對率 80% 以上、全隊未使用復活，各得 1 星。</li>
+ <li><b>三星條件</b>：打贏得 1 星，答對率達 80%、全隊未使用復活各再加 1 星。戰後結算會顯示本場達成的條件和數值。</li>
  <li><b>三星獎勵</b>：主線關卡與卷末試煉各可領一次 ${FIRST_THREE_STAR_DAN} 顆妖丹。指定關卡達成三星後，還能在地圖的「取經手記」重讀原著情節。</li>
  <li>主角或隊友只要實際復活過，就拿不到復活那顆星（包含救命毫毛、楊柳甘露、觀音「救苦」、太乙「慈航」）。只有補血、沒救起倒下隊員，或保住 1 滴血的效果，不算復活。</li>
  <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。到錯題本練習，答對就畫掉，每題得 <b>2 顆妖丹</b>；一輪全部答對再加 <b>3 顆</b>。</li>

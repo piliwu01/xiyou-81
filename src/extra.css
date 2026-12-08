@@ -8,7 +8,20 @@
 .go2:focus-visible,.go2:hover{background:rgba(216,178,90,.15);outline:none}
 .go:disabled{opacity:.4;cursor:not-allowed}
 .stars{letter-spacing:.15em;font-size:24px!important}
-.starnote span{font-size:12px!important;white-space:normal!important}
+.end-rating,.end-exchange{margin-bottom:8px;padding:9px 12px;border:1px solid #9f7c45;border-radius:6px;background:#ffedc16b}
+.end-rating-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.end-rating-head>*{white-space:nowrap}
+.end-rating ul{list-style:none;margin:4px 0 0;padding:0}
+.end-rating li{display:grid;grid-template-columns:1.1em minmax(0,1fr) auto;gap:6px;align-items:center;padding:4px 0;font-size:14px}
+.end-rating li+li{border-top:1px solid #9f7c4540}
+.end-rating li span{white-space:normal}
+.end-rating li b{font-size:14px;white-space:nowrap}
+.end-rating li[data-met=true] .end-criterion-mark{color:#235b37}
+.end-rating li[data-met=false] .end-criterion-mark,.end-rating li[data-met=false] b{color:#893c2a}
+.end-rating>p{margin:4px 0 0;font-size:13px;color:var(--soft)}
+.end-exchange h3{margin:0 0 5px;font-size:15px;color:#735027}
+.end-exchange p{display:grid;grid-template-columns:max-content 1fr;gap:8px;margin:3px 0;font-size:14px;line-height:1.5}
+.end-exchange p b,.end-exchange p span{font-size:inherit;text-align:left;white-space:normal}
 /* 地圖 */
 .mapp{max-width:720px}
 .prog{color:var(--gold2);font-weight:700;margin:2px 0 12px}
