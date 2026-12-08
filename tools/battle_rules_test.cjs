@@ -72,6 +72,30 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
   for(const opts of [{},{wrong:true},{special:true,all:true}])await test('悟空架開支援所有敵方攻擊 '+JSON.stringify(opts),async()=>{const c=fixture();c.wk=pc('wk');c.run('party.push(wk);allies=[wk]');c.Math.random=()=>.1;await attack(c,foe(),opts);assert.equal(c.run('main.hp'),1000);assert.equal(c.run('stats.wkG'),1)});
   for(const mid of ['baigu','liuzei'])await test(mid+' 全體大招與反擊可打偏',async()=>{const c=fixture();c.mon={...pc(),mid};c.run('party.push(mon);round=1');c.Math.random=()=>.01;await attack(c,foe(),{special:true,all:true});await attack(c,foe(),{wrong:true});assert.equal(c.run('main.hp'),1000)});
   for(const opts of [{},{wrong:true},{special:true,all:true}])await test('八戒代擋一次並反打一次 '+JSON.stringify(opts),async()=>{const c=fixture();c.guard={...pc(),guard:2,counter:true};c.run('party.push(guard);allies=[guard]');await attack(c,foe(),opts);assert.equal(c.run('main.hp'),1000);assert.equal(c.guard.hp,960);assert.equal(c.f.hp,9900)});
+  await test('鐵壁招架的反擊接在八戒受擊之後，八戒出招時才扣敵方血量',async()=>{
+    const c=fixture();c.f=foe({sh:0});
+    c.run(`main={...main,id:'bj',atk:100,guard:2,counter:true};party=[main];foes=[f];globalThis.poses=[];
+      swingIn=(from,to)=>poses.push(['出招',from.id,to.id,to.hp]);
+      impact=(from,to)=>poses.push(['命中',from.id,to.id,to.hp]);
+      swingOut=from=>poses.push(['收招',from.id]);`);
+    await c.run('enemyAttack(f,[main],f.atk)');
+    assert.deepEqual(JSON.parse(JSON.stringify(c.poses)),[
+      ['出招','f','bj',1000],['命中','f','bj',1000],['收招','f'],
+      ['出招','bj','f',10000],['命中','bj','f',9900],['收招','bj']
+    ]);
+    assert.equal(c.run('main.hp'),966);
+  });
+  await test('鐵壁招架未受到命中或八戒倒下時，不播放反擊動作',async()=>{
+    for(const missed of [true,false]){
+      const c=fixture();c.f=foe({sh:0});c.missed=missed;c.Math.random=()=>0;
+      c.run(`main={...main,id:'bj',hp:1,guard:2,counter:true};const ally={...unitOf(missed?'liuzei':'ss'),hp:1000};
+        party=[main,ally];allies=[ally];foes=[f];globalThis.actors=[];swingIn=from=>actors.push(from.id);`);
+      await c.run('enemyAttack(f,[main],f.atk)');
+      assert.equal(c.run('main.hp'),missed?1:0);
+      assert.equal(c.f.hp,10000);
+      assert.deepEqual(JSON.parse(JSON.stringify(c.actors)),['f']);
+    }
+  });
   await test('1 血虎先鋒保命只用一次',async()=>{const c=fixture();c.run("main.id='bj';main.mid='hu';main.hp=1");c.run('hurt(main,999)');assert.equal(c.run('main.hp'),1);assert.equal(c.run('main.shed'),true);c.run('hurt(main,999)');assert.equal(c.run('main.hp'),0)});
   await test('1 血玉帝保命只用一次',async()=>{const c=fixture();enable(c,['yudi-2']);c.run('main.hp=1;hurt(main,999)');assert.equal(c.run('main.hp'),1);c.run('hurt(main,999)');assert.equal(c.run('main.hp'),0)});
   await test('韋陀期間 1 血仍能保命，過期失效',async()=>{const c=fixture();c.run('main.hp=1;stats.wtTo=5;hurt(main,999);hurt(main,999)');assert.equal(c.run('main.hp'),1);c.run('round=6;hurt(main,999)');assert.equal(c.run('main.hp'),0)});

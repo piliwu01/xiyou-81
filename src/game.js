@@ -2021,8 +2021,12 @@ const counterHit=async(g,f)=>{
   let d=Math.max(1,Math.round(g.atk*(bonus?1.1:1)*rnd(.9,1.1)*shinyWater(g,f)));if(f.boss&&canCatch(f))d=Math.min(d,Math.max(1,f.hp-1));
   if(f.boss&&canCatch(f)&&f.hp<=1)return;
   if(bonus)stats.tlBjCounterRound=round;
-  if(shinyDodge(g,f))return;
-  f.hp=Math.max(0,f.hp-d);bubble(g,"倒打一耙！");impact(g,f,false);floatNum(f,d);shake(f);update();
+  bubble(g,"倒打一耙！");
+  await swingIn(g,f);
+  const landed=!shinyDodge(g,f);
+  if(landed){f.hp=Math.max(0,f.hp-d);impact(g,f,false);floatNum(f,d);shake(f);update()}
+  await swingOut(g);
+  if(!landed)return;
   await shinyAfter(f);
   if(f.hp<=0&&!f.dead){f.dead=true;dropDan(f);eatHeal();if(hasMon("qingshi"))setMorale(1);if(hasMon("linggan"))healPct(.05);if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}await sleep(300);elOf(f).classList.add("down");update()}
 };
