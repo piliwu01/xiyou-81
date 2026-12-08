@@ -119,8 +119,20 @@ async function route(req,env){
    const cls=String(body.className||'').trim().slice(0,30),data=body.data;
    if(!data||!Array.isArray(data.題目)||!data.題目.length)fail('題庫裡沒有題目。');
    const text=JSON.stringify(data);if(text.length>1500000)fail('題庫太大（上限約 1.5 MB）。',413);
-   await db.prepare('INSERT INTO xiyou_banks(class_name,title,data,updated_at,updated_by) VALUES(?,?,?,?,?) ON CONFLICT(class_name) DO UPDATE SET title=excluded.title,data=excluded.data,updated_at=excluded.updated_at,updated_by=excluded.updated_by')
-    .bind(cls,String(body.title||'題庫').slice(0,60),text,Date.now(),user.username).run();
+   const expected=body.expectedUpdatedAt,guarded=Object.hasOwn(body,'expectedUpdatedAt');
+   if(guarded&&expected!==null&&(!Number.isSafeInteger(expected)||expected<0))fail('題庫版本格式錯誤。');
+   const title=String(body.title||'題庫').slice(0,60),now=Date.now();
+   if(guarded){
+    const saved=await db.prepare(`INSERT INTO xiyou_banks(class_name,title,data,updated_at,updated_by)
+     SELECT ?,?,?,?,? WHERE ? IS NULL OR EXISTS(SELECT 1 FROM xiyou_banks WHERE class_name=? AND updated_at=?)
+     ON CONFLICT(class_name) DO UPDATE SET title=excluded.title,data=excluded.data,updated_at=excluded.updated_at,updated_by=excluded.updated_by
+     WHERE xiyou_banks.updated_at=? RETURNING updated_at`)
+     .bind(cls,title,text,Math.max(now,(expected??0)+1),user.username,expected,cls,expected,expected).first();
+    if(!saved)fail('題庫在檢查後已更新，請重新核對。',409);
+   }else{
+    await db.prepare('INSERT INTO xiyou_banks(class_name,title,data,updated_at,updated_by) VALUES(?,?,?,?,?) ON CONFLICT(class_name) DO UPDATE SET title=excluded.title,data=excluded.data,updated_at=MAX(excluded.updated_at,xiyou_banks.updated_at+1),updated_by=excluded.updated_by')
+     .bind(cls,title,text,now,user.username).run();
+   }
    return json({ok:true,count:data.題目.length});
   }
   if(path==='/admin/img'&&req.method==='POST'){ // 前端已縮成最長邊 1280 px

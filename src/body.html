@@ -5,7 +5,7 @@
     <div id="tags" aria-hidden="false"></div>
     <div id="bubs" aria-hidden="true"></div>
     <div class="sub" id="sub" aria-live="polite"><span class="who" id="sub-who"></span><span class="line" id="sub-line"></span></div>
-    <div class="gourdfx" id="gourdfx" aria-hidden="true"><i class="beam"></i><img src="art/gourd.webp" alt=""></div>
+    <div class="gourdfx" id="gourdfx" aria-hidden="true"><i class="beam"></i><img data-view-src="art/gourd.webp" alt=""></div>
     <div class="banner" id="banner"></div>
     <div class="kaotag" id="kaotag" hidden></div>
     <div class="sfx" id="sfx" aria-hidden="true"><img alt=""></div>
@@ -68,15 +68,16 @@
 </div>
 
 <div class="ov" id="qov" role="dialog" aria-modal="true" aria-labelledby="q-t">
-  <aside class="q-side" id="q-side" aria-hidden="true"><div class="q-ts"><img id="q-tsimg" src="art/ts-happy.webp" alt=""><span id="q-tssay"></span></div><img class="q-hero" id="q-hero" alt=""><div class="q-name" id="q-name"></div></aside>
+  <aside class="q-side" id="q-side" aria-hidden="true"><div class="q-ts"><img id="q-tsimg" alt=""><span id="q-tssay"></span></div><img class="q-hero" id="q-hero" alt=""><div class="q-name" id="q-name"></div></aside>
   <div class="panel question-panel">
+    <div class="question-clock" id="q-clock"><div class="timer" aria-hidden="true"><i id="q-time"></i></div><span id="q-seconds" role="timer">剩餘 60 秒</span></div>
     <div class="question-scroll" id="q-scroll">
       <div class="question-content">
         <div class="question-heading"><img class="q-av" id="q-av" alt=""><strong>專心答題</strong><span class="tag" id="q-tag"></span></div>
         <div class="question-main" id="q-main">
           <div class="qtext" id="q-t" tabindex="-1"></div>
           <figure class="q-fig" id="q-fig" hidden><img id="q-img" alt="題目附圖"><figcaption id="q-figcap">點圖可放大</figcaption></figure>
-          <div class="question-choices"><div class="opts" id="q-o"></div><div class="timer"><i id="q-time"></i></div></div>
+          <div class="question-choices"><div class="opts" id="q-o"></div></div>
         </div>
         <div class="fb" id="q-fb" aria-live="polite"></div>
         <div class="qx" id="q-x" hidden><b>正確答案：<span id="q-xa"></span></b><p id="q-xt"></p>
@@ -92,7 +93,7 @@
   </div>
 </div>
 
-<div id="q-zoom" role="dialog" aria-label="放大的題目附圖" hidden><img alt="放大的題目附圖"><span>點任意處關閉</span></div>
+<div id="q-zoom" role="dialog" aria-label="放大的題目附圖" hidden><span id="q-zoom-time" role="timer"></span><img alt="放大的題目附圖"><span>點任意處關閉</span></div>
 
 <div class="ov" id="end" role="dialog" aria-modal="true" aria-labelledby="end-h">
   <div class="panel">
@@ -201,7 +202,7 @@
     <section id="sfp-det" role="tabpanel" aria-labelledby="sft-det" hidden>
       <div class="sfdetw">
         <div class="sfdet">
-          <div class="sfbig"><div class="win"><img id="sf-img" alt=""></div><img class="frm" src="art/frame-shenfo.webp" alt=""></div>
+          <div class="sfbig"><div class="win"><img id="sf-img" alt=""></div><img class="frm" data-view-src="art/frame-shenfo.webp" alt=""></div>
           <div><h3 id="sf-n"></h3><div class="sffrom" id="sf-from"></div><div class="sfrows" id="sf-rows"></div></div>
         </div>
         <div>
@@ -228,7 +229,7 @@
     <header class="gctop"><h2 id="gc-h">取經籤筒</h2><span class="gc-chip">妖丹 <b id="gc-dan">0</b></span><span class="gc-chip">籤 <b id="gc-tix">0</b></span><span class="gc-chip">香火 <b id="gc-xiang">0</b></span><button class="go2" id="gc-back">返回大廳</button></header>
     <div class="gcwrap">
       <div class="gcleft">
-        <div class="gc-tongw"><img class="gc-tong" id="gc-tong" src="art/qian-tong.webp" alt="籤筒"><img class="gc-stick" id="gc-stick" src="art/qian-stick.webp" alt=""></div>
+        <div class="gc-tongw"><img class="gc-tong" id="gc-tong" data-view-src="art/qian-tong.webp" alt="籤筒"><img class="gc-stick" id="gc-stick" data-view-src="art/qian-stick.webp" alt=""></div>
         <div class="gc-btns"><button class="go" id="gc-free">每日免費抽一支</button><button class="go2" id="gc-one">抽一支</button><button class="go" id="gc-ten">十連抽</button><p class="gc-pity" id="gc-pity"></p></div>
       </div>
       <div class="gcpanel">
@@ -272,7 +273,7 @@
   <header class="lb-top">
     <div class="lb-me" id="lb-me"><div class="lb-av"><img id="lb-av" alt=""></div><div><div class="lb-whorow"><b id="lb-who">取經人</b><span class="lb-title" id="lb-title" hidden></span><span class="lb-acct" id="lb-acct" hidden>帳號・登出</span></div><div class="lb-prog"><span id="lb-nan"></span><span class="lb-bar"><i id="lb-bar"></i></span></div></div></div>
     <div class="lb-res">
-      <div class="lb-chip" title="妖丹"><img src="art/gourd.webp" alt="妖丹"><span id="lb-dan"></span></div>
+      <div class="lb-chip" title="妖丹"><img data-view-src="art/gourd.webp" alt="妖丹"><span id="lb-dan"></span></div>
       <div class="lb-chip"><span class="lb-ic" aria-hidden="true">妖</span><span id="lb-cap"></span></div>
       <div class="lb-chip lb-hm"><span class="lb-ic" aria-hidden="true">佛</span><span id="lb-sf"></span></div>
       <button class="lb-chip lb-mus" data-bgm type="button" title="切換音樂（鍵盤 M）">♪ 音樂：開</button>
@@ -301,11 +302,11 @@
   <nav class="lb-nav" aria-label="主選單">
     <button class="lb-tab" aria-current="page" data-go="lobby"><span class="lb-ico"><img id="lb-tab-av" alt=""></span><span>大廳</span></button>
     <button class="lb-tab" data-go="map"><span class="lb-ico"><img id="lb-tab-map" alt=""></span><span>取經路</span></button>
-    <button class="lb-tab" data-go="team"><span class="lb-ico"><img src="art/px-bajie.webp" alt=""></span><span>編隊</span></button>
-    <button class="lb-tab" data-go="lab"><span class="lb-ico"><img src="art/gourd.webp" alt="" style="object-fit:contain;padding:3px"></span><span>煉丹</span></button>
-    <button class="lb-tab" data-go="sf"><span class="lb-ico"><img src="art/sf-guanyin.webp" alt=""></span><span>神佛譜</span></button>
-    <button class="lb-tab" data-go="dex"><span class="lb-ico"><img src="art/px-niumo.webp" alt=""></span><span>圖鑑</span></button>
-    <button class="lb-tab" data-go="gacha"><span class="lb-ico"><img src="art/qian-tong.webp" alt="" style="object-fit:contain;padding:2px"></span><span>籤筒</span></button>
+    <button class="lb-tab" data-go="team"><span class="lb-ico"><img data-view-src="art/px-bajie.webp" alt=""></span><span>編隊</span></button>
+    <button class="lb-tab" data-go="lab"><span class="lb-ico"><img data-view-src="art/gourd.webp" alt="" style="object-fit:contain;padding:3px"></span><span>煉丹</span></button>
+    <button class="lb-tab" data-go="sf"><span class="lb-ico"><img data-view-src="art/sf-guanyin.webp" alt=""></span><span>神佛譜</span></button>
+    <button class="lb-tab" data-go="dex"><span class="lb-ico"><img data-view-src="art/px-niumo.webp" alt=""></span><span>圖鑑</span></button>
+    <button class="lb-tab" data-go="gacha"><span class="lb-ico"><img data-view-src="art/qian-tong.webp" alt="" style="object-fit:contain;padding:2px"></span><span>籤筒</span></button>
   </nav>
 </div>
 
@@ -388,7 +389,7 @@
     <h1 id="ts-h">取經八十一難</h1>
     <div class="ts-en">JOURNEY OF EIGHTY-ONE TRIALS</div>
     <button class="ts-go" id="ts-go">開始取經</button>
-    <div class="ts-note" id="ts-note"></div>
+    <div class="ts-note" id="ts-note" role="status"></div>
     <button class="ts-mus" data-bgm type="button">♪ 音樂：開</button>
   </div>
 </div>

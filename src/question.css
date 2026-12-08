@@ -46,7 +46,10 @@
 #qov .opt.dim{opacity:.7}
 #qov .opt.ok,#qov .opt.no{border-color:transparent;background:none}
 /* 線香計時：寬度＝剩餘時間，火光固定在右端；剩三成時火光閃動 */
-#qov .timer{height:clamp(18px,2.4vh,28px);margin-top:clamp(8px,1.4vh,16px);background:none;overflow:visible}
+#qov .question-clock{flex:none;display:flex;align-items:center;gap:10px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top,0px));background:#251a11;border-bottom:1px solid #957248;color:#fff0c9}
+#qov .question-clock[hidden]{display:none}
+#q-seconds{flex:none;min-width:5.6em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#qov .timer{flex:1;min-width:0;height:clamp(18px,2.4vh,28px);background:none;overflow:visible}
 #qov .timer i{display:block;height:100%;background:none;border-style:solid;border-width:0 8px 0 32px;border-image:url(art/quiz-incense.webp) 0 24 0 102 fill;filter:drop-shadow(0 0 6px rgba(255,150,60,.55))}
 #qov .timer.low i{animation:qflick .5s ease-in-out infinite alternate}
 @keyframes qflick{to{filter:drop-shadow(0 0 12px rgba(255,90,30,.95))}}
@@ -101,7 +104,7 @@
  #qov .opt .seal{width:34px;font-size:16px}
  #qov .opt .stamp{width:46px;right:14px}
  #qov .opt .ink{width:60px}
- #qov .timer{margin-top:6px;height:16px}
+ #qov .timer{height:16px}
  #qov .qx{border-width:9px 26px;padding:4px 12px}
  #qov .qx p,#qov #q-ai-text{font-size:17px}
  #qov .question-actions{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
@@ -131,5 +134,6 @@
 }
 #q-zoom{position:fixed;inset:0;z-index:9999;background:rgba(20,12,4,.92);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:12px;cursor:zoom-out}
 #q-zoom[hidden]{display:none}
-#q-zoom img{max-width:100%;max-height:calc(100vh - 60px);max-height:calc(100dvh - 60px);object-fit:contain;background:#fffdf6;border-radius:6px}
+#q-zoom img{max-width:100%;max-height:calc(100vh - 94px);max-height:calc(100dvh - 94px);object-fit:contain;background:#fffdf6;border-radius:6px}
 #q-zoom span{color:#f3e2bd;font-size:18px}
+#q-zoom-time{font-weight:700;font-variant-numeric:tabular-nums}

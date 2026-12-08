@@ -234,6 +234,8 @@
 .tc-tbl .go2{min-height:36px!important;font-size:13px;padding:0 6px;white-space:nowrap;border-width:7px 10px!important;border-image-width:7px 10px!important}
 .tc-pw{font:900 20px monospace;color:#9c2b1b;letter-spacing:.1em}
 .tc-bank p{margin:6px 0;line-height:1.6}
+#tc-bank-review{margin-top:10px;padding:8px 12px;border:1px solid rgba(90,55,20,.35);overflow-wrap:anywhere}
+#tc-bank-review ul{margin:4px 0;padding-inline-start:1.5em}
 /* 學生帳號分頁（2026-12-04） */
 .tc-acc section{margin-bottom:12px}.tc-acc p{margin:4px 0 6px;line-height:1.6;font-size:14px}
 .tc-acc textarea{box-sizing:border-box;width:100%;min-height:96px;font:15px/1.5 "Noto Sans TC",monospace;padding:6px 8px;border:1.5px solid rgba(90,55,20,.55);background:rgba(255,248,225,.85);color:var(--ink);resize:vertical}

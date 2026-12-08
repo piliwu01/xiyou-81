@@ -105,5 +105,27 @@ const test=async(name,fn)=>{await fn();passed++;console.log('PASS '+name)};
     assert.equal(c.run('EASY.length'),1);
     assert.equal(c.run('classBank'),null);
   });
+  await test('合併錯題時保留訂正，也接受訂正後重新答錯的紀錄',()=>{
+    const c=fixture();open(c,user('a'));
+    c.run(`globalThis.question={q:'錯題測試',a:['甲','乙','丙','丁']};addWrong(question);
+      globalThis.oldSave=JSON.parse(JSON.stringify(save));globalThis.key=wkey(question);
+      resolveWrong(key,save.wrong[key]);globalThis.fixed=JSON.parse(JSON.stringify(save));`);
+    assert.equal(c.run('Object.keys(mergeSave(oldSave,fixed).wrong).length'),0);
+    assert.equal(c.run('Object.keys(mergeSave(fixed,oldSave).wrong).length'),0);
+    c.run('addWrong(question)');
+    assert.equal(c.run('Object.keys(mergeSave(fixed,save).wrong).length'),1);
+  });
+  await test('錯題本採用唯一吻合的新圖，兩張圖都可能時保留舊紀錄',()=>{
+    const c=fixture(),base={...bank.data.題目[0],解析:'原解析',圖片:'https://example.test/new.webp'};
+    open(c,user('a',{...bank,data:{題目:[base]}}));
+    c.run(`globalThis.oldQuestion={...EASY[0],img:'https://example.test/old.webp'};addWrong(oldQuestion);
+      globalThis.old=JSON.parse(JSON.stringify(save));refreshWrongPictures();`);
+    assert.equal(c.run('Object.values(save.wrong)[0].img'),base.圖片);
+    c.run('resolveWrong(wkey(EASY[0]),Object.values(save.wrong)[0])');
+    assert.equal(c.run('Object.keys(mergeSave(old,save).wrong).length'),0);
+    open(c,user('a',{...bank,data:{題目:[base,{...base,圖片:'https://example.test/other.webp'}]}},11,4));
+    c.run('save.wrong=JSON.parse(JSON.stringify(old.wrong));save.wrongDone={};refreshWrongPictures()');
+    assert.equal(c.run('Object.values(save.wrong)[0].img'),'https://example.test/old.webp');
+  });
   console.log(`${passed} 項雲端進度與班級題庫測試通過`);
 })().catch(e=>{console.error(e);process.exitCode=1});

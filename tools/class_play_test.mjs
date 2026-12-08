@@ -63,6 +63,14 @@ async function api(path,id,input,expected=200,method=input===undefined?'GET':'PO
 }
 const raid=(action,id,input,expected)=>api('class/raid/'+action+(id==='teacher'||id==='other'?'?class=318':''),id,input,expected);
 try{
+  const draft={className:'上傳測試',title:'第一份',data:{題目:bank},expectedUpdatedAt:null};
+  await api('admin/bank','teacher',draft);
+  await api('admin/bank','other',{...draft,title:'過期草稿'},409);
+  await api('admin/bank','other',{...draft,title:'第二份',expectedUpdatedAt:clock});
+  await api('admin/bank','teacher',{...draft,title:'過期草稿',expectedUpdatedAt:clock},409);
+  assert.deepEqual({...sqlite.prepare('SELECT title,updated_at FROM xiyou_banks WHERE class_name=?').get(draft.className)},
+    {title:'第二份',updated_at:clock+1});
+  await api('admin/bank','other',{...draft,className:'不存在',expectedUpdatedAt:clock},409);
   await api('class/hero','',undefined,401);
   await api('save','student0',{accountId:'outsider',data:{dan:999},version:0},401,'PUT');
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM xiyou_progress').get().n,0);

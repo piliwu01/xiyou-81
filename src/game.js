@@ -3,6 +3,7 @@ const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAST=/[?&]fast/.test(location.search);/* 只供自動測試 */
 const sleep=ms=>new Promise(r=>setTimeout(r,FAST?ms*.1:RM?ms*.4:ms));
 const $=id=>document.getElementById(id);
+const loadViewImages=id=>$(id).querySelectorAll("img[data-view-src]").forEach(img=>{img.src=img.dataset.viewSrc;img.removeAttribute("data-view-src")});
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -39,7 +40,7 @@ function gcFix(g){if(!g||typeof g!=="object")g={};for(const k of ["own","tl","we
 function gcMerge(r,l){const R=gcFix(JSON.parse(JSON.stringify(r||{}))),L=gcFix(JSON.parse(JSON.stringify(l||{})));const t=R.n>L.n?R:L,o=t===R?L:R;
   for(const k in o.own)t.own[k]=Math.max(t.own[k]||0,o.own[k]);Object.assign(t.tl,o.tl,t.tl);if(o.free>t.free)t.free=o.free;return t}
 const saveDefaults=()=>{save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
-  save.wrong=save.wrong||{};save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
+  save.wrong=save.wrong||{};save.wrongDone=save.wrongDone||{};pruneWrong(save);save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
   save.sf=save.sf||{eq:"",dao:{},on:[]};save.shiny=save.shiny&&typeof save.shiny==="object"?save.shiny:{};save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
   save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.gacha=gcFix(save.gacha);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
 saveDefaults();
@@ -98,7 +99,13 @@ function mergeSave(remote,local){
   const classDan=Math.max(m.classDan||0,R.classDan||0);
   m.dan=Math.max((m.dan||0)+classDan-(m.classDan||0),(R.dan||0)+classDan-(R.classDan||0));
   m.classDan=classDan;if(R.sf)mx(m.sf.dao,R.sf.dao||{});
-  m.wrong=Object.assign({},R.wrong||{},m.wrong);m.tut=Object.assign({},R.tut||{},m.tut);
+  m.wrongDone=m.wrongDone||{};mx(m.wrongDone,R.wrongDone||{});
+  for(const [k,w] of Object.entries(R.wrong||{})){
+    const here=m.wrong[k],latest=!here||(w.at||0)>(here.at||0)?w:here;
+    const prior=[...new Set([...(here?.prior||[]),...(w.prior||[])])];
+    m.wrong[k]=prior.length?{...latest,prior}:latest;
+  }
+  pruneWrong(m);m.tut=Object.assign({},R.tut||{},m.tut);
   for(const k in R.wlog||{})if(!m.wlog[k]||m.wlog[k].n<R.wlog[k].n)m.wlog[k]=R.wlog[k];
   m.stat={asked:Math.max(m.stat.asked,(R.stat||{}).asked||0),right:Math.max(m.stat.right,(R.stat||{}).right||0)};
   m.sl=m.sl&&typeof m.sl==='object'?m.sl:{};for(const k in R.sl||{})if(Array.isArray(R.sl[k])&&(!Array.isArray(m.sl[k])||m.sl[k][0]<R.sl[k][0]))m.sl[k]=R.sl[k]; /* 每關勝敗：取場數較多的一邊 */
@@ -769,38 +776,48 @@ const XDIFF={"易":"基本","簡單":"基本","容易":"基本","低":"基本","
 const xAns=v=>{const s=XNORM(v);if("ABCD".includes(s)&&s.length===1)return "ABCD".indexOf(s);if(/^[1-4]$/.test(s))return +s-1;const i="甲乙丙丁".indexOf(s);return s.length===1?i:-1};
 /* 把多個工作表（每個是二維陣列）轉成遊戲內部題庫；回傳 {data, warn, cnt} */
 const rowsToBank=sheets=>{
-  const data={成語:[],題目:[],典故:{}},warn=[];let found=false;
+  const data={成語:[],題目:[],典故:{}},warn=[],issues=[],imageLinks=[];let found=false,skipped=0;
+  const rejectRow=message=>{issues.push(message);warn.push(message)};
   sheets.forEach(({name,rows,imgs})=>{
-    let hr=-1,cols={};
+    let hr=-1,cols={},partial=false;
     rows.slice(0,15).forEach((row,r)=>{if(hr>=0)return;const m={};row.forEach((v,c)=>{const k=XLOOK[XNORM(v)];if(k&&!(k in m))m[k]=c});
+      if("stem" in m&&["A","B","C","D"].some(k=>k in m))partial=true;
       if(("stem" in m&&"answer" in m)||("idiom" in m&&"mean" in m)){hr=r;cols=m}});
-    if(hr<0)return;found=true;
+    if(hr<0){if(partial)rejectRow(`「${name}」找不到「答案」欄。`);return}found=true;
     const get=(row,k)=>k in cols?String(row[cols[k]]??"").trim():"";
-    rows.slice(hr+1).forEach((row,i)=>{const where=`「${name}」第 ${hr+2+i} 列`;
+    const questionNo=rows[hr].findIndex(value=>["題號","題次","NO"].includes(XNORM(value)));
+    for(const index of Object.keys(imgs||{}))if(+index>=rows.length)rejectRow(`「${name}」第 ${+index+1} 列有附圖，但沒有題目。`);
+    rows.slice(hr+1).forEach((row,i)=>{const where=`「${name}」第 ${hr+2+i} 列${row[questionNo]?`（題號 ${row[questionNo]}）`:""}`;
       if(!("stem" in cols)){const cy=get(row,"idiom"),mn=get(row,"mean");if(!cy&&!mn)return;
-        if(!cy||!mn){warn.push(`${where}：成語和意思都要填，已略過。`);return}data.成語.push({成語:cy,意思:mn});return}
+        if(!cy||!mn){rejectRow(`${where}：成語和意思都要填。`);return}data.成語.push({成語:cy,意思:mn});return}
       const stem=get(row,"stem"),op=["A","B","C","D"].map(k=>get(row,k));
-      const pic=imgs&&imgs[hr+1+i];
-      if(!stem&&!op.some(Boolean)){if(pic)warn.push(`${where}：有圖片但沒有題目。圖片要貼在題目的同一列（建議貼在「圖片」欄）。`);return}
+      const pic=imgs&&imgs[hr+1+i],url=get(row,"img");
+      if(["待審","REVIEW","停用","暫停","範例"].includes(XNORM(get(row,"status")))){skipped++;return}
+      if(!stem&&!op.some(Boolean)){
+        if(pic||url||get(row,"answer"))rejectRow(`${where}：沒有題目。附圖要貼在題目的同一列。`);
+        return;
+      }
       const p=[],ai=xAns(get(row,"answer"));
       if(!stem)p.push("沒有題目");
       if(op.some(o=>!o))p.push("選項有空白");else if(new Set(op).size!==4)p.push("選項內容重複");
       if(ai<0)p.push(`答案「${get(row,"answer")}」看不懂（請填 A～D 或 1～4）`);
-      if(p.length){warn.push(`${where}：${p.join("、")}，已略過。`);return}
-      if(["待審","REVIEW","停用","暫停","範例"].includes(XNORM(get(row,"status"))))return;
+      if(pic?.n>1)p.push(`有 ${pic.n} 張圖片，請合成一張再貼入`);
+      else if(pic&&!pic.src)p.push("圖片讀不到，請換成可開啟的 PNG 或 JPG");
+      if(url&&!/^https?:\/\/\S+$/i.test(url))p.push("圖片欄請貼入圖片或填寫完整網址");
+      if(pic&&url)p.push("同時填了圖片網址和附圖，請保留其中一種");
+      if(!pic&&!url&&op.some(o=>/^[（(][A-DＡ-Ｄ][）)]$/.test(o)))p.push("選項只有代號，請附上選項圖");
+      if(p.length){rejectRow(`${where}：${p.join("、")}。`);return}
       const dv=get(row,"diff");let lv=XDIFF[XNORM(dv)];if(!lv){if(dv)warn.push(`${where}：難易度「${dv}」看不懂，先當成「中」。`);lv="進階"}
-      const q={難度:lv,題目:stem,答案:op[ai],錯誤選項:op.filter((_,j)=>j!==ai)},ex=get(row,"expl"),url=get(row,"img");
-      if(pic){if(!pic.src){warn.push(`${where}：圖片讀不到（請改用 PNG 或 JPG 圖片），這題先不出。`);return}
-        q.圖片=pic.src;if(pic.n>1)warn.push(`${where}：這一列有 ${pic.n} 張圖，只會用第一張。`)}
-      else if(/^https?:\/\/\S+$/i.test(url))q.圖片=url;
-      else if(url)warn.push(`${where}：「圖片」欄要直接貼上圖片，或填 https 開頭的網址；這題先當成沒有圖。`);
+      const q={難度:lv,題目:stem,答案:op[ai],錯誤選項:op.filter((_,j)=>j!==ai)},ex=get(row,"expl");
+      if(pic)q.圖片=pic.src;
+      else if(url){q.圖片=url;imageLinks.push({where,url})}
       q.解析=ex||`正確答案是 ${"ABCD"[ai]}：${op[ai]}。`;q.答案位置=ai;{const u=get(row,"unit");if(u)q.單元=u}
       if(XNORM(get(row,"cat"))==="典故"){const b=get(row,"unit");
         if(!Object.values(BOSS).some(x=>x.n===b)){warn.push(`${where}：典故題的「單元」要填魔王名字（${Object.values(BOSS).map(x=>x.n).join("、")}），已當成一般題目。`);data.題目.push(q)}
         else (data.典故[b]=data.典故[b]||[]).push(q);return}
       data.題目.push(q)})});
   if(!data.成語.length)delete data.成語;if(!Object.keys(data.典故).length)delete data.典故;
-  return {data,warn,found,cnt:{q:data.題目?.length||0,idi:data.成語?.length||0,lore:Object.values(data.典故||{}).flat().length}};
+  return {data,warn,issues,imageLinks,skipped,found,cnt:{q:data.題目?.length||0,idi:data.成語?.length||0,lore:Object.values(data.典故||{}).flat().length}};
 };
 /* 圖片縮小成最長邊 1280 px 的 webp（瀏覽器不支援 webp 時用 jpg），透明底補白 */
 const IMG_MIME={png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",bmp:"image/bmp"};
@@ -826,7 +843,7 @@ const readXlsx=async buf=>{
   const relsOf=async path=>{const i=path.lastIndexOf("/"),x=await get(path.slice(0,i)+"/_rels/"+path.slice(i+1)+".rels"),m={};
     if(x)[...X(x).getElementsByTagName("Relationship")].forEach(r=>m[r.getAttribute("Id")]={t:xPath(path,r.getAttribute("Target")||""),type:r.getAttribute("Type")||"",ext:r.getAttribute("TargetMode")==="External"});return m};
   const mediaCache={};
-  const media=async path=>{if(path in mediaCache)return mediaCache[path];const mime=IMG_MIME[(path.split(".").pop()||"").toLowerCase()];let out="";
+  const media=async path=>{if(!path)return "";if(path in mediaCache)return mediaCache[path];const mime=IMG_MIME[(path.split(".").pop()||"").toLowerCase()];let out="";
     if(mime){const b=await bin(path);if(b)out=await shrinkImg(new Blob([b],{type:mime}))}return mediaCache[path]=out};
   let rich=null;
   const rvx=await get("xl/richData/rdrichvalue.xml");
@@ -845,18 +862,18 @@ const readXlsx=async buf=>{
   for(const sh of X(await get("xl/workbook.xml")).getElementsByTagName("sheet")){
     const name=sh.getAttribute("name");let t=rels[sh.getAttribute("r:id")]||"";t=t.startsWith("/")?t.slice(1):"xl/"+t;
     const xml=await get(t);if(!xml)continue;const rows=[],pics={};
-    const addPic=(ri,path)=>{if(path)(pics[ri]=pics[ri]||[]).push(path)};
+    const addPic=(ri,path)=>{(pics[ri]=pics[ri]||[]).push(path)};
     for(const r of Object.values(await relsOf(t)))if(/\/drawing$/.test(r.type)){const dx=await get(r.t);if(!dx)continue;const dr=await relsOf(r.t),D=X(dx);
       for(const a of [...D.getElementsByTagNameNS("*","twoCellAnchor"),...D.getElementsByTagNameNS("*","oneCellAnchor")]){
         const fr=a.getElementsByTagNameNS("*","from")[0],row=fr&&fr.getElementsByTagNameNS("*","row")[0],bl=a.getElementsByTagNameNS("*","blip")[0];if(!row||!bl)continue;
-        const m=dr[bl.getAttributeNS(RNS,"embed")||bl.getAttribute("r:embed")];if(m&&!m.ext)addPic(+row.textContent,m.t)}}
+        const m=dr[bl.getAttributeNS(RNS,"embed")||bl.getAttribute("r:embed")];addPic(+row.textContent,m&&!m.ext?m.t:"")}}
     for(const r of X(xml).getElementsByTagName("row")){const ri=+r.getAttribute("r")-1,row=[];
       for(const c of r.getElementsByTagName("c")){const ref=c.getAttribute("r")||"",col=[...ref.replace(/\d/g,"")].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1,ty=c.getAttribute("t"),v=c.getElementsByTagName("v")[0];
         let val=ty==="s"?ss[+(v&&v.textContent)]:ty==="inlineStr"?[...c.getElementsByTagName("t")].map(x=>x.textContent).join(""):v?v.textContent:"";
         if(rich&&c.getAttribute("vm")){const pth=rich(+c.getAttribute("vm"));if(pth){addPic(ri,pth);val=""}}
         if(col>=0)row[col]=val??""}
       rows[ri]=row}
-    const imgs={};for(const [ri,ps] of Object.entries(pics))imgs[ri]={src:await media(ps[0]),n:ps.length};
+    const imgs={};for(const [ri,ps] of Object.entries(pics))imgs[ri]={src:ps.length===1?await media(ps[0]):"",n:ps.length};
     out.push({name,rows:Array.from(rows,r=>r?Array.from(r,v=>v??""):[]),imgs})}
   return out.filter(s=>s.name!=="填寫說明");
 };
@@ -910,8 +927,25 @@ const draw=k=>{
 
 /* ---------- 錯題本 ---------- */
 const wkey=q=>q.q+"｜"+q.a[0]+(q.img?"｜"+q.img:"");
+/* 存檔只保留短代碼與時間，避免重複保存已訂正題目的整段題幹。 */
+function wrongStamp(key){
+  let a=2166136261,b=5381;
+  for(let i=0;i<key.length;i++){const c=key.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}
+  return (a>>>0).toString(36)+"-"+(b>>>0).toString(36);
+}
+function pruneWrong(state){
+  for(const [key,w] of Object.entries(state.wrong)){
+    const fixed=Math.max(state.wrongDone[wrongStamp(key)]||0,...(w.prior||[]).map(id=>state.wrongDone[id]||0));
+    if(fixed&&fixed>=(w.at||0))delete state.wrong[key];
+  }
+}
+function resolveWrong(key,w){
+  for(const id of [wrongStamp(key),...(w.prior||[])])save.wrongDone[id]=Math.max(Date.now(),w.at||0,save.wrongDone[id]||0);
+  delete save.wrong[key];
+}
+const nextWrongTime=(key,w)=>Math.max(Date.now(),(w.at||0)+1,...[wrongStamp(key),...(w.prior||[])].map(id=>(save.wrongDone[id]||0)+1));
 const addWrong=q=>{if(q.noBook)return;{const k=wkey(q),L=save.wlog,o=L[k]||{q:q.q,a:q.a[0],n:0,...(q.img&&q.img[0]!=="#"?{img:q.img}:{})};o.n++;delete L[k];L[k]=o;const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}
-  const k=wkey(q),w=save.wrong[k]||{q:q.q,a:q.a.slice(),t:q.t||"",x:q.x||"",...(q.img?{img:q.img}:{}),miss:0};if(q.ord){w.o=q.ord.slice();w.x=q.x||""}w.miss++;w.at=Date.now();save.wrong[k]=w;persist()};
+  const k=wkey(q),w=save.wrong[k]||{q:q.q,a:q.a.slice(),t:q.t||"",x:q.x||"",...(q.img?{img:q.img}:{}),miss:0};if(q.ord){w.o=q.ord.slice();w.x=q.x||""}w.miss++;w.at=nextWrongTime(k,w);save.wrong[k]=w;persist()};
 const explain=q=>q.x||"";
 
 /* ---------- 師徒絕技（每位主角一招，答對難題才發動，消耗全部 3 格能量；沒有獨立冷卻） ---------- */
@@ -1183,7 +1217,7 @@ const hpx=u=>{const r=Math.max(0,u.hp/u.max);return `<span class="hpx ${r<.25?"c
 const MOUTH=[.24,.18]; /* 葫蘆口在圖上的位置（左起、上起比例） */
 const eatHeal=()=>{if(abOn("nanji-1"))healPct(.03);if(!isMain("bj")||main.hp<=0)return;const h=Math.round(main.max*.08);main.hp=Math.min(main.max,main.hp+h);setTimeout(()=>{floatNum(main,"+"+h,"heal");bubble(main,"吃飽了！")},400);update()};
 const dropDan=(f,extra=0)=>{if(f.called)return;const n=(f.boss?3:1)+(f.shinyK?3:0)+extra+(hasMon("heixiong")?1:0)+(abOn("longwang-2")?1:0);stats.dan+=n;floatNum(f,"妖丹 +"+n,"dan")};
-const showGourd=()=>{const g=$("gourdfx"),st=$("stage").getBoundingClientRect(),m=elOf(main).getBoundingClientRect();
+const showGourd=()=>{loadViewImages("gourdfx");const g=$("gourdfx"),st=$("stage").getBoundingClientRect(),m=elOf(main).getBoundingClientRect();
   g.style.left=(m.left-st.left+m.width*.22)+"px";g.style.top=(m.top-st.top+m.height*.42)+"px";
   g.classList.remove("suck","gulp","shake");void g.offsetWidth;g.classList.add("on")};
 const hideGourd=()=>$("gourdfx").classList.remove("on","suck","gulp","shake");
@@ -1585,15 +1619,18 @@ const ask=(q,label)=>new Promise(res=>{
   if(q.img&&src){im.onerror=badImg;im.src=src}else{im.removeAttribute("src");if(q.img)badImg()}$("q-x").hidden=true;$("q-actions").hidden=true;
   $("q-o").innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="seal" aria-hidden="true">${OPTION_LABELS[i]}</span><span class="txt"></span><span class="ink"></span><span class="stamp" aria-hidden="true">對</span></button>`).join("");
   [...$("q-o").children].forEach((b,i)=>{b.querySelector(".txt").textContent=optionText(opts[i]);b.setAttribute("aria-label",tagged(i))});
-  const tm=$("q-time").parentNode;tm.classList.remove("low");let lowSet=false;
+  const clock=$("q-clock"),bar=$("q-time"),tm=bar.parentNode,seconds=$("q-seconds"),zoomTime=$("q-zoom-time");
+  clock.hidden=false;bar.style.width="100%";tm.classList.remove("low");let lowSet=false;
   $("qov").classList.add("on");$("q-scroll").scrollTop=0;$("q-t").focus({preventScroll:true});
   const T=inBattle&&twR("t15")?15000:inBattle&&twR("t20")?20000:inBattle&&kao("t")?kao("t")*1000:60000;let t0=performance.now(),done=false,started=false; /* 2026-12-03 使用者：每題 1 分鐘（原本 15 秒、圖片題 25 秒）；計時等圖片載入（最多等 4 秒） */
+  let shownSeconds=Math.ceil(T/1000);seconds.textContent=zoomTime.textContent=`剩餘 ${shownSeconds} 秒`;zoomTime.hidden=false;
   const go=()=>{if(started||done)return;started=true;t0=performance.now();requestAnimationFrame(tick)};
-  const tick=()=>{if(done)return;const left=1-(performance.now()-t0)/T;$("q-time").style.width=Math.max(0,left*100)+"%";
+  const tick=()=>{if(done)return;const remaining=Math.max(0,T-(performance.now()-t0)),left=remaining/T,whole=Math.ceil(remaining/1000);bar.style.width=left*100+"%";
+    if(shownSeconds!==whole){shownSeconds=whole;seconds.textContent=zoomTime.textContent=`剩餘 ${whole} 秒`}
     if(left<.3&&!lowSet){lowSet=true;tm.classList.add("low");if(hero)tsSet("sweat","快、快選一個！")}
     if(left<=0)finish(-1);else requestAnimationFrame(tick)};
   const finish=i=>{
-    if(done)return;done=true;
+    if(done)return;done=true;clock.hidden=true;zoomTime.hidden=true;$("q-zoom").hidden=true;
     const ok=i>=0&&opts[i]===right;
     [...$("q-o").children].forEach((b,k)=>{b.disabled=true;if(opts[k]===right)b.classList.add("ok");else if(k===i)b.classList.add("no");else b.classList.add("dim")});
     tm.classList.remove("low");if(hero)tsSet(ok?"happy":"frown",ok?"好徒兒！答得好！":"唉，再想想……");
@@ -2441,6 +2478,7 @@ const nextStage=()=>{
 const LB_AV={wk:"av-wukong",bj:"av-bajie",ss:"av-shaseng",bl:"av-bailongma"};
 let lbLines=[],lbLi=0;
 const openLobby=()=>{
+  loadViewImages("lobby");
   setRet("lobby");stage=null;bgm("lobby");$("lb-who").textContent=cloudReady()?cloud.user.displayName:"取經人";applyRoleUI();
   const n=nanDone(),nx=nextStage(),m=CH[pickMain]||CH.wk,mk=CH[pickMain]?pickMain:"wk",eq=save.sf&&save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";
   const capN=Object.keys(BOSS).filter(k=>save.caught[k]).length,sfN=Object.keys(SF).filter(sfOpen).length,wn=Object.keys(save.wrong||{}).length;
@@ -2889,7 +2927,7 @@ const drawSf=()=>{
   const all=Object.keys(SF).flatMap(kk=>SF[kk].ab.map((a,i)=>({kk,a,i,key:kk+"-"+i}))).filter(x=>abKnown(x.key));
   $("sf-slots").innerHTML=all.length?all.map(x=>`<button class="sfsl" data-key="${x.key}" aria-pressed="${save.sf.on.includes(x.key)}"><span class="box">${save.sf.on.includes(x.key)?"✓":""}</span><span class="cost">${x.i+1}</span><span><b>${x.a[0]}</b>：${x.a[1]}</span><span class="who">${SF[x.kk].n}</span></button>`).join(""):'<p class="note">還沒學會任何能力。請神佛加持後，在戰鬥中答對中題、難題累積道行（打贏才算；10、30、60 各學會一項）。</p>';
 };
-const openSf=()=>{bgm("menu");$("sf-msg").textContent="";drawSf();sfTab("pu");$("sfov").classList.add("on");$("sft-pu").focus();coach("sfpu")};
+const openSf=()=>{loadViewImages("sfov");bgm("menu");$("sf-msg").textContent="";drawSf();sfTab("pu");$("sfov").classList.add("on");$("sft-pu").focus();coach("sfpu")};
 $("map-sf").onclick=()=>{$("map").classList.remove("on");openSf()};
 $("sf-close").onclick=()=>{$("sfov").classList.remove("on");goBack()};
 ["pu","det","wx"].forEach((t,i,a)=>{$("sft-"+t).onclick=()=>sfTab(t);$("sft-"+t).onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();const n=a[(i+d+3)%3];sfTab(n);$("sft-"+n).focus()}});
@@ -2954,7 +2992,26 @@ const openDex=()=>{bgm("menu");
 $("dex-list").addEventListener("click",ev=>{const b=ev.target.closest(".dxtalk");if(!b)return;storyTop(catchTalk(b.dataset.k)).then(()=>b.focus())});
 $("map-dex").onclick=()=>{$("map").classList.remove("on");openDex()};
 /* 錯題本 */
+function refreshWrongPictures(){
+  const pictures=[...EASY,...MED,...HARD,...Object.values(LORE).flat()].filter(q=>q.img&&imgSrc(q.img));
+  let changed=false;
+  for(const [key,w] of Object.entries(save.wrong)){
+    if(!w.img||!Array.isArray(w.a))continue;
+    const matches=pictures.filter(q=>q.q===w.q&&q.x===(w.x||"")&&q.a.length===w.a.length&&q.a.every((choice,i)=>choice===w.a[i]));
+    const refs=new Set(matches.map(q=>q.img));
+    if(refs.size!==1||refs.has(w.img))continue;
+    const source=matches[0],newKey=wkey(source),oldStamp=wrongStamp(key),newStamp=wrongStamp(newKey);
+    if(save.wrongDone[oldStamp]> (save.wrongDone[newStamp]||0))save.wrongDone[newStamp]=save.wrongDone[oldStamp];
+    const current=save.wrong[newKey],latest=current&&(current.at||0)>=(w.at||0)?current:w;
+    const prior=[...new Set([oldStamp,...(w.prior||[]),...(current?.prior||[])])];
+    save.wrong[newKey]={...latest,img:source.img,prior};
+    delete save.wrong[key];changed=true;
+  }
+  pruneWrong(save);
+  if(changed)persist();
+}
 const openBook=()=>{bgm("menu");
+  refreshWrongPictures();
   const list=Object.values(save.wrong).sort((a,b)=>b.miss-a.miss);
   $("book-list").innerHTML=list.length?list.map(w=>{
     const index=w.o?.indexOf(w.a[0])??-1,answer=index>=0?labeledOption(w.a[0],index):w.a[0];
@@ -2969,12 +3026,15 @@ $("book-close").onclick=()=>{$("book").classList.remove("on");goBack()};
 const BOOK_DAN=2,BOOK_PERFECT=3;
 $("book-go").onclick=async()=>{
   $("book").classList.remove("on");stats=null;
+  await bankReady;refreshWrongPictures();
   const list=shuffle(Object.entries(save.wrong).filter(([,w])=>!w.img||imgSrc(w.img))).slice(0,10);let fixed=0; /* 圖片已不在目前題庫裡的題目先不練 */
   const bankQuestions=[...EASY,...MED,...HARD,...Object.values(LORE).flat()];
   for(const [k,w] of list){
     const source=!w.o&&!w.img&&bankQuestions.find(q=>q.ord&&wkey(q)===k&&q.a.length===w.a.length&&q.a.every((choice,i)=>choice===w.a[i]));
     const ok=await ask({q:w.q,a:w.a,t:w.t,x:source?.x??w.x,img:w.img||"",ord:w.o||source?.ord,noBook:true},"錯題練習・答對就從錯題本畫掉");
-    if(ok){delete save.wrong[k];fixed++;save.dan+=BOOK_DAN}else{w.miss++}persist()}
+    const latest=save.wrong[k];
+    if(!latest)continue; /* 等待作答時可能已合併另一台裝置的訂正。 */
+    if(ok){resolveWrong(k,latest);fixed++;save.dan+=BOOK_DAN}else{latest.miss++;latest.at=nextWrongTime(k,latest)}persist()}
   const perfect=list.length>0&&fixed===list.length;let tk=false;if(perfect){save.dan+=BOOK_PERFECT;tk=gcTicket("book-"+gcDay());persist()} /* 2026-12-02：一輪全部答對再加獎勵 */
   await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到妖丹 ${fixed*BOOK_DAN} 顆${perfect?`；全部答對，再加 ${BOOK_PERFECT} 顆！${tk?"還送取經籤筒的籤 1 支！":""}`:"。"}${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);
   openBook();
@@ -3036,7 +3096,7 @@ $("lab-list").addEventListener("click",ev=>{ /* 2026-12-02 使用者決定：取
   const nb=$("lab-list").querySelector(`.lbgo[data-k="${k}"]`);(nb&&!nb.disabled?nb:$("lab-close")).focus();
 });
 $("dex-close").onclick=()=>{$("dex").classList.remove("on");goBack()};
-$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};save.caught={};save.mastery={};save.bond={};save.wrong={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
+$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};save.caught={};save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
 
 /* ---------- 帳號畫面與老師專區（2026-11-30） ---------- */
 const twTime=ms=>ms?new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—";
@@ -3071,29 +3131,62 @@ const applyCloud=me=>{
   loadBank();
   applyRoleUI();
 };
-const cloudInit=(async()=>{
-  if(FAST)return;
-  try{const me=await api("/me");cloud.on=true;if(me.user){if(me.user.mustChange)cloud.user=me.user;else applyCloud(me)}}
-  catch(e){if(e.status===401)cloud.on=true}   /* 其他錯誤（沒有後端）＝離線模式 */
-})();
+const ACCOUNT_WAIT=8000;
+async function accountApi(path,opt={}){
+  const controller=new AbortController(),wait=setTimeout(()=>controller.abort(),ACCOUNT_WAIT);
+  try{return await api(path,{...opt,signal:controller.signal})}
+  catch(e){if(e.name==="AbortError")throw Error("連線逾時，請檢查網路後再試。");throw e}
+  finally{clearTimeout(wait)}
+}
+let cloudInit=null;
+const checkCloud=()=>cloudInit??=(async()=>{
+  if(FAST||location.protocol==="file:")return true;
+  try{
+    const me=await accountApi("/me");
+    if(!me.user)return true; /* 靜態預覽站可能回傳自己的首頁，不需要登入。 */
+    cloud.on=true;if(me.user.mustChange)cloud.user=me.user;else applyCloud(me);
+    return true;
+  }catch(e){
+    if(e.status===401){cloud.on=true;return true}
+    if(e.status===404)return true;
+    return false;
+  }
+})().then(ok=>{if(!ok)cloudInit=null;return ok});
 /* 登入／改密碼：mode = login | pwforce（第一次登入必改）| pw（自己想改，可取消） */
-let acctDone=null;
+let acctDone=null,acctBackground=[],acctPrevious=null;
 const openAcct=mode=>new Promise(res=>{acctDone=res;acctMode(mode)});
 const acctMode=mode=>{const lg=mode==="login";
+  const dialog=$("acct");
+  if(!dialog.classList.contains("on")){
+    acctPrevious=document.activeElement;
+    acctBackground=[...document.body.children].filter(el=>el!==dialog&&!el.inert&&el.tagName!=="SCRIPT");
+    acctBackground.forEach(el=>{el.inert=true});
+  }
   $("ac-h").textContent=lg?"登入取經":"修改密碼";$("ac-login").hidden=!lg;$("ac-pw").hidden=lg;$("ac-cancel").hidden=mode!=="pw";
   const min=cloud.user&&cloud.user.role==="teacher"?12:8;
   $("ac-sub").textContent=lg?"帳號密碼和「題靈冒險」相同":mode==="pwforce"?`第一次登入，請設定自己的新密碼（至少 ${min} 個字）`:`新密碼至少 ${min} 個字；兩個遊戲的密碼會一起改`;
   $("ac-cur-l").hidden=mode==="pwforce";$("ac-msg").textContent="";
   ["ac-pass","ac-new","ac-new2"].forEach(i=>$(i).value="");if(mode==="pw")$("ac-cur").value="";
-  $("acct").classList.add("on");setTimeout(()=>$(lg?"ac-user":mode==="pw"?"ac-cur":"ac-new").focus(),50);
+  dialog.classList.add("on");$(lg?"ac-user":mode==="pw"?"ac-cur":"ac-new").focus({preventScroll:true});
 };
-const acctClose=ok=>{$("acct").classList.remove("on");const f=acctDone;acctDone=null;f&&f(ok)};
-$("ac-login").onsubmit=async e=>{e.preventDefault();const m=$("ac-msg");m.textContent="登入中……";
-  try{await api("/login",{method:"POST",body:{username:$("ac-user").value,password:$("ac-pass").value}});
-    const me=await api("/me");
+const acctClose=ok=>{$("acct").classList.remove("on");acctBackground.forEach(el=>{el.inert=false});acctBackground=[];acctPrevious?.focus({preventScroll:true});acctPrevious=null;const f=acctDone;acctDone=null;f&&f(ok)};
+$("acct").addEventListener("keydown",e=>{
+  if(e.key!=="Tab")return;
+  const available=[...$("acct").querySelectorAll("button,input")].filter(el=>!el.disabled&&!el.closest("[hidden]"));
+  const index=available.indexOf(document.activeElement);
+  if(e.shiftKey?(index<=0):(index<0||index===available.length-1)){
+    e.preventDefault();available[e.shiftKey?available.length-1:0]?.focus({preventScroll:true});
+  }
+});
+$("ac-login").onsubmit=async e=>{e.preventDefault();const m=$("ac-msg"),button=$("ac-go");
+  if(button.disabled)return;button.disabled=true;m.textContent="登入中……";
+  try{await accountApi("/login",{method:"POST",body:{username:$("ac-user").value,password:$("ac-pass").value}});
+    const me=await accountApi("/me");
+    if(!me.user)throw Error("暫時無法讀取帳號資料，請再試一次。");
     if(me.user.mustChange){cloud.user=me.user;const typed=$("ac-pass").value;acctMode("pwforce");$("ac-cur").value=typed;return}  /* 同一個視窗切換成改密碼，等改好才算登入完成 */
     applyCloud(me);acctClose(true)}
-  catch(err){m.textContent=err.message}};
+  catch(err){m.textContent=err.message}
+  finally{button.disabled=false}};
 $("ac-pw").onsubmit=async e=>{e.preventDefault();const m=$("ac-msg"),n1=$("ac-new").value,min=cloud.user&&cloud.user.role==="teacher"?12:8;
   if(n1!==$("ac-new2").value){m.textContent="兩次輸入的新密碼不一樣。";return}
   if(n1.length<min){m.textContent=`新密碼至少要 ${min} 個字。`;return}
@@ -3118,6 +3211,11 @@ $("ap-out").onclick=async()=>{if(!confirm("要登出嗎？"))return;
 
 /* 老師專區 */
 let tcTab=1,tcData=null,tcClasses=null,tcCred=[],tcPick=new Set();
+const checkImageLink=url=>new Promise(resolve=>{
+  const img=new Image(),finish=ok=>{clearTimeout(wait);img.onload=img.onerror=null;if(!ok)img.removeAttribute("src");resolve(ok)};
+  const wait=setTimeout(()=>finish(false),5000);
+  img.onload=()=>finish(img.naturalWidth>0);img.onerror=()=>finish(false);img.src=url;
+});
 const tcLoad=async()=>{const cls=$("tc-cls").value;$("tc-msg").textContent="讀取中……";
   try{tcData=await api("/admin/overview?class="+encodeURIComponent(cls));$("tc-msg").textContent="";tcDraw()}catch(e){$("tc-msg").textContent=e.message}};
 const tcDraw=()=>{
@@ -3146,22 +3244,62 @@ const tcDraw=()=>{
       <p>Excel 格式和遊戲的「題庫範本」相同（地圖的「題庫（老師）」可以下載範本）。學生下次登入就會換成新題庫。</p>
       <div class="ac-btns">${cls?`<label class="go2 bkfile">上傳給「${esc(cls)}」<input type="file" id="tc-f1" accept=".xlsx"></label>`:""}
       <label class="go2 bkfile">上傳給全部班級<input type="file" id="tc-f2" accept=".xlsx"></label>
-      ${own?'<button class="go2" id="tc-del">刪除這班的專屬題庫</button>':""}</div></div>`;
+      ${own?'<button class="go2" id="tc-del">刪除這班的專屬題庫</button>':""}</div><div id="tc-bank-review" hidden></div></div>`;
   }
   $("tc-body").innerHTML=h;
   $("tc-body").querySelectorAll(".tc-rs").forEach(b=>b.onclick=async()=>{if(!confirm(`要重設「${b.dataset.n}」的密碼嗎？題靈和取經會一起改，這位學生所有裝置會被登出，遊戲進度保留。`))return;
     try{const r=await api("/admin/reset",{method:"POST",body:{userId:b.dataset.id}});tcCred=[{username:b.dataset.u,displayName:b.dataset.n,className:cls,password:r.password},...tcCred.filter(c=>c.username!==b.dataset.u)];await tcReload();$("tc-msg").textContent=`已產生「${b.dataset.n}」的臨時密碼，在上方「這次發放的臨時密碼」。`}catch(e){$("tc-msg").textContent=e.message}});
   if(tcTab===4)tcAccBind(S,cls);
-  const up=async(inp,className)=>{const f=inp.files[0];inp.value="";if(!f)return;$("tc-msg").textContent="讀取中……";
-    try{const r=rowsToBank(await readXlsx(await f.arrayBuffer()));if(!r.found||!(r.data.題目||[]).length){$("tc-msg").textContent="沒有讀到題目，請用題庫範本的格式。";return}
-      const err=checkBank(r.data);if(err.length){$("tc-msg").textContent="題庫有地方要修正："+err.slice(0,3).join("；");return}
-      /* 圖片題：先把圖片一張張存到雲端，題庫裡只留圖片網址 */
-      const all=[...(r.data.題目||[]),...Object.values(r.data.典故||{}).flat()],pics=[...new Set(all.map(x=>x.圖片).filter(s=>s&&s.startsWith("data:")))],url={};
-      for(let i=0;i<pics.length;i++){$("tc-msg").textContent=`上傳圖片 ${i+1} / ${pics.length}……`;url[pics[i]]=(await api("/admin/img",{method:"POST",body:{data:pics[i]}})).url}
-      all.forEach(x=>{if(url[x.圖片])x.圖片=url[x.圖片]});
-      const res=await api("/admin/bank",{method:"POST",body:{className,title:f.name.replace(/\.xlsx$/i,""),data:r.data}});
-      tcClasses=await api("/admin/classes");tcDraw();$("tc-msg").textContent=`上傳成功：${res.count} 題${all.some(x=>x.圖片)?`（其中圖片題 ${all.filter(x=>x.圖片).length} 題）`:""}，給${className?"「"+className+"」":"全部班級"}。${r.warn.length?`有 ${r.warn.length} 個地方要注意：`+r.warn.slice(0,3).join("；"):""}`}
-    catch(e){$("tc-msg").textContent="上傳失敗："+e.message}};
+  let reviewTicket=0;
+  const up=async(inp,className)=>{
+    const f=inp.files[0];inp.value="";if(!f)return;
+    const panel=$("tc-bank-review"),status=$("tc-msg"),ticket=++reviewTicket;
+    const current=()=>panel.isConnected&&ticket===reviewTicket;
+    panel.hidden=true;status.textContent="檢查題庫中……";
+    const list=messages=>`<ul>${messages.map(message=>`<li>${esc(message)}</li>`).join("")}</ul>`;
+    try{
+      const r=rowsToBank(await readXlsx(await f.arrayBuffer()));
+      if(!current())return;
+      const problems=r.issues.slice();
+      if(!r.cnt.q&&!problems.length)problems.push("沒有讀到可發布的一般題目，請核對題庫範本的格式。");
+      if(!problems.length)problems.push(...checkBank(r.data));
+      if(!problems.length){
+        for(let i=0;i<r.imageLinks.length&&current();i+=8){
+          const group=r.imageLinks.slice(i,i+8);
+          const results=await Promise.all(group.map(link=>checkImageLink(link.url)));
+          group.forEach((link,index)=>{if(!results[index])problems.push(`${link.where}：圖片網址目前無法載入。`)});
+        }
+      }
+      if(!current())return;
+      panel.hidden=false;
+      if(problems.length){status.textContent="題庫有缺漏，請修正後再上傳。";panel.innerHTML=list(problems);return}
+      const title=f.name.replace(/\.xlsx$/i,""),destination=className?`「${className}」班`:"全部班級";
+      const all=[...r.data.題目,...Object.values(r.data.典故||{}).flat()];
+      const pictureCount=all.filter(q=>q.圖片).length,existing=tcClasses?.banks?.find(b=>b.class_name===className);
+      status.textContent="檢查完成，請核對發布範圍及題數。";
+      panel.innerHTML=`<p><b>${esc(title)}</b>　發布給${esc(destination)}</p>
+        <p>一般題 ${r.cnt.q} 題、典故題 ${r.cnt.lore} 題，其中 ${pictureCount} 題有圖${r.skipped?`，略過 ${r.skipped} 列待審、停用或範例`:""}。</p>
+        ${existing?`<p>將取代題庫「${esc(existing.title)}」。</p>`:""}
+        ${r.warn.length?list(r.warn):""}<button type="button" class="go2" id="tc-bank-confirm">確認發布題庫</button>`;
+      $("tc-bank-confirm").onclick=async()=>{
+        if(!current())return;
+        const controls=[...$("tch").querySelectorAll("button,input,select")].filter(el=>!el.disabled);
+        controls.forEach(el=>{el.disabled=true});
+        try{
+          status.textContent="發布題庫中……";
+          const pics=[...new Set(all.map(q=>q.圖片).filter(src=>src?.startsWith("data:")))],urls=new Map();
+          for(let i=0;i<pics.length;i++){status.textContent=`上傳圖片 ${i+1} / ${pics.length}……`;urls.set(pics[i],(await api("/admin/img",{method:"POST",body:{data:pics[i]}})).url)}
+          all.forEach(q=>{if(urls.has(q.圖片))q.圖片=urls.get(q.圖片)});
+          const res=await api("/admin/bank",{method:"POST",body:{className,title,data:r.data,expectedUpdatedAt:existing?.updated_at??null}});
+          if(res._status===409){panel.hidden=true;panel.innerHTML="";try{tcClasses=await api("/admin/classes");tcDraw()}catch(e){}status.textContent="這份題庫在檢查後已更新。請重新開啟老師專區，再選檔核對。";return}
+          panel.hidden=true;panel.innerHTML="";
+          status.textContent=`發布完成：${res.count} 題，給${destination}。`;
+          try{tcClasses=await api("/admin/classes");tcDraw()}catch(e){status.textContent+=" 題庫清單暫時無法更新，重新開啟老師專區即可查看。"}
+        }catch(e){status.textContent="發布失敗："+e.message}
+        finally{controls.forEach(el=>{el.disabled=false})}
+      };
+    }catch(e){if(current())status.textContent="無法檢查題庫："+e.message}
+  };
   if($("tc-f1"))$("tc-f1").onchange=e=>up(e.target,cls);
   if($("tc-f2"))$("tc-f2").onchange=e=>up(e.target,"");
   if($("tc-del"))$("tc-del").onclick=async()=>{if(!confirm("刪除後這班會改用全部班級共用的題庫，確定嗎？"))return;await api("/admin/bank-delete",{method:"POST",body:{className:cls}});tcClasses=await api("/admin/classes");tcDraw()};
@@ -3201,16 +3339,23 @@ $("tc-cls").onchange=tcLoad;
 $("tc-close").onclick=()=>{tcCred=[];tcPick=new Set();$("tch").classList.remove("on");openLobby()};  /* 臨時密碼只留在這次打開的老師專區 */
 
 /* ---------- 登入（標題）畫面 ---------- */
-const openTitle=()=>{
+const openTitle=(initialFailure=false)=>{
   bgm("title");
-  const n=nanDone(),ts=$("titlescr");
-  $("ts-go").textContent=n?"繼續取經":"開始取經";
-  $("ts-note").textContent=n?`已走過 ${n} / 81 難　｜　紀錄存在這台電腦`:"紀錄會存在這台電腦，下次打開接著玩";
-  ts.classList.add("on");$("ts-go").focus({preventScroll:true});
-  cloudInit.then(()=>{if(!cloud.on)return;const u=cloudReady()?cloud.user:null;
-    $("ts-note").textContent=u?`${u.displayName}，已走過 ${nanDone()} / 81 難　｜　進度存在雲端`:"請用「題靈冒險」的帳號登入";$("ts-go").textContent=u&&nanDone()?"繼續取經":"開始取經"});
+  const ts=$("titlescr"),button=$("ts-go"),note=$("ts-note");
+  const status=ok=>{
+    if(!ok){button.textContent="重新連線";note.textContent="目前無法確認登入狀態，請檢查網路後重試。";return}
+    const n=nanDone(),u=cloudReady()?cloud.user:null;
+    button.textContent=n&&(u||!cloud.on)?"繼續取經":"開始取經";
+    note.textContent=cloud.on?(u?`${u.displayName}，已走過 ${n} / 81 難　｜　進度存在雲端`:"請用「題靈冒險」的帳號登入"):
+      (n?`已走過 ${n} / 81 難　｜　紀錄存在這台電腦`:"紀錄會存在這台電腦，下次打開接著玩");
+  };
+  note.textContent="正在確認登入狀態……";ts.classList.add("on");button.focus({preventScroll:true});
+  if(initialFailure)status(false);else checkCloud().then(status);
   let gone=false;const go=async()=>{if(gone)return;gone=true;
-    await cloudInit;
+    note.textContent="正在確認登入狀態……";button.disabled=true;
+    const ok=await checkCloud();
+    button.disabled=false;status(ok);
+    if(!ok){gone=false;button.focus({preventScroll:true});return}
     if(cloud.on&&!cloudReady()){await openAcct(cloud.user&&cloud.user.mustChange?"pwforce":"login");if(!cloudReady()){gone=false;return}}
     document.removeEventListener("keydown",key);ts.classList.add("out");setTimeout(()=>{ts.classList.remove("on","out")},FAST?0:450);openLobby()};
   const key=e=>{if($("acct").classList.contains("on"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
@@ -3243,6 +3388,9 @@ if(typeof MutationObserver!=="undefined"){const els=[...document.querySelectorAl
 /*__GACHA_JS__*/
 if(GO_LOBBY)history.replaceState(null,"",location.pathname);
 if(FAST){$("titlescr").classList.remove("on");openMap()}
-else if(GO_LOBBY)cloudInit.then(()=>{if(!cloud.on||cloudReady()){$("titlescr").classList.remove("on");openLobby()}else openTitle()});
+else if(GO_LOBBY){
+  $("ts-note").textContent="正在確認登入狀態……";$("ts-go").disabled=true;
+  checkCloud().then(ok=>{$("ts-go").disabled=false;if(ok&&(!cloud.on||cloudReady())){$("titlescr").classList.remove("on");openLobby()}else openTitle(!ok)});
+}
 else openTitle();
 }
