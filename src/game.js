@@ -1752,6 +1752,7 @@ const aoeHit=async(c,x,mult,credit=false)=>{
 /* 絕技在戰場內播放。先結算同一拍的命中，再依序處理破防、異色反應與退場。 */
 let specialSound=()=>()=>{};
 const specialTiming={name:340,wind:360,hold:650,wave:650,land:260};
+const sandCurtainArt="art/spc-shaseng-curtain.webp";
 const specialPoint=(u,base=.66)=>{
   const s=$("stage").getBoundingClientRect(),r=elOf(u).getBoundingClientRect();
   return {x:r.left+r.width/2-s.left,y:r.top+r.height*base-s.top,h:r.height};
@@ -1772,7 +1773,6 @@ const playSpecial=async(c,sp)=>{
     setFrame(c,"wind");body.classList.add("posing");
     if(c.id==="wk"){specialMark("spc-hair",specialPoint(c,.35));bubble(c,"毫毛，變！")}
     if(c.id==="bj")body.classList.add("spc-step");
-    if(c.id==="ss")specialMark("spc-staff",specialPoint(c,.9));
     await sleep(specialTiming.name);
     if(c.id==="wk"){
       const copies=alive.map(f=>specialMark("spc-clone",specialPoint(f,.67),"art/wind-wukong.webp"));
@@ -1783,18 +1783,17 @@ const playSpecial=async(c,sp)=>{
       await sleep(specialTiming.hold);
     }
     if(c.id==="bj"){
-      specialMark("spc-dust",specialPoint(c,.95));
-      specialMark("spc-rake",specialPoint(c,.5));
       c.guard=2;c.counter=true;bubble(c,"招架 2 回合");update();
       await sleep(specialTiming.wind+specialTiming.hold);
     }
     if(c.id==="ss"){
       setFrame(c,"atk");
-      const protectedParty=party.filter(p=>p.hp>0).map(p=>specialPoint(p,.87));
-      const left=Math.min(...protectedParty.map(p=>p.x)),right=Math.max(...protectedParty.map(p=>p.x));
-      const floor=specialMark("spc-sanctuary",{...specialPoint(c,.97),x:(left+right)/2});
-      floor.style.setProperty("--ring-width",right-left+54+"px");
-      protectedParty.forEach(point=>specialMark("spc-veil",point));
+      const protectedParty=party.filter(p=>p.hp>0).map(p=>specialPoint(p,1));
+      const left=Math.min(...protectedParty.map(p=>p.x-p.h*.38));
+      const right=Math.max(...protectedParty.map(p=>p.x+p.h*.38));
+      const ground=Math.max(...protectedParty.map(p=>p.y));
+      const curtain=specialMark("spc-curtain",{x:(left+right)/2,y:ground,h:0},sandCurtainArt);
+      curtain.style.setProperty("--curtain-width",right-left+"px");
       await sleep(specialTiming.wind);
       healPct(.4);stats.ssGuardTo=round+1;stats.tlSsRescue=talentOn('self',3);update();
       await sleep(specialTiming.hold);
@@ -2148,6 +2147,8 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
   if(guard)list=[guard];
   else if(!all&&!wrong){const tank=alive.find(x=>x.taunt);if(tank&&!f.mini)list=[tank]}
   if(!list.length)return;
+  const brace=guard&&elOf(guard);
+  if(brace){setFrame(guard,"wind");brace.classList.add("posing","spc-bracing")}
   await swingIn(f,list[0]);
   const hits=list.filter(p=>p.hp>0&&!evadeHit(f,p,wrong));
   const scale=enemyScale(f,special&&hits.length>0)*takeMult()*(guard?.4:1);
@@ -2155,13 +2156,13 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
     const penalty=wrong?(isMain("ss")?.7:1)*(isMain('ss')&&talentOn('self',1,p)?.95:1)*(abOn("yudi-1")?.7:1)*(abOn("sitian-1")?.75:1):1;
     const defend=p===main&&stats.defendRound===round?.5:1;
     const before=p.hp;
-    if(p===guard){const brace=specialMark("spc-rake spc-contact",specialPoint(p,.48));setTimeout(()=>brace.remove(),320)}
-    impact(f,p,true);hurt(p,Math.round(base*scale*penalty*defend*(p.taunt?.7:1)*rnd(.85,1.15)));
+    impact(f,p,p!==guard);hurt(p,Math.round(base*scale*penalty*defend*(p.taunt?.7:1)*rnd(.85,1.15)));
     if(p===main&&guard===main&&isMain('bj')&&talentOn('self',2)&&targets.some(x=>x&&x!==main&&x.hp>0)&&p.hp>0&&p.hp<before&&(stats.tlBjHeal||0)<2){
       const h=Math.min(p.max-p.hp,Math.round(p.max*.03));if(h>0){p.hp+=h;stats.tlBjHeal=(stats.tlBjHeal||0)+1;floatNum(p,'+'+h,'heal');bubble(p,'護隊回氣！');update()}
     }
   }
   await swingOut(f);
+  if(brace){brace.classList.remove("posing","spc-bracing");setFrame(guard,"idle")}
   if(guard&&hits.includes(guard)&&guard.hp>0&&guard.counter)await counterHit(guard,f);
   if(!foeAction||wrong||!f.boss||f.chief||f.hp<=0||f.broken>0||f.sh<=0)return;
   if(!hits.includes(main)||mainHpBefore<main.max*.25||main.hp<=0||main.hp>=main.max*.25||(stats.revives||0)!==revivesBefore)return;
@@ -2388,6 +2389,7 @@ const startBattle=async()=>{
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
   preFrames([...party,...foes]);
   if(isMain("bl")){const dragon=new Image();dragon.src="art/spc-bailong.webp"}
+  if(isMain("ss")){const curtain=new Image();curtain.src=sandCurtainArt}
   const pn=pfs.map(f=>f.n).join("、");
   $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`${stage.tower?"鎮妖塔守關":"卷末試煉"}　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
   /* 開場介紹放在戰場上方的空白處，台詞與小妖說明一起放進去，不用字幕（字幕會壓到角色） */
