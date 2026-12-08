@@ -895,6 +895,66 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
 @media (hover:none) and (pointer:coarse){.u.shy:not(.flash):not(.swing):not(.broken) .spr img{filter:drop-shadow(0 0 6px rgba(255,240,190,.9))}}
 @media (prefers-reduced-motion:reduce){#stage.shiny-on::after{animation:none}}
 
+/* 四位主角的戰場絕技。特效層不攔指標，血量、盾值與禁動規則仍用戰鬥狀態更新。 */
+#special-fx{position:absolute;inset:0;pointer-events:none;z-index:91;overflow:hidden}
+.spc-title{position:absolute;top:7%;left:50%;transform:translateX(-50%);max-width:92%;white-space:nowrap;
+  padding:.24em .9em;border:1px solid currentColor;border-radius:3px;background:#18131be8;color:var(--spc-ink,#ffda83);
+  font:900 clamp(18px,3vw,38px) "Noto Serif TC",serif;letter-spacing:.08em;text-shadow:0 1px 4px #000;z-index:3}
+.spc-bj{--spc-ink:#ffe1a8}.spc-ss{--spc-ink:#a6ffcc}.spc-bl{--spc-ink:#a3efff}
+.spc-mark{position:absolute;left:var(--x);top:var(--y);display:block;width:var(--size);height:var(--size);transform:translate(-50%,-50%)}
+.spc-hair{width:28px;height:12px;transform:translate(-50%,-50%) rotate(-25deg);border-block:2px solid #ffdd6d;border-radius:60%;
+  box-shadow:0 0 12px #ffcb58;animation:spc-hair .34s ease-out both}
+.spc-clone{width:auto;height:var(--size);image-rendering:pixelated;transform:translate(-50%,-94%);
+  filter:drop-shadow(0 0 4px #ffe38c);opacity:.9;animation:spc-drop .36s cubic-bezier(.3,.7,.55,1) both}
+.spc-clone.spc-landed{animation:spc-land .5s ease-out both}
+.spc-dust{width:calc(var(--size)*1.8);height:calc(var(--size)*.36);border:2px solid #f9c67a;border-radius:50%;
+  background:radial-gradient(ellipse,#e8ae5555,transparent 67%);animation:spc-dust .57s ease-out both}
+.spc-rake{width:calc(var(--size)*1.2);height:calc(var(--size)*.18);background:#ffeea5;
+  clip-path:polygon(0 43%,77% 43%,77% 0,83% 0,83% 30%,86% 30%,86% 10%,92% 10%,92% 34%,98% 34%,98% 68%,76% 100%,70% 62%,0 62%);
+  opacity:.9;transform:translate(-72%,-50%) rotate(8deg) scaleX(-1)}
+.spc-rake.spc-contact{background:#fff4cf;animation:spc-block .32s ease-out both}
+.spc-step .spr{translate:-19% 0;transition:translate .25s ease-out}
+.spc-guarding .arrow{display:block;color:#ffd279;text-shadow:0 1px 4px #311906}
+.spc-guarding::after{height:12%;width:86%;border:1px solid #ffc07d;background:#f798423d}
+.spc-veil{width:calc(var(--size)*1.3);height:calc(var(--size)*1.1);transform:translate(-50%,-88%);transform-origin:50% 100%;
+  border-radius:52% 52% 34% 34%;border:2px solid #94ffd0;background:linear-gradient(0deg,#379f7466,#7affbc18);
+  box-shadow:inset 0 -5px 12px #91ffbf55;animation:spc-veil .82s ease-out both}
+.spc-sanctuary{width:var(--ring-width);height:calc(var(--size)*.36);border:2px solid #99ffd3;border-radius:50%;
+  background:radial-gradient(ellipse,#8fffc45c,#25895112 68%);animation:spc-dust .7s ease-out both}
+.spc-staff{width:5px;height:calc(var(--size)*.67);background:#bcffdd;box-shadow:0 0 10px #8fffc4;transform:translate(22%,-100%)}
+.spc-dragon{height:auto;width:clamp(110px,27%,310px);transform:translate(-50%,-56%);filter:drop-shadow(0 0 5px #9df2ff);
+  animation:spc-dragon .79s ease-in-out both}
+.spc-in-flight .spr{opacity:.24}
+.spc-wave{width:clamp(78px,22%,250px);height:clamp(48px,29%,195px);transform:translate(-25%,-75%);transform-origin:left bottom;
+  border-radius:90% 22% 18% 6%;border-top:4px solid #d6fcff;background:linear-gradient(163deg,#cef8ffcc 6%,#52d5f7d9 27%,#1976b897 67%,#1765a300 91%);
+  clip-path:polygon(0 74%,6% 55%,16% 34%,29% 16%,45% 5%,67% 0,91% 9%,100% 26%,76% 22%,64% 29%,58% 43%,66% 63%,86% 88%,100% 95%,0 100%);
+  animation:spc-wave .65s linear both}
+.spc-charge{width:calc(var(--size)*1.3);height:calc(var(--size)*.77);border:2px dashed #ffbd77;border-radius:50%;
+  opacity:.85;box-shadow:0 0 7px #ff7b4e;transform:translate(-50%,-50%) rotate(-12deg)}
+.spc-charge.spc-dispersed{border-color:#b6f8ff;box-shadow:0 0 8px #8ae9ff;animation:spc-dust .28s ease-out both}
+.spc-status{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:4px;
+  padding:1px 4px;border:1px solid currentColor;background:#20201c;font:700 clamp(9px,1.3vw,14px) "Noto Sans TC",sans-serif}
+.spc-status-guard{color:#ffd78d}.spc-status-veil{color:#adf5d1}
+.num.spc-shield-loss{top:57%;color:#acf4ff;font-size:clamp(12px,1.8vw,22px);-webkit-text-stroke:0;text-shadow:0 1px 3px #001c27;}
+@keyframes spc-hair{from{opacity:.1;transform:translate(-35%,-30%) rotate(-20deg)}to{opacity:1;transform:translate(-145%,-90%) rotate(-27deg)}}
+@keyframes spc-drop{from{opacity:0;transform:translate(-50%,-148%) scale(.88)}to{opacity:.9;transform:translate(-50%,-94%) scale(1)}}
+@keyframes spc-land{0%{opacity:1;transform:translate(-50%,-87%) scale(1.08)}62%{opacity:1}100%{opacity:0;transform:translate(-50%,-76%) scale(1)}}
+@keyframes spc-dust{from{transform:translate(-50%,-50%) scale(.3);opacity:.9}to{transform:translate(-50%,-50%) scale(1.5);opacity:.05}}
+@keyframes spc-block{0%{opacity:0}20%{opacity:1}70%{opacity:.9}100%{opacity:0}}
+@keyframes spc-veil{from{opacity:.3;transform:translate(-50%,-88%) scaleY(.12)}48%{opacity:1;transform:translate(-50%,-88%) scaleY(1)}to{opacity:.46}}
+@keyframes spc-dragon{from{opacity:.35;transform:translate(-43%,-35%) scale(.6)}43%{opacity:1;transform:translate(-85%,-67%) scale(1.02)}to{opacity:.1;transform:translate(-108%,-63%) scale(.9)}}
+@keyframes spc-wave{from{transform:translate(-25%,-75%);opacity:.92}83%{opacity:.95}to{transform:translate(calc(-25% + var(--travel)),-75%);opacity:.3}}
+@media(prefers-reduced-motion:reduce){
+ .spc-mark,.spc-step .spr{animation:none;transition:none}
+ .spc-step .spr{translate:none}.spc-in-flight .spr{opacity:1}
+ .spc-hair,.spc-wave{display:none}.spc-clone{opacity:.72}
+ .spc-clone.spc-landed{animation:none;opacity:1}.spc-veil{opacity:.7}
+ .spc-charge.spc-dispersed{animation:none;opacity:0}
+ .num.spc-shield-loss,#stage:has(>#special-fx.spc-active) .num{animation:none;transform:translate(-50%,-50%)}
+ #stage:has(>#special-fx.spc-active) .u.flash .spr img{filter:brightness(1.18)}
+ #stage:has(>#special-fx.spc-active) .u.hit .spr{animation:none}
+}
+
 
 /* ===== 新風格預覽（2026-11-27）：所有面板改用 Codex 畫的像素殘卷紙、按鈕改像素木牌／朱漆牌、戰鬥指令改木牌 =====
    2026-11-27 使用者看過預覽後同意套用到正式版。 */
@@ -2060,6 +2120,7 @@ body:has(#story.on) #plist,body:has(#story.on) #menu,body:has(#team.on) #plist,b
   <div id="stage" aria-label="戰場" style="background-image:url(art/bg-shuangcha.webp)">
     <div class="order" id="order" aria-label="行動順序"></div>
     <div id="units"></div>
+    <div id="special-fx" aria-hidden="true"></div>
     <div id="tags" aria-hidden="false"></div>
     <div id="bubs" aria-hidden="true"></div>
     <div class="sub" id="sub" aria-live="polite"><span class="who" id="sub-who"></span><span class="line" id="sub-line"></span></div>
@@ -3585,7 +3646,7 @@ const MPASSIVE={
  xiniu:{n:"辟寒",d:"揭露弱點答對時，士氣多 +1"},
  yutu:{n:"搗藥",d:"每回合結束，主角回 4% 血"}};
 const hasMon=k=>party.some(p=>p.mid===k&&p.hp>0);
-const healPct=r=>party.filter(p=>p.hp>0).forEach(p=>{const h=Math.round(p.max*r);if(p.hp<p.max){p.hp=Math.min(p.max,p.hp+h);floatNum(p,"+"+h,"heal")}});
+const healPct=r=>party.filter(p=>p.hp>0).forEach(p=>{const h=Math.min(p.max-p.hp,Math.round(p.max*r));if(h>0){p.hp+=h;floatNum(p,"+"+h,"heal")}});
 
 /* ---------- 煉丹爐：用妖丹購買道具（2026-12-02 起不用答題），戰鬥中每場共用 2 次 ---------- */
 const PILLS={
@@ -3864,7 +3925,11 @@ const update=()=>{
     el.classList.toggle("broken",f.broken>0);el.classList.toggle("tg",i===target&&f.hp>0&&cmdOn);el.classList.toggle("now-ring",cur===f.id);
     const tg=$("t-"+f.id);tg.innerHTML=`<span class="sh">${f.broken>0?"破":f.sh}</span>`+chips(f)+hpx(f)+(f.charging?'<span class="warnchip" title="下回合放大招">⚠</span>':"");tg.classList.toggle("broken",f.broken>0);tg.classList.toggle("gone",!!f.dead);
   });
-  party.forEach(p=>{const el=elOf(p);if(!el)return;{const tg=$("t-"+p.id);tg.innerHTML=`<span class="chip" style="background:var(--${p.e})">${p.e}</span>`+hpx(p);tg.classList.toggle("ko",p.hp<=0)}el.classList.toggle("ko",p.hp<=0);el.classList.toggle("now-ring",cur===p.id)});
+  party.forEach(p=>{const el=elOf(p);if(!el)return;const tg=$("t-"+p.id),guard=p.hp>0&&p.guard>0?p.guard:0,veil=p.hp>0?Math.max(0,(stats?.ssGuardTo||0)-round+1):0;
+    tg.innerHTML=`<span class="chip" style="background:var(--${p.e})">${p.e}</span>`+hpx(p)+
+      (guard?`<span class="spc-status spc-status-guard">招架 ${guard}</span>`:veil?`<span class="spc-status spc-status-veil">護體 ${veil}</span>`:"");
+    tg.classList.toggle("ko",p.hp<=0);el.classList.toggle("spc-guarding",!!guard);
+    el.classList.toggle("ko",p.hp<=0);el.classList.toggle("now-ring",cur===p.id)});
   const tf=foes[target]||foes[0];
   if(tf)$("bossbar").innerHTML=`<div class="nm"><b>${tf.n}</b><small>${tf.boss?"BOSS":tf.role}</small></div><div class="bar"><i style="width:${tf.hp/tf.max*100}%"></i></div><div class="weakrow">妖氣盾 ${tf.broken>0?"<b style='color:#ff8f82'>破防中</b>":tf.sh+" / "+tf.shMax}　弱點 ${chips(tf)}${tf.charging?`<span class="warn">⚠ 下回合：${tf.sp.name}</span>`:""}${tf.tip?`<span class="tipx">${tf.tip}</span>`:""}</div>`;
   $("plist").style.setProperty("--n",party.length);$("plist").style.setProperty("--n2",Math.ceil(party.length/2));
@@ -4227,18 +4292,105 @@ const wrongPenalty=async f=>{
   await foeHit(f,main,1,{wrong:true});cur=main.id;update();await sleep(300);
 };
 /* 絕技的範圍攻擊：打中一隻、削 1 格盾，處理破防與打倒 */
-const aoeHit=async(c,x,mult,credit=false)=>{
+const aoeImpact=(c,x,mult,credit)=>{
   if(x.hp<=0)return;
   if(shinyDodge(c,x))return;
   const w=x.weak.find(y=>y[0]===c.e);if(w&&!w[1]){w[1]=1;bubble(x,`弱點是「${c.e}」！`)}
   let d=Math.max(1,Math.round(c.atk*mult*(w?1.5:1)*(x.broken>0?2:1)*(c.buff||1)*rnd(.9,1.1)*damageBonus(c,x)*shinyWater(c,x)));
   if(x.boss&&canCatch(x))d=Math.max(0,Math.min(d,x.hp-1)); /* 絕技不會直接把還沒收服的魔王打死，留給葫蘆 */
-  x.hp=Math.max(0,x.hp-d);impact(c,x,true);floatNum(x,d,w?"weak":"");shake(x);
+  x.hp=Math.max(0,x.hp-d);impact(c,x,!credit);floatNum(x,d,w?"weak":"");shake(x);
   talentPrime(c,x,credit);
-  if(x.broken===0&&x.sh>0){x.sh--;if(x.sh===0)await breakFoe(x,credit?c:null)}
+  const chipped=x.broken===0&&x.sh>0;
+  if(chipped){x.sh--;if(credit)floatNum(x,"盾 −1","spc-shield-loss")}
+  return {x,broke:chipped&&x.sh===0};
+};
+const finishAoe=async(c,{x,broke},credit)=>{
+  if(broke)await breakFoe(x,credit?c:null);
   update();await yjCall(x);
   await shinyAfter(x);
   if(x.hp<=0&&!x.dead){x.dead=true;dropDan(x);eatHeal();if(hasMon("qingshi"))setMorale(1);if(hasMon("linggan"))healPct(.05);if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}await sleep(300);elOf(x).classList.add("down");update()}
+};
+const aoeHit=async(c,x,mult,credit=false)=>{
+  const hit=aoeImpact(c,x,mult,credit);
+  if(hit)await finishAoe(c,hit,credit);
+};
+
+/* 絕技在戰場內播放。先結算同一拍的命中，再依序處理破防、異色反應與退場。 */
+let specialSound=()=>()=>{};
+const specialTiming={name:340,wind:360,hold:650,wave:650,land:260};
+const specialPoint=(u,base=.66)=>{
+  const s=$("stage").getBoundingClientRect(),r=elOf(u).getBoundingClientRect();
+  return {x:r.left+r.width/2-s.left,y:r.top+r.height*base-s.top,h:r.height};
+};
+const specialMark=(kind,{x,y,h},src="")=>{
+  const node=document.createElement(src?"img":"span");
+  node.className="spc-mark "+kind;
+  node.style.setProperty("--x",x+"px");node.style.setProperty("--y",y+"px");
+  node.style.setProperty("--size",clamp(h*.73,32,128)+"px");
+  if(src){node.src=src;node.alt=""}
+  $("special-fx").appendChild(node);return node;
+};
+const playSpecial=async(c,sp)=>{
+  const fx=$("special-fx"),name=document.createElement("strong"),body=elOf(c),alive=foes.filter(f=>f.hp>0),results=[];
+  fx.innerHTML="";fx.className=`spc-active spc-${c.id}`;name.className="spc-title";name.textContent=sp.n;fx.appendChild(name);
+  let stopCharge=()=>{};
+  try{
+    setFrame(c,"wind");body.classList.add("posing");
+    if(c.id==="wk"){specialMark("spc-hair",specialPoint(c,.35));bubble(c,"毫毛，變！")}
+    if(c.id==="bj")body.classList.add("spc-step");
+    if(c.id==="ss")specialMark("spc-staff",specialPoint(c,.9));
+    await sleep(specialTiming.name);
+    if(c.id==="wk"){
+      const copies=alive.map(f=>specialMark("spc-clone",specialPoint(f,.67),"art/wind-wukong.webp"));
+      await sleep(specialTiming.wind);
+      copies.forEach(node=>{node.src="art/atk-wukong.webp";node.classList.add("spc-landed")});
+      specialSound("strike");setFrame(c,"fol");
+      alive.forEach(f=>{const hit=aoeImpact(c,f,2,true);if(hit)results.push(hit)});update();
+      await sleep(specialTiming.hold);
+    }
+    if(c.id==="bj"){
+      specialMark("spc-dust",specialPoint(c,.95));
+      specialMark("spc-rake",specialPoint(c,.5));
+      c.guard=2;c.counter=true;bubble(c,"招架 2 回合");update();
+      await sleep(specialTiming.wind+specialTiming.hold);
+    }
+    if(c.id==="ss"){
+      setFrame(c,"atk");
+      const protectedParty=party.filter(p=>p.hp>0).map(p=>specialPoint(p,.87));
+      const left=Math.min(...protectedParty.map(p=>p.x)),right=Math.max(...protectedParty.map(p=>p.x));
+      const floor=specialMark("spc-sanctuary",{...specialPoint(c,.97),x:(left+right)/2});
+      floor.style.setProperty("--ring-width",right-left+54+"px");
+      protectedParty.forEach(point=>specialMark("spc-veil",point));
+      await sleep(specialTiming.wind);
+      healPct(.4);stats.ssGuardTo=round+1;stats.tlSsRescue=talentOn('self',3);update();
+      await sleep(specialTiming.hold);
+    }
+    if(c.id==="bl"){
+      const point=specialPoint(c,.25);
+      specialMark("spc-dragon",point,"art/spc-bailong.webp");body.classList.add("spc-in-flight");
+      const charge=new Map(alive.filter(f=>f.boss&&f.charging).map(f=>[f,specialMark("spc-charge",specialPoint(f,.61))]));
+      if(charge.size)stopCharge=specialSound("charge");
+      await sleep(240);
+      const foesByX=alive.map(f=>({f,...specialPoint(f)})).sort((a,b)=>b.x-a.x);
+      const end=foesByX.at(-1)?.x??point.x,start=point.x,span=Math.max(1,start-end);
+      const wave=specialMark("spc-wave",specialPoint(c,.96));
+      wave.style.setProperty("--travel",-(span+32)+"px");
+      let elapsed=0;
+      for(const {f,x} of foesByX){
+        const at=Math.round(specialTiming.wave*clamp((start-x)/span,0,1));
+        await sleep(at-elapsed);elapsed=at;
+        const hit=aoeImpact(c,f,1.4,true);if(hit)results.push(hit);
+        if(charge.has(f)){stopCharge();charge.get(f).classList.add("spc-dispersed")}
+        if(f.boss&&f.hp>0&&f.charging){talentBlInterrupt(c);f.charging=false;f.waited=false;blRecover(c);bubble(f,"大招被打斷！")}
+        update();
+      }
+      await sleep(specialTiming.wave-elapsed+specialTiming.land);setMorale(2);
+    }
+  }finally{
+    stopCharge();fx.className="";fx.innerHTML="";
+    body.classList.remove("posing","spc-step","spc-in-flight");setFrame(c,"idle");update();
+  }
+  for(const hit of results)await finishAoe(c,hit,true);
 };
 /* 使用道具（花掉這回合，不用答題） */
 const usePill=async k=>{
@@ -4325,25 +4477,8 @@ const act=async kind=>{
     const ok=await ask(draw("h"),`絕技「${sp.n}」・難題（用掉全部能量）`);
     if(!ok){setMorale(-1);say(`答錯了！${sp.n}沒有發動，能量也用掉了。妖怪反擊！`);await wrongPenalty(f)}
     else{
-      if(main.id!=="bl")setMorale(1);await cutIn({...main,skill:sp.n,line:sp.line});
-      const alive=foes.filter(x=>x.hp>0);
-      if(main.id==="wk"){ /* 分身同時攻擊所有敵人 */
-        await swingIn(main,f.hp>0?f:alive[0]);
-        for(const x of alive){await aoeHit(main,x,2,true);await sleep(160)}
-        await swingOut(main);
-      }
-      if(main.id==="bj"){main.guard=2;main.counter=true;bubble(main,"鐵壁！");banner("全部衝著八戒來！",true)}
-      if(main.id==="ss"){
-        healPct(.4);stats.ssGuardTo=round+1;stats.tlSsRescue=talentOn('self',3);party.filter(p=>p.hp>0).forEach(p=>bubble(p,"捲簾護體：傷害 −15%"));
-      }
-      if(main.id==="bl"){
-        await swingIn(main,f.hp>0?f:alive[0]);
-        for(const x of alive){await aoeHit(main,x,1.4,true);await sleep(160)}
-        await swingOut(main);
-        for(const b of liveBosses())if(b.charging){talentBlInterrupt(main);b.charging=false;b.waited=false;blRecover(main);banner("大招被打斷！");sayOne(`${b.n}的${b.sp.name}被撞散了！`,1800)}
-        setMorale(2);
-      }
-      update();await sleep(900);
+      if(main.id!=="bl")setMorale(1);
+      await playSpecial(main,sp);
     }
   }
   if(kind==="sf"){
@@ -4550,10 +4685,10 @@ const counterHit=async(g,f)=>{
   if(f.boss&&canCatch(f)&&f.hp<=1)return;
   if(bonus)stats.tlBjCounterRound=round;
   bubble(g,"倒打一耙！");
-  await swingIn(g,f);
+  if(RM){setFrame(g,"atk");await sleep(160)}else await swingIn(g,f);
   const landed=!shinyDodge(g,f);
   if(landed){f.hp=Math.max(0,f.hp-d);impact(g,f,false);floatNum(f,d);shake(f);update()}
-  await swingOut(g);
+  if(RM){await sleep(230);setFrame(g,"idle")}else await swingOut(g);
   if(!landed)return;
   await shinyAfter(f);
   if(f.hp<=0&&!f.dead){f.dead=true;dropDan(f);eatHeal();if(hasMon("qingshi"))setMorale(1);if(hasMon("linggan"))healPct(.05);if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}await sleep(300);elOf(f).classList.add("down");update()}
@@ -4586,6 +4721,7 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
     const penalty=wrong?(isMain("ss")?.7:1)*(isMain('ss')&&talentOn('self',1,p)?.95:1)*(abOn("yudi-1")?.7:1)*(abOn("sitian-1")?.75:1):1;
     const defend=p===main&&stats.defendRound===round?.5:1;
     const before=p.hp;
+    if(p===guard){const brace=specialMark("spc-rake spc-contact",specialPoint(p,.48));setTimeout(()=>brace.remove(),320)}
     impact(f,p,true);hurt(p,Math.round(base*scale*penalty*defend*(p.taunt?.7:1)*rnd(.85,1.15)));
     if(p===main&&guard===main&&isMain('bj')&&talentOn('self',2)&&targets.some(x=>x&&x!==main&&x.hp>0)&&p.hp>0&&p.hp<before&&(stats.tlBjHeal||0)<2){
       const h=Math.min(p.max-p.hp,Math.round(p.max*.03));if(h>0){p.hp+=h;stats.tlBjHeal=(stats.tlBjHeal||0)+1;floatNum(p,'+'+h,'heal');bubble(p,'護隊回氣！');update()}
@@ -4817,6 +4953,7 @@ const startBattle=async()=>{
   if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
   preFrames([...party,...foes]);
+  if(isMain("bl")){const dragon=new Image();dragon.src="art/spc-bailong.webp"}
   const pn=pfs.map(f=>f.n).join("、");
   $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`${stage.tower?"鎮妖塔守關":"卷末試煉"}　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
   /* 開場介紹放在戰場上方的空白處，台詞與小妖說明一起放進去，不用字幕（字幕會壓到角色） */
@@ -5965,6 +6102,18 @@ if(typeof MutationObserver!=="undefined"){const els=[...document.querySelectorAl
 /* ---------- 2026-12-03 音效（程式合成，不另載檔）：按按鈕「叩」、答對蓋印「咚」；音量跟著配樂設定，配樂關掉就不出聲 ---------- */
 {let ac=null;
   const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(ac.state==="suspended")ac.resume();return ac};
+  specialSound=kind=>{
+    const v=bgmVol(),a=!FAST&&v&&ctx();if(!a)return ()=>{};
+    const t=a.currentTime,g=a.createGain(),tone=a.createOscillator(),charge=kind==="charge",length=charge?1.2:.24;
+    tone.type=charge?"sine":"triangle";tone.frequency.setValueAtTime(charge?115:155,t);
+    tone.frequency.exponentialRampToValueAtTime(charge?285:52,t+length);
+    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime((charge?.22:.5)*v,t+.025);
+    g.gain.exponentialRampToValueAtTime(.001,t+length);
+    tone.connect(g);g.connect(a.destination);tone.start(t);tone.stop(t+length);
+    let stopped=false;
+    tone.onended=()=>{stopped=true;tone.disconnect();g.disconnect()};
+    return ()=>{if(stopped||!charge)return;stopped=true;const now=a.currentTime;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(.001,now,.006);tone.stop(now+.025)};
+  };
   const knock=()=>{const v=bgmVol();if(!v||FAST)return;const a=ctx();if(!a)return;const t=a.currentTime,g=a.createGain();g.connect(a.destination);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5*v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
     const o=a.createOscillator();o.type="triangle";o.frequency.setValueAtTime(720,t);o.frequency.exponentialRampToValueAtTime(380,t+.1);o.connect(g);o.start(t);o.stop(t+.13);

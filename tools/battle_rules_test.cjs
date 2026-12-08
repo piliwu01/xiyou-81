@@ -108,6 +108,26 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
       assert.deepEqual(JSON.parse(JSON.stringify(c.actors)),['f']);
     }
   });
+  await test('悟空多個目標的血、盾在同一拍結算，龍馬依浪潮方向命中才打斷',async()=>{
+    for(const hero of ['wk','bl']){
+      const c=fixture();c.hero=hero;
+      c.left=foe({id:'left',weak:[],sh:3,charging:true});c.right=foe({id:'right',weak:[],sh:3,charging:true});
+      c.document.getElementById('u-left').getBoundingClientRect=()=>({left:40,width:60,height:100,top:20});
+      c.document.getElementById('u-right').getBoundingClientRect=()=>({left:100,width:60,height:100,top:20});
+      c.document.getElementById('u-'+hero).getBoundingClientRect=()=>({left:300,width:60,height:100,top:20});
+      c.run(`main={...main,id:hero,atk:100};party=[main];foes=[left,right];energy=3;cmdOn=true;resolveTurn=()=>{};
+        globalThis.frames=[];update=()=>frames.push([left.hp,right.hp,left.sh,right.sh,left.charging,right.charging]);`);
+      await c.run("act('spc')");
+      const frames=JSON.parse(JSON.stringify(c.frames));
+      if(hero==='wk'){
+        assert.deepEqual(frames.find(frame=>frame[0]<10000||frame[1]<10000),[9800,9800,2,2,true,true]);
+      }else{
+        assert(frames.some(frame=>frame[0]===10000&&frame[1]===9860&&frame[4]===true&&frame[5]===false));
+        assert.deepEqual(frames.at(-1),[9860,9860,2,2,false,false]);
+        assert.equal(c.run('energy'),1);
+      }
+    }
+  });
   await test('1 血虎先鋒保命只用一次',async()=>{const c=fixture();c.run("main.id='bj';main.mid='hu';main.hp=1");c.run('hurt(main,999)');assert.equal(c.run('main.hp'),1);assert.equal(c.run('main.shed'),true);c.run('hurt(main,999)');assert.equal(c.run('main.hp'),0)});
   await test('1 血玉帝保命只用一次',async()=>{const c=fixture();enable(c,['yudi-2']);c.run('main.hp=1;hurt(main,999)');assert.equal(c.run('main.hp'),1);c.run('hurt(main,999)');assert.equal(c.run('main.hp'),0)});
   await test('韋陀期間 1 血仍能保命，過期失效',async()=>{const c=fixture();c.run('main.hp=1;stats.wtTo=5;hurt(main,999);hurt(main,999)');assert.equal(c.run('main.hp'),1);c.run('round=6;hurt(main,999)');assert.equal(c.run('main.hp'),0)});
