@@ -9,9 +9,18 @@ const SH=new Function(grab(g,'SHINY')+';return SHINY')();
 ok('異色魔王：每隻資料齊全、圖檔存在、台詞一行放得下、都是遊戲裡的魔王',()=>{
   assert.ok(Object.keys(SH).length>=11);for(const k of Object.keys(SH))assert.match(g,new RegExp('\n '+k+':\{n:"'));for(const v of Object.values(SH))assert.ok(v.t.length<=6&&v.m.length<=12,v.t+v.m);
   for(const [k,v] of Object.entries(SH)){for(const f of ['v','k','d','line'])assert.ok(v[f],k+f);assert.ok(fs.existsSync(`public/art/shiny-${k}.webp`),k+' 圖');assert.ok(v.line.length<=20,v.line)}});
-ok('只在已通關的一般關卡出現（試煉、鎮妖塔不出現），機率 5%',()=>{
-  assert.match(g,/const SHINY_P=\.05;/);
-  assert.match(g,/shinyNow=!stage\.trial&&!stage\.tower&&SHINY\[stage\.boss\]&&save\.cleared\[stage\.id\]&&\(window\.__shinyForce\|\|Math\.random\(\)<SHINY_P\)/)});
+ok('已通關的一般關卡有 15% 機率，首通前、試煉及鎮妖塔不會出現',()=>{
+  const assignment=g.match(/^\s*shinyNow=(.*);$/m)[1];
+  const pick=new Function('stage','save','SHINY','window','Math',grab(g,'SHINY_P')+';return '+assignment);
+  const stage={id:8,boss:'niumo'},save={cleared:{8:1}};
+  const roll=(value,current=stage,state=save)=>pick(current,state,SH,{}, {random:()=>value});
+  assert.equal(roll(.14999),'niumo');
+  assert.equal(roll(.15),'');
+  assert.equal(roll(0,stage,{cleared:{}}),'');
+  assert.equal(roll(0,{...stage,trial:true}),'');
+  assert.equal(roll(0,{...stage,tower:true}),'');
+  assert.equal(Array.from({length:1000},(_,i)=>roll(i/1000)).filter(Boolean).length,150);
+});
 ok('收服判定：收服過一般版，異色版還沒收過也能收；兩版都收過就不能再收',()=>{
   const cc=new Function('stage','save',grab(g,'canCatch')+';return canCatch');
   const st={boss:'niumo'},f=(o={})=>({boss:true,hp:10,...o});
@@ -90,7 +99,8 @@ ok('第七、八卷：捲人、叼走、二氣瓶（答對放出、時間到放�
   assert.ok(B.length>=32,B.length);for(const k of B)assert.ok(SH[k],k+' 沒有異色版')});
 // 2026-12-07 第一次遇到異色魔王的說明框（畫面說明，可跳過）
 ok('第一次遇到異色魔王：跳出畫面說明框，寫上這一隻的異色招，在開戰異色招發動之前',()=>{
-  assert.match(g,/ shiny:\{g:"feat",t:"異色魔王",d:"[^"]*5% [^"]*"/);
+  assert.match(g,/ shiny:\{g:"feat",t:"異色魔王",d:\x60[^\x60]*\$\{shinyPercent\}/);
+  assert.match(g,/<b>異色魔王<\/b>[^<]*\$\{shinyPercent\}/);
   const i=g.indexOf('await coach("shiny")');assert.ok(i>0);assert.ok(g.indexOf('if(shinyNow==="heixiong")',i)>i,'要在偷道具之前');
   assert.match(g,/TUT\.shiny\.d=TUT\.shiny\.d\.split\("這一隻的"\)\[0\]\+`這一隻的異色招「\$\{sv\.k\}」：\$\{sv\.d\}。`/)});
 // 2026-12-07 異色魔王也會換姿勢

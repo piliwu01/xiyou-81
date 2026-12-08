@@ -1009,9 +1009,10 @@ const ALLYPV={
  bl:{n:"腳力千里",d:"開戰時主角能量 +1"}};
 const allyOn=id=>allies.some(p=>p.id===id&&p.hp>0);
 /* 收服妖怪的被動：帶上場（當隊友）就發動 */
-/* 異色魔王（2026-12-07 使用者看預覽後「套用這三隻」）：已通關的關卡重打時 5% 機率遇到，換專屬配色（Codex 重畫）並多一招原著法寶招；
+/* 異色魔王：重打已通關的一般關卡時抽選，換專屬配色並多一招原著法寶招；
    打倒多 3 顆妖丹；之前收服過一般版也能再收服異色版，收服後當隊友用異色的樣子（數值不變）。存檔 save.shiny。 */
-const SHINY_P=.05;
+const SHINY_P=.15;
+const shinyPercent=Math.round(SHINY_P*100)+"%";
 const SHINY={niumo:{v:"大白牛",t:"大白牛魔王",m:"半血會現出白牛原形",k:"現出白牛原形",d:"血量剩一半時現出白牛原形：回復 20% 血量、攻擊 +10%",line:"老孫，今日叫你見識俺的真身！"},
  honghai:{v:"青焰",t:"青焰紅孩兒",m:"水攻只剩 3 成傷害",k:"三昧真火",d:"青色真火護身：水屬性的攻擊被蒸掉大半、只剩 3 成傷害，弱點只剩「土」",line:"三昧真火燒成青色，龍王的雨也澆不滅！"},
  yin:{v:"雪紋",t:"雪紋寅將軍",m:"開戰先撲全隊",k:"虎踞先撲",d:"開戰時搶先撲擊全隊一次",line:"剛出長安的和尚，正好當點心！"},
@@ -1758,7 +1759,13 @@ const aoeHit=async(c,x,mult,credit=false)=>{
 
 /* 絕技在戰場內播放。先結算同一拍的命中，再依序處理破防、異色反應與退場。 */
 let specialSound=()=>()=>{};
-const specialTiming={name:340,wind:360,hold:650,wave:650,land:260};
+const specialTiming={
+  name:340,wind:360,hold:650,
+  cloneDrop:580,cloneLand:1150,
+  curtainRise:520,curtainHold:940,curtainFade:320,
+  dragonFlight:1750,waveDelay:380,waveSweep:1220,waveLand:450,
+  stillHold:650
+};
 const sandCurtainArt="art/spc-shaseng-curtain.webp";
 const specialPoint=(u,base=.66)=>{
   const s=$("stage").getBoundingClientRect(),r=elOf(u).getBoundingClientRect();
@@ -1782,12 +1789,17 @@ const playSpecial=async(c,sp)=>{
     if(c.id==="bj")body.classList.add("spc-step");
     await sleep(specialTiming.name);
     if(c.id==="wk"){
+      const {cloneDrop,cloneLand}=specialTiming;
       const copies=alive.map(f=>specialMark("spc-clone",specialPoint(f,.67),"art/wind-wukong.webp"));
-      await sleep(specialTiming.wind);
+      copies.forEach(node=>{
+        node.style.setProperty("--clone-drop",cloneDrop+"ms");
+        node.style.setProperty("--clone-land",cloneLand+"ms");
+      });
+      await sleep(cloneDrop);
       copies.forEach(node=>{node.src="art/atk-wukong.webp";node.classList.add("spc-landed")});
       specialSound("strike");setFrame(c,"fol");
       alive.forEach(f=>{const hit=aoeImpact(c,f,2,true);if(hit)results.push(hit)});update();
-      await sleep(specialTiming.hold);
+      await sleep(cloneLand+(RM?specialTiming.stillHold:0));
     }
     if(c.id==="bj"){
       c.guard=2;c.counter=true;bubble(c,"招架 2 回合");update();
@@ -1801,30 +1813,37 @@ const playSpecial=async(c,sp)=>{
       const ground=Math.max(...protectedParty.map(p=>p.y));
       const curtain=specialMark("spc-curtain",{x:(left+right)/2,y:ground,h:0},sandCurtainArt);
       curtain.style.setProperty("--curtain-width",right-left+"px");
-      await sleep(specialTiming.wind);
+      const {curtainRise,curtainHold,curtainFade}=specialTiming;
+      curtain.style.setProperty("--curtain-rise",curtainRise+"ms");
+      curtain.style.setProperty("--curtain-fade",curtainFade+"ms");
+      curtain.style.setProperty("--curtain-fade-delay",curtainRise+curtainHold+"ms");
+      await sleep(curtainRise);
       healPct(.4);stats.ssGuardTo=round+1;stats.tlSsRescue=talentOn('self',3);update();
-      await sleep(specialTiming.hold);
+      await sleep(curtainHold+curtainFade+(RM?specialTiming.stillHold:0));
     }
     if(c.id==="bl"){
       const point=specialPoint(c,.25);
-      specialMark("spc-dragon",point,"art/spc-bailong.webp");body.classList.add("spc-in-flight");
+      const {dragonFlight,waveDelay,waveSweep,waveLand}=specialTiming;
+      const dragon=specialMark("spc-dragon",point,"art/spc-bailong.webp");
+      dragon.style.setProperty("--dragon-flight",dragonFlight+"ms");body.classList.add("spc-in-flight");
       const charge=new Map(alive.filter(f=>f.boss&&f.charging).map(f=>[f,specialMark("spc-charge",specialPoint(f,.61))]));
-      if(charge.size)stopCharge=specialSound("charge");
-      await sleep(240);
+      if(charge.size)stopCharge=specialSound("charge",(waveDelay+waveSweep+100)*(RM?.4:1)/1000);
+      await sleep(waveDelay);
       const foesByX=alive.map(f=>({f,...specialPoint(f)})).sort((a,b)=>b.x-a.x);
       const end=foesByX.at(-1)?.x??point.x,start=point.x,span=Math.max(1,start-end);
       const wave=specialMark("spc-wave",specialPoint(c,.96));
+      wave.style.setProperty("--wave-sweep",waveSweep+"ms");
       wave.style.setProperty("--travel",-(span+32)+"px");
       let elapsed=0;
       for(const {f,x} of foesByX){
-        const at=Math.round(specialTiming.wave*clamp((start-x)/span,0,1));
+        const at=Math.round(waveSweep*clamp((start-x)/span,0,1));
         await sleep(at-elapsed);elapsed=at;
         const hit=aoeImpact(c,f,1.4,true);if(hit)results.push(hit);
         if(charge.has(f)){stopCharge();charge.get(f).classList.add("spc-dispersed")}
         if(f.boss&&f.hp>0&&f.charging){talentBlInterrupt(c);f.charging=false;f.waited=false;blRecover(c);bubble(f,"大招被打斷！")}
         update();
       }
-      await sleep(specialTiming.wave-elapsed+specialTiming.land);setMorale(2);
+      await sleep(waveSweep-elapsed+waveLand+(RM?specialTiming.stillHold:0));setMorale(2);
     }
   }finally{
     stopCharge();fx.className="";fx.innerHTML="";
@@ -2296,7 +2315,7 @@ const TUT={
  book:{g:"feat",t:"錯題本",d:"答錯的題目會收進這裡。按「開始練習」一次最多練 10 題，答對就畫掉並得 2 顆妖丹；一輪全部答對再加 3 顆，每天第一次還送一支籤。"},
  dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
  items:{g:"feat",t:"使用道具",d:"輪到你時按「道具・戰術」即可使用。每場共用 2 次，裝備八卦爐可用 3 次。使用道具不用答題，但會花掉主角這回合。",sel:'[data-cmd="more"]'},
- shiny:{g:"feat",t:"異色魔王",d:"重打已通關的關卡，有 5% 機率遇到：配色不同，多一招原著法寶招。打倒多 3 顆妖丹；收服過一般版也能再收服異色版。"}, /* 2026-12-07 使用者「就這樣做」：第一次遇到異色魔王時說明 */
+ shiny:{g:"feat",t:"異色魔王",d:`重打已通關的一般關卡，有 ${shinyPercent} 機率遇到：配色不同，多一招原著法寶招。打倒多 3 顆妖丹；收服過一般版也能再收服異色版。`},
  monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"收服的妖怪當隊友很強，但輪到牠時可能「窩裡反」打自己人：隊上 1 隻妖怪 15%、2 隻 30%、3 隻 45%。牠陪你打贏越多場，星星越多，反叛率越低；覺醒也能再降。"}};
 let pulseSel="";
 const coach=k=>new Promise(res=>{
@@ -2726,7 +2745,7 @@ const HELP_PAGES=[
  <li>隊友不會搶著打死還沒收服的魔王，但你自己的攻擊會。</li>
  <li><b>熟練度</b>：收服的妖怪帶上場，打贏時牠還站著，就累積 1 場「同行」；每 <b>10 場</b>升一顆星，最高 3 星。每顆星血量和攻擊 +10%。</li>
  <li><b>妖怪覺醒</b>：已收服的妖怪，如果又在籤筒抽到牠的魔王卡，就會<b>覺醒</b>，多一顆金色的覺醒星 ✦：血量和攻擊再 +10%、反叛率再少 5%。等牠的反叛率降到 <b>0%</b>，開戰時才會說一句覺醒台詞。</li>
- <li><b>異色魔王</b>：重打已通關的關卡，有 5% 機率遇到異色魔王（第一～八卷每隻魔王都有）：配色不同，還多一招原著裡的法寶招（開戰時會說明）。打倒多 3 顆妖丹；就算收服過一般版，也能再收服異色版，帶上場時用異色的樣子。</li>
+ <li><b>異色魔王</b>：重打已通關的一般關卡，每次開戰有 ${shinyPercent} 機率遇到異色魔王（第一～八卷每隻魔王都有）。卷末試煉與鎮妖塔不會出現。異色版有專屬配色與原著法寶招，打倒多 3 顆妖丹；收服過一般版也能再收服異色版，帶上場時用異色的樣子。</li>
  <li><b>神佛開光</b>：已加入的神佛，又在籤筒抽到祂的神佛卡，就會<b>開光</b>（神佛譜卡片有金光）：請祂加持時打贏一場，道行額外 +2，比較快學會能力。</li>
  <li><b>師徒真身</b>：在籤筒抽到徒弟的仙品卡，這位徒弟就<b>現出真身</b>（戰場上腳下有金光、名字旁有「真」字）：上場時血量、攻擊 +5%；當主角時開戰能量 +1。</li>
  <li><b>窩裡反</b>：隊上帶 1 隻妖怪，每次輪到牠有 15% 機會打自己人；2 隻 30%、3 隻 45%。每顆星反叛率少 5%。</li>
@@ -3572,9 +3591,9 @@ if(typeof MutationObserver!=="undefined"){const els=[...document.querySelectorAl
 /* ---------- 2026-12-03 音效（程式合成，不另載檔）：按按鈕「叩」、答對蓋印「咚」；音量跟著配樂設定，配樂關掉就不出聲 ---------- */
 {let ac=null;
   const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(ac.state==="suspended")ac.resume();return ac};
-  specialSound=kind=>{
+  specialSound=(kind,chargeSeconds=1.2)=>{
     const v=bgmVol(),a=!FAST&&v&&ctx();if(!a)return ()=>{};
-    const t=a.currentTime,g=a.createGain(),tone=a.createOscillator(),charge=kind==="charge",length=charge?1.2:.24;
+    const t=a.currentTime,g=a.createGain(),tone=a.createOscillator(),charge=kind==="charge",length=charge?chargeSeconds:.24;
     tone.type=charge?"sine":"triangle";tone.frequency.setValueAtTime(charge?115:155,t);
     tone.frequency.exponentialRampToValueAtTime(charge?285:52,t+length);
     g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime((charge?.22:.5)*v,t+.025);

@@ -703,24 +703,26 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
 .spc-hair{width:28px;height:12px;transform:translate(-50%,-50%) rotate(-25deg);border-block:2px solid #ffdd6d;border-radius:60%;
   box-shadow:0 0 12px #ffcb58;animation:spc-hair .34s ease-out both}
 .spc-clone{width:auto;height:var(--size);image-rendering:pixelated;transform:translate(-50%,-94%);
-  filter:drop-shadow(0 0 4px #ffe38c);opacity:.9;animation:spc-drop .36s cubic-bezier(.3,.7,.55,1) both}
-.spc-clone.spc-landed{animation:spc-land .5s ease-out both}
+  filter:drop-shadow(0 0 4px #ffe38c);opacity:.9;animation:spc-drop var(--clone-drop) cubic-bezier(.3,.7,.55,1) both}
+.spc-clone.spc-landed{animation:spc-land var(--clone-land) ease-out both}
 .spc-step .spr{translate:-10% 0;transition:translate .25s ease-out}
 .spc-guarding .arrow{display:block;color:#ffd279;text-shadow:0 1px 4px #311906}
 .spc-step::before,.spc-guarding::before{content:none}
 .spc-bracing .slash{display:none}
 .u.spc-bracing.flash .spr img{filter:brightness(1.24) drop-shadow(0 0 1px #311906)}
-#special-fx.spc-ss{z-index:auto}
-.spc-ss .spc-title{z-index:91}
+#special-fx.spc-ss,#special-fx.spc-bl{z-index:auto}
+.spc-ss .spc-title,.spc-bl .spc-title{z-index:91}
 .spc-curtain{z-index:2;width:min(var(--curtain-width),94%);height:auto;transform:translate(-50%,-94%);
-  transform-origin:50% 94%;image-rendering:pixelated;animation:spc-curtain 1.01s ease-out both}
-.spc-dragon{height:auto;width:clamp(110px,27%,310px);transform:translate(-50%,-56%);filter:drop-shadow(0 0 5px #9df2ff);
-  animation:spc-dragon .98s linear both}
+  transform-origin:50% 94%;image-rendering:pixelated;
+  animation:spc-curtain-rise var(--curtain-rise) ease-out both,spc-curtain-fade var(--curtain-fade) ease-in var(--curtain-fade-delay) forwards}
+.spc-bl .spc-mark{z-index:3}
+.spc-dragon{height:auto;width:clamp(140px,37%,420px);transform:translate(-50%,-56%);filter:drop-shadow(0 0 5px #9df2ff);
+  animation:spc-dragon var(--dragon-flight) linear both}
 .spc-in-flight .spr{opacity:.24}
 .spc-wave{width:clamp(78px,22%,250px);height:clamp(48px,29%,195px);transform:translate(-25%,-75%);transform-origin:left bottom;
   border-radius:90% 22% 18% 6%;border-top:4px solid #d6fcff;background:linear-gradient(163deg,#cef8ffcc 6%,#52d5f7d9 27%,#1976b897 67%,#1765a300 91%);
   clip-path:polygon(0 74%,6% 55%,16% 34%,29% 16%,45% 5%,67% 0,91% 9%,100% 26%,76% 22%,64% 29%,58% 43%,66% 63%,86% 88%,100% 95%,0 100%);
-  animation:spc-wave .65s linear both}
+  animation:spc-wave var(--wave-sweep) linear both}
 .spc-charge{width:calc(var(--size)*1.3);height:calc(var(--size)*.77);border:2px dashed #ffbd77;border-radius:50%;
   opacity:.85;box-shadow:0 0 7px #ff7b4e;transform:translate(-50%,-50%) rotate(-12deg)}
 .spc-charge.spc-dispersed{border-color:#b6f8ff;box-shadow:0 0 8px #8ae9ff;animation:spc-dust .28s ease-out both}
@@ -732,10 +734,13 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
 @keyframes spc-drop{from{opacity:0;transform:translate(-50%,-148%) scale(.88)}to{opacity:.9;transform:translate(-50%,-94%) scale(1)}}
 @keyframes spc-land{0%{opacity:1;transform:translate(-50%,-87%) scale(1.08)}62%{opacity:1}100%{opacity:0;transform:translate(-50%,-76%) scale(1)}}
 @keyframes spc-dust{from{transform:translate(-50%,-50%) scale(.3);opacity:.9}to{transform:translate(-50%,-50%) scale(1.5);opacity:.05}}
-@keyframes spc-curtain{
-  0%{opacity:0;transform:translate(-50%,-94%) scaleY(.18);clip-path:inset(0 88% 0 0)}
-  37%,61%{opacity:.96;transform:translate(-50%,-94%) scaleY(1);clip-path:inset(0)}
-  100%{opacity:0;transform:translate(-50%,-94%) scaleY(.84);clip-path:inset(0)}
+@keyframes spc-curtain-rise{
+  from{opacity:0;transform:translate(-50%,-94%) scaleY(.18);clip-path:inset(0 88% 0 0)}
+  to{opacity:.96;transform:translate(-50%,-94%);clip-path:inset(0)}
+}
+@keyframes spc-curtain-fade{
+  from{opacity:.96;transform:translate(-50%,-94%)}
+  to{opacity:0;transform:translate(-50%,-94%) scaleY(.84)}
 }
 @keyframes spc-dragon{
   0%{left:100%;opacity:.88;transform:translate(2%,-44%) scale(.81)}
