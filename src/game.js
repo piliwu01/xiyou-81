@@ -993,6 +993,11 @@ const SPC={
  ss:{n:"捲簾護體",d:"全隊回復 40% 最大血量，並在 2 回合內受到的傷害減少 15%（含施放當回合）",line:"降妖寶杖，護住大家！"},
  bl:{n:"龍馬精神",d:"化龍衝撞所有敵人（每隻 1.4 倍傷害），每隻削 1 格妖氣盾、打斷魔王的大招，全隊士氣 +2",line:"白龍現身，衝散他們！"}};
 const SPC_COST=3;
+const DUO={
+  monkey:{pair:["wk","bj"],n:"義激猴王",d:"八戒開路、悟空追打，對選中的魔王各削 1 格盾。"},
+  guard:{pair:["bj","ss"],n:"架耙護駕",d:"沙僧替血量比例最低的存活隊員回復最多 30% 最大血量，八戒代擋下一次妖怪攻擊，傷害剩 4 成。"},
+  wave:{pair:["wk","bl"],n:"踏浪破陣",d:"白龍以巨浪攻擊全場並打斷蓄力，悟空追打選中的魔王。"}
+};
 const WRONG_SKILL_MULT=.3;
 /* 主角被動：只有擔任主角（玩家操作）時才發動 */
 const PASSIVE={
@@ -1360,10 +1365,10 @@ const update=()=>{
     el.classList.toggle("broken",f.broken>0);el.classList.toggle("tg",i===target&&f.hp>0&&cmdOn);el.classList.toggle("now-ring",cur===f.id);
     const tg=$("t-"+f.id);tg.innerHTML=`<span class="sh">${f.broken>0?"破":f.sh}</span>`+chips(f)+hpx(f)+(f.charging?'<span class="warnchip" title="下回合放大招">⚠</span>':"");tg.classList.toggle("broken",f.broken>0);tg.classList.toggle("gone",!!f.dead);
   });
-  party.forEach(p=>{const el=elOf(p);if(!el)return;const tg=$("t-"+p.id),guard=p.hp>0&&p.guard>0?p.guard:0,veil=p.hp>0?Math.max(0,(stats?.ssGuardTo||0)-round+1):0;
+  party.forEach(p=>{const el=elOf(p);if(!el)return;const tg=$("t-"+p.id),guard=p.hp>0&&p.guard>0?p.guard:0,veil=p.hp>0?Math.max(0,(stats?.ssGuardTo||0)-round+1):0,cover=p.hp>0&&stats?.duoCover===p.id;
     tg.innerHTML=`<span class="chip" style="background:var(--${p.e})">${p.e}</span>`+hpx(p)+
-      (guard?`<span class="spc-status spc-status-guard">招架 ${guard}</span>`:veil?`<span class="spc-status spc-status-veil">護體 ${veil}</span>`:"");
-    tg.classList.toggle("ko",p.hp<=0);el.classList.toggle("spc-guarding",!!guard);
+      (guard||cover?`<span class="spc-status spc-status-guard">${guard?"招架 "+guard:"護駕 1 次"}</span>`:veil?`<span class="spc-status spc-status-veil">護體 ${veil}</span>`:"");
+    tg.classList.toggle("ko",p.hp<=0);el.classList.toggle("spc-guarding",!!(guard||cover));
     el.classList.toggle("ko",p.hp<=0);el.classList.toggle("now-ring",cur===p.id)});
   const tf=foes[target]||foes[0];
   if(tf)$("bossbar").innerHTML=`<div class="nm"><b>${tf.n}</b><small>${tf.boss?"BOSS":tf.role}</small></div><div class="bar"><i style="width:${tf.hp/tf.max*100}%"></i></div><div class="weakrow">妖氣盾 ${tf.broken>0?"<b style='color:#ff8f82'>破防中</b>":tf.sh+" / "+tf.shMax}　弱點 ${chips(tf)}${tf.charging?`<span class="warn">⚠ 下回合：${tf.sp.name}</span>`:""}${tf.tip?`<span class="tipx">${tf.tip}</span>`:""}</div>`;
@@ -1376,12 +1381,32 @@ const update=()=>{
   drawMenu();
   layoutBattle();
 };
+const duoOptions=()=>Object.entries(DUO).flatMap(([key,d])=>{
+  if(!main||!d.pair.includes(main.id))return [];
+  const partner=allies.find(p=>p.id===d.pair.find(id=>id!==main.id));
+  return partner?[{key,d,partner}]:[];
+});
+const duoReason=({key,partner})=>{
+  if(stats.duoUsed)return "本場已用過";
+  if(partner.hp<=0||allyBlocked(partner))return "搭檔無法行動";
+  if(energy<SPC_COST)return "能量不足";
+  const f=foes[target];
+  return key!=="guard"&&(!f?.boss||f.hp<=0)?"請選魔王":"";
+};
 const drawMenu=()=>{
   const m=$("menu");m.classList.toggle("on",cmdOn);
   const tf=foes[target];
   const canRev=tf&&!tf.mini&&tf.weak.some(w=>!w[1]);
   const sp=main&&SPC[main.id],spReady=main&&energy>=SPC_COST;
+  const pairs=duoOptions();
   const defendLevel=twR("hard")?"難題":"易題";
+  if(menuMode==="special"){
+    m.innerHTML=`<div class="ttl">選擇絕技</div><div class="duo-choice">
+      <button class="mi spc" data-cmd="solo" ${cmdOn&&spReady?"":"disabled"} title="${sp.d}"><span>單人・${sp.n}</span><em>難題</em></button>
+      ${pairs.map(option=>{const reason=duoReason(option);return `<button class="mi spc" data-duo="${option.key}" ${cmdOn&&!reason?"":"disabled"} title="${option.d}"><span>雙人・${option.d.n}</span><em>${reason||"難題・每場一次"}</em></button>`}).join("")}
+      <button class="mi" data-cmd="back"><span>返回指令</span></button></div>`;
+    return;
+  }
   if(menuMode==="more"){
     const left=pillMax()-stats.pills;
     m.innerHTML=`<div class="ttl">道具（本場還能用 ${Math.max(0,left)} 次）</div>`+Object.entries(PILLS).map(([k,v])=>{const n=save.items[k]||0,reason=pillReason(k),b=k==="needle"?bossOf():null;return `<button class="mi item-use" data-pill="${k}" ${cmdOn&&!reason?"":"disabled"} title="${v.d}${reason?'；'+reason:''}"><span>${pillIcon(v)}${v.n}<small>${reason||(b?b.n+'・盾 −2':v.d)}</small></span><em>×${n}</em></button>`}).join("")+
@@ -1395,7 +1420,7 @@ const drawMenu=()=>{
     <button class="mi" data-cmd="atk" ${cmdOn?"":"disabled"}><span>攻擊</span><em>${boost?"×"+(boost+1)+"・":""}${boost>=3?"中題":"易題"}</em></button>
     <button class="mi" data-cmd="rev" ${cmdOn&&canRev?"":"disabled"}><span>揭露弱點</span><em>${tf&&tf.mini?"小妖不用":tf&&!tf.weak.some(w=>!w[1])?"已全揭露":(boost?"追擊×"+boost+"・":"")+"中題"}</em></button>
     <button class="mi" data-cmd="skill" ${cmdOn?"":"disabled"}><span>${main?main.skill:"招式"}</span><em>${boost?"×"+(boost+1)+"・":""}${boost>=3?"難題":"中題"}</em></button>
-    ${sp?`<button class="mi spc" data-cmd="spc" ${cmdOn&&spReady?"":"disabled"} title="${sp.d}"><span>${sp.n}</span><em>${spReady?"難題":"能量 "+energy+"/3"}</em></button>`:""}
+    ${sp?`<button class="mi spc" data-cmd="spc" ${cmdOn&&spReady?"":"disabled"} title="${pairs.length?"選擇單人絕技或雙人合體技":sp.d}"><span>${pairs.length?"絕技":sp.n}</span><em>${spReady?(pairs.length?"選擇招式":"難題"):"能量 "+energy+"/3"}</em></button>`:""}
     ${sfNow?`<button class="mi sfm${sfLit(sfNow)?" lit":""}" data-cmd="sf" ${cmdOn&&round>=sfReady?"":"disabled"} title="${SF[sfNow].sp[1]}"><span>${SF[sfNow].sp[0]}</span><em>${round>=sfReady?"中題":"等 "+(sfReady-round)+" 回合"}</em></button>`:""}
     ${sfNow&&morale>=10&&energy>=3?`<button class="mi ult" data-cmd="ult" ${cmdOn?"":"disabled"} title="用掉全部能量，${ultMoraleHint()}"><span>全隊合擊</span><em>難題</em></button>`:""}
     ${canCatch(foes.find(x=>x.boss))?`<button class="mi gourd" data-cmd="gourd" ${cmdOn&&gourdReady(tf)?"":"disabled"}><span>收服</span><em>${gourdReady(tf)?"難題・"+Math.round(gourdRate(tf)*100)+"%":"魔王血≤20%"}</em></button>`:""}
@@ -1779,10 +1804,40 @@ const specialMark=(kind,{x,y,h},src="")=>{
   if(src){node.src=src;node.alt=""}
   $("special-fx").appendChild(node);return node;
 };
+const playDragonWave=async(c,alive,mult)=>{
+  const body=elOf(c),results=[];
+  let stopCharge=()=>{};
+  try{
+    const point=specialPoint(c,.25);
+    const {dragonFlight,waveDelay,waveSweep,waveLand}=specialTiming;
+    const dragon=specialMark("spc-dragon",point,"art/spc-bailong.webp");
+    dragon.style.setProperty("--dragon-flight",dragonFlight+"ms");body.classList.add("spc-in-flight");
+    const charge=new Map(alive.filter(f=>f.boss&&f.charging).map(f=>[f,specialMark("spc-charge",specialPoint(f,.61))]));
+    if(charge.size)stopCharge=specialSound("charge",(waveDelay+waveSweep+100)*(RM?.4:1)/1000);
+    await sleep(waveDelay);
+    const foesByX=alive.map(f=>({f,...specialPoint(f)})).sort((a,b)=>b.x-a.x);
+    const end=foesByX.at(-1)?.x??point.x,start=point.x,span=Math.max(1,start-end);
+    const wave=specialMark("spc-wave",specialPoint(c,.96));
+    wave.style.setProperty("--wave-sweep",waveSweep+"ms");
+    wave.style.setProperty("--travel",-(span+32)+"px");
+    let elapsed=0;
+    for(const {f,x} of foesByX){
+      const at=Math.round(waveSweep*clamp((start-x)/span,0,1));
+      await sleep(at-elapsed);elapsed=at;
+      const hit=aoeImpact(c,f,mult,true);if(hit)results.push(hit);
+      if(charge.has(f)){stopCharge();charge.get(f).classList.add("spc-dispersed")}
+      if(f.boss&&f.hp>0&&f.charging){talentBlInterrupt(c);f.charging=false;f.waited=false;blRecover(c);bubble(f,"大招被打斷！")}
+      update();
+    }
+    await sleep(waveSweep-elapsed+waveLand+(RM?specialTiming.stillHold:0));
+  }finally{
+    stopCharge();body.classList.remove("spc-in-flight");
+  }
+  return results;
+};
 const playSpecial=async(c,sp)=>{
   const fx=$("special-fx"),name=document.createElement("strong"),body=elOf(c),alive=foes.filter(f=>f.hp>0),results=[];
   fx.innerHTML="";fx.className=`spc-active spc-${c.id}`;name.className="spc-title";name.textContent=sp.n;fx.appendChild(name);
-  let stopCharge=()=>{};
   try{
     setFrame(c,"wind");body.classList.add("posing");
     if(c.id==="wk"){specialMark("spc-hair",specialPoint(c,.35));bubble(c,"毫毛，變！")}
@@ -1822,34 +1877,78 @@ const playSpecial=async(c,sp)=>{
       await sleep(curtainHold+curtainFade+(RM?specialTiming.stillHold:0));
     }
     if(c.id==="bl"){
-      const point=specialPoint(c,.25);
-      const {dragonFlight,waveDelay,waveSweep,waveLand}=specialTiming;
-      const dragon=specialMark("spc-dragon",point,"art/spc-bailong.webp");
-      dragon.style.setProperty("--dragon-flight",dragonFlight+"ms");body.classList.add("spc-in-flight");
-      const charge=new Map(alive.filter(f=>f.boss&&f.charging).map(f=>[f,specialMark("spc-charge",specialPoint(f,.61))]));
-      if(charge.size)stopCharge=specialSound("charge",(waveDelay+waveSweep+100)*(RM?.4:1)/1000);
-      await sleep(waveDelay);
-      const foesByX=alive.map(f=>({f,...specialPoint(f)})).sort((a,b)=>b.x-a.x);
-      const end=foesByX.at(-1)?.x??point.x,start=point.x,span=Math.max(1,start-end);
-      const wave=specialMark("spc-wave",specialPoint(c,.96));
-      wave.style.setProperty("--wave-sweep",waveSweep+"ms");
-      wave.style.setProperty("--travel",-(span+32)+"px");
-      let elapsed=0;
-      for(const {f,x} of foesByX){
-        const at=Math.round(waveSweep*clamp((start-x)/span,0,1));
-        await sleep(at-elapsed);elapsed=at;
-        const hit=aoeImpact(c,f,1.4,true);if(hit)results.push(hit);
-        if(charge.has(f)){stopCharge();charge.get(f).classList.add("spc-dispersed")}
-        if(f.boss&&f.hp>0&&f.charging){talentBlInterrupt(c);f.charging=false;f.waited=false;blRecover(c);bubble(f,"大招被打斷！")}
-        update();
-      }
-      await sleep(waveSweep-elapsed+waveLand+(RM?specialTiming.stillHold:0));setMorale(2);
+      results.push(...await playDragonWave(c,alive,1.4));setMorale(2);
     }
   }finally{
-    stopCharge();fx.className="";fx.innerHTML="";
+    fx.className="";fx.innerHTML="";
     body.classList.remove("posing","spc-step","spc-in-flight");setFrame(c,"idle");update();
   }
   for(const hit of results)await finishAoe(c,hit,true);
+};
+const duoStrike=async(c,f,mult)=>{
+  if(f.hp<=0)return;
+  cur=c.id;update();
+  if(RM){setFrame(c,"atk");await sleep(180)}else await swingIn(c,f);
+  const hit=aoeImpact(c,f,mult,true);update();
+  if(RM){await sleep(480);setFrame(c,"idle")}else await swingOut(c);
+  if(hit)await finishAoe(c,hit,c===main);
+};
+const playDuo=async(key,d,f)=>{
+  const fx=$("special-fx"),name=document.createElement("strong");
+  const [first,second]=d.pair.map(id=>party.find(p=>p.id===id));
+  const style=key==="guard"?" spc-ss":key==="wave"?" spc-bl":"";
+  fx.innerHTML="";fx.className="spc-active"+style;name.className="spc-title";name.textContent=d.n;fx.appendChild(name);
+  try{
+    if(key==="monkey"){
+      sayOne("八戒：哥啊，那妖怪說你的金箍棒不中用！",2000,"八戒：牠說你的金箍棒不中用！");
+      await sleep(750);await duoStrike(second,f,.75);
+      if(f.hp>0){
+        sayOne("悟空：牠當真這麼說？讓俺老孫來會會牠！",2000,"悟空：當真？讓俺老孫來會會牠！");
+        await sleep(450);specialSound("strike");await duoStrike(first,f,1.8);
+      }
+    }
+    if(key==="guard"){
+      const patient=party.filter(p=>p.hp>0).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];
+      cur=first.id;setFrame(first,"wind");elOf(first).classList.add("posing","spc-step");update();
+      sayOne("八戒：沙師弟，先救人！這一下俺老豬來擋。");
+      await sleep(800);
+      cur=second.id;setFrame(second,"atk");update();
+      sayOne("沙僧：師兄撐住，我這就替他療傷！");
+      const point=specialPoint(patient,1);
+      const curtain=specialMark("spc-curtain",point,sandCurtainArt);
+      curtain.style.setProperty("--curtain-width",Math.round(point.h*1.55)+"px");
+      curtain.style.setProperty("--curtain-rise","320ms");
+      curtain.style.setProperty("--curtain-fade","300ms");
+      curtain.style.setProperty("--curtain-fade-delay","1000ms");
+      await sleep(320);
+      const healed=Math.min(patient.max-patient.hp,Math.round(patient.max*.30));
+      patient.hp+=healed;if(healed)floatNum(patient,"+"+healed,"heal");
+      stats.duoCover=first.id;update();await sleep(980);
+    }
+    if(key==="wave"){
+      cur=second.id;update();sayOne("龍馬：大師兄，跟著浪頭上！");
+      const hits=await playDragonWave(second,foes.filter(foe=>foe.hp>0),.75);
+      for(const hit of hits)await finishAoe(second,hit,second===main);
+      if(f.hp>0){sayOne("悟空：好浪頭！看俺老孫這一棒！");specialSound("strike");await duoStrike(first,f,1.5)}
+    }
+  }finally{
+    fx.className="";fx.innerHTML="";cur=main.id;
+    elOf(first).classList.remove("posing","spc-step");setFrame(first,"idle");setFrame(second,"idle");update();
+  }
+};
+const useDuo=async key=>{
+  const option=duoOptions().find(pair=>pair.key===key);
+  if(!cmdOn||!option||duoReason(option))return;
+  const f=foes[target];
+  setCmd(false);energy=0;boost=0;update();
+  const ok=await ask(draw("h"),`雙人合體技「${option.d.n}」・難題（用掉全部能量）`);
+  if(ok){
+    stats.duoUsed=true;stats.duoAlly=option.partner.id;
+    await playDuo(key,option.d,f);
+  }else{
+    setMorale(-1);say("答錯了！合體技沒有發動，能量也用掉了。");await wrongPenalty(f);
+  }
+  resolveTurn();
 };
 /* 使用道具（花掉這回合，不用答題） */
 const usePill=async k=>{
@@ -1973,12 +2072,14 @@ $("menu").addEventListener("click",ev=>{
   const d=ev.target.closest(".dot");if(d&&cmdOn){const i=+d.dataset.b;boost=boost===i?i-1:i;drawMenu();return}
   const t=ev.target.closest("[data-tac]");if(t){tactic=t.dataset.tac;menuMode="main";update();say(`戰術改為「${TAC[tactic]}」。`,main.n,1500);return}
   const pl=ev.target.closest("[data-pill]");if(pl&&!pl.disabled&&cmdOn){usePill(pl.dataset.pill);return}
+  const duo=ev.target.closest("[data-duo]");if(duo){if(!duo.disabled)useDuo(duo.dataset.duo);return}
   const c=ev.target.closest("[data-cmd]");if(!c||c.disabled)return;
   const k=c.dataset.cmd;
+  if(k==="spc"&&duoOptions().length){menuMode="special";drawMenu();$("menu").querySelector(".duo-choice button:not(:disabled)")?.focus({preventScroll:true});coach("duo");return}
   if(k==="tac"){menuMode="tac";drawMenu();coach("tactics");return}
   if(k==="back"){menuMode="main";drawMenu();return}
   if(k==="more"){menuMode="more";drawMenu();return}
-  pulseSel="";act(k);
+  pulseSel="";act(k==="solo"?"spc":k);
 });
 
 /* ---------- 電腦隊友 ---------- */
@@ -2171,8 +2272,10 @@ const evadeHit=(f,p,wrong=false)=>{
 };
 const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeAction=false}={})=>{
   const mainHpBefore=main.hp,revivesBefore=stats.revives||0;
-  const alive=party.filter(x=>x.hp>0),guard=alive.find(x=>x.guard>0);
+  const alive=party.filter(x=>x.hp>0),cover=alive.find(x=>x.id===stats.duoCover&&(x===main||!allyBlocked(x)));
   let list=targets.filter(x=>x&&x.hp>0);
+  const guard=alive.find(x=>x.guard>0)||(list.length?cover:null);
+  if(guard&&guard===cover){stats.duoCover="";update()}
   if(guard)list=[guard];
   else if(!all&&!wrong){const tank=alive.find(x=>x.taunt);if(tank&&!f.mini)list=[tank]}
   if(!list.length)return;
@@ -2288,6 +2391,7 @@ const TUT={
  map:{t:"打完第一關了！",d:"回到大廳後，可以看「妖怪圖鑑」、練習「錯題本」，也可以用打怪得到的妖丹去「煉丹爐」購買道具。"},
  defend:{later:true,t:"防禦蓄氣",d:"答對易題，本回合主角受到的攻擊傷害減半並回 1 格能量，隊友照常行動。答錯或超時會遭反擊。塔層規定只出難題時，這個指令也出難題。"},
  tactics:{later:true,t:"切換戰術",d:"在「道具・戰術」可調整隊伍打法。專心破盾會優先打妖氣盾，全力進攻提高隊友攻擊也會提高受傷，「保護我」可降低受傷。切換不用答題，也不花回合。"},
+ duo:{later:true,t:"師徒合體技",d:"主角與搭檔一起上陣、搭檔能行動時，集滿 3 格能量就可從「絕技」選雙人合體技。答對難題才發動，每場成功施放一次，搭檔會用掉自己這回合的行動。"},
  "spc-wk":{later:true,t:"悟空・七十二變",d:"分身同時打擊所有存活敵人，並削掉有盾敵人的一格妖氣盾。適合敵人還很多的時候用。"},
  "spc-bj":{later:true,t:"八戒・鐵壁招架",d:"接下來 2 回合由八戒擋下妖怪攻擊，傷害剩 4 成，挨打後會揮耙反擊。適合保護血量低的隊友。"},
  "spc-ss":{later:true,t:"沙僧・捲簾護體",d:"讓存活隊員各回復最多 40% 最大血量，並在護體期間減輕隊伍受到的傷害。"},
@@ -2370,9 +2474,9 @@ const loop=async()=>{
     {const fz=foes[0];if(fz&&fz.shinyK==="linggan"&&round<=3&&fz.hp>0){banner("冰封河面！魔王搶先出手",true,1300);fz.iceRound=round;cur=fz.id;update();await sleep(550);await foeTurn(fz);const r0=over();if(r0)return endBattle(r0)}}
     cur=main.id;update();await tutorTurn();await playerTurn();
     await kaoRise();let r=over();if(r)return endBattle(r);
-    const skip=skipAllies;skipAllies=false;
+    const skip=skipAllies,duoAlly=stats.duoAlly;skipAllies=false;stats.duoAlly="";
     if(skip&&allies.some(c=>c.hp>0)){banner("隊友亂了陣腳！",true,1200);say("剛才答錯，隊友這回合無法行動。","",1600);await sleep(1300)}
-    else for(const c of allies){if(c.hp<=0)continue;if(allyBlocked(c)){bubble(c,round<=(kao("lone")||0)?"師徒分散，趕不過來！":"動彈不得！");await sleep(450);continue}cur=c.id;update();await sleep(550);await allyTurn(c);await kaoRise();r=over();if(r)return endBattle(r)}
+    else for(const c of allies){if(c.hp<=0||c.id===duoAlly)continue;if(allyBlocked(c)){bubble(c,round<=(kao("lone")||0)?"師徒分散，趕不過來！":"動彈不得！");await sleep(450);continue}cur=c.id;update();await sleep(550);await allyTurn(c);await kaoRise();r=over();if(r)return endBattle(r)}
     for(const f of foes){if(f.hp<=0||f.iceRound===round)continue;cur=f.id;update();await sleep(550);await foeTurn(f);r=over();if(r)return endBattle(r)}
     if(hasMon("jiuling")&&Math.random()<.2){const x=foes.find(f=>f.mini&&f.hp>0);if(x){bubble(party.find(p=>p.mid==="jiuling"),"叼走！");await bagFoe(x,"被九頭獅子叼走了！")}}
     if(hasMon("yutu")&&main.hp>0&&main.hp<main.max){const h=Math.round(main.max*.04);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
@@ -2433,8 +2537,9 @@ const startBattle=async()=>{
   if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
   preFrames([...party,...foes]);
-  if(isMain("bl")){const dragon=new Image();dragon.src="art/spc-bailong.webp"}
-  if(isMain("ss")){const curtain=new Image();curtain.src=sandCurtainArt}
+  const combos=duoOptions();
+  if(isMain("bl")||combos.some(option=>option.key==="wave")){const dragon=new Image();dragon.src="art/spc-bailong.webp"}
+  if(isMain("ss")||combos.some(option=>option.key==="guard")){const curtain=new Image();curtain.src=sandCurtainArt}
   const pn=pfs.map(f=>f.n).join("、");
   $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`${stage.tower?"鎮妖塔守關":"卷末試煉"}　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
   /* 開場介紹放在戰場上方的空白處，台詞與小妖說明一起放進去，不用字幕（字幕會壓到角色） */
@@ -2702,12 +2807,14 @@ const HELP_PAGES=[
  <tr><td><b>防禦蓄氣</b></td><td>易題（鎮妖塔「只出難題」層依樓層規則）</td></tr>
  <tr><td><b>揭露弱點</b>、<b>神佛法術</b></td><td>中題</td></tr>
  <tr><td><b>招式</b></td><td>中題（蓄滿 3 格改難題）</td></tr>
- <tr><td><b>絕技</b>、<b>收服</b>、<b>全隊合擊</b></td><td>難題</td></tr></tbody></table>
+ <tr><td><b>絕技</b>、<b>雙人合體技</b>、<b>收服</b>、<b>全隊合擊</b></td><td>難題</td></tr></tbody></table>
  <ul>
  <li>指定難度沒有題目時，會借用其他難度。</li>
  <li>純文字題每次出題都會重新排列選項，解析的選項代號會配合本次順序。圖上有選項代號時，按鈕會對照原圖。</li>
  <li><b>攻擊</b>打中弱點屬性，會削掉一格妖氣盾。<b>招式</b>可以打穿任何盾，傷害也比較高。</li>
  <li><b>揭露弱點</b>：答對通常揭露 1 個，裝備太陰星君的「清輝」可多揭露 1 個。蓄力至少 1 格可看穿全部，並按蓄力格數追擊。有這隻魔王的典故題時優先出題。</li>
+ <li><b>雙人合體技</b>：主角與指定隊友同時上場，集滿 3 格能量可從「絕技」選用。答對難題後消耗搭檔本回合的行動，每場成功施放一次。答錯耗氣且可能遭反擊，下次集滿能量仍可重試。</li>
+ ${Object.values(DUO).map(d=>`<li><b>${d.n}（${d.pair.map(id=>CH[id].s).join("＋")}）</b>：${d.d}</li>`).join("")}
  </ul>`},
 {t:"蓄力破防",art:`<img class="hp-big" src="art/fx-brk.webp" alt=""><figcaption>盾歸零就破防</figcaption>`,
  body:`<ul>

@@ -699,6 +699,9 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
   padding:.24em .9em;border:1px solid currentColor;border-radius:3px;background:#18131be8;color:var(--spc-ink,#ffda83);
   font:900 clamp(18px,3vw,38px) "Noto Serif TC",serif;letter-spacing:.08em;text-shadow:0 1px 4px #000;z-index:3}
 .spc-bj{--spc-ink:#ffe1a8}.spc-ss{--spc-ink:#a6ffcc}.spc-bl{--spc-ink:#a3efff}
+#menu .duo-choice{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#menu .duo-choice .mi{width:100%;min-height:44px}
+#menu .duo-choice .mi span{white-space:normal}
 .spc-mark{position:absolute;left:var(--x);top:var(--y);display:block;width:var(--size);height:var(--size);transform:translate(-50%,-50%)}
 .spc-hair{width:28px;height:12px;transform:translate(-50%,-50%) rotate(-25deg);border-block:2px solid #ffdd6d;border-radius:60%;
   box-shadow:0 0 12px #ffcb58;animation:spc-hair .34s ease-out both}

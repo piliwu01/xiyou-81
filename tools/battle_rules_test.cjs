@@ -27,6 +27,67 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name)}
 function enable(c,keys){c.run(`save.sf.on=${JSON.stringify(keys)};save.sf.dao=Object.fromEntries(Object.keys(SF).map(k=>[k,60]));`)}
 async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemyAttack(f,party,f.atk,opts)')}
 (async()=>{
+  await test('師徒合體技支援兩邊當主角，搭檔缺席、倒下或被定身時不可用',async()=>{
+    for(const [key,ids] of Object.entries({monkey:['wk','bj'],guard:['bj','ss'],wave:['wk','bl']})){
+      for(const [hero,ally] of [ids,[...ids].reverse()]){
+        const c=fixture();
+        c.hero=pc(hero);c.partner=pc(ally);c.f=foe({weak:[]});
+        c.run('main=hero;party=[hero,partner];allies=[partner];foes=[f];energy=3');
+        assert.equal(c.run('duoOptions()[0].key'),key);
+        assert.equal(c.run('duoReason(duoOptions()[0])'),'');
+        c.run('partner.kaoTo=round');
+        assert.notEqual(c.run('duoReason(duoOptions()[0])'),'');
+        c.run('partner.kaoTo=0;partner.hp=0');
+        assert.notEqual(c.run('duoReason(duoOptions()[0])'),'');
+        c.run('allies=[]');
+        assert.equal(c.run('duoOptions().length'),0);
+      }
+    }
+  });
+  await test('義激猴王集中打魔王兩次，合體技耗氣且同場只能成功施放一次',async()=>{
+    const c=fixture();c.hero=pc('wk');c.partner=pc('bj');c.f=foe({weak:[]});
+    c.mini=foe({id:'mini',boss:false,mini:true,weak:[]});
+    c.run('main=hero;party=[hero,partner];allies=[partner];foes=[f,mini];energy=3;cmdOn=true;globalThis.turns=0;resolveTurn=()=>turns++');
+    c.run('target=1');
+    await c.run("useDuo('monkey')");
+    assert.equal(c.run('energy'),3);
+    c.run('target=0');
+    await c.run("useDuo('monkey')");
+    assert.equal(c.f.hp,9745);assert.equal(c.f.sh,1);assert.equal(c.mini.hp,10000);
+    assert.equal(c.run('energy'),0);assert.equal(c.run('stats.duoAlly'),'bj');assert.equal(c.turns,1);
+    c.run('energy=3;cmdOn=true');
+    await c.run("useDuo('monkey')");
+    assert.equal(c.f.hp,9745);assert.equal(c.turns,1);
+  });
+  await test('合體技答錯耗氣並結束回合，下一次補滿能量仍可重試',async()=>{
+    const c=fixture();c.hero=pc('wk');c.partner=pc('bj');c.f=foe({weak:[],sh:1});
+    c.run('main=hero;party=[hero,partner];allies=[partner];foes=[f];energy=3;cmdOn=true;globalThis.turns=0;resolveTurn=()=>turns++;ask=async()=>false');
+    await c.run("useDuo('monkey')");
+    assert.equal(c.run('energy'),0);assert.equal(c.turns,1);assert.equal(c.f.hp,10000);assert.equal(c.f.sh,2);
+    assert.equal(c.run('stats.duoUsed'),undefined);assert.equal(c.run('stats.duoAlly'),undefined);
+    c.run('energy=3;cmdOn=true;ask=async()=>true');
+    await c.run("useDuo('monkey')");
+    assert.equal(c.run('stats.duoUsed'),true);
+  });
+  await test('架耙護駕只補最低血隊員，八戒代擋一次而且不還擊',async()=>{
+    const c=fixture();c.hero={...pc('ss'),hp:200};c.partner=pc('bj');c.f=foe({weak:[]});
+    c.run('main=hero;party=[hero,partner];allies=[partner];foes=[f];energy=3;cmdOn=true;resolveTurn=()=>{}');
+    await c.run("useDuo('guard')");
+    assert.equal(c.hero.hp,500);assert.equal(c.run('stats.duoCover'),'bj');
+    await c.run('enemyAttack(f,[hero],100,{all:true})');
+    assert.equal(c.hero.hp,500);assert.equal(c.partner.hp,960);assert.equal(c.f.hp,10000);
+    assert.equal(c.run('stats.duoCover'),'');
+    await c.run('enemyAttack(f,[hero],100)');
+    assert.equal(c.hero.hp,400);assert.equal(c.partner.hp,960);
+  });
+  await test('踏浪破陣掃過所有敵人及打斷蓄力，悟空只追打選中的魔王',async()=>{
+    const c=fixture();c.hero=pc('wk');c.partner=pc('bl');c.f=foe({weak:[],charging:true});
+    c.mini=foe({id:'mini',boss:false,mini:true,weak:[]});
+    c.run('main=hero;party=[hero,partner];allies=[partner];foes=[f,mini];energy=3;cmdOn=true;resolveTurn=()=>{}');
+    await c.run("useDuo('wave')");
+    assert.equal(c.f.hp,9775);assert.equal(c.f.sh,1);assert.equal(c.f.charging,false);
+    assert.equal(c.mini.hp,9925);assert.equal(c.mini.sh,2);
+  });
   await test('角色招式答錯只打 0.3 倍的一擊，蓄力照扣且觸發反擊',async()=>{
     for(const charge of [0,1,2,3]){
       const c=fixture();c.f=foe({weak:[],sh:0});c.charge=charge;
