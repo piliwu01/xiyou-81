@@ -123,6 +123,7 @@ function mergeSave(remote,local){
   }
   m.gacha=gcMerge(R.gacha,m.gacha); /* 取經籤筒 */
   m.tower=twMerge(R.tower,m.tower); /* 鎮妖塔：同一個月取較高層、各層回合取少；稱號取聯集 */
+  m.questionRounds=mergeQuestionRounds(R.questionRounds,m.questionRounds);
   m.talents=cleanTalents(m);
   return m}
 async function cloudSave(keepalive=false){
@@ -928,9 +929,9 @@ const loadBank=()=>{
     Object.entries(p.典故||{}).forEach(([n,arr])=>{LORE[n]=(LORE[n]||[]).concat(arr.map(toQ))})});
   const hasB=!!(DEFAULT_BANK.題目||DEFAULT_BANK.典故);
   bankInfo={src:imp&&imp===classBank?"班級題庫":!imp?(hasB?"內建題庫":"（還沒有題庫）"):imp.mode==="replace"||!hasB?"只用這台電腦匯入的題庫":"內建＋這台電腦匯入的題庫",at:imp&&imp.at,e:EASY.length,m:MED.length,h:HARD.length,lore:Object.values(LORE).reduce((n,a)=>n+a.length,0)};
-  pools={e:[],m:[],h:[]};
+  pools=null;
 };
-let pools={e:[],m:[],h:[]};
+let pools=null;
 loadBank();
 const bankEmpty=()=>!EASY.length&&!MED.length&&!HARD.length;
 /* 開頁時解析嵌入的老師 Excel，成為內建題庫 */
@@ -939,28 +940,87 @@ const bankReady=(async()=>{
   try{const bin=Uint8Array.from(atob(BUILTIN_XLSX),c=>c.charCodeAt(0));const r=rowsToBank(await readXlsx(bin.buffer));DEFAULT_BANK=r.data;loadBank()}
   catch(e){console.error("內建題庫讀取失敗",e)}
 })();
-/* 2026-12-04 使用者：題庫 100 題之前不重複（連續作答不要太快遇到重複題）。
-   存檔 save.qh 記住最近抽過的 500 題（約 5 KB）（短雜湊，換關、重新整理、換裝置都記得）。抽題時：
-   1. 同一題至少隔 100 次同難度抽題才會再出現（同難度不到 120 題時改成至少隔「題數 − 20」或題數的 3/4，留一些隨機，避免每輪順序都一樣）；
-   2. 其中優先出「還沒做過／很久以前做過」的題，所以題庫有幾百題時會先全部輪過一次才重複。 */
-const QH_N=500;
-const qhid=q=>{if(q._h)return q._h;let h=5381;const t=q.q+"｜"+q.a[0]+"｜"+(q.img||"");for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0;return q._h=h.toString(36)};
-const pickFresh=list=>{
-  if(!list.length)return null;
-  const H=Array.isArray(save.qh)?save.qh:(save.qh=[]),pos=new Map(H.map((k,i)=>[k,i])),n=list.length;
-  const R=Math.min(100,Math.max(n-Math.ceil(n/4),n-20)),seen=list.filter(q=>pos.has(qhid(q))).sort((a,b)=>pos.get(qhid(b))-pos.get(qhid(a)));
-  const ban=new Set(seen.slice(0,R)),ok=list.filter(q=>!ban.has(q)),unseen=ok.filter(q=>!pos.has(qhid(q))),from=unseen.length?unseen:ok;
-  const q=from[Math.floor(Math.random()*from.length)],k=qhid(q),i=H.indexOf(k);
-  if(i>=0)H.splice(i,1);H.push(k);if(H.length>QH_N)H.splice(0,H.length-QH_N);
-  return q};
-let twDraw=null; /* 鎮妖塔：老師指定範圍時由 tower 程式換成過濾後的抽題 */
+const QUESTION_LEVELS={e:"易題",m:"中題",h:"難題"};
+const QUESTION_ORDER={e:["e","m","h"],m:["m","e","h"],h:["h","m","e"]};
+const questionId=q=>wrongStamp(JSON.stringify([q.q,q.a[0],q.img||""]));
+const questionRounds=value=>value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+const validQuestionRound=r=>r&&Number.isSafeInteger(r.round)&&r.round>=0&&Array.isArray(r.seen);
+function mergeQuestionRounds(remote,local){
+  const merged={...questionRounds(local)};
+  for(const [key,other] of Object.entries(questionRounds(remote))){
+    if(!validQuestionRound(other))continue;
+    const here=merged[key];
+    if(!validQuestionRound(here)||other.round>here.round)merged[key]=other;
+    else if(other.round===here.round){
+      // 同一輪合併雙方已出的題；下一輪不能再混回前一輪。
+      const seen=Array.from({length:Math.max(here.seen.length,other.seen.length)},(_,i)=>
+        ((here.seen[i]||0)|(other.seen[i]||0))>>>0);
+      merged[key]={...here,seen};
+    }
+  }
+  return merged;
+}
+function questionPool(source){
+  // 依題目內容排序，同一批題換列序或難度仍使用相同輪次。
+  const byLevel=Object.fromEntries(Object.keys(QUESTION_LEVELS).map(level=>[
+    level,new Map((source[level]||[]).map(q=>[questionId(q),q]))
+  ]));
+  const ids=[...new Set(Object.values(byLevel).flatMap(questions=>[...questions.keys()]))].sort();
+  const index=new Map(ids.map((id,i)=>[id,i]));
+  const levels=Object.fromEntries(Object.entries(byLevel).map(([level,questions])=>[
+    level,[...questions].map(([id,q])=>({q,index:index.get(id)}))
+  ]));
+  return {key:wrongStamp(ids.join("|")),levels};
+}
+function drawFromPool(pool,requested){
+  const order=QUESTION_ORDER[requested]||QUESTION_ORDER.m;
+  if(!order.some(level=>pool.levels[level].length))return null;
+  const rounds=save.questionRounds=questionRounds(save.questionRounds);
+  const stored=rounds[pool.key],previous=validQuestionRound(stored)?stored:{round:0,seen:[]};
+  let cycle=previous,level,available;
+  for(const k of order){
+    available=pool.levels[k].filter(({index})=>!((cycle.seen[index>>>5]||0)&(1<<(index&31))));
+    if(available.length){level=k;break}
+  }
+  if(!level){
+    cycle={round:previous.round+1,seen:[]};
+    level=order.find(k=>pool.levels[k].length);
+    available=pool.levels[level];
+    if(available.length>1)available=available.filter(entry=>entry.index!==previous.last);
+  }
+  const {q,index}=available[Math.floor(Math.random()*available.length)];
+  const word=index>>>5;
+  cycle.seen[word]=((cycle.seen[word]||0)|(1<<(index&31)))>>>0;
+  cycle.last=index;
+  rounds[pool.key]=cycle;
+  delete save.qh;
+  // 題目一抽出就保存，重開畫面也不會重新抽到本輪做過的題。
+  persist();
+  return {...q,drawLevel:level};
+}
+let twDraw=null; /* 鎮妖塔：老師指定範圍時由 tower 程式接管抽題 */
+const emptyQuestion=()=>({q:"（還沒有可用題目，請老師檢查題庫設定）",a:["知道了","—","—","—"],noBook:true});
 const draw=k=>{
-  if(stage&&stage.tower&&inBattle){if(twR("hard"))k="h";const q=twDraw&&twDraw(k);if(q)return q}
-  /* 指定難度沒有題目時，依序向其他難度借題（難→中→易、中→易→難、易→中→難） */
-  const order={h:["h","m","e"],m:["m","e","h"],e:["e","m","h"]}[k]||["m","e","h"],P={e:EASY,m:MED,h:HARD};
-  const use=order.find(x=>P[x].length);if(!use)return {q:"（還沒有題庫，請老師到「題庫設定」匯入）",a:["知道了","—","—","—"],noBook:true};
-  return pickFresh(P[use]);
+  const hard=inBattle&&twR("hard");
+  if(hard)k="h";
+  if(stage?.tower&&inBattle){
+    const q=twDraw?.(k,hard);
+    if(q!==undefined)return q||emptyQuestion();
+  }
+  // 同一批題在換關時沿用，題庫載入後才建立新的索引。
+  if(pools?.easy!==EASY||pools.medium!==MED||pools.hard!==HARD){
+    pools={easy:EASY,medium:MED,hard:HARD,all:questionPool({e:EASY,m:MED,h:HARD}),onlyHard:questionPool({h:HARD})};
+  }
+  return drawFromPool(hard&&HARD.length?pools.onlyHard:pools.all,k)||emptyQuestion();
 };
+function drawLore(f){
+  if(!f.boss||(inBattle&&stage?.tower&&(twR("hard")||twDraw?.hasScope?.())))return null;
+  const questions=LORE[f.n];
+  const drawn=f.loreCount||0;
+  if(!questions?.length||drawn>=questions.length)return null;
+  f.loreCount=drawn+1;
+  return drawFromPool(questionPool({m:questions}),"m");
+}
 
 /* ---------- 錯題本 ---------- */
 const wkey=q=>q.q+"｜"+q.a[0]+(q.img?"｜"+q.img:"");
@@ -1697,7 +1757,9 @@ const showQuestion=(q,label)=>new Promise(res=>{
   const hero=inBattle&&main?main:null,qov=$("qov"),tsSet=(f,t)=>{$("q-tsimg").src=`art/ts-${f}.webp`;$("q-tssay").textContent=t};
   qov.classList.toggle("no-side",!hero||!!q.img);qov.classList.toggle("has-hero",!!hero);
   if(hero){$("q-hero").src=hero.img;$("q-name").textContent=hero.n;$("q-av").src=CH_AV[hero.id]||hero.img;tsSet("happy",`${hero.s}，靠你了！`)}
-  $("q-tag").textContent=label;$("q-t").textContent=q.q;$("q-fb").textContent="";
+  const actualLevel=QUESTION_LEVELS[q.drawLevel];
+  $("q-tag").textContent=actualLevel&&!label.includes(actualLevel)?`${label}（實際題目：${actualLevel}）`:label;
+  $("q-t").textContent=q.q;$("q-fb").textContent="";
   const src=imgSrc(q.img),fg=$("q-fig"),im=$("q-img"),cap=$("q-figcap"),badImg=()=>{fg.classList.add("bad");cap.textContent="（這題的圖片讀不到，可以先作答，之後再跟老師說）"};
   fg.hidden=!q.img;fg.classList.remove("bad");cap.textContent="點圖可放大";$("q-main").classList.toggle("has-fig",!!q.img);$("q-zoom").hidden=true;im.onerror=null;
   if(q.img&&src){im.onerror=badImg;im.src=src}else{im.removeAttribute("src");if(q.img)badImg()}$("q-x").hidden=true;$("q-actions").hidden=true;
@@ -2068,7 +2130,7 @@ const act=async kind=>{
     update();await sleep(700);
   }
   if(kind==="rev"){
-    const lq=f.lore&&f.lore.shift();const ok=await ask(lq||draw("m"),`揭露${f.s}的弱點・${lq?"典故・":""}中題`);
+    const lq=drawLore(f);const ok=await ask(lq||draw("m"),`揭露${f.s}的弱點・${lq?"典故・":""}中題`);
     const b=boost;energy-=b;boost=0;update();
     if(ok){const w=f.weak.find(x=>!x[1]);w[1]=1;setMorale(1);if(hasMon("xiniu"))setMorale(1);if(abOn("taiyin-1")){const w2=f.weak.find(x=>!x[1]);if(w2)w2[1]=1}bubble(f,`弱點是「${w[0]}」！`);if(abOn("dizang-0")&&energy<3){energy++;bubble(main,"善聆：能量 +1")}
       if(b>0){f.weak.forEach(x=>x[1]=1);sayOne(`${main.n}：蓄力揭露！${f.s}的弱點「${f.weak.map(x=>x[0]).join("、")}」全被看穿，順勢追擊 ${b} 下！`,2200,`弱點全被看穿，追擊 ${b} 下！`);update();await sleep(500);await strike(main,f,{hits:b})}
@@ -2537,7 +2599,7 @@ const startBattle=async()=>{
   const bf2=b2?{id:"f-"+stage.boss2,n:b2.n,s:b2.s,e:b2.e,img:b2.img,fr:b2.fr,head:b2.head,boss:true,...b2.foe,max:Math.round(H*TRIAL.hp*sm),atk:Math.round(A*TRIAL.atk*aF(1)),sp:{...b2.foe.sp,dmg:Math.round((b2.foe.sp.dmg||0)*A*TRIAL.atk)},pos:pnum()?ppos()[0]:dpos()[1]}:null;
   if(stage.trial)bf.sp={...bf.sp,dmg:Math.round((bf.sp.dmg||0)*TRIAL.atk)};
   const ms=stage.mini.map((k,i)=>{const n=seen[k]=(seen[k]||0)+1,suf=dup(k)?"甲乙丙"[n-1]:"";const r=BAL.mini[MINI[k].ai];return {...MINI[k],max:Math.round(H*r.hp),atk:Math.round(A*r.atk),n:MINI[k].n+suf,s:MINI[k].s+suf,id:"f-"+k+i,mini:true,pos:pnum()?ppos()[pnum()+i]:fpos()[i+1]}});
-  foes=[bf,...(bf2?[bf2]:[]),...pfs,...ms].map((f,i)=>({...f,hp:f.max,sh:f.shMax,broken:0,dazed:false,turns:f.boss&&i>0?i:0,heals:0,weak:f.weak.map(w=>w.slice()),lore:f.boss?shuffle((LORE[f.n]||[]).slice()):[]}));
+  foes=[bf,...(bf2?[bf2]:[]),...pfs,...ms].map((f,i)=>({...f,hp:f.max,sh:f.shMax,broken:0,dazed:false,turns:f.boss&&i>0?i:0,heals:0,weak:f.weak.map(w=>w.slice()),loreCount:0}));
   if(twR("sh5"))foes.filter(f=>f.boss).forEach(f=>{f.shMax=5;f.sh=5});
   if(twR("atk20"))foes.filter(f=>f.boss).forEach(f=>{f.atk=Math.round(f.atk*1.2);if(f.sp&&f.sp.dmg)f.sp={...f.sp,dmg:Math.round(f.sp.dmg*1.2)}});
   shinyNow=!stage.trial&&!stage.tower&&SHINY[stage.boss]&&save.cleared[stage.id]&&(window.__shinyForce||Math.random()<SHINY_P)?stage.boss:"";
@@ -2840,10 +2902,10 @@ const HELP_PAGES=[
  <tr><td><b>招式</b></td><td>中題（蓄滿 3 格改難題）</td></tr>
  <tr><td><b>絕技</b>、<b>雙人合體技</b>、<b>收服</b>、<b>全隊合擊</b></td><td>難題</td></tr></tbody></table>
  <ul>
- <li>指定難度沒有題目時，會借用其他難度。</li>
+ <li>戰鬥題庫整輪抽完才重複。先抽同難度的新題，再借其他難度沒抽過的題；答題畫面會標示借用的難度。</li>
  <li>純文字題每次出題都會重新排列選項，解析的選項代號會配合本次順序。圖上有選項代號時，按鈕會對照原圖。</li>
  <li><b>攻擊</b>打中弱點屬性，會削掉一格妖氣盾。<b>招式</b>可以打穿任何盾，傷害也比較高。</li>
- <li><b>揭露弱點</b>：答對通常揭露 1 個，裝備太陰星君的「清輝」可多揭露 1 個。蓄力至少 1 格可看穿全部，並按蓄力格數追擊。有這隻魔王的典故題時優先出題。</li>
+ <li><b>揭露弱點</b>：答對通常揭露 1 個，裝備太陰星君的「清輝」可多揭露 1 個。蓄力至少 1 格可看穿全部，並按蓄力格數追擊。有這隻魔王的典故題時優先出題；鎮妖塔指定單元或只出難題時依樓層規則。</li>
  <li><b>雙人合體技</b>：主角與指定隊友同時上場，集滿 3 格能量可從「絕技」選用。答對難題後消耗搭檔本回合的行動，每場成功施放一次。答錯耗氣且可能遭反擊，下次集滿能量仍可重試。</li>
  ${Object.values(DUO).map(d=>`<li><b>${d.n}（${d.pair.map(id=>CH[id].s).join("＋")}）</b>：${d.d}</li>`).join("")}
  </ul>`},

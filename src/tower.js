@@ -15,12 +15,15 @@ const twRecord=r=>{const t=twNow(),f=stage.floor,o={dan:0,title:"",frame:false,t
   if(f===10&&!t.title.ten){t.title.ten=t.m;o.title="鎮妖塔・十層"}
   if(f===20&&!t.title.top){t.title.top=t.m;o.title="鎮妖塔・塔頂";o.frame=true}
   return o};
-/* 老師指定本月範圍（題庫「單元」欄）：只從這些單元抽題；符合的題目少於 5 題就照常用全部題庫 */
-const twBuildPools=()=>{twPools=null;const U=twCfg.units||[];if(!U.length)return;
-  const P={e:EASY,m:MED,h:HARD},F={};let n=0;for(const k in P){F[k]=P[k].filter(q=>q.u&&U.includes(q.u));n+=F[k].length}
-  if(n>=5)twPools={src:F,cur:{e:[],m:[],h:[]}}};
-twDraw=k=>{if(!twPools)return null;const o={h:["h","m","e"],m:["m","e","h"],e:["e","m","h"]}[k]||["m","e","h"],use=o.find(x=>twPools.src[x].length);
-  if(!use)return null;return pickFresh(twPools.src[use])}; /* 同樣避開最近 100 題 */
+/* 老師指定單元時，整輪只從指定範圍出題。 */
+const twBuildPools=()=>{
+  const units=new Set(twCfg.units||[]);
+  if(!units.size){twPools=null;return}
+  const e=EASY.filter(q=>units.has(q.u)),m=MED.filter(q=>units.has(q.u)),h=HARD.filter(q=>units.has(q.u));
+  twPools={all:questionPool({e,m,h}),onlyHard:h.length?questionPool({h}):null,empty:!e.length&&!m.length&&!h.length};
+};
+twDraw=(level,hard)=>twPools?drawFromPool((hard&&twPools.onlyHard)||twPools.all,level):undefined;
+twDraw.hasScope=()=>twPools!==null;
 const twUnitsInBank=()=>[...new Set([...EASY,...MED,...HARD].map(q=>q.u).filter(Boolean))];
 
 /* 塔上 20 個層數圓章：左右交錯，越往上越靠近塔身（tower.webp 的塔門約在下方 16%，塔尖下約 88%） */
@@ -72,7 +75,7 @@ const twDrawTeach=()=>{const box=$("tw-teach");
   if(twTeach.error){box.innerHTML=`<p class="twhint">${esc(twTeach.error)}</p>`;return}
   const d=twTeach,U=d.unitsAll||[],sel=new Set(d.units||[]),mx=Math.max(1,...d.dist);
   box.innerHTML=`<label class="twcls">班級 <select id="tw-cls">${(d.classes||[]).map(c=>`<option value="${esc(c.class_name)}" ${c.class_name===twCls?"selected":""}>${esc(c.class_name||"（未分班）")}（${c.n} 人）</option>`).join("")}</select></label>
-  <h4>本月題目範圍</h4>${U.length?`<p class="twhint">不勾＝全部題庫。勾選後，這班學生在鎮妖塔只會抽到這些單元的題目（符合的題目少於 5 題時照常用全部題庫）。</p>
+  <h4>本月題目範圍</h4>${U.length?`<p class="twhint">不勾＝全部題庫。勾選後，鎮妖塔只會從這些單元抽題；範圍內沒有可用題目時，請更新設定或題庫。</p>
   <div class="twchips">${U.map(u=>`<label><input type="checkbox" value="${esc(u)}" ${sel.has(u)?"checked":""}> ${esc(u)}</label>`).join("")}</div>
   <div class="twact"><button class="go2" id="tw-save">儲存範圍</button><span class="twnote" id="tw-smsg"></span></div>`
   :'<p class="twhint">這班的題庫沒有填「單元」欄，所以目前出全部題庫。想指定範圍，請在題庫 Excel 的「單元」欄填課次（例如「第 3 課」），再到「題庫設定」重新匯入發布。</p>'}
@@ -103,7 +106,17 @@ const openTower=()=>{leaveLobby();stage=null;bgm("menu");
   twSel=Math.min(20,t.best+1);twRank=null;if(teacher)twTeach=null;
   twDrawTower();twShow(twTab==="teach"&&!teacher||twTab==="rank"&&teacher?"floor":twTab);$("tower").classList.add("on");
   twLoad().then(()=>{if(twTab==="rank")twDrawRank()});coach("tower").then(()=>$("tw-back").focus({preventScroll:true}))};
-const towerGo=async f=>{$("tower").classList.remove("on");twBuildPools();await goStage(towerStage(f))};
+const towerGo=async f=>{
+  await bankReady;
+  twBuildPools();
+  $("tower").classList.remove("on");
+  if(twPools?.empty){
+    await story([["","老師指定的單元目前沒有可用題目，請老師檢查鎮妖塔的範圍或題庫。"]]);
+    $("tower").classList.add("on");
+    return;
+  }
+  await goStage(towerStage(f));
+};
 $("tw-tower").addEventListener("click",ev=>{const b=ev.target.closest(".twf");if(!b)return;twSel=+b.dataset.f;twDrawTower();twShow("floor")});
 document.querySelectorAll("[data-twtab]").forEach(b=>b.onclick=()=>twShow(b.dataset.twtab));
 $("tw-back").onclick=()=>{$("tower").classList.remove("on");openLobby()};
