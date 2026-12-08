@@ -1,4 +1,5 @@
 import {dayOf,raidBosses,recordAnswer,reject,roles} from './class-play.js';
+import {labeledOption,originalOptionOrder,reorderedExplanation} from '../src/question-order.mjs';
 
 const live = room => ['waiting','active','paused'].includes(room?.status);
 const shuffle = values => {
@@ -28,7 +29,9 @@ function settleQuestion(room,id,m,choice,now){
   const question=m.question,source=room.bank.questions[question.index];
   const correct=now<question.deadline&&source.answer===choice;
   m.question=null;
-  m.feedback={id:question.id,correct,answer:source.answer,explanation:source.explanation,text:source.text};
+  const explanation=reorderedExplanation(source.explanation,source.originalOptions||originalOptionOrder(source.options),question.options);
+  const answerLabel=labeledOption(source.answer,question.options.indexOf(source.answer));
+  m.feedback={id:question.id,correct,answer:source.answer,answerLabel,explanation,text:source.text};
   m.asked++;
   room.outbox.push({id,cls:room.cls,day:dayOf(now),key:source.key,version:room.bank.version,correct});
   if(!correct){
@@ -126,7 +129,7 @@ function snapshot(room,context){
       ...(!live(room)&&(context.teacher||id===context.id)?{asked:x.asked,right:x.right}:{})})),
     me:m?{role:m.role,energy:m.energy,feedback:m.feedback,lockUntil:m.lockUntil||0,
       skillReady:m.energy>=4&&canSkill(room,m),
-      question:q?{id:q.id,text:room.bank.questions[q.index].text,options:q.options,deadline:q.deadline}:null}:null};
+      question:q?{id:q.id,text:room.bank.questions[q.index].text,options:q.options,optionLabels:q.options.map(labeledOption),deadline:q.deadline}:null}:null};
   if(context.teacher&&!live(room))view.wrong=Object.entries(room.wrong).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([index,count])=>({text:room.bank.questions[index].text,count}));
   return {room:view};
 }

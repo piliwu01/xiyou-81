@@ -729,14 +729,13 @@ const imgRef=v=>{const s=String(v||"").trim();if(!s)return "";
   if(s.startsWith("data:image/")){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);const k="#"+(h>>>0).toString(36)+s.length.toString(36);IMG_LOCAL[k]=s;return k}
   return /^(https?:\/\/|\/api\/img\/)\S+$/i.test(s)?s:""};
 const imgSrc=r=>r&&r[0]==="#"?IMG_LOCAL[r]||"":r||"";
-/* 解析用（Ａ）～（Ｄ）指選項時（2026-12-03 使用者決定）：選項照原本 A～D 順序排並標代號，其他題目照舊打亂。
-   需要 Excel 匯入時記下的「答案位置」（0～3）才排得回原順序；ord＝原順序的選項。 */
+/*__QUESTION_ORDER__*/
+/* 圖片題沿用既有順序規則。文字題的 ord 記錄原選項順序，供重排後的解析比對。 */
 const LETTER_RE=/（[ＡＢＣＤA-D]）|\([A-D]\)/;
-const OPT_TAG="ＡＢＣＤＥＦ",hasTag=s=>/^（[ＡＢＣＤＥＦ]）/.test(s);
 const CH_AV={wk:"art/av-wukong.webp",bj:"art/av-bajie.webp",ss:"art/av-shaseng.webp",bl:"art/av-bailongma.webp"};
 const toQ=x=>{const a=String(x.答案).trim(),w=x.錯誤選項.map(o=>String(o).trim()),ex=String(x.解析||"").trim(),p=x.答案位置;
   const q={q:String(x.題目).trim(),a:[a,...w],t:String(x.成語||"").trim(),x:ex,img:imgRef(x.圖片)};if(x.單元)q.u=String(x.單元).trim();
-  if(Number.isInteger(p)&&p>=0&&p<=w.length&&LETTER_RE.test(ex))q.ord=[...w.slice(0,p),a,...w.slice(p)];
+  if(!q.img||LETTER_RE.test(ex)){const ordered=originalOptionOrder(q.a,p);if(ordered)q.ord=ordered}
   return q};
 /* 檢查匯入的題庫，回傳錯誤訊息清單（中文） */
 const checkBank=d=>{
@@ -912,7 +911,7 @@ const draw=k=>{
 /* ---------- 錯題本 ---------- */
 const wkey=q=>q.q+"｜"+q.a[0]+(q.img?"｜"+q.img:"");
 const addWrong=q=>{if(q.noBook)return;{const k=wkey(q),L=save.wlog,o=L[k]||{q:q.q,a:q.a[0],n:0,...(q.img&&q.img[0]!=="#"?{img:q.img}:{})};o.n++;delete L[k];L[k]=o;const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}
-  const k=wkey(q),w=save.wrong[k]||{q:q.q,a:q.a.slice(),t:q.t||"",x:q.x||"",...(q.img?{img:q.img}:{}),...(q.ord?{o:q.ord.slice()}:{}),miss:0};w.miss++;w.at=Date.now();save.wrong[k]=w;persist()};
+  const k=wkey(q),w=save.wrong[k]||{q:q.q,a:q.a.slice(),t:q.t||"",x:q.x||"",...(q.img?{img:q.img}:{}),miss:0};if(q.ord){w.o=q.ord.slice();w.x=q.x||""}w.miss++;w.at=Date.now();save.wrong[k]=w;persist()};
 const explain=q=>q.x||"";
 
 /* ---------- 師徒絕技（每位主角一招，答對難題才發動，消耗全部 3 格能量；沒有獨立冷卻） ---------- */
@@ -1572,8 +1571,10 @@ const showAiTutor=q=>{
 };
 const ask=(q,label)=>new Promise(res=>{
   resetAiTutor();
-  const keep=Array.isArray(q.ord)&&q.ord.length===q.a.length&&q.ord.includes(q.a[0]); /* 解析有選項代號：照原順序 */
-  const opts=keep?q.ord.slice():shuffle(q.a.slice()),right=q.a[0],bare=i=>hasTag(opts[i])?opts[i].slice(3):opts[i],tagged=i=>`（${OPT_TAG[i]}）${bare(i)}`;
+  const keep=q.img&&Array.isArray(q.ord)&&q.ord.length===q.a.length&&q.ord.includes(q.a[0]);
+  const opts=keep?q.ord.slice():shuffle(q.a.slice()),right=q.a[0],tagged=i=>labeledOption(opts[i],i);
+  const feedbackExplanation=q.img?explain(q):reorderedExplanation(explain(q),q.ord||originalOptionOrder(q.a),opts);
+  const shownAnswer=tagged(opts.indexOf(right));
   /* 2026-12-03 答題畫面「金邊卷軸」：左邊出招角色與唐僧（戰鬥中才有），A～D 一律用金印標示 */
   const hero=inBattle&&main?main:null,qov=$("qov"),tsSet=(f,t)=>{$("q-tsimg").src=`art/ts-${f}.webp`;$("q-tssay").textContent=t};
   qov.classList.toggle("no-side",!hero||!!q.img);qov.classList.toggle("has-hero",!!hero);
@@ -1582,8 +1583,8 @@ const ask=(q,label)=>new Promise(res=>{
   const src=imgSrc(q.img),fg=$("q-fig"),im=$("q-img"),cap=$("q-figcap"),badImg=()=>{fg.classList.add("bad");cap.textContent="（這題的圖片讀不到，可以先作答，之後再跟老師說）"};
   fg.hidden=!q.img;fg.classList.remove("bad");cap.textContent="點圖可放大";$("q-main").classList.toggle("has-fig",!!q.img);$("q-zoom").hidden=true;im.onerror=null;
   if(q.img&&src){im.onerror=badImg;im.src=src}else{im.removeAttribute("src");if(q.img)badImg()}$("q-x").hidden=true;$("q-actions").hidden=true;
-  $("q-o").innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="seal" aria-hidden="true">${OPT_TAG[i]}</span><span class="txt"></span><span class="ink"></span><span class="stamp" aria-hidden="true">對</span></button>`).join("");
-  [...$("q-o").children].forEach((b,i)=>{b.querySelector(".txt").textContent=bare(i);b.setAttribute("aria-label",tagged(i))});
+  $("q-o").innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="seal" aria-hidden="true">${OPTION_LABELS[i]}</span><span class="txt"></span><span class="ink"></span><span class="stamp" aria-hidden="true">對</span></button>`).join("");
+  [...$("q-o").children].forEach((b,i)=>{b.querySelector(".txt").textContent=optionText(opts[i]);b.setAttribute("aria-label",tagged(i))});
   const tm=$("q-time").parentNode;tm.classList.remove("low");let lowSet=false;
   $("qov").classList.add("on");$("q-scroll").scrollTop=0;$("q-t").focus({preventScroll:true});
   const T=inBattle&&twR("t15")?15000:inBattle&&twR("t20")?20000:inBattle&&kao("t")?kao("t")*1000:60000;let t0=performance.now(),done=false,started=false; /* 2026-12-03 使用者：每題 1 分鐘（原本 15 秒、圖片題 25 秒）；計時等圖片載入（最多等 4 秒） */
@@ -1597,7 +1598,7 @@ const ask=(q,label)=>new Promise(res=>{
     [...$("q-o").children].forEach((b,k)=>{b.disabled=true;if(opts[k]===right)b.classList.add("ok");else if(k===i)b.classList.add("no");else b.classList.add("dim")});
     tm.classList.remove("low");if(hero)tsSet(ok?"happy":"frown",ok?"好徒兒！答得好！":"唉，再想想……");
     $("q-fb").textContent=ok?(hero?`答對了！${hero.s}出招！`:"答對了！"):i<0?"時間到！蓋印的是正確答案。":"答錯了，蓋印的是正確答案。";
-    if(stats){stats.asked++;if(ok){stats.right++;shinyRight()}if(q.t)stats.learned.add(q.t);if(!ok)stats.wrongs.push(q)}
+    if(stats){stats.asked++;if(ok){stats.right++;shinyRight()}if(q.t)stats.learned.add(q.t);if(!ok)stats.wrongs.push({...q,x:feedbackExplanation,shownAnswer})}
     if(inBattle&&cloudReady()&&cloud.user.role==='student'&&!q.noBook){
       if(typeof classBank?.at==='number')
         api('/class/answer',{method:'POST',body:{version:classBank.at,question:q.q,options:opts,choice:i<0?null:opts[i]}}).catch(()=>{});
@@ -1607,7 +1608,7 @@ const ask=(q,label)=>new Promise(res=>{
     if(ok){setTimeout(close,700);return}
     /* 答錯（含超時）：顯示正確答案與解析，按【已理解】才關（2026-11-27 使用者要求） */
     addWrong(q);
-    $("q-xa").textContent=tagged(opts.indexOf(right));$("q-xt").textContent=explain(q)||"（這題沒有解析）";
+    $("q-xa").textContent=shownAnswer;$("q-xt").textContent=feedbackExplanation||"（這題沒有解析）";
     $("q-x").hidden=false;$("q-actions").hidden=false;
     showAiTutor(q);
     if(FAST){setTimeout(close,50);return}
@@ -2338,7 +2339,7 @@ const endBattle=r=>{
    (sfNow&&stats.daoLost?`<div><span>神佛道行</span><b style="font-size:15px">這場沒打贏，道行沒有增加（答對累積的 ${stats.daoLost} 點不算）</b></div>`:"")+
    (sfNow&&stats.dao?`<div><span>神佛道行</span><b style="font-size:15px">${SF[sfNow].n} +${stats.dao}${stats.daoLit&&stats.dao?`（含開光 +${Math.min(stats.dao,stats.daoLit)}）`:""}（${sfDao(sfNow)} / ${SF_MAX}）${stats.sfNew?`　<span class="gold">學會：${stats.sfNew.join("、")}！到神佛譜放進靈台方寸</span>`:""}</b></div>`:"")+
    (bondUp.length||bondLost.length?`<div style="display:grid;gap:4px"><span>妖怪同行</span>${bondUp.map(x=>`<b style="font-size:15px">${x.n}　同行 ${bondN(x.cy)} 場　${"★".repeat(mstStars(x.cy))}${"☆".repeat(3-mstStars(x.cy))}${x.up?'　<span class="gold">熟練度升星！</span>':bondLeft(x.cy)?`　再 ${bondLeft(x.cy)} 場升星`:""}</b>`).join("")}${bondLost.map(n=>`<b style="font-size:15px;color:#ff8f82">${n}　這場倒下了，不算同行</b>`).join("")}</div>`:"")+
-   (stats.wrongs.length?`<div class="review"><span>答錯的題目（已收進錯題本）</span>${stats.wrongs.slice(0,5).map(q=>`<p><b>${q.img?"（圖片題）":""}${esc(q.q)}</b><br>正解：<em>${esc(q.a[0])}</em>${explain(q)&&!explain(q).includes(q.a[0])?`<br><small>${esc(explain(q))}</small>`:""}</p>`).join("")}</div>`:"");
+   (stats.wrongs.length?`<div class="review"><span>答錯的題目（已收進錯題本）</span>${stats.wrongs.slice(0,5).map(q=>`<p><b>${q.img?"（圖片題）":""}${esc(q.q)}</b><br>正解：<em>${esc(q.shownAnswer||q.a[0])}</em>${explain(q)&&!explain(q).includes(q.a[0])?`<br><small>${esc(explain(q))}</small>`:""}</p>`).join("")}</div>`:"");
   $("end-btns").innerHTML=tw?(r==="win"&&stage.floor<20?`<button class="go" id="e-tnext">挑戰第 ${stage.floor+1} 層</button>`:r==="win"?"":`<button class="go" id="e-retry">再戰一次</button>`)+`<button class="go2" id="e-tower">返回鎮妖塔</button>`
     :r==="win"?`<button class="go" id="e-next">繼　續</button>`:`<button class="go" id="e-retry">再戰一次</button><button class="go2" id="e-map">返回地圖</button>`;
   $("end").classList.add("on");
@@ -2489,6 +2490,7 @@ const HELP_PAGES=[
  <tr><td><b>絕技</b>、<b>收服</b>、<b>全隊合擊</b></td><td>難題</td></tr></tbody></table>
  <ul>
  <li>指定難度沒有題目時，會借用其他難度。</li>
+ <li>純文字題每次出題都會重新排列選項，解析的選項代號會配合本次順序。圖上有選項代號時，按鈕會對照原圖。</li>
  <li><b>攻擊</b>打中弱點屬性，會削掉一格妖氣盾。<b>招式</b>可以打穿任何盾，傷害也比較高。</li>
  <li><b>揭露弱點</b>：答對通常揭露 1 個，裝備太陰星君的「清輝」可多揭露 1 個。蓄力至少 1 格可看穿全部，並按蓄力格數追擊。有這隻魔王的典故題時優先出題。</li>
  </ul>`},
@@ -2954,7 +2956,10 @@ $("map-dex").onclick=()=>{$("map").classList.remove("on");openDex()};
 /* 錯題本 */
 const openBook=()=>{bgm("menu");
   const list=Object.values(save.wrong).sort((a,b)=>b.miss-a.miss);
-  $("book-list").innerHTML=list.length?list.map(w=>`<div class="bk"><b>${esc(w.q)}</b><p>正解：<em>${esc(w.a[0])}</em>　<small>錯過 ${w.miss} 次</small></p>${explain(w)&&!explain(w).includes(w.a[0])?`<p class="bkx">${esc(explain(w))}</p>`:""}</div>`).join(""):"<p class='note'>目前沒有錯題，太厲害了！</p>";
+  $("book-list").innerHTML=list.length?list.map(w=>{
+    const index=w.o?.indexOf(w.a[0])??-1,answer=index>=0?labeledOption(w.a[0],index):w.a[0];
+    return `<div class="bk"><b>${esc(w.q)}</b><p>正解：<em>${esc(answer)}</em>　<small>錯過 ${w.miss} 次</small></p>${explain(w)&&!explain(w).includes(w.a[0])?`<p class="bkx">${esc(explain(w))}</p>`:""}</div>`;
+  }).join(""):"<p class='note'>目前沒有錯題，太厲害了！</p>";
   $("book-go").disabled=!list.length;$("book-n").textContent=list.length;
   $("book").classList.add("on");$("book-close").focus();coach("book").then(()=>$("book-close").focus());
 };
@@ -2965,7 +2970,10 @@ const BOOK_DAN=2,BOOK_PERFECT=3;
 $("book-go").onclick=async()=>{
   $("book").classList.remove("on");stats=null;
   const list=shuffle(Object.entries(save.wrong).filter(([,w])=>!w.img||imgSrc(w.img))).slice(0,10);let fixed=0; /* 圖片已不在目前題庫裡的題目先不練 */
-  for(const [k,w] of list){const ok=await ask({q:w.q,a:w.a,t:w.t,x:w.x,img:w.img||"",...(w.o?{ord:w.o}:{}),noBook:true},"錯題練習・答對就從錯題本畫掉");
+  const bankQuestions=[...EASY,...MED,...HARD,...Object.values(LORE).flat()];
+  for(const [k,w] of list){
+    const source=!w.o&&!w.img&&bankQuestions.find(q=>q.ord&&wkey(q)===k&&q.a.length===w.a.length&&q.a.every((choice,i)=>choice===w.a[i]));
+    const ok=await ask({q:w.q,a:w.a,t:w.t,x:source?.x??w.x,img:w.img||"",ord:w.o||source?.ord,noBook:true},"錯題練習・答對就從錯題本畫掉");
     if(ok){delete save.wrong[k];fixed++;save.dan+=BOOK_DAN}else{w.miss++}persist()}
   const perfect=list.length>0&&fixed===list.length;let tk=false;if(perfect){save.dan+=BOOK_PERFECT;tk=gcTicket("book-"+gcDay());persist()} /* 2026-12-02：一輪全部答對再加獎勵 */
   await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到妖丹 ${fixed*BOOK_DAN} 顆${perfect?`；全部答對，再加 ${BOOK_PERFECT} 顆！${tk?"還送取經籤筒的籤 1 支！":""}`:"。"}${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);

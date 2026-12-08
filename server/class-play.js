@@ -1,4 +1,5 @@
 import {sha} from './auth.js';
+import {originalOptionOrder} from '../src/question-order.mjs';
 
 export const roles = ['wk','bj','ss','bl'];
 export const raidBosses = {
@@ -36,7 +37,8 @@ export async function bankFor(db,cls){
     const key=JSON.stringify([text,options.slice().sort()]);
     if(seen.has(key))continue;
     seen.add(key);
-    questions.push({text,answer,options,explanation:String(q.解析||'').trim(),key,...(q.圖片?{img:true}:{})});
+    const originalOptions=originalOptionOrder(options,options.length===q.錯誤選項.length+1?q.答案位置:undefined);
+    questions.push({text,answer,options,originalOptions,explanation:String(q.解析||'').trim(),key,...(q.圖片?{img:true}:{})});
   }
   return {title:row.title,version:row.updated_at,questions};
 }

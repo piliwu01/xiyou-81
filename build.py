@@ -11,6 +11,7 @@ print('內建題庫：', '內建題庫.xlsx' if builtin else '（沒有，遊戲
 subprocess.run([sys.executable,'make_xlsx.py'],check=True)
 xlsx=base64.b64encode(open('取經題庫範本.xlsx','rb').read()).decode()
 js=open('src/game.js',encoding='utf-8').read().replace('__BUILTIN_XLSX__',builtin).replace('__XLSX__',xlsx)
+js=js.replace('/*__QUESTION_ORDER__*/',open('src/question-order.mjs',encoding='utf-8').read().rsplit('\nexport ',1)[0])
 js=js.replace('/*__TOWER_JS__*/',open('src/tower.js',encoding='utf-8').read()) # 鎮妖塔畫面（2026-12-04）
 js=js.replace('/*__GACHA_JS__*/',open('src/gacha.js',encoding='utf-8').read()) # 取經籤筒（2026-12-04）
 html=f'''<!DOCTYPE html>

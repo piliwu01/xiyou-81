@@ -1,6 +1,7 @@
 // 執行：node tools/battle_rules_test.cjs；直接載入遊戲原碼，畫面演出以替身略過。
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const source=fs.readFileSync('src/game.js','utf8');
+const questionOrder=fs.readFileSync('src/question-order.mjs','utf8').split('\nexport ')[0];
+const source=fs.readFileSync('src/game.js','utf8').replace('/*__QUESTION_ORDER__*/',questionOrder);
 const visual=['sleep','update','build','bgm','bubble','banner','floatNum','shake','sparks','impact','swingIn','swingOut','reswing','coach','cutIn','playFx','faxiang','say','sayOne','sayWait','xtq','loop'];
 function fixture(){
   const elements=new Map(),storage=new Map();

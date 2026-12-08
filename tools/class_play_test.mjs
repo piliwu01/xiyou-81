@@ -4,6 +4,19 @@ import {DatabaseSync} from 'node:sqlite';
 import worker from '../server/worker.js';
 import {XiyouRaid} from '../server/class-raid.js';
 import {sha} from '../server/auth.js';
+import {originalOptionOrder,reorderedExplanation} from '../src/question-order.mjs';
+
+{
+  const original=originalOptionOrder(['正解','選項甲','選項丙','選項丁'],1);
+  const shown=['選項丁','選項丙','正解','選項甲'];
+  assert.deepEqual(original,['選項甲','正解','選項丙','選項丁']);
+  assert.equal(reorderedExplanation('（Ａ）甲。(B) 正解。選項（Ｃ）錯，答案為 Ｂ。答案是 B。ABCD 是字串。',original,shown),
+    '（Ｄ）甲。(C) 正解。選項（Ｂ）錯，答案為 Ｃ。答案是 C。ABCD 是字串。');
+  assert.deepEqual(originalOptionOrder(['（Ｂ）正解','（Ａ）甲','（Ｃ）丙']),['（Ａ）甲','（Ｂ）正解','（Ｃ）丙']);
+  assert.equal(originalOptionOrder(['正解','甲']),null);
+  assert.match(reorderedExplanation('（Ｂ）正解。',null,['正解','甲']),/沿用原題/);
+  assert.equal(reorderedExplanation('這段不用重排。',null,shown),'這段不用重排。');
+}
 
 const sqlite=new DatabaseSync(':memory:');
 for(const file of ['tools/local-auth-tables.sql','migrations/0001_xiyou.sql','migrations/0002_class_play.sql','migrations/0004_tower.sql'])sqlite.exec(readFileSync(file,'utf8'));
@@ -36,7 +49,7 @@ for(const [id,role,cls] of users){
   sqlite.prepare('INSERT INTO users VALUES(?,?,?,?,?,?,0,?)').run(id,id,id,cls,role,'unused',clock);
   sqlite.prepare('INSERT INTO sessions VALUES(?,?,?)').run(await sha(token),id,clock+86400000*10);
 }
-const bank=Array.from({length:45},(_,i)=>({題目:'題目 '+i,答案:'甲',錯誤選項:['乙','丙','丁'],解析:'範例解析'}));
+const bank=Array.from({length:45},(_,i)=>({題目:'題目 '+i,答案:'甲',錯誤選項:['乙','丙','丁'],答案位置:1,解析:'（Ａ）乙。（Ｂ）甲正確。答案是 B。'}));
 sqlite.prepare('INSERT INTO xiyou_banks VALUES(?,?,?,?,?)').run('318','測試題庫',JSON.stringify({題目:bank}),123,'teacher');
 const cookie=(await import('../server/auth.js')).cookie('student0',origin);
 const cookieName=cookie.split('=')[0];
@@ -97,6 +110,7 @@ try{
   await raid('start','teacher',{code});
   const q=(await raid('next','student0',{code})).room.me.question;
   assert(!Object.hasOwn(q,'answer'));
+  assert.deepEqual(q.optionLabels,q.options.map((choice,i)=>`（${'ＡＢＣＤ'[i]}）${choice}`));
   assert.equal((await raid('state','teacher')).room.me,null);
   const paused=(await raid('pause','teacher',{code})).room;
   clock+=60000;
@@ -106,6 +120,9 @@ try{
   assert.equal((await raid('state','student0')).room.me.question.deadline-q.deadline,60000);
   const first=await raid('answer','student0',{code,id:q.id,choice:'甲'});
   assert.equal(first.room.hp,1975);
+  const feedback=first.room.me.feedback,correctIndex=q.options.indexOf('甲'),wrongIndex=q.options.indexOf('乙');
+  assert.equal(feedback.answerLabel,q.optionLabels[correctIndex]);
+  assert.equal(feedback.explanation,`（${'ＡＢＣＤ'[wrongIndex]}）乙。（${'ＡＢＣＤ'[correctIndex]}）甲正確。答案是 ${'ABCD'[correctIndex]}。`);
   const duplicate=await raid('answer','student0',{code,id:q.id,choice:'甲'});
   assert.equal(duplicate.room.hp,1975);
   const issued=await Promise.all(Array.from({length:29},(_,i)=>raid('next','student'+(i+1),{code})));

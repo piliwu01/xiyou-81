@@ -350,10 +350,10 @@ function renderRaid(){
           const clock=node('b');clock.id='question-clock';
           q.append(clock,node('h3',mine.question.text));
           const options=node('div',undefined,'options');
-          for(const choice of mine.question.options)options.append(button(choice,()=>action('answer',{id:mine.question.id,choice}),room.status!=='active'));
+          mine.question.options.forEach((choice,i)=>options.append(button(mine.question.optionLabels?.[i]??choice,()=>action('answer',{id:mine.question.id,choice}),room.status!=='active')));
           q.append(options);root.append(q);tick();
         }else {
-          q.append(node('h3',mine.feedback.text),node('p',(mine.feedback.correct?'答對了。':'正確答案是「'+mine.feedback.answer+'」。')+'\n'+(mine.feedback.explanation||'（這題沒有附解析）'),'feedback'),
+          q.append(node('h3',mine.feedback.text),node('p',(mine.feedback.correct?'答對了。':'正確答案是「'+(mine.feedback.answerLabel??mine.feedback.answer)+'」。')+'\n'+(mine.feedback.explanation||'（這題沒有附解析）'),'feedback'),
             button('已理解・下一題',()=>action('next'),room.status!=='active'));
           const lockBtn=q.lastElementChild;lockBtn.id='next-btn';lockBtn.dataset.label='已理解・下一題';
           /* C 答錯被貼定身符：冷卻 5 秒時卡片右上角貼一張「定」字符，時間到符紙燒掉（解析照樣看得到） */
