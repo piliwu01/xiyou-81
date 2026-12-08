@@ -7,6 +7,15 @@
 #menu .ttl{font-size:clamp(11px,.85vw,15px)}
 #menu .boostrow{font-size:clamp(12px,.9vw,16px);padding:4px 8px}
 #menu .dot{width:clamp(26px,2vw,34px);height:clamp(26px,2vw,34px)}
+#menu .boostrow{gap:4px;white-space:nowrap}
+#menu .boostrow .dot{min-width:0;height:auto;aspect-ratio:1}
+#menu .defend-btn{flex:none;margin-inline-start:auto;min-height:30px;padding:0 3px;
+ border:6px solid transparent;border-image:url(art/btn-red.webp) 72 76 fill/6px;background:none;color:#fff3cf;
+ font:700 13px/1.1 "Noto Sans TC",sans-serif;text-shadow:0 1px 2px #3a0a04;cursor:pointer}
+#menu .defend-btn:focus-visible{outline:2px solid var(--gold2);outline-offset:1px}
+#menu .defend-btn:disabled{opacity:.4;cursor:not-allowed}
+@media (max-width:1100px), (max-height:600px){#menu .defend-btn{min-height:44px}}
+@media (max-width:1250px) and (min-height:601px) and (orientation:landscape){#menu .boostrow{gap:3px;padding-inline:2px}}
 #menu .hint{display:none}
 #plist{position:absolute;top:2%;right:1.2%;width:clamp(240px,25%,430px);margin:0;padding:8px;gap:4px}
 .pr .n{font-size:clamp(12px,1vw,18px)}

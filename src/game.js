@@ -1305,6 +1305,7 @@ const drawMenu=()=>{
   const tf=foes[target];
   const canRev=tf&&!tf.mini&&tf.weak.some(w=>!w[1]);
   const sp=main&&SPC[main.id],spReady=main&&energy>=SPC_COST;
+  const defendLevel=twR("hard")?"難題":"易題";
   if(menuMode==="more"){
     const left=pillMax()-stats.pills;
     m.innerHTML=`<div class="ttl">道具（本場還能用 ${Math.max(0,left)} 次）</div>`+Object.entries(PILLS).map(([k,v])=>{const n=save.items[k]||0,reason=pillReason(k),b=k==="needle"?bossOf():null;return `<button class="mi item-use" data-pill="${k}" ${cmdOn&&!reason?"":"disabled"} title="${v.d}${reason?'；'+reason:''}"><span>${pillIcon(v)}${v.n}<small>${reason||(b?b.n+'・盾 −2':v.d)}</small></span><em>×${n}</em></button>`}).join("")+
@@ -1323,7 +1324,8 @@ const drawMenu=()=>{
     ${sfNow&&morale>=10&&energy>=3?`<button class="mi ult" data-cmd="ult" ${cmdOn?"":"disabled"} title="用掉全部能量，${ultMoraleHint()}"><span>全隊合擊</span><em>難題</em></button>`:""}
     ${canCatch(foes.find(x=>x.boss))?`<button class="mi gourd" data-cmd="gourd" ${cmdOn&&gourdReady(tf)?"":"disabled"}><span>收服</span><em>${gourdReady(tf)?"難題・"+Math.round(gourdRate(tf)*100)+"%":"魔王血≤20%"}</em></button>`:""}
     <button class="mi" data-cmd="more" ${cmdOn?"":"disabled"}><span>道具・戰術</span><em>▸</em></button>
-    <div class="boostrow">蓄力 ${[1,2,3].map(i=>`<button class="dot ${i<=boost?"use":i<=energy?"have":""}" data-b="${i}" aria-label="蓄力 ${i} 格" ${i>energy||!cmdOn?"disabled":""}></button>`).join("")}</div>
+    <div class="boostrow"><span>蓄力</span>${[1,2,3].map(i=>`<button class="dot ${i<=boost?"use":i<=energy?"have":""}" data-b="${i}" aria-label="蓄力 ${i} 格" ${i>energy||!cmdOn?"disabled":""}></button>`).join("")}
+    <button type="button" class="defend-btn" data-cmd="defend" aria-label="防禦蓄氣，${defendLevel}" title="答對${defendLevel}：本回合主角受到的攻擊傷害減半，能量 +1" ${cmdOn?"":"disabled"}>防禦蓄氣</button></div>
     <div class="hint">點妖怪可以換目標</div>`;
     if(pulseSel&&cmdOn){const el=m.querySelector(pulseSel);if(el)el.classList.add("pulse")}
   }
@@ -1680,6 +1682,21 @@ const usePill=async k=>{
 const act=async kind=>{
   if(!cmdOn)return;setCmd(false);
   const f=foes[target];
+  if(kind==="defend"){
+    boost=0;update();
+    const ok=await ask(draw("e"),`防禦蓄氣・${twR("hard")?"難題":"易題"}`);
+    if(ok){
+      stats.defendRound=round;
+      const gained=energy<3;
+      energy=Math.min(3,energy+1);
+      bubble(main,gained?"防禦・能量 +1":"防禦・能量已滿");
+      say(gained?"防禦成功！本回合自身受到的攻擊傷害減半，能量 +1。":"防禦成功！本回合自身受到的攻擊傷害減半，能量已滿。");
+      update();await sleep(700);
+    }else{
+      setMorale(-1);say("答錯了！防禦蓄氣失敗，妖怪反擊！");
+      await wrongPenalty(f);
+    }
+  }
   if(kind==="atk"){ /* 蓄力（2026-11-28）：蓄幾格就多打幾下；蓄滿 3 格改中題；能量答錯也照扣 */
     const b=boost,mid=b>=3;
     const ok=await ask(draw(mid?"m":"e"),`攻擊・${b?"蓄力 "+b+"・":""}${mid?"中題":"易題"}`);
@@ -1982,8 +1999,9 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
   const scale=enemyScale(f,special&&hits.length>0)*takeMult()*(guard?.4:1);
   for(const p of hits){
     const penalty=wrong?(isMain("ss")?.7:1)*(isMain('ss')&&talentOn('self',1,p)?.95:1)*(abOn("yudi-1")?.7:1)*(abOn("sitian-1")?.75:1):1;
+    const defend=p===main&&stats.defendRound===round?.5:1;
     const before=p.hp;
-    impact(f,p,true);hurt(p,Math.round(base*scale*penalty*(p.taunt?.7:1)*rnd(.85,1.15)));
+    impact(f,p,true);hurt(p,Math.round(base*scale*penalty*defend*(p.taunt?.7:1)*rnd(.85,1.15)));
     if(p===main&&guard===main&&isMain('bj')&&talentOn('self',2)&&targets.some(x=>x&&x!==main&&x.hp>0)&&p.hp>0&&p.hp<before&&(stats.tlBjHeal||0)<2){
       const h=Math.min(p.max-p.hp,Math.round(p.max*.03));if(h>0){p.hp+=h;stats.tlBjHeal=(stats.tlBjHeal||0)+1;floatNum(p,'+'+h,'heal');bubble(p,'護隊回氣！');update()}
     }
@@ -2457,7 +2475,7 @@ const HELP_PAGES=[
  <li><b>一般關卡</b>：通常是主魔王、中頭目與 2 隻小妖；部分關卡改由搭檔魔王助陣，配 1～2 隻小妖。<b>卷末試煉</b>有 2 隻魔王，沒有小妖，也不能收服。</li>
  <li>打倒或收走<b>全部敵人</b>就勝利；<b>主角倒下</b>就失敗。</li>
  <li><b>關卡考驗</b>：每關一條照原著設計的考驗，看戰場上的「考驗」小牌。</li>
- <li>攻擊類指令通常要答題；道具和戰術可直接使用。招式答錯仍以半力打 1 下，合擊答錯仍有一半威力。</li>
+ <li>攻擊類指令與防禦蓄氣要答題；道具和戰術可直接使用。招式答錯仍以半力打 1 下，合擊答錯仍有一半威力。</li>
  <li><b>答錯（含超時）</b>通常會觸發反擊、敵人補 1 格盾、隊友停手。暈眩的敵人不會反擊或補盾；彌勒「金鐃」能擋補盾，文殊「智慧」有 25% 機率保住隊友行動。</li>
  <li><b>隊伍成長</b>：每往後一卷，隊伍血量與攻擊乘上 <b>1.2 倍</b>；第 3 卷是第 1 卷的 1.44 倍。重玩前卷時依該卷倍率計算。</li>
  </ul>
@@ -2465,6 +2483,7 @@ const HELP_PAGES=[
 {t:"指令題目",art:`<img class="hp-big" src="art/atk-wukong.webp" alt=""><figcaption>答對才出招</figcaption>`,
  body:`<table class="hp-tb"><thead><tr><th>指令</th><th>題目</th></tr></thead><tbody>
  <tr><td><b>攻擊</b></td><td>易題（蓄滿 3 格改中題）</td></tr>
+ <tr><td><b>防禦蓄氣</b></td><td>易題（鎮妖塔「只出難題」層依樓層規則）</td></tr>
  <tr><td><b>揭露弱點</b>、<b>神佛法術</b></td><td>中題</td></tr>
  <tr><td><b>招式</b></td><td>中題（蓄滿 3 格改難題）</td></tr>
  <tr><td><b>絕技</b>、<b>收服</b>、<b>全隊合擊</b></td><td>難題</td></tr></tbody></table>
@@ -2476,6 +2495,7 @@ const HELP_PAGES=[
 {t:"蓄力破防",art:`<img class="hp-big" src="art/fx-brk.webp" alt=""><figcaption>盾歸零就破防</figcaption>`,
  body:`<ul>
  <li><b>蓄力</b>：先點選單下方的圓點，再選指令，會用掉那幾格能量（答錯也照扣）。</li>
+ <li><b>防禦蓄氣</b>：按蓄力列右側的按鈕，花掉主角這回合的行動。答對後，本回合主角受到的妖怪攻擊傷害減半，能量 +1（最多 3 格），隊友照常行動。已選的蓄力格數會取消，原有能量保留。答錯或超時會觸發一般答錯懲罰。</li>
  <li><b>攻擊</b>蓄幾格就多打幾下，蓄滿 3 格改答中題。<b>招式</b>蓄幾格就多打幾下，蓄滿 3 格連打 4 下、改答難題。<b>揭露弱點</b>看穿弱點後，再追擊蓄力的格數下。</li>
  <li><b>破防</b>：妖氣盾歸零，妖怪會暈眩、受到雙倍傷害。一般關卡的隊友普攻通常會留最後一格盾。悟空「找到正主」、白龍馬「掙韁救主」與卷末試煉的隊友攻擊可以削掉最後一格。</li>
  <li><b>大招預告</b>：魔王要放大招前會顯示「下回合：招式名」。這時打破牠的盾，或用定身符，就能打斷大招。</li>
@@ -2908,6 +2928,7 @@ const openBuff=()=>{
   if(round<=sfGuardTo)st.push(buffRow("神佛護身","我方受到的傷害 ×"+sfGuardM+"（到第 "+sfGuardTo+" 回合）"));
   if(round<=(stats.ssGuardTo||0))st.push(buffRow("捲簾護體","全隊受到的傷害 −15%（到第 "+stats.ssGuardTo+" 回合，可與神佛護身相乘）"));
   if(party.some(p=>p.guard>0))st.push(buffRow("鐵壁招架","八戒擋下攻擊、受傷 ×0.4"));
+  if(stats.defendRound===round)st.push(buffRow("防禦蓄氣","本回合主角受到的妖怪攻擊傷害減半"));
   if(hairSource())st.push(buffRow("救命毫毛",`主角倒下時救回 ${Math.round(hairPct()*100)}% 血（已用 ${(stats&&stats.hairUsed)||0} 根，還有 ${hairLeft()} 根，越救越少）`,hairLeft()?"":"dim"));
   if(round<=(stats.windTo||0))st.push(buffRow("定風丹","士氣不會下降（到第 "+stats.windTo+" 回合結束）；答錯仍會受傷"));
   st.push(buffRow("道具","這場還能用 "+Math.max(0,pillMax()-stats.pills)+" 次"));

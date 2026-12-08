@@ -26,6 +26,42 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name)}
 function enable(c,keys){c.run(`save.sf.on=${JSON.stringify(keys)};save.sf.dao=Object.fromEntries(Object.keys(SF).map(k=>[k,60]));`)}
 async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemyAttack(f,party,f.atk,opts)')}
 (async()=>{
+  await test('防禦蓄氣出易題，答對耗一回合、加 1 格能量，只讓主角本回合的受擊減半',async()=>{
+    const c=fixture();c.ally=pc('ss');c.f=foe({sh:2});
+    c.run(`foes=[f];party.push(ally);allies=[ally];energy=1;boost=1;cmdOn=true;
+      EASY=[{q:'易題示範',a:['對','錯']}];MED=[{q:'中題示範',a:['對','錯']}];
+      globalThis.turns=0;resolveTurn=()=>turns++;ask=async(q,label)=>{globalThis.asked=[q.q,label];return true}`);
+    await c.run("act('defend')");
+    assert.equal(JSON.stringify(c.asked),JSON.stringify(['易題示範','防禦蓄氣・易題']));
+    assert.equal(c.turns,1);assert.equal(c.run('energy'),2);assert.equal(c.run('boost'),0);assert.equal(c.run('skipAllies'),false);
+    assert.equal(c.f.hp,10000);assert.equal(c.f.sh,2);
+    await attack(c,c.f,{all:true,foeAction:true});
+    assert.equal(c.run('main.hp'),950);assert.equal(c.ally.hp,900);
+    c.run('round++');
+    await attack(c,c.f,{all:true,foeAction:true});
+    assert.equal(c.run('main.hp'),850);assert.equal(c.ally.hp,800);
+  });
+  await test('防禦蓄氣的能量上限是 3 格，已滿仍可防禦',async()=>{
+    const c=fixture();c.f=foe();
+    c.run('foes=[f];energy=3;boost=3;cmdOn=true;resolveTurn=()=>{}');
+    await c.run("act('defend')");
+    assert.equal(c.run('energy'),3);assert.equal(c.run('boost'),0);assert.equal(c.run('stats.defendRound'),5);
+  });
+  await test('鎮妖塔只出難題時，防禦蓄氣抽難題且標示一致',async()=>{
+    const c=fixture();c.f=foe();
+    c.run(`stage={tower:true,rules:['hard']};inBattle=true;foes=[f];energy=1;cmdOn=true;resolveTurn=()=>{};
+      EASY=[{q:'易題示範',a:['對','錯']}];HARD=[{q:'難題示範',a:['對','錯']}];
+      ask=async(q,label)=>{globalThis.asked=[q.q,label];return true}`);
+    await c.run("act('defend')");
+    assert.equal(JSON.stringify(c.asked),JSON.stringify(['難題示範','防禦蓄氣・難題']));
+  });
+  await test('防禦蓄氣答錯耗一回合、承受反擊，沒有減傷或回氣，隊友停手',async()=>{
+    const c=fixture();c.f=foe({sh:2});
+    c.run('foes=[f];energy=1;boost=1;cmdOn=true;globalThis.turns=0;resolveTurn=()=>turns++;ask=async()=>false');
+    await c.run("act('defend')");
+    assert.equal(c.turns,1);assert.equal(c.run('energy'),1);assert.equal(c.run('boost'),0);assert.equal(c.run('stats.defendRound'),undefined);
+    assert.equal(c.run('skipAllies'),true);assert.equal(c.run('morale'),4);assert.ok(c.run('main.hp')<1000);assert.equal(c.f.sh,3);
+  });
   for(const k of ['yudi','weituo','sitian'])await test(k+' 護身恰好 2 回合／合擊 1 回合',async()=>{const c=fixture();c.run(`sfNow='${k}'`);await c.run('sfSpell({hp:1})');assert.equal(c.run('sfGuardTo'),6);await c.run('ultEffect()');assert.equal(c.run('sfGuardTo'),5)});
   await test('南極仙翁持續回血僅 2 次',async()=>{const c=fixture();c.run("sfNow='nanji'");await c.run('sfSpell({})');assert.equal(c.run('stats.njTo'),6)});
   await test('白龍馬絕技士氣只加 2',async()=>{const c=fixture();c.f=foe({weak:[],sh:0});c.run("main.id='bl';foes=[f];cmdOn=true;resolveTurn=()=>{};energy=3");await c.run("act('spc')");assert.equal(c.run('morale'),7)});
