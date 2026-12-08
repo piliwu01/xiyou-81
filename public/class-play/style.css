@@ -169,3 +169,7 @@ button.skill small{font:700 13px/1.3 "Noto Sans TC",sans-serif;letter-spacing:0;
 @media(prefers-reduced-motion:reduce){.hitfx .raise,.hitfx .flash{display:none}.hitfx .strike{animation:sStrikeRM 1.4s both}.hitfx .crack{animation:sCrackRM 1.4s both}}
 @keyframes sStrikeRM{from{opacity:0}25%,100%{opacity:1}}
 @keyframes sCrackRM{0%,20%{opacity:0}30%{opacity:.8}100%{opacity:0}}
+#class-guide{margin:8px 0 12px;padding:8px 12px;border:1px solid #a88b60;border-radius:6px;background:#fff3daa6;color:#39271a}
+#class-guide summary{cursor:pointer;font-weight:700}
+#class-guide ol{margin:6px 0 0;padding-inline-start:1.5em}
+#class-guide li+li{margin-top:4px}

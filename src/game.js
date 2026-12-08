@@ -1632,7 +1632,10 @@ const showAiTutor=q=>{
   $("q-ai").hidden=false;const token=aiQuestionToken;
   $("q-ai-ask").onclick=async()=>{
     if($("q-ai-ask").disabled)return;
-    $("q-ai-ask").disabled=true;$("q-ai-status").textContent="小老師思考中…你也可以按「已理解」繼續。";
+    $("q-ai-ask").disabled=true;
+    await coach("ai");
+    if(token!==aiQuestionToken)return;
+    $("q-ai-status").textContent="小老師思考中…你也可以按「已理解」繼續。";
     const controller=new AbortController();aiController=controller;
     const timer=setTimeout(()=>controller.abort(),55000);
     try{
@@ -1645,7 +1648,11 @@ const showAiTutor=q=>{
     finally{clearTimeout(timer);if(aiController===controller)aiController=null}
   };
 };
-const ask=(q,label)=>new Promise(res=>{
+const ask=async(q,label)=>{
+  if(q.img&&imgSrc(q.img))await coach("image");
+  return showQuestion(q,label);
+};
+const showQuestion=(q,label)=>new Promise(res=>{
   resetAiTutor();
   const keep=q.img&&Array.isArray(q.ord)&&q.ord.length===q.a.length&&q.ord.includes(q.a[0]);
   const opts=keep?q.ord.slice():shuffle(q.a.slice()),right=q.a[0],tagged=i=>labeledOption(opts[i],i);
@@ -1849,6 +1856,7 @@ const act=async kind=>{
   if(!cmdOn)return;setCmd(false);
   const f=foes[target];
   if(kind==="defend"){
+    await coach("defend");
     boost=0;update();
     const ok=await ask(draw("e"),`防禦蓄氣・${twR("hard")?"難題":"易題"}`);
     if(ok){
@@ -1906,7 +1914,9 @@ const act=async kind=>{
     }
   }
   if(kind==="spc"){
-    const sp=SPC[main.id];energy=0;boost=0;update();
+    const sp=SPC[main.id];
+    await coach("spc-"+main.id);
+    energy=0;boost=0;update();
     const ok=await ask(draw("h"),`絕技「${sp.n}」・難題（用掉全部能量）`);
     if(!ok){setMorale(-1);say(`答錯了！${sp.n}沒有發動，能量也用掉了。妖怪反擊！`);await wrongPenalty(f)}
     else{
@@ -1946,7 +1956,7 @@ $("menu").addEventListener("click",ev=>{
   const pl=ev.target.closest("[data-pill]");if(pl&&!pl.disabled&&cmdOn){usePill(pl.dataset.pill);return}
   const c=ev.target.closest("[data-cmd]");if(!c||c.disabled)return;
   const k=c.dataset.cmd;
-  if(k==="tac"){menuMode="tac";drawMenu();return}
+  if(k==="tac"){menuMode="tac";drawMenu();coach("tactics");return}
   if(k==="back"){menuMode="main";drawMenu();return}
   if(k==="more"){menuMode="more";drawMenu();return}
   pulseSel="";act(k);
@@ -2241,21 +2251,37 @@ const foeTurn=async f=>{
   if(f.boss&&f.hp>0&&f.broken===0&&!f.noCharge&&f.turns%3===2){f.charging=true;update();banner(`下回合：${f.sp.name}！`);sayOne(`${f.n}正在蓄力！打破牠的妖氣盾，或用定身符，就能打斷大招。`,2400,`${f.n}蓄力中！破盾或定身符能打斷`);await sleep(900);await coach("charge")}
 };
 
-/* ---------- 新手教學：第一關才出現，每則只出現一次，可整個跳過 ---------- */
+/* ---------- 新手教學：依情境出現，每則只提醒一次 ---------- */
 save.tut=save.tut||{};
 const TUT={
+ lobby:{g:"feat",t:"從大廳出發",d:"「出發」會帶你去下一關，「取經路」可以回頭挑戰，「編隊」換主角和隊友。「怎麼玩？」的「新手教學」分頁可以隨時重看。"},
  start:{t:"歡迎來到戰鬥！",d:"右邊是你的隊伍，你操作的是有★的主角；左邊是魔王、中頭目和小妖。中頭目會幫魔王出招，但不能收服；小妖各有本事：盾兵會替魔王補盾、醫妖會補血。輪到你時，畫面中間會出現指令選單。"},
  /* 2026-12-06 補：第一關考驗小牌 */
  kao:{t:"這一關的考驗",d:"每一關都有一條照原著設計的「考驗」，寫在戰場上的「考驗」小牌（滑鼠移上去或長按看說明）。這關是跌進雙叉嶺陷坑：開戰時全隊先損 10% 血。"},
  turn1:{t:"第一步：攻擊",d:"先按「攻擊」試試看：答對一題易題，就打頭上有 ▼ 的那隻妖怪。想換目標，就點那隻妖怪。",sel:'[data-cmd="atk"]'},
  turn2:{t:"第二步：招式",d:"這次試試主角的「招式」（例如如意金箍棒）。要答一題中題，答對傷害更高，還能打穿妖氣盾。",sel:'[data-cmd="skill"]'},
- boost:{t:"蓄力",d:"能量累積到 2 格了！先點選單下方的圓點「蓄力」，再選指令：招式、攻擊蓄幾格就多打幾下（招式蓄滿 3 格改出難題，攻擊蓄滿改出中題）；揭露弱點蓄力會看穿全部弱點並追擊。蓄力會用掉能量。",sel:'.boostrow'},
- wrong:{t:"答錯了也沒關係",d:"答錯通常會遭妖怪反擊，隊友可能無法行動。暈眩的敵人無法反擊，神佛能力也可能保住隊友行動。答錯的題目已收進「錯題本」，回地圖練習答對就能畫掉。"},
- brk:{t:"破防！",d:"妖氣盾歸零的妖怪會暈眩 2 回合，而且受到雙倍傷害，趁現在集中攻擊！"},
- charge:{t:"魔王在蓄力大招",d:"下回合魔王會放大招！這回合打破牠的妖氣盾、使用絕技（龍馬）或定身符，就能打斷。"},
- full:{t:"能量滿了：絕技",d:"能量 3 格全滿時，可以使用主角的「絕技」，效果很強，但會用掉全部能量，而且要答對難題。",sel:'[data-cmd="spc"]'},
- gourd:{t:"收服魔王",d:"魔王的血量不到兩成了！按「收服」拿出紫金葫蘆，答對一題難題就有機會把牠收進葫蘆，之後能帶上場當隊友。",sel:'[data-cmd="gourd"]'},
+ boost:{later:true,t:"蓄力",d:"先點選單下方的蓄力圓點，再選指令。攻擊、招式每蓄一格多打一擊，蓄滿 3 格會提高題目難度。揭露弱點蓄力可看穿全部弱點並追擊。蓄力會用掉能量。",sel:'.boostrow'},
+ wrong:{later:true,t:"答錯了也沒關係",d:"答錯通常會遭妖怪反擊，隊友可能無法行動。角色招式答錯仍打一擊，攻擊倍率為 0.3。答錯的題目可以到「錯題本」重練。"},
+ brk:{later:true,t:"破防！",d:"妖氣盾歸零後，妖怪通常會暈眩 2 回合，受到雙倍傷害。裝備托塔李天王的「天兵壓陣」可延長至 3 回合。"},
+ charge:{later:true,t:"魔王在蓄力大招",d:"下回合魔王會放大招！這回合打破牠的妖氣盾、答對白龍馬的絕技題，或使用定身符，都能打斷蓄力。"},
+ full:{later:true,t:"能量滿了：絕技",d:"能量累積到 3 格就能選主角的絕技。發動要答對難題，答錯也會耗掉全部能量。四位主角的絕技各有不同用途。",sel:'[data-cmd="spc"]'},
+ gourd:{later:true,t:"收服魔王",d:"可收服的魔王剩 20% 血量或更低時，點牠當目標再按「收服」。答對難題就有機會收服，之後可在「編隊」讓牠上場。",sel:'[data-cmd="gourd"]'},
  map:{t:"打完第一關了！",d:"回到大廳後，可以看「妖怪圖鑑」、練習「錯題本」，也可以用打怪得到的妖丹去「煉丹爐」購買道具。"},
+ defend:{later:true,t:"防禦蓄氣",d:"答對易題，本回合主角受到的攻擊傷害減半並回 1 格能量，隊友照常行動。答錯或超時會遭反擊。塔層規定只出難題時，這個指令也出難題。"},
+ tactics:{later:true,t:"切換戰術",d:"在「道具・戰術」可調整隊伍打法。專心破盾會優先打妖氣盾，全力進攻提高隊友攻擊也會提高受傷，「保護我」可降低受傷。切換不用答題，也不花回合。"},
+ "spc-wk":{later:true,t:"悟空・七十二變",d:"分身同時打擊所有存活敵人，並削掉有盾敵人的一格妖氣盾。適合敵人還很多的時候用。"},
+ "spc-bj":{later:true,t:"八戒・鐵壁招架",d:"接下來 2 回合由八戒擋下妖怪攻擊，傷害剩 4 成，挨打後會揮耙反擊。適合保護血量低的隊友。"},
+ "spc-ss":{later:true,t:"沙僧・捲簾護體",d:"讓存活隊員各回復最多 40% 最大血量，並在護體期間減輕隊伍受到的傷害。"},
+ "spc-bl":{later:true,t:"龍馬・龍馬精神",d:"白龍和巨浪掃過敵陣，攻擊所有存活敵人，還能打斷正在蓄力的魔王。看到蓄力警告時可以用。"},
+ stars:{g:"feat",t:"三星與首次獎勵",d:"勝利、答對率達 80%、全隊沒有人復活，各算一星。主線或卷末試煉首次拿三星，每關送 10 顆妖丹。指定關卡還會解鎖取經手記。"},
+ journal:{g:"feat",t:"取經手記",d:"指定關卡拿到三星後，可從結算或「取經路 → 取經手記」讀《西遊記》原文和白話導讀。未解鎖的篇目會標「三星後解鎖」。"},
+ image:{g:"feat",t:"圖片題怎麼看",d:"點題目圖片可放大，再點一下就回到選項。放大時仍會倒數，畫面上也看得到剩餘秒數。"},
+ ai:{g:"feat",t:"AI 小老師",d:"有提供 AI 小老師的題目，答錯後可以請它換個方式解釋。等待時可先看原解析，也可按「已理解」繼續。AI 說明僅供參考，以教材與老師的說明為準。"},
+ mates:{g:"feat",t:"師徒隊友的接續反應",d:"師徒擔任隊友時，遇到特定情況會有自己的反應。悟空可能先失手，八戒可能偷懶，沙僧可能引敵落空，龍馬可能掙韁相救。後續反應與條件可看「怎麼玩？」的角色篇。"},
+ teacher:{g:"feat",staff:true,t:"老師專區",d:"先選班級，再用「全班進度」查看遊玩情形，或切到「答題統計」「班級題庫」「學生帳號」。共同討伐要回大廳開啟。"},
+ teachStats:{g:"feat",staff:true,t:"答題統計",d:"選擇班級後，查看作答數、答對率與常錯題。換班前先確認上方班級，避免把不同班的結果混在一起。"},
+ teachBank:{g:"feat",staff:true,t:"發布班級題庫",d:"選擇上傳給目前班級或全部班級，再選 Excel。系統會先檢查檔案，請核對發布對象、題數及圖片，確認後再發布。"},
+ teachAccounts:{g:"feat",staff:true,t:"學生帳號",d:"可建立、重設或刪除學生帳號。建立後先保存臨時密碼，學生第一次登入時須改密碼。取經與題靈冒險共用帳號。"},
  /* 神佛加持教學（2026-11-27）：any＝不限第一關 */
  sfteam:{any:1,t:"神佛來助陣了！",d:"打贏卷末試煉，有神佛加入了。在下面的「神佛加持」點一位神佛，祂就會加持主角：有數值加成，戰鬥中多一個「法術」指令。不想加持就選「不加持」。"},
  sfspell:{any:1,t:"神佛的法術",d:"選單多了一個法術（就是加持神佛的招式）。要答一題中題，答對就發動；用完要等 3 回合才能再用。",sel:'[data-cmd="sf"]'},
@@ -2266,21 +2292,22 @@ const TUT={
  talent:{g:"feat",t:"主角天賦",d:"第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置，只有當場主角生效。"},
  gacha:{g:"feat",t:"籤筒抽收集卡",d:"每天免費抽一支（台北時間 0:00 更新），錯題本一輪全對、鎮妖塔守關層也會送籤。抽到已收服妖怪的魔王卡會讓牠覺醒；重複的卡換成香火，可以換沒收集到的卡。詳細機率看「機率與規則」。"},
  tower:{g:"feat",t:"鎮妖塔",d:"共 20 層，由下往上一層一層闖，每層有自己的規則（看「本層規則」）。第一次通過有妖丹，第 5、10、15、20 層還送籤。每月 1 日（台北時間）重置，敵人和規則會換一組；在「本月排行」可以和同學比。"},
- lab:{g:"feat",t:"煉丹爐",d:"打倒小妖得 1 顆妖丹、魔王 3 顆，錯題本答對也有。用妖丹買道具，每種最多帶 5 件。戰鬥中在「道具・戰術」使用，每場共用 2 次。"},
+ lab:{g:"feat",t:"煉丹爐",d:"打倒小妖得 1 顆妖丹、魔王 3 顆，錯題本答對也有。用妖丹買道具，每種最多帶 5 件。從「道具・戰術」使用，每場共用 2 次，裝備八卦爐可用 3 次。"},
  book:{g:"feat",t:"錯題本",d:"答錯的題目會收進這裡。按「開始練習」一次最多練 10 題，答對就畫掉並得 2 顆妖丹；一輪全部答對再加 3 顆，每天第一次還送一支籤。"},
  dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
- items:{g:"feat",t:"使用道具",d:"你身上有煉丹爐買的道具了！輪到你時按「道具・戰術」就能使用，每場共用 2 次，用了不必答題。",sel:'[data-cmd="more"]'},
+ items:{g:"feat",t:"使用道具",d:"輪到你時按「道具・戰術」即可使用。每場共用 2 次，裝備八卦爐可用 3 次。使用道具不用答題，但會花掉主角這回合。",sel:'[data-cmd="more"]'},
  shiny:{g:"feat",t:"異色魔王",d:"重打已通關的關卡，有 5% 機率遇到：配色不同，多一招原著法寶招。打倒多 3 顆妖丹；收服過一般版也能再收服異色版。"}, /* 2026-12-07 使用者「就這樣做」：第一次遇到異色魔王時說明 */
  monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"收服的妖怪當隊友很強，但輪到牠時可能「窩裡反」打自己人：隊上 1 隻妖怪 15%、2 隻 30%、3 隻 45%。牠陪你打贏越多場，星星越多，反叛率越低；覺醒也能再降。"}};
 let pulseSel="";
 const coach=k=>new Promise(res=>{
   if(!TUT[k]||save.tut[k])return res();
   const g=TUT[k].g||(TUT[k].any?"sf":""),sk=g?g+"skip":"skip"; /* 三類各自跳過：戰鬥教學 skip、神佛 sfskip、畫面說明 featskip */
-  if(save.tut[sk]||!g&&(!stage||stage.id!==1))return res();
+  if(save.tut[sk]||!g&&!TUT[k].later&&(!stage||stage.id!==1))return res();
+  const previous=document.activeElement;
   save.tut[k]=1;persist();
   $("co-t").textContent=TUT[k].t;$("co-d").textContent=TUT[k].d;$("co-skip").textContent=g==="feat"?"跳過畫面說明":g?"跳過神佛教學":"跳過戰鬥教學";
   $("coach").classList.add("on");$("co-ok").focus();
-  const done=()=>{$("coach").classList.remove("on");if(inBattle){pulseSel=TUT[k].sel||"";drawMenu()}res()};
+  const done=()=>{$("coach").classList.remove("on");if(inBattle&&TUT[k].sel){pulseSel=TUT[k].sel;drawMenu()}previous?.focus({preventScroll:true});res()};
   $("co-ok").onclick=done;$("co-skip").onclick=()=>{save.tut[sk]=1;persist();done()};
 });
 /* 輪到玩家前，依情況出教學 */
@@ -2289,12 +2316,11 @@ const tutorTurn=async()=>{
   if(sfNow&&morale>=10&&energy>=3)await coach("sfult");
   if(party.some(p=>p.kind==="mon"))await coach("monmate");
   if(round>1&&pillMax()>stats.pills&&Object.values(save.items).some(n=>n>0)&&!twR("noItem")&&!(kao("noItem")&&round<=kao("noItem"))&&!(stage&&stage.id===1&&!save.tut.skip&&!save.tut.map))await coach("items"); /* 第一關戰鬥教學還沒走完時先不提，免得和「招式」教學搶高亮 */
-  if(!stage||stage.id!==1)return;
-  if(round===1){await coach("start");if(kaoOf(stage))await coach("kao");await coach("turn1");return}
-  if(round===2){await coach("turn2");return}
-  const b=bossOf();
-  if(b&&gourdReady(b)){await coach("gourd");return}
-  if(energy>=3){await coach("full");return}
+  if(stage?.id===1&&round===1){await coach("start");if(kaoOf(stage))await coach("kao");await coach("turn1");return}
+  if(stage?.id===1&&round===2){await coach("turn2");return}
+  if(allies.some(p=>p.hp>0&&CH[p.id]))await coach("mates");
+  if(foes.some(gourdReady)&&!save.tut.gourd){await coach("gourd");return}
+  if(energy>=3&&!save.tut.full){await coach("full");return}
   if(energy>=2)await coach("boost");
 };
 
@@ -2516,6 +2542,7 @@ const endBattle=r=>{
   if(journal)$("e-journal").onclick=()=>openJournal("end",stage.id);
   if($("e-retry"))$("e-retry").onclick=()=>{$("end").classList.remove("on");openTeam()};
   if($("e-map"))$("e-map").onclick=()=>{$("end").classList.remove("on");openMap()};
+  if(r==="win"&&!stage.tower)coach("stars");
 };
 /* 勝利後：戰鬥中用葫蘆收服的 → 收服畫面 → 劇情 → 回地圖 */
 const afterWin=async()=>{
@@ -2629,6 +2656,7 @@ const openLobby=()=>{
   document.querySelectorAll(".lb-tab[aria-current]").forEach(t=>t.setAttribute("aria-current","page"));
   if(typeof twLobby==="function")twLobby(); /* 鎮妖塔入口與稱號（tower.js） */
   $("lobby").classList.add("on");$("lb-go").focus({preventScroll:true});
+  coach("lobby");
 };
 const leaveLobby=()=>$("lobby").classList.remove("on");
 document.querySelectorAll("[data-bgm]").forEach(b=>b.onclick=e=>{e.stopPropagation();bgmCycle()});bgmSet(bgmVol());
@@ -2730,14 +2758,18 @@ const HELP_PAGES=[
  <li><b>持續回合</b>：持續效果含施放當回合，標示 2 回合就是當回合加下一回合。</li>
  <li><b>雙魔王試煉</b>：開場看穿弱點及削魔王盾會影響兩隻；單體法術與合擊優先影響選中的魔王。減傷、架開與閃避也適用魔王大招與答錯反擊；八戒鐵壁會把全體攻擊擋成只打中八戒一次。</li>
  </ul>`}];
+HELP_PAGES.push({t:"新手教學",body:()=>Object.values(TUT)
+  .filter(entry=>!entry.staff||cloudReady()&&cloud.user.role==="teacher")
+  .map(entry=>`<details><summary>${esc(entry.t)}</summary><p>${esc(entry.d)}</p></details>`).join("")});
 let helpCur=0;
 const showHelp=i=>{helpCur=Math.max(0,Math.min(HELP_PAGES.length-1,i));const p=HELP_PAGES[helpCur],pg=$("hp-page");
-  pg.innerHTML=`<figure>${p.art}</figure><div class="hp-text"><h3>${p.t}</h3>${p.body}</div>`;pg.scrollTop=0;pg.setAttribute("aria-labelledby","hp-t"+helpCur);
+  pg.innerHTML=`${p.art?`<figure>${p.art}</figure>`:""}<div class="hp-text"><h3>${p.t}</h3>${typeof p.body==="function"?p.body():p.body}</div>`;pg.scrollTop=0;pg.setAttribute("aria-labelledby","hp-t"+helpCur);
   $("hp-tabs").querySelectorAll("button").forEach((b,j)=>{b.setAttribute("aria-selected",j===helpCur);b.tabIndex=j===helpCur?0:-1;if(j===helpCur&&$("help").classList.contains("on"))b.scrollIntoView({block:"nearest",inline:"center"})});
   $("hp-cnt").textContent=`${helpCur+1}／${HELP_PAGES.length}`;$("hp-prev").disabled=helpCur===0;$("hp-next").disabled=helpCur===HELP_PAGES.length-1};
 const openHelp=()=>{$("help").classList.add("on");showHelp(helpCur)};
 $("hp-tabs").innerHTML=HELP_PAGES.map((p,i)=>`<button type="button" role="tab" id="hp-t${i}" aria-controls="hp-page" data-i="${i}"><span>${i+1}</span>${p.t}</button>`).join("");
 $("hp-tabs").onclick=e=>{const b=e.target.closest("button");if(b)showHelp(+b.dataset.i)};
+$("hp-tutorials").onclick=()=>{showHelp(HELP_PAGES.length-1);$("hp-tabs").lastElementChild.focus({preventScroll:true})};
 $("hp-prev").onclick=()=>showHelp(helpCur-1);$("hp-next").onclick=()=>showHelp(helpCur+1);$("hp-close").onclick=()=>$("help").classList.remove("on");
 $("help").addEventListener("keydown",e=>{if(e.target.closest("summary"))return;if(e.key==="ArrowRight"){showHelp(helpCur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){showHelp(helpCur-1);e.preventDefault()}});
 {let tx=null,ty=0;$("help").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
@@ -2765,6 +2797,7 @@ function openJournal(from,id){
   }).join("");
   $("journal").classList.add("on");list.scrollTop=0;
   (id&&$(`journal-stage-${id}`)||$("journal-close")).focus();
+  coach("journal");
 }
 $("map-journal").onclick=()=>openJournal("map");
 $("journal-close").onclick=()=>{
@@ -3496,11 +3529,12 @@ const tcAccBind=(S,cls)=>{
   if($("tc-all"))$("tc-all").onchange=e=>{tcPick=e.target.checked?new Set(S.map(s=>s.id)):new Set();tcDraw()};
   if($("tc-dels"))$("tc-dels").onclick=()=>del(S.filter(s=>tcPick.has(s.id)))};
 const openTch=async()=>{leaveLobby();bgm("menu");$("tch").classList.add("on");$("tc-msg").textContent="讀取中……";$("tc-body").innerHTML="";
+  coach("teacher");
   try{tcClasses=await api("/admin/classes");
     tcFillCls(null);await tcLoad()}catch(e){$("tc-msg").textContent=e.message}};
 $("lb-tch").onclick=openTch;
 $("tc-cls").onchange=tcLoad;
-["tc-t1","tc-t2","tc-t3","tc-t4"].forEach((id,i)=>$(id).onclick=()=>{tcTab=i+1;tcDraw()});
+["teacher","teachStats","teachBank","teachAccounts"].forEach((key,i)=>$("tc-t"+(i+1)).onclick=()=>{tcTab=i+1;tcDraw();coach(key)});
 $("tc-close").onclick=()=>{tcCred=[];tcPick=new Set();$("tch").classList.remove("on");openLobby()};  /* 臨時密碼只留在這次打開的老師專區 */
 
 /* ---------- 登入（標題）畫面 ---------- */

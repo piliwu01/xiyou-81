@@ -13,13 +13,17 @@ ok('第一關開場說明改成有中頭目、不再提第一關沒有的狼兵�
   assert.match(g,/await coach\("start"\);if\(kaoOf\(stage\)\)await coach\("kao"\);await coach\("turn1"\)/)});
 ok('三類教學各自跳過：戰鬥 skip、神佛 sfskip、畫面說明 featskip；畫面說明不限第一關',()=>{
   assert.match(g,/const g=TUT\[k\]\.g\|\|\(TUT\[k\]\.any\?"sf":""\),sk=g\?g\+"skip":"skip"/);
-  assert.match(g,/if\(save\.tut\[sk\]\|\|!g&&\(!stage\|\|stage\.id!==1\)\)return res\(\)/);
+  assert.match(g,/if\(save\.tut\[sk\]\|\|!g&&!TUT\[k\]\.later&&\(!stage\|\|stage\.id!==1\)\)return res\(\)/);
   assert.match(g,/\$\("co-skip"\)\.onclick=\(\)=>\{save\.tut\[sk\]=1;persist\(\);done\(\)\}/);
   // 用遊戲裡的 coach 判斷邏輯模擬：feat 類在第 5 關、沒打過第一關也會出現
-  const gate=(k,tut,stage)=>{const g2=TUT[k].g||(TUT[k].any?"sf":""),sk=g2?g2+"skip":"skip";return !(tut[k]||tut[sk]||!g2&&(!stage||stage.id!==1))};
+  const gate=(k,tut,stage)=>{const g2=TUT[k].g||(TUT[k].any?"sf":""),sk=g2?g2+"skip":"skip";return !(tut[k]||tut[sk]||!g2&&!TUT[k].later&&(!stage||stage.id!==1))};
   assert.equal(gate('party',{skip:1,sfskip:1},null),true);assert.equal(gate('party',{featskip:1},null),false);assert.equal(gate('party',{party:1},null),false);
-  assert.equal(gate('turn1',{},{id:5}),false);assert.equal(gate('turn1',{},{id:1}),true);assert.equal(gate('sfpu',{skip:1},null),true)});
-ok('看完一次就記下（save.tut[k]=1），不在戰鬥時不去重畫選單',()=>{assert.match(g,/save\.tut\[k\]=1;persist\(\)/);assert.match(g,/if\(inBattle\)\{pulseSel=TUT\[k\]\.sel\|\|"";drawMenu\(\)\}/)});
+  assert.equal(gate('turn1',{},{id:5}),false);assert.equal(gate('turn1',{},{id:1}),true);assert.equal(gate('sfpu',{skip:1},null),true);
+  for(const key of ['wrong','brk','charge','gourd','full','boost','defend','tactics','spc-bl']){
+    assert.equal(gate(key,{},{id:5}),true,key);assert.equal(gate(key,{skip:1},{id:5}),false,key);
+  }
+});
+ok('看完一次就記下（save.tut[k]=1），只有指令提示會重畫戰鬥選單',()=>{assert.match(g,/save\.tut\[k\]=1;persist\(\)/);assert.match(g,/if\(inBattle&&TUT\[k\]\.sel\)\{pulseSel=TUT\[k\]\.sel;drawMenu\(\)\}/)});
 ok('七個畫面打開時呼叫說明，關掉說明後游標回到返回鍵',()=>{
   assert.match(g,/\$\("party"\)\.classList\.add\("on"\);.*coach\("party"\)\.then/);
   assert.match(g,/\$\('talentov'\)\.classList\.add\('on'\);.*coach\('talent'\)\.then/);
@@ -35,4 +39,15 @@ ok('說明裡的數字和規則一致',()=>{
   assert.match(g,/const dropDan=.*\(f\.boss\?3:1\)/);assert.match(TUT.lab.d,/小妖得 1 顆妖丹、魔王 3 顆/);
   const BD=+g.match(/BOOK_DAN=(\d+)/)[1],BP=+g.match(/BOOK_PERFECT=(\d+)/)[1];assert.match(TUT.book.d,new RegExp(`得 ${BD} 顆妖丹`));assert.match(TUT.book.d,new RegExp(`再加 ${BP} 顆`));
   assert.match(gc,/每天免費抽一支<\/b>（台北時間每天 0:00 更新）/);assert.match(TUT.dex.d,/32 位/)});
+ok('新增教學文案齊全，前三類仍能各自跳過',()=>{
+  for(const key of ['lobby','journal','stars','mates','image','ai','defend','tactics','teacher','teachStats','teachBank','teachAccounts','spc-wk','spc-bj','spc-ss','spc-bl']){
+    assert.ok(TUT[key]?.d,key);
+    assert.ok(TUT[key].d.length<=125,key);
+  }
+  assert.match(g,/if\(q\.img&&imgSrc\(q\.img\)\)await coach\("image"\);\s*return showQuestion/);
+  assert.match(g,/if\(foes\.some\(gourdReady\)&&!save\.tut\.gourd\)/);
+  assert.match(g,/if\(energy>=3&&!save\.tut\.full\)/);
+  assert.match(g,/if\(r==="win"&&!stage\.tower\)coach\("stars"\)/);
+  assert.match(g,/HELP_PAGES\.push\(\{t:"新手教學"/);
+});
 console.log(pass+' 項新手教學測試通過');

@@ -26,6 +26,31 @@ const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 let seenHit=null,lastGuard=null,slapped=0,burning=0,preloaded=null;
 const tangFace=g=>'../art/ts-'+(g>70?'happy':g>40?'frown':g>15?'sweat':'cry')+'.webp';
 const teacher=()=>user?.role==='teacher';
+const studentGuides={
+  hero:['勤學榜看有效答對題數，精準榜看答對率。可切換本週與累計。','上週有效作答滿 30 題、答對至少 10 題，可按「領取上週參與獎」領 3 顆妖丹。'],
+  capture:['按收服的妖怪種類排名。一般和異色是同一種，同數量並列。','展開「查看我的收服圖鑑」，看還缺哪些妖怪。'],
+  raid:['輸入老師公布的房間碼，再選出戰角色。等老師開戰，就能開始答題。','答對可攻擊魔王並累積能量，滿 4 格可用角色技能。魔王蓄力時，全班可以一起累積合擊。','答錯會暫停作答 5 秒，也可能加重魔王下次反擊。注意唐僧的護持與剩餘時間。']
+};
+const teacherGuides={
+  hero:['先選班級，再切換本週或累計。勤學榜看有效答對題數，精準榜看答對率。'],
+  capture:['先選班級。收服榜以妖怪種類計算，一般和異色算同一種，同數量並列。'],
+  raid:['選班級、魔王與時間，按「開啟討伐房」。把房間碼給學生，等學生加入、選角後開始。','戰鬥中可暫停、繼續或結束，也能切換全螢幕投影。結算會列出全班常錯題。']
+};
+const guidesSeen=new Set();
+function drawClassGuide(){
+  const guide=element('class-guide');
+  const key='xiyou-class-guide:'+user.id+':'+user.role+':'+view;
+  element('class-guide-title').textContent=pages[view]+'操作教學';
+  element('class-guide-steps').replaceChildren(...(teacher()?teacherGuides:studentGuides)[view].map(step=>node('li',step)));
+  let seen=guidesSeen.has(key);
+  try{seen=seen||localStorage.getItem(key)==='1';}catch{}
+  guide.open=!seen&&!(view==='raid'&&['active','paused'].includes(room?.status));
+  guide.hidden=false;
+  if(guide.open){
+    guidesSeen.add(key);
+    try{localStorage.setItem(key,'1');}catch{}
+  }
+}
 const report=msg=>{element('status').textContent=msg;};
 function node(tag,text,css){
   const el=document.createElement(tag);
@@ -123,17 +148,19 @@ async function load(){
   disconnect();
   report('');
   root.replaceChildren();
+  element('class-guide').hidden=true;
   raidBgm('');/* 換班級或換頁面時先停配樂 */
   if(!cls){report('請先選擇班級。');return;}
   if(view==='raid'){
     room=null;signature='';lastEvent=0;nextRequested=false;
     await refresh(token);
+    if(token===version)drawClassGuide();
     return;
   }
   try{
     const data=await api('class/'+view);
     if(token!==version)return;
-    boards=data;renderBoard();
+    boards=data;renderBoard();drawClassGuide();
   }catch(error){if(token===version)report(error.message);}
 }
 function disconnect(){
