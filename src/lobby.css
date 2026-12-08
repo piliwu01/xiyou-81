@@ -103,6 +103,17 @@
 @media(max-width:760px){.sfchip{min-height:38px;border-width:5px 8px;border-image-width:5px 8px}}
 /* 地圖下方四顆按鈕：一行放得下（2026-11-30） */
 #map .maprow .go2{white-space:nowrap;letter-spacing:0;font-size:15px;padding:0 2px}
+@media(min-width:761px){#map .maprow{grid-template-columns:repeat(5,minmax(0,1fr))}}
+#journal .panel{display:flex;flex-direction:column;max-width:660px;min-width:0}
+#journal-list{min-height:0;overflow:auto;overscroll-behavior:contain;text-align:left}
+#journal-close{flex:none}
+.journal-entry{margin:0 0 8px;padding:8px 10px;border:1px solid #9a783e;border-radius:6px}
+.journal-entry summary,.journal-locked{font-weight:700;overflow-wrap:anywhere}
+.journal-entry summary{cursor:pointer}
+.journal-entry span{margin-inline-start:.6em;font-size:.85em;font-weight:400}
+.journal-entry h3{margin:10px 0 4px}
+.journal-entry p{margin:4px 0 8px;line-height:1.6}
+.journal-prompt{padding-inline-start:8px;border-inline-start:3px solid #925b2d}
 
 /* ===== 獨立編隊畫面（2026-11-30 使用者：大廳的編隊不要跟關卡一樣，單獨設計） ===== */
 #party{position:fixed;inset:0;z-index:27;display:none;overflow:hidden;color:#f4eedf;font-family:"Noto Sans TC",sans-serif;background:#120a05}

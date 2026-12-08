@@ -127,5 +127,15 @@ const test=async(name,fn)=>{await fn();passed++;console.log('PASS '+name)};
     c.run('save.wrong=JSON.parse(JSON.stringify(old.wrong));save.wrongDone={};refreshWrongPictures()');
     assert.equal(c.run('Object.values(save.wrong)[0].img'),'https://example.test/old.webp');
   });
+  await test('跨裝置同關三星獎勵只算一次，不同關分別保留',()=>{
+    const c=fixture();open(c,user('a'));
+    c.run(`save.threeStarClaims=['9'];save.dan=21;globalThis.other={threeStarClaims:['9'],dan:21};`);
+    assert.equal(c.run('mergeSave(other,save).dan'),21);
+    c.run("other.threeStarClaims=['20']");
+    assert.equal(c.run('mergeSave(other,save).dan'),31);
+    assert.equal(c.run('mergeSave(other,save).threeStarClaims.sort().join()'),'20,9');
+    c.run(`globalThis.merged=mergeSave(other,save);`);
+    assert.equal(c.run('mergeSave(other,merged).dan'),31);
+  });
   console.log(`${passed} 項雲端進度與班級題庫測試通過`);
 })().catch(e=>{console.error(e);process.exitCode=1});

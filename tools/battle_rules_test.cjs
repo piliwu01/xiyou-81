@@ -226,6 +226,39 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
       assert.equal(c.run('lastResult.stars'),stars);
     }
   });
+  await test('主線首度三星另發 10 顆妖丹，重打只發一般妖丹，手記可直接閱讀',()=>{
+    const c=fixture();
+    c.run("stage=STAGES.find(s=>s.id===20);stats.dan=3;save.cleared[20]=2;endBattle('win')");
+    assert.equal(c.run('save.dan'),13);
+    assert.match(c.run('$("end-r").innerHTML'),/三星獎勵.*10 顆.*解鎖〈三借芭蕉扇〉/s);
+    assert.match(c.run('$("end-btns").innerHTML'),/閱讀取經手記/);
+    c.run('$("e-journal").onclick()');
+    const journal=c.run('$("journal-list").innerHTML');
+    assert.match(journal,/<details class="journal-entry" open>.*三借芭蕉扇/s);
+    assert.doesNotMatch(journal,/繡球背後的假公主/);
+    assert.match(journal,/天竺國.*三星後解鎖/);
+    c.run("endBattle('win')");
+    assert.equal(c.run('save.dan'),16);
+    assert.doesNotMatch(c.run('$("end-r").innerHTML'),/三星獎勵|解鎖〈/);
+  });
+  await test('敗北、兩星及鎮妖塔不發三星獎；卷末試煉可各領一次',()=>{
+    const c=fixture();
+    c.run("stage={id:'t1',vol:1,trial:true};endBattle('lose');reviveUsed=true;endBattle('win')");
+    assert.equal(c.run('save.dan'),0);
+    c.run("reviveUsed=false;endBattle('win');endBattle('win')");
+    assert.equal(c.run('save.dan'),10);
+    c.run("globalThis.twRecord=()=>({});stage={id:'tw1',tower:true,floor:1};endBattle('win')");
+    assert.equal(c.run('save.dan'),10);
+    assert.equal(c.run('save.cleared.tw1'),undefined);
+  });
+  await test('舊三星紀錄立即開手記，改版後再拿一次三星才領獎',()=>{
+    const c=fixture();
+    c.run("save.cleared[9]=3;openJournal('map')");
+    assert.match(c.run('$("journal-list").innerHTML'),/白骨三變/);
+    assert.equal(c.run('save.dan'),0);
+    c.run("stage=STAGES.find(s=>s.id===9);endBattle('win')");
+    assert.equal(c.run('save.dan'),10);
+  });
   await test('合擊答題提示、按鈕與實際士氣一致',async()=>{
     for(const [sf,wind,expected] of [['guanyin',0,5],['taibai',0,8],['taiyi',0,8],['taibai',5,10]]){
       const c=fixture();c.f=foe({sh:0,weak:[]});

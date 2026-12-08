@@ -11,7 +11,9 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 
 /* ---------- 存檔（本機快取；登入後另同步雲端） ---------- */
 const SAVE_KEY="xiyou-ch1-v1";
+const FIRST_THREE_STAR_DAN=10;
 const save=(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){return {}}})();
+const threeStarClaims=state=>Array.isArray(state.threeStarClaims)?state.threeStarClaims:[];
 /* 天賦點由首通紀錄推算，不另存可重複領取的點數。舊存檔自動補足。 */
 function talentCapacity(state=save){
   const c=state.cleared||{},won=k=>Number.isInteger(c[k])&&c[k]>=1&&c[k]<=3;
@@ -97,7 +99,12 @@ function mergeSave(remote,local){
   const m=JSON.parse(JSON.stringify(local)),R=remote||{},mx=(a,b)=>{for(const k in b)a[k]=Math.max(a[k]||0,b[k]||0)};
   mx(m.cleared,R.cleared||{});for(const k in R.caught||{})if(R.caught[k])m.caught[k]=true;m.shiny=m.shiny||{};for(const k in R.shiny||{})if(R.shiny[k])m.shiny[k]=1;mx(m.bond,R.bond||{});
   const classDan=Math.max(m.classDan||0,R.classDan||0);
-  m.dan=Math.max((m.dan||0)+classDan-(m.classDan||0),(R.dan||0)+classDan-(R.classDan||0));
+  const hereClaims=new Set(threeStarClaims(m)),remoteClaims=new Set(threeStarClaims(R));
+  const claims=new Set([...hereClaims,...remoteClaims]);
+  // 將各裝置尚未領過的關卡獎勵補入，再沿用原本的妖丹餘額合併規則。
+  m.dan=Math.max((m.dan||0)+classDan-(m.classDan||0)+(claims.size-hereClaims.size)*FIRST_THREE_STAR_DAN,
+    (R.dan||0)+classDan-(R.classDan||0)+(claims.size-remoteClaims.size)*FIRST_THREE_STAR_DAN);
+  m.threeStarClaims=[...claims];
   m.classDan=classDan;if(R.sf)mx(m.sf.dao,R.sf.dao||{});
   m.wrongDone=m.wrongDone||{};mx(m.wrongDone,R.wrongDone||{});
   for(const [k,w] of Object.entries(R.wrong||{})){
@@ -544,6 +551,14 @@ const STAGES=[
   pre:[["","原著第七十八難，天竺招婚：天竺國的公主拋繡球招親，偏偏打中了唐僧。"],["","原來真公主早就被妖怪攝走，宮裡這一位是假公主。"],["玉兔精","繡球都打中了，這門親事你跑不掉！"]],
   post:[["","太陰星君駕到。原來假公主是月宮搗藥的玉兔，真公主則是月宮的素娥轉世。"],["","原著第七十九難，銅台府監禁：師徒又被誤當成強盜，關進銅台府的大牢。"],["","原著第八十難，凌雲渡脫胎：到了靈山腳下，坐上無底船，唐僧脫去了凡胎。師徒拜見如來佛祖，取得了真經。"],["","可是觀音菩薩一算，八十一難還少一難……"],["","原著第八十一難，通天河遇黿：回程時，老黿把他們翻進通天河，經書泡濕了，曬經時還黏破了幾頁。"],["唐三藏","經書不全，也應了天地不全的道理。","happy"],["","第八卷的關卡都打完了！最後還有「卷末試煉」，打贏就完成八十一難！"]]},
 ];
+const JOURNAL={
+  9:{title:"白骨三變",chapter:"第 27 回",story:"白骨精先扮成送飯的女子，再變作尋女的老婦和老翁。悟空三次識破，唐僧卻以為徒弟傷了無辜，寫下貶書把他遣走。",prompt:"同樣看見悟空揮棒，唐僧和悟空各掌握了什麼線索？"},
+  13:{title:"火雲洞借雨",chapter:"第 40～42 回",story:"紅孩兒用三昧真火守住火雲洞。悟空請龍王降雨，雨水滅不了真火，他反被煙嗆倒。最後請來觀音降伏紅孩兒，紅孩兒成了善財童子。",prompt:"想想這關的弱點。原著裡，為什麼一般的雨水救不了悟空？"},
+  19:{title:"誰是真悟空",chapter:"第 57～58 回",story:"六耳獼猴長得和悟空一樣，還搶了行李、在花果山另組取經隊伍。兩個悟空四處求證。諦聽辨得出真相卻不敢當面說破，最後由如來揭開假猴王的身分。",prompt:"諦聽知道答案卻保持沉默。知道真相和有能力處理真相，有什麼差別？"},
+  20:{title:"三借芭蕉扇",chapter:"第 59～61 回",story:"鐵扇公主先給悟空一把越搧火越旺的假扇。悟空變作牛魔王騙得真扇，牛魔王又變成八戒，把扇子騙了回去。直到牛魔王被降伏，鐵扇公主才交出真扇，師徒得以越過火焰山。",prompt:"悟空和牛魔王先後用同一種計策。兩次假扮各利用了誰的信任？"},
+  22:{title:"假的雷音寺",chapter:"第 65～66 回",story:"黃眉大王假扮佛祖，佈置了一座小雷音寺。悟空起了疑心，還是被金鐃困住。彌勒佛最後指點悟空變成西瓜，讓黃眉吞下肚，再收回黃眉與法寶。",prompt:"唐僧看到哪些表象就信了？如果是你，會先查證什麼？"},
+  32:{title:"繡球背後的假公主",chapter:"第 93～95 回",story:"天竺國招親的繡球打中了唐僧。悟空查出宮中的公主遭人冒充，和妖怪交戰後，由太陰星君認出那是月宮的玉兔，國王才得以迎回真正的公主。",prompt:"白骨精、六耳獼猴和玉兔都用偽裝。牠們各想從取經隊伍得到什麼？"},
+};
 const VOLS={1:"長安啟程",2:"觀音院到黃風嶺",3:"白虎嶺到烏雞國",4:"號山到通天河",5:"金兜山到火焰山",6:"祭賽國到盤絲洞",7:"獅駝嶺到無底洞",8:"隱霧山到靈山"};
 STAGES.forEach(s=>s.vol=s.vol||1);
 /* 卷末試煉（2026-11-27 使用者要求）：一卷的關卡全破後開放，一場隨機出 2 隻本卷魔王（沒有小妖），打贏得到「本卷通關之證」，下一卷才開放。
@@ -2353,8 +2368,15 @@ const endBattle=r=>{
   cur="";cmdOn=false;inBattle=false;update();
   const pct=stats.asked?Math.floor(stats.right*1000/stats.asked)/10:0;
   let stars=0;const oldTalentCap=talentCapacity();
+  const previousStars=save.cleared[stage.id]||0;
   if(r==="win"&&stats.stolen){save.items[stats.stolen]=(save.items[stats.stolen]||0)+1;stats.stolen=""} /* 守山黑熊精偷走的道具，打贏才還 */
-  if(r==="win"){stars=1+(stats.asked>0&&stats.right*5>=stats.asked*4?1:0)+(!reviveUsed?1:0);if(!stage.tower)save.cleared[stage.id]=Math.max(save.cleared[stage.id]||0,stars)}
+  if(r==="win"){stars=1+(stats.asked>0&&stats.right*5>=stats.asked*4?1:0)+(!reviveUsed?1:0);if(!stage.tower)save.cleared[stage.id]=Math.max(previousStars,stars)}
+  let starDan=0;
+  if(!stage.tower&&stars===3){
+    const claims=threeStarClaims(save),key=String(stage.id);
+    if(!claims.includes(key)){save.threeStarClaims=[...claims,key];starDan=FIRST_THREE_STAR_DAN;save.dan+=starDan}
+  }
+  const journal=!stage.tower&&stars===3?JOURNAL[stage.id]:null;
   const tw=stage.tower?twRecord(r):null; /* 鎮妖塔：本月進度、第一次通過的妖丹、稱號 */
   stats.talentNew=talentCapacity()-oldTalentCap;
   const bondUp=[];
@@ -2371,19 +2393,22 @@ const endBattle=r=>{
   $("end-r").innerHTML=(tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}${tw.tix?"・取經籤 +1":""}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):"")+(r==="win"&&!tw?`<div><span>評價</span><b class="gold stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</b></div><div class="starnote"><span>★ 打贏　★ 正確率 80% 以上　★ 全隊未使用復活</span></div>`:"")+
    `<div><span>全隊復活</span><b>${stats.revives||0} 人次</b></div><div><span>回合數</span><b>${round}</b></div><div><span>答對題數</span><b>${stats.right} / ${stats.asked}</b></div><div><span>正確率</span><b class="gold">${pct}%</b></div>`+
    (r==="lose"?`<div><span>提示</span><b style="font-size:15px">先打倒盾兵或醫妖，再揭露魔王弱點</b></div>`:"")+
-   `<div><span>妖丹</span><b class="gold">+${stats.dan}（共 ${save.dan} 顆）</b></div>`+
+   `<div><span>妖丹</span><b class="gold">+${stats.dan+starDan}（共 ${save.dan} 顆）</b></div>`+
+   (starDan?`<div><span>三星獎勵</span><b class="gold">其中 ${starDan} 顆來自首次三星</b></div>`:"")+
+   (journal&&previousStars<3?`<div><span>取經手記</span><b>解鎖〈${esc(journal.title)}〉</b></div>`:"")+
    (stats.talentNew?`<div><span>天賦點數</span><b>+${stats.talentNew}（已取得 ${talentCapacity()} / 9）<br><small>到編隊選主角，再按「天賦」配點</small></b></div>`:'')+
    (sfNow&&stats.daoLost?`<div><span>神佛道行</span><b style="font-size:15px">這場沒打贏，道行沒有增加（答對累積的 ${stats.daoLost} 點不算）</b></div>`:"")+
    (sfNow&&stats.dao?`<div><span>神佛道行</span><b style="font-size:15px">${SF[sfNow].n} +${stats.dao}${stats.daoLit&&stats.dao?`（含開光 +${Math.min(stats.dao,stats.daoLit)}）`:""}（${sfDao(sfNow)} / ${SF_MAX}）${stats.sfNew?`　<span class="gold">學會：${stats.sfNew.join("、")}！到神佛譜放進靈台方寸</span>`:""}</b></div>`:"")+
    (bondUp.length||bondLost.length?`<div style="display:grid;gap:4px"><span>妖怪同行</span>${bondUp.map(x=>`<b style="font-size:15px">${x.n}　同行 ${bondN(x.cy)} 場　${"★".repeat(mstStars(x.cy))}${"☆".repeat(3-mstStars(x.cy))}${x.up?'　<span class="gold">熟練度升星！</span>':bondLeft(x.cy)?`　再 ${bondLeft(x.cy)} 場升星`:""}</b>`).join("")}${bondLost.map(n=>`<b style="font-size:15px;color:#ff8f82">${n}　這場倒下了，不算同行</b>`).join("")}</div>`:"")+
    (stats.wrongs.length?`<div class="review"><span>答錯的題目（已收進錯題本）</span>${stats.wrongs.slice(0,5).map(q=>`<p><b>${q.img?"（圖片題）":""}${esc(q.q)}</b><br>正解：<em>${esc(q.shownAnswer||q.a[0])}</em>${explain(q)&&!explain(q).includes(q.a[0])?`<br><small>${esc(explain(q))}</small>`:""}</p>`).join("")}</div>`:"");
   $("end-btns").innerHTML=tw?(r==="win"&&stage.floor<20?`<button class="go" id="e-tnext">挑戰第 ${stage.floor+1} 層</button>`:r==="win"?"":`<button class="go" id="e-retry">再戰一次</button>`)+`<button class="go2" id="e-tower">返回鎮妖塔</button>`
-    :r==="win"?`<button class="go" id="e-next">繼　續</button>`:`<button class="go" id="e-retry">再戰一次</button><button class="go2" id="e-map">返回地圖</button>`;
+    :r==="win"?`<button class="go" id="e-next">繼　續</button>${journal?'<button class="go2" id="e-journal">閱讀取經手記</button>':""}`:`<button class="go" id="e-retry">再戰一次</button><button class="go2" id="e-map">返回地圖</button>`;
   $("end").classList.add("on");
   const b1=$("e-next")||$("e-tnext")||$("e-retry")||$("e-tower");b1.focus();
   if($("e-tower"))$("e-tower").onclick=()=>{$("end").classList.remove("on");openTower()};
   if($("e-tnext"))$("e-tnext").onclick=()=>{$("end").classList.remove("on");towerGo(stage.floor+1)};
   if($("e-next"))$("e-next").onclick=afterWin;
+  if(journal)$("e-journal").onclick=()=>openJournal("end",stage.id);
   if($("e-retry"))$("e-retry").onclick=()=>{$("end").classList.remove("on");openTeam()};
   if($("e-map"))$("e-map").onclick=()=>{$("end").classList.remove("on");openMap()};
 };
@@ -2594,6 +2619,7 @@ const HELP_PAGES=[
 {t:"評星細節",art:`<div class="hp-stars">★★★</div><figcaption>三個條件各得 1 星</figcaption>`,
  body:`<ul>
  <li><b>三星條件</b>：打贏、答對率 80% 以上、全隊未使用復活，各得 1 星。</li>
+ <li><b>三星獎勵</b>：主線關卡與卷末試煉各可領一次 ${FIRST_THREE_STAR_DAN} 顆妖丹。指定關卡達成三星後，還能在地圖的「取經手記」重讀原著情節。</li>
  <li>主角或隊友只要實際復活過，就拿不到復活那顆星（包含救命毫毛、楊柳甘露、觀音「救苦」、太乙「慈航」）。只有補血、沒救起倒下隊員，或保住 1 滴血的效果，不算復活。</li>
  <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。到錯題本練習，答對就畫掉，每題得 <b>2 顆妖丹</b>；一輪全部答對再加 <b>3 顆</b>。</li>
  <li><b>持續回合</b>：持續效果含施放當回合，標示 2 回合就是當回合加下一回合。</li>
@@ -2614,6 +2640,34 @@ $("help").addEventListener("keydown",e=>{if(e.target.closest("summary"))return;i
 showHelp(0);
 $("map-help").onclick=openHelp;
 $("lb-help").onclick=openHelp;
+let journalFrom=null;
+function openJournal(from,id){
+  journalFrom=from;
+  $(from).classList.remove("on");
+  const list=$("journal-list");
+  list.innerHTML=STAGES.filter(s=>JOURNAL[s.id]).map(s=>{
+    const entry=JOURNAL[s.id];
+    if(save.cleared[s.id]!==3)return `<div class="journal-entry journal-locked"><b>${esc(s.name)}</b><span>三星後解鎖</span></div>`;
+    return `<details class="journal-entry"${s.id===id?" open":""}>
+      <summary id="journal-stage-${s.id}">${esc(s.name)}<span>${esc(entry.chapter)}</span></summary>
+      <h3>${esc(entry.title)}</h3><p>${esc(entry.story)}</p><p class="journal-prompt">${esc(entry.prompt)}</p></details>`;
+  }).join("");
+  $("journal").classList.add("on");list.scrollTop=0;
+  (id&&$(`journal-stage-${id}`)||$("journal-close")).focus();
+}
+$("map-journal").onclick=()=>openJournal("map");
+$("journal-close").onclick=()=>{
+  if(!journalFrom)return;
+  $("journal").classList.remove("on");$(journalFrom).classList.add("on");
+  $(journalFrom==="end"?"e-journal":"map-journal").focus({preventScroll:true});journalFrom=null;
+};
+$("journal").addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.preventDefault();$("journal-close").click()}
+  if(e.key!=="Tab")return;
+  const controls=[...$("journal-list").querySelectorAll("summary"),$("journal-close")];
+  const edge=e.shiftKey?controls[0]:controls.at(-1);
+  if(document.activeElement===edge){e.preventDefault();(e.shiftKey?controls.at(-1):controls[0]).focus()}
+});
 document.querySelectorAll(".lb-tab").forEach(t=>t.onclick=async()=>{const g=t.dataset.go;if(g==="lobby")return;
   document.querySelectorAll(".lb-tab").forEach(x=>x.removeAttribute("aria-current"));t.setAttribute("aria-current","page");
   leaveLobby();
@@ -3096,7 +3150,7 @@ $("lab-list").addEventListener("click",ev=>{ /* 2026-12-02 使用者決定：取
   const nb=$("lab-list").querySelector(`.lbgo[data-k="${k}"]`);(nb&&!nb.disabled?nb:$("lab-close")).focus();
 });
 $("dex-close").onclick=()=>{$("dex").classList.remove("on");goBack()};
-$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};save.caught={};save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
+$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
 
 /* ---------- 帳號畫面與老師專區（2026-11-30） ---------- */
 const twTime=ms=>ms?new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—";
