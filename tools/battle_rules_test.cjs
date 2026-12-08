@@ -27,6 +27,22 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name)}
 function enable(c,keys){c.run(`save.sf.on=${JSON.stringify(keys)};save.sf.dao=Object.fromEntries(Object.keys(SF).map(k=>[k,60]));`)}
 async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemyAttack(f,party,f.atk,opts)')}
 (async()=>{
+  await test('太白金星加持讓全隊攻擊增加 10%，開場士氣增加 2',async()=>{
+    const c=fixture();
+    c.run("save.cleared.t1=3;stage=makeTrial(1);pickMain='wk';pickAllies=['bj','ss','bl']");
+    await c.run('startBattle()');
+    const base=Array.from(c.run('party.map(p=>p.atk)'));
+    const morale=c.run('morale');
+    c.run("save.sf.eq='taibai';globalThis.blessing='';faxiang=async(title,text)=>{blessing=text}");
+    await c.run('startBattle()');
+    assert.equal(c.run('sfNow'),'taibai');
+    assert.deepEqual(Array.from(c.run('party.map(p=>p.atk)')),base.map(atk=>Math.round(atk*1.10)));
+    assert.equal(c.run('morale'),morale+2);
+    assert.equal(c.blessing,'全隊攻擊 +10%；開戰全隊士氣 +2');
+    enable(c,['taibai-0']);
+    c.run('morale=8');
+    assert.equal(c.run('damageBonus(main,foes[0])'),1.10);
+  });
   await test('師徒合體技支援兩邊當主角，搭檔缺席、倒下或被定身時不可用',async()=>{
     for(const [key,ids] of Object.entries({monkey:['wk','bj'],guard:['bj','ss'],wave:['wk','bl']})){
       for(const [hero,ally] of [ids,[...ids].reverse()]){

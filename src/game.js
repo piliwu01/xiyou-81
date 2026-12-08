@@ -1133,9 +1133,10 @@ const pillReason=k=>{
    道行（2026-11-27 使用者要求變難）：加持中答對中題 +1、難題 +2（易題不加），打贏這場才算數；到 10／30／60 學會能力；學會的能力放進「靈台方寸」，換神佛也能帶（慧根容量＝通關之證 ×2；三階能力分別占 1／2／3 點）。
    神佛要打贏該卷的卷末試煉才加入；不進妖怪圖鑑。 */
 const SF_NODES=[10,30,60],SF_MAX=60;
+const TAIBAI_ATK_UP=.10;
 const SFR={atk:["攻擊者","#a3301f"],brk:["破壞者","#9a5a12"],def:["防禦者","#3d5f8a"],heal:["回復者","#2f7a45"],dis:["阻礙者","#6a3f8a"],sup:["支援者","#8a7420"]};
 const SF={
- taibai:{n:"太白金星",r:"sup",vol:1,from:"第一卷通關（雙叉嶺救了唐僧）",bonus:"全隊攻擊 +15%；開戰全隊士氣 +2",
+ taibai:{n:"太白金星",r:"sup",vol:1,from:"第一卷通關（雙叉嶺救了唐僧）",bonus:`全隊攻擊 +${Math.round(TAIBAI_ATK_UP*100)}%；開戰全隊士氣 +2`,
   sp:["金星護駕","全隊回 15% 血、士氣 +3、主角能量 +1；不花回合，施完還能再下指令"],ult:"合擊後士氣留在 8（平常回到 5）",
   ab:[["長庚","士氣 8 以上時，全隊攻擊 +10%"],["傳旨","答對題目時 15% 機率多得 1 格能量"],["招安","隊上所有收服妖怪的窩裡反機率減半"]]},
  guanyin:{n:"觀音菩薩",r:"heal",vol:2,from:"第二卷通關（黑風山收黑熊精）",bonus:"全隊血量 +10%",
@@ -2609,7 +2610,7 @@ const startBattle=async()=>{
   {const nMon=party.filter(p=>p.kind==="mon").length,aw=mons.filter(p=>p.awk&&AWAKE_LINE[p.mid]&&rateOf(p.mid,nMon,p.mst,sfNow)<=0); /* 2026-12-05 使用者：反叛率降到 0% 才說覺醒台詞（有台詞還偷打隊友不合理） */if(aw.length){const p=aw[Math.floor(Math.random()*aw.length)];bubble(p,"覺醒！");sayOne(`覺醒・${p.n}：${AWAKE_LINE[p.mid]}`,2000,`${p.s}覺醒！`);await sleep(1100)}}
   /* 神佛加持 */
   if(sfNow){const s=SF[sfNow];
-    if(sfNow==="taibai"){morale=Math.min(10,morale+2);party.forEach(p=>p.atk=Math.round(p.atk*1.15))} /* 2026-11-29 平衡：1.1→1.15 */
+    if(sfNow==="taibai"){morale=Math.min(10,morale+2);party.forEach(p=>p.atk=Math.round(p.atk*(1+TAIBAI_ATK_UP)))}
     if(sfNow==="laojun"){morale=Math.min(10,morale+1);party.forEach(p=>p.atk=Math.round(p.atk*1.12))} /* 2026-11-27 自動對戰後加強支援型 */
     if(sfNow==="guanyin")party.forEach(p=>{p.max=Math.round(p.max*1.1);p.hp=p.max});
     if(sfNow==="lijing")main.atk=Math.round(main.atk*1.05);
