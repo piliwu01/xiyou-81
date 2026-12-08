@@ -65,11 +65,24 @@ const bgmCycle=()=>{const i=BGM_LV.indexOf(bgmVol());bgmSet(BGM_LV[(i<0?0:i+1)%3
 const bgmUnlock=()=>{if(bgmEl&&bgmEl.paused&&bgmVol()>0)bgmPlay(bgmEl,900)};
 document.addEventListener("pointerdown",bgmUnlock,true);document.addEventListener("keydown",bgmUnlock,true);document.addEventListener("touchend",bgmUnlock,true); /* iPad 要 touchend 才算使用者點擊 */
 document.addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){bgmCycle()}}); /* 鍵盤 M：切換音樂 */
-const persist=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}cloudDirty()};
+const persist=()=>{if(cloud.owner!=null)keepPendingProgress();else try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}cloudDirty()};
 /* ---------- 帳號與雲端存檔（2026-11-30 使用者：像題靈一樣用學生帳號；共用題靈帳號） ----------
    cloud.on：這個網址有後端（正式站）；Claude Artifact、本機檔案開啟時沒有後端 → 照舊存在這台電腦。
    進度：persist 後 20 秒內合併成一次上傳；打完一場、離開頁面時立刻上傳（省資料庫寫入次數）。 */
-const cloud={on:false,user:null,version:0,timer:0,busy:false,again:false};
+const cloud={on:false,user:null,owner:null,version:0,timer:0,saving:null,again:false,pending:null};
+const pendingKey=id=>SAVE_KEY+"-pending-"+id;
+function keepPendingProgress(){
+  cloud.pending=JSON.stringify({version:cloud.version,data:save});
+  try{localStorage.setItem(pendingKey(cloud.owner),cloud.pending)}catch(e){}
+}
+function readPendingProgress(id){
+  try{return localStorage.getItem(pendingKey(id))}catch(e){return null}
+}
+function replaceProgress(data){
+  Object.keys(save).forEach(k=>delete save[k]);
+  Object.assign(save,data||{});
+  saveDefaults();
+}
 async function api(path,opt={}){
   const r=await fetch("/api"+path,{method:opt.method||"GET",credentials:"same-origin",headers:opt.body?{"Content-Type":"application/json"}:{},body:opt.body?JSON.stringify(opt.body):undefined,keepalive:!!opt.keepalive,signal:opt.signal});
   let d={};try{d=await r.json()}catch(e){}
@@ -99,16 +112,51 @@ function mergeSave(remote,local){
   m.talents=cleanTalents(m);
   return m}
 async function cloudSave(keepalive=false){
-  if(!cloudReady())return;clearTimeout(cloud.timer);
-  if(cloud.busy){cloud.again=true;return}cloud.busy=true;
-  try{
-    let r=await api("/save",{method:"PUT",body:{data:save,version:cloud.version,summary:saveSummary()},keepalive});
-    if(r._status===409&&r.save){const m=mergeSave(r.save.data,save);Object.keys(save).forEach(k=>delete save[k]);Object.assign(save,m);saveDefaults();cloud.version=r.save.version;
-      r=await api("/save",{method:"PUT",body:{data:save,version:cloud.version,summary:saveSummary()},keepalive})}
-    if(r.version){cloud.version=r.version;if(Number.isSafeInteger(r.classDan)&&r.classDan>(save.classDan||0)){save.dan=(save.dan||0)+r.classDan-(save.classDan||0);save.classDan=r.classDan;localStorage.setItem(SAVE_KEY,JSON.stringify(save));}}
-  }catch(e){if(e.status===401){cloud.user=null}console.warn("雲端存檔失敗",e)}
-  finally{cloud.busy=false;if(cloud.again){cloud.again=false;cloudDirty()}}}
+  if(!cloudReady())return false;
+  clearTimeout(cloud.timer);
+  if(cloud.saving){cloud.again=true;return cloud.saving}
+  const owner=cloud.owner;
+  let sent;
+  const send=()=>{
+    sent=cloud.pending;
+    return api("/save",{method:"PUT",body:{accountId:owner,data:save,version:cloud.version,summary:saveSummary()},keepalive});
+  };
+  cloud.saving=(async()=>{
+    try{
+      let r=await send();
+      if(owner!==cloud.owner)return false;
+      if(r._status===409&&r.save){
+        replaceProgress(mergeSave(r.save.data,save));
+        cloud.version=r.save.version;
+        keepPendingProgress();
+        r=await send();
+      }
+      if(owner!==cloud.owner||!r.version)return false;
+      cloud.version=r.version;
+      if(Number.isSafeInteger(r.classDan)&&r.classDan>(save.classDan||0)){
+        save.dan=(save.dan||0)+r.classDan-(save.classDan||0);
+        save.classDan=r.classDan;
+      }
+      if(cloud.pending===sent){
+        if(sent&&readPendingProgress(owner)===sent)try{localStorage.removeItem(pendingKey(owner))}catch(e){}
+        cloud.pending=null;
+      }else if(readPendingProgress(owner)===cloud.pending){
+        keepPendingProgress();
+      }
+      return true;
+    }catch(e){
+      if(owner===cloud.owner&&e.status===401){cloud.user=null;classBank=null;loadBank();applyRoleUI()}
+      console.warn("雲端存檔失敗",e);
+      return false;
+    }finally{
+      cloud.saving=null;
+      if(cloud.again){cloud.again=false;cloudDirty()}
+    }
+  })();
+  return cloud.saving;
+}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&cloudReady())cloudSave(true)});
+addEventListener("online",()=>{if(cloud.pending&&cloudReady())cloudSave()});
 /* 熟練度（2026-11-27 改）：收服的妖怪帶上場、打贏關卡時牠還站著（主角用了救命毫毛也算），就累積 1 場；每 10 場 +1 星，最高 3 星 */
 const BOND_PER=10;
 const bondN=cy=>save.bond[cy]||0;
@@ -672,6 +720,7 @@ const BUILTIN_XLSX="__BUILTIN_XLSX__"; /* 空字串＝還沒放老師的題庫 *
 const XLSX_TEMPLATE="__XLSX__";
 const LV={"基本":"e","進階":"m","挑戰":"h"};
 const BANK_KEY="xiyou-bank-v1";
+let classBank=null;
 let EASY=[],MED=[],HARD=[],LORE={},bankInfo={};
 /* 圖片題（2026-12-03）：題庫的「圖片」可以是雲端圖片 /api/img/…、https 網址，或本機匯入時的 data: 圖片。
    data: 圖片很長，題目裡只記短代號 #…（存檔、錯題本也只存代號），實際圖片放在 IMG_LOCAL。 */
@@ -813,14 +862,19 @@ const readXlsx=async buf=>{
   return out.filter(s=>s.name!=="填寫說明");
 };
 const loadBank=()=>{
-  let imp=null;try{imp=JSON.parse(localStorage.getItem(BANK_KEY))}catch(e){}
+  let imp=classBank;
+  if(!imp)try{
+    const deviceBank=JSON.parse(localStorage.getItem(BANK_KEY));
+    if(deviceBank?.cloud)localStorage.removeItem(BANK_KEY); /* 舊版把班級題庫混存在本機匯入欄位 */
+    else imp=deviceBank;
+  }catch(e){}
   if(imp&&checkBank(imp.data).length)imp=null;
   const parts=[];if(!imp||imp.mode!=="replace")parts.push(DEFAULT_BANK);if(imp)parts.push(imp.data);
   EASY=[];MED=[];HARD=[];LORE={};
   parts.forEach(p=>{(p.題目||[]).forEach(x=>{const k=LV[x.難度];(k==="e"?EASY:k==="m"?MED:HARD).push(toQ(x))});
     Object.entries(p.典故||{}).forEach(([n,arr])=>{LORE[n]=(LORE[n]||[]).concat(arr.map(toQ))})});
   const hasB=!!(DEFAULT_BANK.題目||DEFAULT_BANK.典故);
-  bankInfo={src:!imp?(hasB?"內建題庫":"（還沒有題庫）"):imp.mode==="replace"||!hasB?"只用這台電腦匯入的題庫":"內建＋這台電腦匯入的題庫",at:imp&&imp.at,e:EASY.length,m:MED.length,h:HARD.length,lore:Object.values(LORE).reduce((n,a)=>n+a.length,0)};
+  bankInfo={src:imp&&imp===classBank?"班級題庫":!imp?(hasB?"內建題庫":"（還沒有題庫）"):imp.mode==="replace"||!hasB?"只用這台電腦匯入的題庫":"內建＋這台電腦匯入的題庫",at:imp&&imp.at,e:EASY.length,m:MED.length,h:HARD.length,lore:Object.values(LORE).reduce((n,a)=>n+a.length,0)};
   pools={e:[],m:[],h:[]};
 };
 let pools={e:[],m:[],h:[]};
@@ -1266,7 +1320,7 @@ const drawMenu=()=>{
     <button class="mi" data-cmd="skill" ${cmdOn?"":"disabled"}><span>${main?main.skill:"招式"}</span><em>${boost?"×"+(boost+1)+"・":""}${boost>=3?"難題":"中題"}</em></button>
     ${sp?`<button class="mi spc" data-cmd="spc" ${cmdOn&&spReady?"":"disabled"} title="${sp.d}"><span>${sp.n}</span><em>${spReady?"難題":"能量 "+energy+"/3"}</em></button>`:""}
     ${sfNow?`<button class="mi sfm${sfLit(sfNow)?" lit":""}" data-cmd="sf" ${cmdOn&&round>=sfReady?"":"disabled"} title="${SF[sfNow].sp[1]}"><span>${SF[sfNow].sp[0]}</span><em>${round>=sfReady?"中題":"等 "+(sfReady-round)+" 回合"}</em></button>`:""}
-    ${sfNow&&morale>=10&&energy>=3?`<button class="mi ult" data-cmd="ult" ${cmdOn?"":"disabled"} title="用掉全部能量，士氣回到 5"><span>全隊合擊</span><em>難題</em></button>`:""}
+    ${sfNow&&morale>=10&&energy>=3?`<button class="mi ult" data-cmd="ult" ${cmdOn?"":"disabled"} title="用掉全部能量，${ultMoraleHint()}"><span>全隊合擊</span><em>難題</em></button>`:""}
     ${canCatch(foes.find(x=>x.boss))?`<button class="mi gourd" data-cmd="gourd" ${cmdOn&&gourdReady(tf)?"":"disabled"}><span>收服</span><em>${gourdReady(tf)?"難題・"+Math.round(gourdRate(tf)*100)+"%":"魔王血≤20%"}</em></button>`:""}
     <button class="mi" data-cmd="more" ${cmdOn?"":"disabled"}><span>道具・戰術</span><em>▸</em></button>
     <div class="boostrow">蓄力 ${[1,2,3].map(i=>`<button class="dot ${i<=boost?"use":i<=energy?"have":""}" data-b="${i}" aria-label="蓄力 ${i} 格" ${i>energy||!cmdOn?"disabled":""}></button>`).join("")}</div>
@@ -1370,6 +1424,8 @@ const cutIn=async c=>{
 /* ---------- 規則 ---------- */
 const moraleMult=()=>0.6+morale*0.08;
 const takeMult=()=>tactic==="atk"?1.2:tactic==="pro"?0.8:1;
+const ultMorale=()=>sfNow==="taibai"||sfNow==="taiyi"?8:5;
+const ultMoraleHint=()=>round<=(stats.windTo||0)?"定風丹保留士氣":`士氣回到 ${ultMorale()}`;
 const setMorale=d=>{if(d<0&&stats&&round<=(stats.windTo||0)){bubble(main,"定風丹：士氣穩固！");return}morale=clamp(morale+d,isMain("ss")||sfNow==="lingji"?3:0,10);update()};
 const liveBosses=()=>foes.filter(f=>f.boss&&f.hp>0);
 const bossOf=()=>{const f=foes[target];return f&&f.boss&&f.hp>0?f:liveBosses()[0]};
@@ -1495,8 +1551,7 @@ const resetAiTutor=()=>{
   $("q-ai-ask").hidden=false;$("q-ai-ask").disabled=false;$("q-ai-ask").textContent="還是不懂？問 AI 小老師";$("q-ai-ask").onclick=null;
 };
 const showAiTutor=q=>{
-  let published=false;try{published=!!JSON.parse(localStorage.getItem(BANK_KEY))?.cloud}catch{}
-  if(!cloudReady()||!published||q.noBook)return;
+  if(!cloudReady()||!classBank||q.noBook)return;
   $("q-ai").hidden=false;const token=aiQuestionToken;
   $("q-ai-ask").onclick=async()=>{
     if($("q-ai-ask").disabled)return;
@@ -1542,9 +1597,8 @@ const ask=(q,label)=>new Promise(res=>{
     $("q-fb").textContent=ok?(hero?`答對了！${hero.s}出招！`:"答對了！"):i<0?"時間到！蓋印的是正確答案。":"答錯了，蓋印的是正確答案。";
     if(stats){stats.asked++;if(ok){stats.right++;shinyRight()}if(q.t)stats.learned.add(q.t);if(!ok)stats.wrongs.push(q)}
     if(inBattle&&cloudReady()&&cloud.user.role==='student'&&!q.noBook){
-      let imported;try{imported=JSON.parse(localStorage.getItem(BANK_KEY))}catch{}
-      if(imported?.cloud&&typeof imported.at==='number')
-        api('/class/answer',{method:'POST',body:{version:imported.at,question:q.q,options:opts,choice:i<0?null:opts[i]}}).catch(()=>{});
+      if(typeof classBank?.at==='number')
+        api('/class/answer',{method:'POST',body:{version:classBank.at,question:q.q,options:opts,choice:i<0?null:opts[i]}}).catch(()=>{});
     }
     if(ok&&inBattle)sfGain(label);
     const close=()=>{resetAiTutor();$("q-zoom").hidden=true;$("qov").classList.remove("on");$("q-x").hidden=true;$("q-actions").hidden=true;res(ok)};
@@ -1631,20 +1685,20 @@ const act=async kind=>{
     const ok=await ask(draw(mid?"m":"e"),`攻擊・${b?"蓄力 "+b+"・":""}${mid?"中題":"易題"}`);
     energy-=b;boost=0;update();
     if(ok){const chain=isMain('wk')&&talentOn('self',2)&&stats.tlWkReady?(talentOn('self',3)?1.15:1.08):1;stats.tlWkReady=false;await strike(main,f,{hits:b+1,mult:chain,credit:true,boosted:b>0});await xtq(f);if(abOn("nezha-2")&&f.hp>0&&Math.random()<.2){bubble(main,"三頭六臂！");await strike(main,f,{mult:.6*chain,credit:true,boosted:b>0})}}
-    else{setMorale(-1);bubble(main,"打偏了…");say("答錯了！攻擊打偏、妖怪反擊，隊友這回合亂了陣腳。");await wrongPenalty(f)}
+    else{setMorale(-1);bubble(main,"打偏了…");say("答錯了！攻擊打偏。");await wrongPenalty(f)}
   }
   if(kind==="skill"){
     const b=boost,hard=b>=3; /* 蓄滿 3 格（×4 連擊）出難題，其餘中題 */
     const ok=await ask(draw(hard?"h":"m"),`${main.skill}・${b?"蓄力 "+b+"・":""}${hard?"難題":"中題"}`);
     energy-=b;boost=0;
     if(ok){const extraShield=isMain("bl")&&f.boss&&f.charging;setMorale(2);await cutIn(main);await strike(main,f,{hits:b+1,mult:1.2*(extraShield&&talentOn('self',1)?1.05:1),chip:true,credit:true,extraShield,boosted:b>0});await xtq(f)}
-    else{setMorale(-2);bubble(main,"招式失敗…");say("答錯了！招式失敗、妖怪反擊，隊友這回合亂了陣腳。");await strike(main,f,{mult:.5});await wrongPenalty(f)}
+    else{setMorale(-2);bubble(main,"招式減弱…");say("答錯了！只打出半力的一擊。");await strike(main,f,{mult:.5});await wrongPenalty(f)}
   }
   if(kind==="gourd"){
     const b=BOSS[stage.boss];
     showGourd();say("我叫你一聲，你敢答應嗎？",main.n,1800);await sleep(1000);
     const ok=await ask(draw("h"),`收服${b.n}・難題`);
-    if(!ok){hideGourd();setMorale(-1);say("答錯了，葫蘆沒反應！妖怪反擊，隊友這回合亂了陣腳。");await wrongPenalty(f)}
+    if(!ok){hideGourd();setMorale(-1);say("答錯了，葫蘆沒反應！");await wrongPenalty(f)}
     else{
       const win=Math.random()<gourdRate(f),g=$("gourdfx"),el=elOf(f);
       g.classList.add("suck");say(`${b.n}答應了！`,"",1200);await sleep(450);
@@ -1703,8 +1757,8 @@ const act=async kind=>{
   }
   if(kind==="ult"){
     energy=0;boost=0;update();
-    const ok=await ask(draw("h"),"全隊合擊・難題（用掉能量，士氣回到 5）");
-    setMorale((sfNow==="taibai"||sfNow==="taiyi"?8:5)-morale);update(); /* 定風丹有效時也保護合擊後的士氣下降。 */
+    const ok=await ask(draw("h"),`全隊合擊・難題（用掉能量，${ultMoraleHint()}）`);
+    setMorale(ultMorale()-morale);update(); /* 定風丹有效時也保護合擊後的士氣下降。 */
     await faxiang(ok?"全隊合擊！":"全隊合擊（半威力）",SF[sfNow].r==="atk"?"全隊一起重擊魔王，傷害 ×1.4":"全隊一起重擊魔王；"+SF[sfNow].ult);{const fp=playFx("ult",[elOf(bossOf())],ok?2.4:1.6);await sleep(RM?0:420);await ultHit(ok?1:.5);await fp}
     if(ok)await ultEffect();else say("答錯了，合擊只發揮一半威力……","",1800);
     update();await sleep(700);
@@ -1715,7 +1769,7 @@ const act=async kind=>{
     if(ok){const w=f.weak.find(x=>!x[1]);w[1]=1;setMorale(1);if(hasMon("xiniu"))setMorale(1);if(abOn("taiyin-1")){const w2=f.weak.find(x=>!x[1]);if(w2)w2[1]=1}bubble(f,`弱點是「${w[0]}」！`);if(abOn("dizang-0")&&energy<3){energy++;bubble(main,"善聆：能量 +1")}
       if(b>0){f.weak.forEach(x=>x[1]=1);sayOne(`${main.n}：蓄力揭露！${f.s}的弱點「${f.weak.map(x=>x[0]).join("、")}」全被看穿，順勢追擊 ${b} 下！`,2200,`弱點全被看穿，追擊 ${b} 下！`);update();await sleep(500);await strike(main,f,{hits:b})}
       else sayOne(`${main.n}：${f.s}的弱點「${w[0]}」被揭露了，隊友會專打它。`,2200,`揭露弱點「${w[0]}」！隊友會專打它`)}
-    else{setMorale(-1);say("答錯了！弱點沒有揭露、妖怪反擊，隊友這回合亂了陣腳。");await wrongPenalty(f)}
+    else{setMorale(-1);say("答錯了！弱點沒有揭露。");await wrongPenalty(f)}
     update();await sleep(700);
   }
   resolveTurn();
@@ -2022,7 +2076,7 @@ const TUT={
  turn1:{t:"第一步：攻擊",d:"先按「攻擊」試試看：答對一題易題，就打頭上有 ▼ 的那隻妖怪。想換目標，就點那隻妖怪。",sel:'[data-cmd="atk"]'},
  turn2:{t:"第二步：招式",d:"這次試試主角的「招式」（例如如意金箍棒）。要答一題中題，答對傷害更高，還能打穿妖氣盾。",sel:'[data-cmd="skill"]'},
  boost:{t:"蓄力",d:"能量累積到 2 格了！先點選單下方的圓點「蓄力」，再選指令：招式、攻擊蓄幾格就多打幾下（招式蓄滿 3 格改出難題，攻擊蓄滿改出中題）；揭露弱點蓄力會看穿全部弱點並追擊。蓄力會用掉能量。",sel:'.boostrow'},
- wrong:{t:"答錯了也沒關係",d:"答錯會被妖怪反擊，隊友這回合也不能行動。答錯的題目已經收進「錯題本」，回地圖可以練習，答對就畫掉。"},
+ wrong:{t:"答錯了也沒關係",d:"答錯通常會遭妖怪反擊，隊友可能無法行動。暈眩的敵人無法反擊，神佛能力也可能保住隊友行動。答錯的題目已收進「錯題本」，回地圖練習答對就能畫掉。"},
  brk:{t:"破防！",d:"妖氣盾歸零的妖怪會暈眩 2 回合，而且受到雙倍傷害，趁現在集中攻擊！"},
  charge:{t:"魔王在蓄力大招",d:"下回合魔王會放大招！這回合打破牠的妖氣盾、使用絕技（龍馬）或定身符，就能打斷。"},
  full:{t:"能量滿了：絕技",d:"能量 3 格全滿時，可以使用主角的「絕技」，效果很強，但會用掉全部能量，而且要答對難題。",sel:'[data-cmd="spc"]'},
@@ -2031,7 +2085,7 @@ const TUT={
  /* 神佛加持教學（2026-11-27）：any＝不限第一關 */
  sfteam:{any:1,t:"神佛來助陣了！",d:"打贏卷末試煉，有神佛加入了。在下面的「神佛加持」點一位神佛，祂就會加持主角：有數值加成，戰鬥中多一個「法術」指令。不想加持就選「不加持」。"},
  sfspell:{any:1,t:"神佛的法術",d:"選單多了一個法術（就是加持神佛的招式）。要答一題中題，答對就發動；用完要等 3 回合才能再用。",sel:'[data-cmd="sf"]'},
- sfult:{any:1,t:"全隊合擊",d:"士氣滿 10、能量滿 3 格，可以發動「全隊合擊」！要答一題難題，全隊一起重擊魔王（答錯只有一半威力）。用完能量歸零、士氣回到 5。",sel:'[data-cmd="ult"]'},
+ sfult:{any:1,t:"全隊合擊",d:"士氣滿 10、能量滿 3 格時可合擊，答錯仍有一半威力。合擊用掉全部能量，士氣通常回到 5；太白或太乙加持時回到 8，定風丹生效時保留士氣。",sel:'[data-cmd="ult"]'},
  sfpu:{any:1,t:"神佛譜怎麼看",d:"加持中答對中題 +1、難題 +2 道行（打贏才算數）。道行到 10、30、60 會學會能力；學會的能力要到「靈台方寸」勾起來才有效，換神佛也能帶。能帶多少看「慧根」，每拿到一張通關之證，慧根 +2。"},
  /* 畫面與功能說明（2026-12-06 使用者要補齊）：g:"feat"＝第一次打開那個畫面時出現，不限第一關，有自己的「跳過」 */
  party:{g:"feat",t:"編隊怎麼用",d:"上面一排是出戰位置：先點一格（主角、隊友或神佛加持），再從右邊挑人放進去。主角是你操作的人；收服的妖怪也能當隊友。點角色可以看詳細資料。"},
@@ -2241,10 +2295,10 @@ const startBattle=async()=>{
 let lastResult=null;
 const endBattle=r=>{
   cur="";cmdOn=false;inBattle=false;update();
-  const pct=stats.asked?Math.round(stats.right/stats.asked*100):0;
+  const pct=stats.asked?Math.floor(stats.right*1000/stats.asked)/10:0;
   let stars=0;const oldTalentCap=talentCapacity();
   if(r==="win"&&stats.stolen){save.items[stats.stolen]=(save.items[stats.stolen]||0)+1;stats.stolen=""} /* 守山黑熊精偷走的道具，打贏才還 */
-  if(r==="win"){stars=1+(stats.asked>0&&pct>=80?1:0)+(!reviveUsed?1:0);if(!stage.tower)save.cleared[stage.id]=Math.max(save.cleared[stage.id]||0,stars)}
+  if(r==="win"){stars=1+(stats.asked>0&&stats.right*5>=stats.asked*4?1:0)+(!reviveUsed?1:0);if(!stage.tower)save.cleared[stage.id]=Math.max(save.cleared[stage.id]||0,stars)}
   const tw=stage.tower?twRecord(r):null; /* 鎮妖塔：本月進度、第一次通過的妖丹、稱號 */
   stats.talentNew=talentCapacity()-oldTalentCap;
   const bondUp=[];
@@ -2398,13 +2452,13 @@ $("lb-go").onclick=async()=>{const nx=nextStage();leaveLobby();if(!nx){openMap()
 $("lb-book").onclick=()=>{leaveLobby();openBook()};
 /* ===== 遊戲規則：分頁說明（2026-12-02）。點分頁、上一頁／下一頁、左右鍵或手機左右滑切換 ===== */
 const HELP_PAGES=[
-{t:"怎麼過關",art:`<div class="hp-scene" style="background-image:url(art/bg-shuangcha.webp)"><img class="b" src="art/px-dujiao.webp" alt=""><img class="m1" src="art/px-pangolin.webp" alt=""><img class="m2" src="art/px-fox.webp" alt=""><img class="m3" src="art/px-wolf.webp" alt=""></div><figcaption>1 隻魔王＋3 隻小妖</figcaption>`,
+{t:"怎麼過關",art:`<div class="hp-scene" style="background-image:url(art/bg-shuangcha.webp)"><img class="b" src="art/px-yin.webp" alt=""><img class="m1" src="art/px-xiong.webp" alt=""><img class="m2" src="art/px-pangolin.webp" alt=""><img class="m3" src="art/px-fox.webp" alt=""></div><figcaption>第 1 關：主魔王、中頭目與 2 隻小妖</figcaption>`,
  body:`<ul>
- <li><b>一般關卡</b>：1 隻魔王＋3 隻小妖。<b>卷末試煉</b>：2 隻魔王、沒有小妖，而且不能收服。</li>
+ <li><b>一般關卡</b>：通常是主魔王、中頭目與 2 隻小妖；部分關卡改由搭檔魔王助陣，配 1～2 隻小妖。<b>卷末試煉</b>有 2 隻魔王，沒有小妖，也不能收服。</li>
  <li>打倒或收走<b>全部敵人</b>就勝利；<b>主角倒下</b>就失敗。</li>
  <li><b>關卡考驗</b>：每關一條照原著設計的考驗，看戰場上的「考驗」小牌。</li>
- <li>每個指令都要<b>答對一題</b>才會發動。</li>
- <li><b>答錯（含超時）</b>：妖怪立刻反擊你、妖氣盾回 1 格，隊友這回合也不能行動。</li>
+ <li>攻擊類指令通常要答題；道具和戰術可直接使用。招式答錯仍以半力打 1 下，合擊答錯仍有一半威力。</li>
+ <li><b>答錯（含超時）</b>通常會觸發反擊、敵人補 1 格盾、隊友停手。暈眩的敵人不會反擊或補盾；彌勒「金鐃」能擋補盾，文殊「智慧」有 25% 機率保住隊友行動。</li>
  <li><b>隊伍成長</b>：每往後一卷，隊伍血量與攻擊乘上 <b>1.2 倍</b>；第 3 卷是第 1 卷的 1.44 倍。重玩前卷時依該卷倍率計算。</li>
  </ul>
  <div class="hp-ts"><img src="art/ts-happy.webp" alt=""><img src="art/ts-frown.webp" alt=""><img src="art/ts-sweat.webp" alt=""><img src="art/ts-cry.webp" alt=""><p>右上角的<b>師父</b>會看隊員倒下幾人，換成開心、皺眉、冒冷汗、大哭的表情。</p></div>`},
@@ -2417,19 +2471,19 @@ const HELP_PAGES=[
  <ul>
  <li>指定難度沒有題目時，會借用其他難度。</li>
  <li><b>攻擊</b>打中弱點屬性，會削掉一格妖氣盾。<b>招式</b>可以打穿任何盾，傷害也比較高。</li>
- <li><b>揭露弱點</b>：一次看穿魔王全部弱點；題庫裡有這隻魔王的典故題會先出。小妖的弱點一開始就看得到。</li>
+ <li><b>揭露弱點</b>：答對通常揭露 1 個，裝備太陰星君的「清輝」可多揭露 1 個。蓄力至少 1 格可看穿全部，並按蓄力格數追擊。有這隻魔王的典故題時優先出題。</li>
  </ul>`},
 {t:"蓄力破防",art:`<img class="hp-big" src="art/fx-brk.webp" alt=""><figcaption>盾歸零就破防</figcaption>`,
  body:`<ul>
  <li><b>蓄力</b>：先點選單下方的圓點，再選指令，會用掉那幾格能量（答錯也照扣）。</li>
  <li><b>攻擊</b>蓄幾格就多打幾下，蓄滿 3 格改答中題。<b>招式</b>蓄幾格就多打幾下，蓄滿 3 格連打 4 下、改答難題。<b>揭露弱點</b>看穿弱點後，再追擊蓄力的格數下。</li>
- <li><b>破防</b>：妖氣盾歸零，妖怪會暈眩、受到雙倍傷害。隊友會把魔王的最後一格盾留給你。</li>
+ <li><b>破防</b>：妖氣盾歸零，妖怪會暈眩、受到雙倍傷害。一般關卡的隊友普攻通常會留最後一格盾。悟空「找到正主」、白龍馬「掙韁救主」與卷末試煉的隊友攻擊可以削掉最後一格。</li>
  <li><b>大招預告</b>：魔王要放大招前會顯示「下回合：招式名」。這時打破牠的盾，或用定身符，就能打斷大招。</li>
  </ul>`},
 {t:"小妖魔王",art:`<div class="hp-trio"><figure><img src="art/px-pangolin.webp" alt=""><b>盾兵</b></figure><figure><img src="art/px-fox.webp" alt=""><b>醫妖</b></figure><figure><img src="art/px-wolf.webp" alt=""><b>狼兵</b></figure></div>`,
  body:`<ul>
  <li><b>盾兵</b>替魔王補妖氣盾，<b>醫妖</b>替魔王補血，<b>狼兵</b>會打斷你的蓄力。先打誰，你決定。</li>
- <li><b>魔王叫小妖</b>：場上的小妖全部被打倒（或收走）以後，魔王每 <b>2 回合</b>會再叫來 1 隻小妖（滿血、滿盾）。</li>
+ <li><b>魔王叫小妖</b>：場上的小妖全部被打倒（或收走）以後，魔王通常每 <b>2 回合</b>叫回 1 隻小妖（滿血、滿盾）。第 26 關的「城中皆妖」是每回合叫回 1 隻。</li>
  <li>叫來的小妖打倒<b>不會掉妖丹</b>。卷末試煉沒有小妖，也不會叫。</li>
  </ul>`},
 {t:"師徒四人",art:`<div class="hp-four"><img src="art/av-wukong.webp" alt=""><img src="art/av-bajie.webp" alt=""><img src="art/av-shaseng.webp" alt=""><img src="art/av-bailongma.webp" alt=""></div><figcaption>主角、隊友各有被動</figcaption>`,
@@ -2916,7 +2970,7 @@ const importBank=(txt,sheets)=>{
   const mode=document.querySelector('input[name="bk-mode"]:checked').value;
   delete d.說明;
   try{localStorage.setItem(BANK_KEY,JSON.stringify({mode,data:d,at:Date.now()}))}catch(e){$("bk-msg").innerHTML='<span class="bad">這個瀏覽器無法儲存題庫。</span>';return}
-  loadBank();showBankInfo();
+  classBank=null;loadBank();showBankInfo();
   const c=x=>Array.isArray(x)?x.length:0;
   $("bk-msg").innerHTML=`<span class="good">匯入成功！讀到題目 ${c(d.題目)} 題、典故 ${Object.values(d.典故||{}).flat().length} 題，已改用${bankInfo.src}。</span>`+
     (warn.length?`<div class="bad">有 ${warn.length} 個地方要注意：</div><ul class="bad">${warn.slice(0,12).map(e=>`<li>${esc(e)}</li>`).join("")}${warn.length>12?"<li>……</li>":""}</ul>`:"");
@@ -2927,7 +2981,7 @@ $("bk-file").addEventListener("change",async ev=>{const f=ev.target.files[0];ev.
   $("bk-msg").textContent="讀取中……";
   try{importBank(null,await readXlsx(await f.arrayBuffer()))}catch(e){$("bk-msg").innerHTML=`<span class="bad">Excel 檔讀不懂：${esc(e.message)}。請確認是 .xlsx 檔，而且沒有加密碼。</span>`}});
 $("bk-paste").onclick=()=>{const t=$("bk-text").value.trim();if(!t){$("bk-msg").innerHTML='<span class="bad">請先把題目貼到上面的框框。</span>';return}importBank(t)};
-$("bk-reset").onclick=()=>{if(!confirm("要還原成內建題庫嗎？匯入的題目會從這台電腦移除。"))return;try{localStorage.removeItem(BANK_KEY)}catch(e){}loadBank();showBankInfo();$("bk-msg").innerHTML='<span class="good">已還原成內建題庫。</span>'};
+$("bk-reset").onclick=()=>{if(!confirm("要還原成內建題庫嗎？匯入的題目會從這台電腦移除。"))return;try{localStorage.removeItem(BANK_KEY)}catch(e){}classBank=null;loadBank();showBankInfo();$("bk-msg").innerHTML='<span class="good">已還原成內建題庫。</span>'};
 /* 下載題庫範本：在 claude.ai 用平台的下載功能；自己電腦開啟時直接存檔 */
 let dlApi=null;
 if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(d=>{dlApi=d}).catch(()=>{});
@@ -2967,12 +3021,25 @@ const applyRoleUI=()=>{
   $("lb-acct").hidden=!u;if(u){$("lb-me").setAttribute("role","button");$("lb-me").tabIndex=0;$("lb-me").setAttribute("aria-label",u.displayName+"，開啟帳號：修改密碼、登出")}else{$("lb-me").removeAttribute("role");$("lb-me").removeAttribute("tabindex");$("lb-me").removeAttribute("aria-label")}
 };
 const applyCloud=me=>{
+  clearTimeout(cloud.timer);
   cloud.user=me.user;
-  Object.keys(save).forEach(k=>delete save[k]);
-  if(me.save){Object.assign(save,me.save.data);cloud.version=me.save.version}else cloud.version=0;
-  saveDefaults();try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}
+  cloud.owner=me.user.id;
+  cloud.version=me.save?.version||0;
+  cloud.pending=readPendingProgress(cloud.owner);
+  let pending;
+  try{pending=JSON.parse(cloud.pending)}catch(e){}
+  if(pending?.data){
+    replaceProgress(pending.data);
+    if(me.save&&pending.version!==cloud.version)replaceProgress(mergeSave(me.save.data,save));
+    keepPendingProgress();
+    cloudDirty();
+  }else{
+    cloud.pending=null;
+    replaceProgress(me.save?.data);
+  }
   pickMain=save.lastMain||"wk";pickAllies=save.lastAllies||["bj","ss","bl"];
-  if(me.bank){try{localStorage.setItem(BANK_KEY,JSON.stringify({mode:"replace",data:me.bank.data,at:me.bank.updatedAt,cloud:me.bank.className||"全部班級"}))}catch(e){}loadBank()}
+  classBank=me.bank?.data&&!checkBank(me.bank.data).length?{mode:"replace",data:me.bank.data,at:me.bank.updatedAt}:null;
+  loadBank();
   applyRoleUI();
 };
 const cloudInit=(async()=>{
@@ -3014,8 +3081,9 @@ $("lb-me").addEventListener("click",()=>{if(!cloudReady())return;const u=cloud.u
 $("lb-me").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&$("lb-me").classList.contains("lb-click")){e.preventDefault();$("lb-me").click()}});
 $("ap-close").onclick=()=>$("acctp").classList.remove("on");
 $("ap-pw").onclick=async()=>{$("acctp").classList.remove("on");await openAcct("pw")};
-$("ap-out").onclick=async()=>{if(!confirm("要登出嗎？進度已經存在雲端。"))return;
-  await cloudSave();try{await api("/logout",{method:"POST"})}catch(e){}
+$("ap-out").onclick=async()=>{if(!confirm("要登出嗎？"))return;
+  await cloudSave();
+  try{await api("/logout",{method:"POST"})}catch(e){if(e.status!==401){alert("目前無法登出，請檢查連線後再試。");return}}
   try{localStorage.removeItem(SAVE_KEY);if((JSON.parse(localStorage.getItem(BANK_KEY))||{}).cloud)localStorage.removeItem(BANK_KEY)}catch(e){}  /* 共用電腦：不留下這位學生的紀錄 */
   location.reload()};
 

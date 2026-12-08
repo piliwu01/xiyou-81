@@ -40,8 +40,8 @@ const bank=Array.from({length:45},(_,i)=>({題目:'題目 '+i,答案:'甲',錯�
 sqlite.prepare('INSERT INTO xiyou_banks VALUES(?,?,?,?,?)').run('318','測試題庫',JSON.stringify({題目:bank}),123,'teacher');
 const cookie=(await import('../server/auth.js')).cookie('student0',origin);
 const cookieName=cookie.split('=')[0];
-async function api(path,id,input,expected=200){
-  const req=new Request(origin+'/api/'+path,{method:input===undefined?'GET':'POST',
+async function api(path,id,input,expected=200,method=input===undefined?'GET':'POST'){
+  const req=new Request(origin+'/api/'+path,{method,
     headers:{cookie:cookieName+'='+(tokens.get(id)||''),'Content-Type':'application/json'},body:input===undefined?undefined:JSON.stringify(input)});
   const response=await worker.fetch(req,env);
   const data=await response.json();
@@ -51,6 +51,13 @@ async function api(path,id,input,expected=200){
 const raid=(action,id,input,expected)=>api('class/raid/'+action+(id==='teacher'||id==='other'?'?class=318':''),id,input,expected);
 try{
   await api('class/hero','',undefined,401);
+  await api('save','student0',{accountId:'outsider',data:{dan:999},version:0},401,'PUT');
+  assert.equal(sqlite.prepare('SELECT COUNT(*) AS n FROM xiyou_progress').get().n,0);
+  const firstSave=await api('save','student0',{accountId:'student0',data:{dan:3},version:0},200,'PUT');
+  assert.equal(firstSave.version,1);
+  const existingClient=await api('save','student0',{data:{dan:4},version:1},200,'PUT');
+  assert.equal(existingClient.version,2);
+  sqlite.prepare('DELETE FROM xiyou_progress WHERE user_id=?').run('student0');
   for(let i=0;i<30;i++){
     await api('class/answer','student0',{version:123,question:bank[i].題目,options:['丁','丙','乙','甲'],choice:i===0?'乙':'甲'});
   }

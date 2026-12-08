@@ -182,5 +182,24 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
     await c.run('startBattle()');
     assert.ok(c.run('party.every(p=>p.reaction===undefined)'));
   });
+  await test('評星按實際答對率，79.63% 與正好 80% 分別得兩星與三星',async()=>{
+    for(const [correct,asked,stars] of [[43,54,2],[40,50,3]]){
+      const c=fixture();
+      c.run(`stats.right=${correct};stats.asked=${asked};endBattle('win')`);
+      assert.equal(c.run('lastResult.stars'),stars);
+    }
+  });
+  await test('合擊答題提示、按鈕與實際士氣一致',async()=>{
+    for(const [sf,wind,expected] of [['guanyin',0,5],['taibai',0,8],['taiyi',0,8],['taibai',5,10]]){
+      const c=fixture();c.f=foe({sh:0,weak:[]});
+      c.run(`foes=[f];energy=3;morale=10;sfNow='${sf}';stats.windTo=${wind};cmdOn=true;resolveTurn=()=>{};ask=async(q,label)=>(globalThis.label=label,true)`);
+      const hint=c.run('ultMoraleHint()');
+      c.run('drawMenu()');
+      assert.ok(c.document.getElementById('menu').innerHTML.includes(hint));
+      await c.run("act('ult')");
+      assert.ok(c.label.includes(hint));
+      assert.equal(c.run('morale'),expected);
+    }
+  });
   console.log(`\n${passed} 項戰鬥規則測試通過`);
 })().catch(e=>{console.error(e);process.exitCode=1});

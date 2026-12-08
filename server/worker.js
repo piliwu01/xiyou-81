@@ -79,6 +79,7 @@ async function route(req,env){
 
  // 存進度：version 不符代表另一台裝置先存過 → 回傳雲端版本讓前端合併
  if(path==='/save'&&req.method==='PUT'){
+  if(body.accountId!=null&&body.accountId!==user.id)fail('登入帳號已變更，請重新登入後再同步。',401);
   const data=body.data;if(!data||typeof data!=='object')fail('進度格式錯誤。');
   const award=await db.prepare('SELECT coalesce(SUM(amount),0) AS total FROM xiyou_class_awards WHERE user_id=?').bind(user.id).first();
   const total=award.total,seen=int(data.classDan,total);
