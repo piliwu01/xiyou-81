@@ -113,6 +113,10 @@
 .journal-entry span{margin-inline-start:.6em;font-size:.85em;font-weight:400}
 .journal-entry h3{margin:10px 0 4px}
 .journal-entry p{margin:4px 0 8px;line-height:1.6}
+.journal-scene{padding:10px 0;border-top:1px solid #b99c6a}
+.journal-scene h4{margin:0 0 4px}
+.journal-scene blockquote{margin:6px 0;padding:6px 10px;background:#f8ecd0;border-inline-start:3px solid #925b2d;font-family:"Noto Serif TC",serif;font-weight:600;line-height:1.65}
+.journal-scene a{display:inline-flex;align-items:center;min-height:32px;color:#783217;font-size:.85em;text-underline-offset:.18em}
 .journal-prompt{padding-inline-start:8px;border-inline-start:3px solid #925b2d}
 
 /* ===== 獨立編隊畫面（2026-11-30 使用者：大廳的編隊不要跟關卡一樣，單獨設計） ===== */

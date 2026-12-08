@@ -40,7 +40,8 @@
 - 不以「build 成功」代替測試。
 
 ## 部署
-- 使用者雙擊 `deploy.bat`（build → wrangler deploy），或由 Claude 執行 `npx wrangler deploy`。**部署前先問使用者同意**；部署後實際開正式網址確認。
+- 正式部署可雙擊 `deploy.bat`（build → wrangler deploy），或在核對發布檔後執行 `npx wrangler deploy`。部署後實際開正式網址確認。
+- 在 Codex 中，網站改動完成並通過驗證後，直接顯示「部署並推送 GitHub」的可點選確認。使用者選了就執行並回報結果。使用者已在同一輪明確要求部署及推送時，直接執行。
 - GitHub 是公開儲存庫：commit／push 只在使用者要求時做；push 前確認沒有帳密、測試檔（zz-*）、.wrangler、node_modules。
 
 ## 正式站驗證

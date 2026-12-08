@@ -27,6 +27,18 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name)}
 function enable(c,keys){c.run(`save.sf.on=${JSON.stringify(keys)};save.sf.dao=Object.fromEntries(Object.keys(SF).map(k=>[k,60]));`)}
 async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemyAttack(f,party,f.atk,opts)')}
 (async()=>{
+  await test('角色招式答錯只打 0.3 倍的一擊，蓄力照扣且觸發反擊',async()=>{
+    for(const charge of [0,1,2,3]){
+      const c=fixture();c.f=foe({weak:[],sh:0});c.charge=charge;
+      c.run(`foes=[f];energy=3;boost=charge;cmdOn=true;resolveTurn=()=>{};ask=async()=>false;
+        globalThis.messages=[];say=line=>messages.push(line);`);
+      await c.run("act('skill')");
+      assert.equal(c.f.hp,9970);
+      assert.equal(c.run('energy'),3-charge);
+      assert.equal(c.run('main.hp'),900);
+      assert(c.messages.some(line=>line.includes('×0.3')));
+    }
+  });
   await test('防禦蓄氣出易題，答對耗一回合、加 1 格能量，只讓主角本回合的受擊減半',async()=>{
     const c=fixture();c.ally=pc('ss');c.f=foe({sh:2});
     c.run(`foes=[f];party.push(ally);allies=[ally];energy=1;boost=1;cmdOn=true;
@@ -259,7 +271,10 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
     c.run('$("e-journal").onclick()');
     const journal=c.run('$("journal-list").innerHTML');
     assert.match(journal,/<details class="journal-entry" open>.*三借芭蕉扇/s);
+    assert.match(journal,/<blockquote cite="[^"]+第061回">只消連搧四十九扇，永遠再不發了。<\/blockquote>/);
+    assert.match(journal,/一借・舊怨找上門.*二借・兩次變身騙扇.*三借・把火根斷掉/s);
     assert.doesNotMatch(journal,/繡球背後的假公主/);
+    assert.doesNotMatch(journal,/廣寒宮搗玄霜仙藥/);
     assert.match(journal,/天竺國.*三星後解鎖/);
     c.run("endBattle('win')");
     assert.equal(c.run('save.dan'),16);
