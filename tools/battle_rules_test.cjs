@@ -90,6 +90,30 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
     assert.equal(shown,1);
     assert.equal(timers.size,0);
   });
+  await test('多隻妖怪的首次放大演出依序播放，後續觸發只留短特效',async()=>{
+    const c=fixture(),seen=[],cleaned=[];
+    const element=()=>({dataset:{},style:{setProperty(){}},classList:{toggle(){}},setAttribute(){},append(){},
+      appendChild(){},remove(){cleaned.push(this.dataset.caster)}});
+    c.document.createElement=element;
+    c.document.getElementById('stage').appendChild=node=>{
+      assert.equal(seen.length,cleaned.length);
+      seen.push(node.dataset.caster);
+    };
+    c.setTimeout=(callback,ms)=>setTimeout(callback,ms===1180?0:1000);
+    c.clearTimeout=clearTimeout;
+    c.image=()=>({...element(),complete:true,naturalWidth:360,decode:()=>Promise.resolve()});
+    c.run(`inBattle=true;
+      for(const id of ['yutu','xiong']){
+        featPreloads.set(featImage(id,'pose'),image());featPreloads.set(featImage(id,'fx'),image());
+      }
+      const queue=id=>queueMonsterFeatSpotlight({mid:id,n:BOSS[id].n,hp:1},'');
+      queue('yutu');queue('yutu');queue('xiong');queue('te');queue('honghai');`);
+    await c.run('showQueuedMonsterFeatSpotlights()');
+    assert.deepEqual(seen,['yutu','xiong']);assert.deepEqual(cleaned,seen);
+    c.run(`queueMonsterFeatSpotlight({mid:'yutu',n:'玉兔精',hp:1},'');`);
+    await c.run('showQueuedMonsterFeatSpotlights()');
+    assert.deepEqual(seen,['yutu','xiong']);
+  });
   await test('百眼魔君只在看穿新弱點時顯示千眼，紫風黃風怪維持原遮眼判定',async()=>{
     const c=fixture();c.f=foe({weak:[['火',1],['土',0],['水',0]]});
     c.run(`foes=[f];globalThis.eye={mid:'baiyan'};globalThis.cues=[];bubble=(u,t)=>cues.push(t)`);

@@ -1337,8 +1337,14 @@ const dropDan=(f,extra=0)=>{
   if(f.called)return;
   const bear=party.find(p=>p.mid==="heixiong"&&p.hp>0);
   const n=(f.boss?3:1)+(f.shinyK?3:0)+extra+(bear?1:0)+(abOn("longwang-2")?1:0);
-  stats.dan+=n;floatNum(f,"妖丹 +"+n,"dan");
-  if(bear){monsterFeatCue(bear,"・妖丹 +1");monsterFeatArt(bear,bear)}
+  stats.dan+=n;
+  const showDrop=()=>floatNum(f,"妖丹 +"+n,"dan");
+  if(bear){
+    const scene=playMonsterFeatSequence(bear,f,()=>{showDrop();monsterFeatArt(bear,bear)},"・妖丹 +1");
+    if(scene)return scene;
+    monsterFeatCue(bear,"・妖丹 +1");monsterFeatArt(bear,bear);
+  }
+  showDrop();
 };
 const showGourd=()=>{loadViewImages("gourdfx");const g=$("gourdfx"),st=$("stage").getBoundingClientRect(),m=elOf(main).getBoundingClientRect();
   g.style.left=(m.left-st.left+m.width*.22)+"px";g.style.top=(m.top-st.top+m.height*.42)+"px";
@@ -1561,10 +1567,22 @@ const setFrame=(a,k)=>{
 /* 妖怪被動在效果實際發生時亮出來源；特效跟著角色，血量標籤留在原位。 */
 const featImage=(id,kind)=>`art/feat-${id}-${kind}.webp`;
 const findMonster=id=>party.find(p=>p.mid===id&&p.hp>0);
+const monsterFeatScenes=new Set(["honghai","liuzei","heixiong"]);
+const monsterFeatPortrait=(id,shiny)=>shiny?`art/atk-s-${id}.webp`:featImage(id,"pose");
+const monsterFeatFrames=(id,shiny)=>{
+  const key=shiny?"s-"+id:id;
+  const wind=`art/wind-${key}.webp`,follow=`art/fol-${key}.webp`;
+  const cast=monsterFeatPortrait(id,shiny);
+  return id==="heixiong"?[wind,follow,cast]:[wind,cast,follow];
+};
 const featPreloads=new Map();
 const preloadMonsterFeats=ids=>{
-  const files=new Set(ids.filter(id=>MPASSIVE[id]).flatMap(id=>
-    (save.shiny[id]||RM?["fx"]:["pose","fx"]).map(kind=>featImage(id,kind))));
+  const files=new Set(ids.filter(id=>MPASSIVE[id]).flatMap(id=>{
+    const shiny=!!save.shiny[id];
+    const fx=featImage(id,"fx");
+    if(RM)return [fx];
+    return monsterFeatScenes.has(id)?[fx,...monsterFeatFrames(id,shiny)]:[fx,monsterFeatPortrait(id,shiny)];
+  }));
   for(const src of featPreloads.keys())if(!files.has(src))featPreloads.delete(src);
   for(const src of files){
     if(featPreloads.has(src))continue;
@@ -1572,6 +1590,99 @@ const preloadMonsterFeats=ids=>{
     featPreloads.set(src,image);
     image.onerror=()=>{if(featPreloads.get(src)===image)featPreloads.delete(src)};
     image.src=src;
+  }
+};
+const MON_FEAT_DURATION=1360,MON_FEAT_IMPACT=870;
+const playMonsterFeatSequence=(c,target,onImpact,detail="")=>{
+  if(RM||!inBattle||!c||!target)return;
+  const id=c.mid;
+  const played=stats.featActions??=new Set();
+  if(played.has(id))return;
+  const frames=monsterFeatFrames(id,c.shiny),fx=featImage(id,"fx");
+  if(![...frames,fx].every(src=>{
+    const image=featPreloads.get(src);
+    return image?.complete&&image.naturalWidth;
+  }))return;
+  const body=elOf(c),dest=elOf(target),stageEl=$("stage");
+  if(!body||!dest)return;
+  const field=stageEl.getBoundingClientRect(),box=body.getBoundingClientRect();
+  if(!field.width||!field.height||!box.height)return;
+  const source=specialPoint(c,.55),other=specialPoint(target,.55),collect=id==="heixiong";
+  const from=collect?other:source,to=collect?source:other;
+  const scene=document.createElement("div"),actor=document.createElement("div"),flight=document.createElement("img");
+  scene.className="mon-feat-scene";scene.dataset.caster=id;scene.style.setProperty("--feat-duration",`${MON_FEAT_DURATION}ms`);
+  scene.setAttribute("aria-hidden","true");
+  actor.className="mon-feat-actor";
+  const width=Math.min(field.width*.43,Math.max(96,box.width*1.32));
+  actor.style.width=width+"px";
+  actor.style.height=Math.min(field.height*.72,box.height*1.14)+"px";
+  actor.style.left=clamp(source.x,width/2+5,field.width-width/2-5)+"px";
+  actor.style.top=clamp(box.bottom-field.top,0,field.height-3)+"px";
+  actor.style.setProperty("--feat-step",`${-clamp(field.width*.075,24,116)}px`);
+  for(const src of frames){
+    const image=document.createElement("img");
+    image.alt="";image.src=src;
+    if(src!==featImage(id,"pose")&&c.flip)image.className="feat-facing-left";
+    actor.appendChild(image);
+  }
+  flight.className="mon-feat-flight";flight.alt="";flight.src=fx;
+  const flightWidth=clamp(field.width*(id==="honghai"?.28:.18),82,id==="honghai"?390:230);
+  const edge=flightWidth*.55+4,fromX=clamp(from.x,edge,field.width-edge),toX=clamp(to.x,edge,field.width-edge);
+  flight.style.left=fromX+"px";flight.style.top=from.y+"px";
+  flight.style.width=flightWidth+"px";
+  flight.style.setProperty("--feat-dx",toX-fromX+"px");
+  flight.style.setProperty("--feat-dy",to.y-from.y+"px");
+  scene.append(actor,flight);stageEl.appendChild(scene);
+  played.add(id);(stats.featPoses??=new Set()).add(id);
+  body.classList.add("mon-feat-performing");
+  bubble(c,MPASSIVE[id].n+detail,1150);
+  const battle=stats;
+  return new Promise(resolve=>{
+    setTimeout(()=>{if(inBattle&&stats===battle)onImpact()},MON_FEAT_IMPACT);
+    setTimeout(()=>{scene.remove();body.classList.remove("mon-feat-performing");resolve()},MON_FEAT_DURATION);
+  });
+};
+/* 首次被動的放大演出排在目前動作結算後，讓多隻妖怪接連發動時也能看清楚。 */
+const MON_FEAT_SPOTLIGHT=1180;
+const queueMonsterFeatSpotlight=(c,detail)=>{
+  const id=c.mid;
+  if(RM||!inBattle||!c.hp||monsterFeatScenes.has(id)||stats.featActions?.has(id))return;
+  const queue=stats.featSpotlights??=new Map();
+  if(!queue.has(id))queue.set(id,{id,name:c.n,shiny:c.shiny,detail});
+};
+const monsterFeatSpotlightReady=async images=>{
+  const loaded=()=>images.every(image=>image?.complete&&image.naturalWidth);
+  if(images.some(image=>!image?.decode))return loaded();
+  let timer;
+  const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve(false),1000)});
+  try{return await Promise.race([Promise.all(images.map(image=>image.decode())).then(loaded,()=>false),timeout])}
+  finally{clearTimeout(timer)}
+};
+const showQueuedMonsterFeatSpotlights=async()=>{
+  const battle=stats,queue=battle.featSpotlights;
+  if(!queue?.size)return;
+  const entries=[...queue.values()];queue.clear();
+  const loaded=await Promise.all(entries.map(({id,shiny})=>monsterFeatSpotlightReady([
+    featPreloads.get(monsterFeatPortrait(id,shiny)),featPreloads.get(featImage(id,"fx"))
+  ])));
+  for(const [i,feat] of entries.entries()){
+    if(!inBattle||stats!==battle)return;
+    if(!loaded[i]||battle.featActions?.has(feat.id))continue;
+    const {id,name,shiny,detail}=feat;
+    const overlay=document.createElement("div"),panel=document.createElement("div"),title=document.createElement("div");
+    const pose=featPreloads.get(monsterFeatPortrait(id,shiny)),fx=featPreloads.get(featImage(id,"fx"));
+    if(!pose||!fx)continue;
+    overlay.className="mon-feat-spotlight";overlay.dataset.caster=id;overlay.setAttribute("aria-hidden","true");
+    overlay.style.setProperty("--feat-spotlight-time",`${MON_FEAT_SPOTLIGHT}ms`);
+    panel.className="mon-feat-panel";
+    title.className="mon-feat-spotlight-name";title.textContent=`${name}・${MPASSIVE[id].n}${detail}`;
+    pose.className="mon-feat-spotlight-pose";pose.alt="";
+    pose.classList.toggle("feat-facing-left",!!shiny);
+    fx.className="mon-feat-spotlight-fx";fx.alt="";
+    panel.append(title,pose,fx);overlay.appendChild(panel);$("stage").appendChild(overlay);
+    (battle.featActions??=new Set()).add(id);
+    await new Promise(resolve=>setTimeout(resolve,MON_FEAT_SPOTLIGHT));
+    overlay.remove();
   }
 };
 /* 結算、招式名和跳字照常進行，只有圖層等圖片載好才開始計時。 */
@@ -1592,6 +1703,7 @@ const playMonsterFeatImage=(parent,image,src,duration,onShow)=>{
 };
 const monsterFeatCue=(c,detail="")=>{
   bubble(c,MPASSIVE[c.mid].n+detail,800);
+  queueMonsterFeatSpotlight(c,detail);
   if(RM||!c.hp||c.shiny)return;
   const body=elOf(c);
   if(!body)return;
@@ -1667,14 +1779,19 @@ const burnWithHonghai=()=>{
   const honghai=party.find(p=>p.mid==="honghai"&&p.hp>0);
   const targets=foes.filter(f=>f.hp>1);
   if(!honghai||!targets.length)return;
-  monsterFeatCue(honghai);
-  for(const f of targets){
-    const d=Math.min(f.hp-1,Math.max(1,Math.round(f.max*.02)));
-    f.hp-=d;
-    monsterFeatArt(honghai,f);
-    floatNum(f,`−${d}`,"mon-feat-damage");
-  }
-  update();
+  const burn=()=>{
+    for(const f of targets){
+      const d=Math.min(f.hp-1,Math.max(1,Math.round(f.max*.02)));
+      f.hp-=d;
+      monsterFeatArt(honghai,f);
+      floatNum(f,`−${d}`,"mon-feat-damage");
+    }
+    update();
+  };
+  const front=targets.reduce((left,f)=>f.pos?.l<left.pos?.l?f:left);
+  const scene=playMonsterFeatSequence(honghai,front,burn);
+  if(scene)return scene;
+  monsterFeatCue(honghai);burn();
 };
 /* 五行標籤（2026-11-28 使用者：五行改成對應顏色，看破盾屬性較清楚），顏色和弱點標籤同一套 */
 const etag=e=>`<span class="etag" style="background:var(--${e})">${e}</span>`;
@@ -1784,14 +1901,14 @@ const monsterDefeatSupport=()=>{
 /* 彌勒佛「人種袋」：小妖直接收走 */
 const bagFoe=async(x,msg="被裝進人種袋了！")=>{
   if(!x||x.hp<=0||x.dead)return;bubble(x,msg);await sleep(300);
-  x.hp=0;x.dead=true;floatNum(x,"收！");dropDan(x);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
+  x.hp=0;x.dead=true;floatNum(x,"收！");await dropDan(x);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
   await sleep(300);elOf(x).classList.add("down");update()};
 /* 銀角「叫名收妖」（2026-11-28 改，原本收服必成功太雞肋）：小妖血量 ≤30% 就收進葫蘆，每場 2 次 */
 const yjCall=async f=>{
   if(!f||!f.mini||f.hp<=0||f.hp>f.max*.3||!hasMon("yinjiao")||(stats.yj||0)>=2)return;
   stats.yj=(stats.yj||0)+1;
   showMonsterFeat("yinjiao",[f],`・${f.s}！`);await sleep(350);bubble(f,"……欸？");await sleep(300);
-  f.hp=0;f.dead=true;floatNum(f,"收！");dropDan(f);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
+  f.hp=0;f.dead=true;floatNum(f,"收！");await dropDan(f);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
   sayOne(`銀角叫了一聲「${f.s}」，牠一答應就被收進葫蘆了！（這場還能用 ${2-stats.yj} 次）`,1800,`銀角收走了${f.s}！（還能用 ${2-stats.yj} 次）`);
   await sleep(400);elOf(f).classList.add("down");update();
 };
@@ -1865,7 +1982,7 @@ const strike=async(c,f,{hits=1,mult=1,chip=false,ally=false,credit=false,extraSh
   c.buff=1;
   await yjCall(f);
   await shinyAfter(f);
-  if(f.hp<=0&&!f.dead){f.dead=true;dropDan(f);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}await sayDefeat(f);await sleep(600);elOf(f).classList.add("down");update()}
+  if(f.hp<=0&&!f.dead){f.dead=true;await dropDan(f);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}await sayDefeat(f);await sleep(600);elOf(f).classList.add("down");update()}
 };
 
 /* ---------- 答題 ---------- */
@@ -1999,7 +2116,7 @@ const finishAoe=async(c,{x,broke},credit)=>{
   if(broke)await breakFoe(x,credit?c:null);
   update();await yjCall(x);
   await shinyAfter(x);
-  if(x.hp<=0&&!x.dead){x.dead=true;dropDan(x);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}await sleep(300);elOf(x).classList.add("down");update()}
+  if(x.hp<=0&&!x.dead){x.dead=true;await dropDan(x);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}await sleep(300);elOf(x).classList.add("down");update()}
 };
 const aoeHit=async(c,x,mult,credit=false)=>{
   const hit=aoeImpact(c,x,mult,credit);
@@ -2244,7 +2361,7 @@ const act=async kind=>{
       if(win){
         el.style.transform=`translateX(-50%) translate(${dx}px,${dy}px) scale(.04) rotate(260deg)`;el.style.opacity="0";
         await sleep(950);g.classList.remove("suck");g.classList.add("gulp");
-        f.caughtNow=true;f.hp=0;f.dead=true;dropDan(f,2);eatHeal();el.classList.add("down");setMorale(2);update();
+        f.caughtNow=true;f.hp=0;f.dead=true;await dropDan(f,2);eatHeal();el.classList.add("down");setMorale(2);update();
         banner("收！");say(`${b.n}被收進紫金葫蘆了！`,"",2000);await sleep(1100);hideGourd();
       }else{
         el.style.transform=`translateX(-50%) translate(${dx*.4}px,${dy*.4}px) scale(.6) rotate(-20deg)`;
@@ -2487,7 +2604,7 @@ const counterHit=async(g,f)=>{
   if(RM){await sleep(230);setFrame(g,"idle")}else await swingOut(g);
   if(!landed)return;
   await shinyAfter(f);
-  if(f.hp<=0&&!f.dead){f.dead=true;dropDan(f);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}await sleep(300);elOf(f).classList.add("down");update()}
+  if(f.hp<=0&&!f.dead){f.dead=true;await dropDan(f);eatHeal();monsterDefeatSupport();if(abOn("dizang-1")&&main.hp>0){const h=Math.round(main.max*.1);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}await sleep(300);elOf(f).classList.add("down");update()}
 };
 /* 每次敵方出招只消耗一次龍雨、一次性大招防護；全體攻擊的每個目標共用倍率。 */
 const enemyScale=(f,special=false)=>{
@@ -2500,7 +2617,14 @@ const evadeHit=(f,p,wrong=false)=>{
   if(p===main&&allyOn("wk")&&(stats.wkG||0)<3&&Math.random()<.2){stats.wkG=(stats.wkG||0)+1;const wk=party.find(x=>x.id==="wk");
     bubble(wk,"護師心切！");floatNum(main,"架開");sparks(elOf(main),"#ffe066",8,60);return true}
   if(hasMon("baigu")&&round<=2&&Math.random()<.3){showMonsterFeat("baigu",[p]);bubble(f,"打到分身了！");floatNum(p,"打偏");say("白骨精的分身騙過了妖怪，攻擊打偏了！","",1600);return true}
-  if(hasMon("liuzei")&&Math.random()<.12){showMonsterFeat("liuzei",[f]);bubble(f,"打偏了！");floatNum(p,"打偏");say("六賊在旁邊擾亂，妖怪的攻擊打偏了！","",1600);return true}
+  const liuzei=findMonster("liuzei");
+  if(liuzei&&Math.random()<.12){
+    const miss=()=>{bubble(f,"打偏了！");floatNum(p,"打偏");say("六賊在旁邊擾亂，妖怪的攻擊打偏了！","",1600)};
+    const scene=playMonsterFeatSequence(liuzei,f,()=>{monsterFeatArt(liuzei,f);miss()});
+    if(scene)stats.featEvade=scene;
+    else{showMonsterFeat("liuzei",[f]);miss()}
+    return true;
+  }
   return false;
 };
 const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeAction=false}={})=>{
@@ -2518,6 +2642,7 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
   if(brace){setFrame(guard,"wind");brace.classList.add("posing","spc-bracing")}
   await swingIn(f,list[0]);
   const hits=list.filter(p=>p.hp>0&&!evadeHit(f,p,wrong));
+  if(stats.featEvade){const scene=stats.featEvade;stats.featEvade=null;await scene}
   const scale=enemyScale(f,special&&hits.length>0)*takeMult()*(guard?.4:1);
   if(base>0&&hits.length){
     if(liveBosses().some(x=>x.hp<x.max*.5))showMonsterFeat("saitaisui",[f],"・敵方攻擊 −15%");
@@ -2719,13 +2844,13 @@ const over=()=>{if(foes.every(f=>f.hp<=0))return "win";if(main.hp<=0||party.ever
 const loop=async()=>{
   for(;;){
     if(round>1)energy=Math.min(3,energy+1);
-    {const fz=foes[0];if(fz&&fz.shinyK==="linggan"&&round<=3&&fz.hp>0){banner("冰封河面！魔王搶先出手",true,1300);fz.iceRound=round;cur=fz.id;update();await sleep(550);await foeTurn(fz);const r0=over();if(r0)return endBattle(r0)}}
+    {const fz=foes[0];if(fz&&fz.shinyK==="linggan"&&round<=3&&fz.hp>0){banner("冰封河面！魔王搶先出手",true,1300);fz.iceRound=round;cur=fz.id;update();await sleep(550);await foeTurn(fz);await showQueuedMonsterFeatSpotlights();const r0=over();if(r0)return endBattle(r0)}}
     cur=main.id;update();await tutorTurn();await playerTurn();
-    await kaoRise();let r=over();if(r)return endBattle(r);
+    await kaoRise();await showQueuedMonsterFeatSpotlights();let r=over();if(r)return endBattle(r);
     const skip=skipAllies,duoAlly=stats.duoAlly;skipAllies=false;stats.duoAlly="";
     if(skip&&allies.some(c=>c.hp>0)){banner("隊友亂了陣腳！",true,1200);say("剛才答錯，隊友這回合無法行動。","",1600);await sleep(1300)}
-    else for(const c of allies){if(c.hp<=0||c.id===duoAlly)continue;if(allyBlocked(c)){bubble(c,round<=(kao("lone")||0)?"師徒分散，趕不過來！":"動彈不得！");await sleep(450);continue}cur=c.id;update();await sleep(550);await allyTurn(c);await kaoRise();r=over();if(r)return endBattle(r)}
-    for(const f of foes){if(f.hp<=0||f.iceRound===round)continue;cur=f.id;update();await sleep(550);await foeTurn(f);r=over();if(r)return endBattle(r)}
+    else for(const c of allies){if(c.hp<=0||c.id===duoAlly)continue;if(allyBlocked(c)){bubble(c,round<=(kao("lone")||0)?"師徒分散，趕不過來！":"動彈不得！");await sleep(450);continue}cur=c.id;update();await sleep(550);await allyTurn(c);await kaoRise();await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r)}
+    for(const f of foes){if(f.hp<=0||f.iceRound===round)continue;cur=f.id;update();await sleep(550);await foeTurn(f);await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r)}
     if(hasMon("jiuling")&&Math.random()<.2){const x=foes.find(f=>f.mini&&f.hp>0);if(x){showMonsterFeat("jiuling",[x]);await bagFoe(x,"被九頭獅子叼走了！")}}
     if(hasMon("yutu")&&main.hp>0&&main.hp<main.max){const h=Math.min(main.max-main.hp,Math.round(main.max*.04));main.hp+=h;if(h>0){showMonsterFeat("yutu",[main]);floatNum(main,"+"+h,"heal")}}
     if(abOn("taiyin-0"))healPct(.02);
@@ -2736,14 +2861,14 @@ const loop=async()=>{
     {const fz=foes[0];if(fz&&fz.shinyK==="tuolong"&&fz.hp>0&&fz.hp<fz.max){if(fz.earthRound===round)bubble(fz,"土石鎮住黑水，回不了血！");else{const h=Math.round(fz.max*.03);fz.hp=Math.min(fz.max,fz.hp+h);floatNum(fz,"+"+h,"heal")}}}
     if(hasMon("bai")){const healed=[];healPct(.02,p=>healed.push(p));showMonsterFeat("bai",healed)}
     if(hasMon("xiezi")){const b=foes.find(f=>f.boss&&f.hp>1);if(b){const d=Math.min(b.hp-1,Math.max(1,Math.round(b.max*.03)));b.hp-=d;showMonsterFeat("xiezi",[b]);floatNum(b,`−${d}`,"mon-feat-damage");update()}}
-    burnWithHonghai();
+    await burnWithHonghai();
     if(abOn("guanyin-0"))healPct(.02);
     if(abOn("mile-0"))setMorale(1);
     if(round<=(stats.njTo||0)&&main.hp>0&&main.hp<main.max){const h=Math.round(main.max*.06);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
     if(abOn("weituo-1")&&main.hp>0&&main.hp<main.max){const h=Math.round(main.max*.03);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
     if(sfNow==="longwang")healPct(.03);
     if(abOn("longwang-0"))healPct(.02);
-    await kaoEnd();r=over();if(r)return endBattle(r);
+    await kaoEnd();await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r);
     if(twR("regen"))liveBosses().forEach(b=>{if(b.hp<b.max){const h=Math.round(b.max*.05);b.hp=Math.min(b.max,b.hp+h);floatNum(b,"+"+h,"heal")}});
     await callMini();
     round++;
@@ -2844,6 +2969,7 @@ const startBattle=async()=>{
   }
   const huangfeng=mons.find(p=>p.mid==="huangfeng");
   if(huangfeng)await monsterOpeningShield(huangfeng,foes);
+  await showQueuedMonsterFeatSpotlights();
   /* 2026-12-04 關卡考驗：開戰宣告＋戰場角落常駐小牌 */
   {const o=kaoOf(stage),tg=$("kaotag");tg.hidden=!o;if(o){tg.innerHTML=`<b>考驗</b>${o.n}`;tg.title=o.d;kaoPlace();
     if(o.elAtk)party.forEach(p=>{const k=o.elAtk[0],neg=k[0]==="!";if(!k||(neg?!k.includes(p.e):k.includes(p.e)))p.atk=Math.round(p.atk*o.elAtk[1])});
@@ -3502,7 +3628,7 @@ const ultHit=async sc=>{
   t.hp=Math.max(0,t.hp-d);impact(main,t,true);floatNum(t,d,"weak");shake(t);sparks(elOf(t),"#ffe066",18,120);update();
   await Promise.all(al.map(p=>swingOut(p)));
   await shinyAfter(t);
-  if(t.hp<=0&&!t.dead){t.dead=true;dropDan(t);eatHeal();await sayDefeat(t);await sleep(600);elOf(t).classList.add("down");update()}
+  if(t.hp<=0&&!t.dead){t.dead=true;await dropDan(t);eatHeal();await sayDefeat(t);await sleep(600);elOf(t).classList.add("down");update()}
 };
 const ultEffect=async()=>{
   const k=sfNow,live=foes.filter(x=>x.hp>0),b=bossOf();

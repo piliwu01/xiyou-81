@@ -740,6 +740,86 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
  .mon-feat-reveal span,.num.mon-feat-chip,.num.mon-feat-damage{animation:none}
  .num.mon-feat-chip,.num.mon-feat-damage{transform:translate(-50%,-50%)}
 }
+.mon-feat-scene{position:absolute;inset:0;z-index:88;pointer-events:none}
+.u.mon-feat-performing>.spr{visibility:hidden}
+.mon-feat-actor{position:absolute;transform-origin:center bottom;
+ animation:mon-feat-move var(--feat-duration) cubic-bezier(.65,0,.35,1) both}
+.mon-feat-actor>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;
+ object-fit:contain;object-position:center bottom;animation-duration:var(--feat-duration);animation-timing-function:step-end;animation-fill-mode:both}
+.mon-feat-actor>img:nth-child(1){animation-name:mon-feat-wind}
+.mon-feat-actor>img:nth-child(2){animation-name:mon-feat-cast}
+.mon-feat-actor>img:nth-child(3){animation-name:mon-feat-follow}
+.mon-feat-actor>.feat-facing-left{scale:-1 1}
+.mon-feat-flight{position:absolute;max-width:none;height:auto;max-height:64%;object-fit:contain;
+ animation-duration:var(--feat-duration);animation-fill-mode:both;animation-timing-function:cubic-bezier(.28,.7,.28,1)}
+.mon-feat-scene[data-caster="honghai"] .mon-feat-actor{--feat-lean:-9deg}
+.mon-feat-scene[data-caster="liuzei"] .mon-feat-actor{--feat-lean:-13deg}
+.mon-feat-scene[data-caster="heixiong"] .mon-feat-actor{--feat-lean:-5deg}
+.mon-feat-scene[data-caster="honghai"] .mon-feat-flight{animation-name:mon-feat-fire}
+.mon-feat-scene[data-caster="liuzei"] .mon-feat-flight{animation-name:mon-feat-charms}
+.mon-feat-scene[data-caster="heixiong"] .mon-feat-flight{animation-name:mon-feat-loot}
+@keyframes mon-feat-wind{0%{opacity:1}32%,100%{opacity:0}}
+@keyframes mon-feat-cast{0%{opacity:0}32%{opacity:1}72%,100%{opacity:0}}
+@keyframes mon-feat-follow{0%{opacity:0}72%,100%{opacity:1}}
+@keyframes mon-feat-move{
+ 0%,100%{transform:translate(-50%,-100%)}
+ 23%{transform:translate(calc(-50% + 10px),-100%) rotate(4deg) scale(.94,1.04)}
+ 43%{transform:translate(calc(-50% + var(--feat-step)),-102%) rotate(var(--feat-lean)) scale(1.12,1.04)}
+ 68%{transform:translate(calc(-50% + var(--feat-step)*.69),-100%) scale(1.06)}
+ 88%{transform:translate(calc(-50% + var(--feat-step)*.23),-100%)}
+}
+@keyframes mon-feat-fire{
+ 0%,30%{opacity:0;transform:translate(-50%,-50%) scale(.35,.74)}
+ 43%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)*.23),calc(-50% + var(--feat-dy)*.23)) scale(1.04,.95)}
+ 64%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)),calc(-50% + var(--feat-dy))) scale(1.14,1.12)}
+ 100%{opacity:0;transform:translate(calc(-50% + var(--feat-dx) - 30px),calc(-50% + var(--feat-dy))) scale(1.25,1.03)}
+}
+@keyframes mon-feat-charms{
+ 0%,32%{opacity:0;transform:translate(-50%,-50%) rotate(-38deg) scale(.46)}
+ 45%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)*.35),calc(-50% + var(--feat-dy)*.35 - 24px)) rotate(-5deg) scale(.74)}
+ 64%,77%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)),calc(-50% + var(--feat-dy))) rotate(85deg) scale(1.05)}
+ 100%{opacity:0;transform:translate(calc(-50% + var(--feat-dx)),calc(-50% + var(--feat-dy))) rotate(140deg) scale(1.23)}
+}
+@keyframes mon-feat-loot{
+ 0%,31%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-15deg)}
+ 39%{opacity:1;transform:translate(-50%,-57%) scale(.66) rotate(-9deg)}
+ 53%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)*.57),calc(-50% + var(--feat-dy)*.57 - 40px)) scale(.86) rotate(12deg)}
+ 64%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)),calc(-50% + var(--feat-dy))) scale(1.05) rotate(0)}
+ 100%{opacity:0;transform:translate(calc(-50% + var(--feat-dx)),calc(-50% + var(--feat-dy) - 15px)) scale(.74)}
+}
+@media(prefers-reduced-motion:reduce){
+ .mon-feat-scene{display:none}
+ .u.mon-feat-performing>.spr{visibility:visible}
+}
+.mon-feat-spotlight{position:absolute;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none;
+ background:radial-gradient(ellipse at center,rgba(16,10,16,.23) 25%,rgba(11,8,13,.72));
+ animation:mon-feat-spotlight var(--feat-spotlight-time) cubic-bezier(.16,1,.3,1) both}
+.mon-feat-panel{position:relative;width:min(850px,93%);height:min(380px,86%);
+ background:linear-gradient(110deg,rgba(20,13,19,.91),rgba(48,23,25,.39) 72%,rgba(20,13,19,.82));
+ border-block:1px solid rgba(241,194,109,.8);box-shadow:0 12px 40px #140c14a8}
+.mon-feat-spotlight-name{position:absolute;z-index:2;left:50%;top:7%;transform:translateX(-50%);width:max-content;max-width:94%;
+ padding:4px clamp(9px,1.5cqw,22px);border:1px solid #e6b95a;color:#ffdfa0;background:#2a180fe8;
+ text-align:center;text-wrap:balance;font:900 clamp(15px,3.55cqw,36px)/1.25 "Noto Serif TC",serif;text-shadow:0 1px 3px #100a07}
+.mon-feat-spotlight-pose,.mon-feat-spotlight-fx{position:absolute;object-fit:contain;max-width:none;bottom:5%;height:70%}
+.mon-feat-spotlight-pose{left:47%;width:49%;object-position:center bottom;
+ animation:mon-feat-portrait var(--feat-spotlight-time) cubic-bezier(.55,0,.22,1) both}
+.mon-feat-spotlight-pose.feat-facing-left{scale:-1 1}
+.mon-feat-spotlight-fx{left:3%;width:55%;height:68%;bottom:7%;
+ animation:mon-feat-large-effect var(--feat-spotlight-time) cubic-bezier(.16,1,.3,1) both}
+.mon-feat-spotlight[data-caster="huangfeng"] .mon-feat-spotlight-fx{animation-name:mon-feat-large-sweep}
+@keyframes mon-feat-spotlight{0%,100%{opacity:0}16%,88%{opacity:1}}
+@keyframes mon-feat-portrait{
+ 0%{transform:translateX(9%) scale(.95)}32%,73%{transform:translateX(-3%) scale(1.03)}100%{transform:translateX(0) scale(1)}
+}
+@keyframes mon-feat-large-effect{
+ 0%,12%{opacity:0;transform:translateX(12%) scale(.70)}
+ 40%,78%{opacity:1;transform:translateX(0) scale(1)}100%{opacity:0;transform:translateX(-4%) scale(1.08)}
+}
+@keyframes mon-feat-large-sweep{
+ 0%,12%{opacity:0;transform:translateX(26%) scale(.68)}
+ 56%,78%{opacity:1;transform:translateX(-4%) scale(1)}100%{opacity:0;transform:translateX(-13%) scale(1.06)}
+}
+@media(prefers-reduced-motion:reduce){.mon-feat-spotlight{display:none}}
 .spc-title{position:absolute;top:7%;left:50%;transform:translateX(-50%);max-width:92%;white-space:nowrap;
   padding:.24em .9em;border:1px solid currentColor;border-radius:3px;background:#18131be8;color:var(--spc-ink,#ffda83);
   font:900 clamp(18px,3vw,38px) "Noto Serif TC",serif;letter-spacing:.08em;text-shadow:0 1px 4px #000;z-index:3}
