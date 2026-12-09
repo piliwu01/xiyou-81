@@ -4185,30 +4185,54 @@ const setFrame=(a,k)=>{
 /* 妖怪被動在效果實際發生時亮出來源；特效跟著角色，血量標籤留在原位。 */
 const featImage=(id,kind)=>`art/feat-${id}-${kind}.webp`;
 const findMonster=id=>party.find(p=>p.mid===id&&p.hp>0);
-const preloadMonsterFeats=()=>party.filter(p=>MPASSIVE[p.mid]).forEach(p=>{
-  for(const kind of p.shiny||RM?["fx"]:["pose","fx"]){const image=new Image();image.src=featImage(p.mid,kind)}
-});
+const featPreloads=new Map();
+const preloadMonsterFeats=ids=>{
+  const files=new Set(ids.filter(id=>MPASSIVE[id]).flatMap(id=>
+    (save.shiny[id]||RM?["fx"]:["pose","fx"]).map(kind=>featImage(id,kind))));
+  for(const src of featPreloads.keys())if(!files.has(src))featPreloads.delete(src);
+  for(const src of files){
+    if(featPreloads.has(src))continue;
+    const image=new Image();
+    featPreloads.set(src,image);
+    image.onerror=()=>{if(featPreloads.get(src)===image)featPreloads.delete(src)};
+    image.src=src;
+  }
+};
+/* 結算、招式名和跳字照常進行，只有圖層等圖片載好才開始計時。 */
+const playMonsterFeatImage=(parent,image,src,duration,onShow)=>{
+  const battle=stats;
+  image.hidden=true;
+  const deadline=setTimeout(()=>image.remove(),2000);
+  image.addEventListener("load",()=>{
+    clearTimeout(deadline);
+    if(!image.isConnected||!inBattle||stats!==battle){image.remove();return}
+    image.hidden=false;
+    onShow?.();
+    setTimeout(()=>image.remove(),duration);
+  },{once:true});
+  image.addEventListener("error",()=>{clearTimeout(deadline);image.remove()},{once:true});
+  parent.appendChild(image);
+  image.src=src;
+};
 const monsterFeatCue=(c,detail="")=>{
   bubble(c,MPASSIVE[c.mid].n+detail,800);
   if(RM||!c.hp||c.shiny)return;
   const body=elOf(c);
   if(!body)return;
   const shown=stats.featPoses??=new Set();
-  if(shown.has(c.mid))return;
-  shown.add(c.mid);
+  if(shown.has(c.mid)||body.querySelector(".mon-feat-pose"))return;
   const image=document.createElement("img");
   image.className="mon-feat-pose";image.alt="";
-  image.addEventListener("load",()=>image.classList.add("ready"),{once:true});
-  image.src=featImage(c.mid,"pose");body.appendChild(image);
-  setTimeout(()=>image.remove(),850);
+  playMonsterFeatImage(body,image,featImage(c.mid,"pose"),850,()=>{
+    image.classList.add("ready");shown.add(c.mid);
+  });
 };
 const monsterFeatArt=(c,target)=>{
   const body=elOf(target);if(!body)return;
   body.querySelector(`.mon-feat-art[data-source="${c.mid}"]`)?.remove();
   const image=document.createElement("img");
   image.className="mon-feat-art";image.alt="";image.setAttribute("data-source",c.mid);
-  image.src=featImage(c.mid,"fx");body.appendChild(image);
-  setTimeout(()=>image.remove(),720);
+  playMonsterFeatImage(body,image,featImage(c.mid,"fx"),720);
 };
 const showMonsterFeat=(id,targets,detail="")=>{
   const c=findMonster(id);
@@ -4222,24 +4246,23 @@ const monsterFeatSweep=(c,targets)=>{
   const end=Math.min(...targets.map(target=>specialPoint(target,.53).x));
   if(!from.h||!left.h)return;
   const art=document.createElement("img");
-  art.className="mon-feat-sweep";art.alt="";art.src=featImage(c.mid,"fx");
+  art.className="mon-feat-sweep";art.alt="";
   art.style.left=from.x+"px";art.style.top=(left.y+from.y)/2+"px";
   art.style.width=clamp((from.x-end)*.90,120,stageEl.clientWidth*.64)+"px";
   art.style.setProperty("--travel",end-from.x+"px");
-  stageEl.appendChild(art);
-  setTimeout(()=>art.remove(),850);
+  playMonsterFeatImage(stageEl,art,featImage(c.mid,"fx"),850);
 };
 const monsterFeatRay=(c,target,delay)=>{
   if(RM){monsterFeatArt(c,target);return}
   const from=specialPoint(c,.47),to=specialPoint(target,.43);
   if(!from.h||!to.h)return;
   const art=document.createElement("img"),dx=from.x-to.x,dy=from.y-to.y;
-  art.className="mon-feat-ray";art.alt="";art.src=featImage(c.mid,"fx");
+  art.className="mon-feat-ray";art.alt="";
   art.style.left=to.x+"px";art.style.top=to.y+"px";
   art.style.width=Math.max(40,Math.hypot(dx,dy))+"px";
   art.style.setProperty("--aim",Math.atan2(dy,dx)+"rad");
-  art.style.setProperty("--delay",delay+"ms");$("stage").appendChild(art);
-  setTimeout(()=>art.remove(),delay+660);
+  art.style.setProperty("--delay",delay+"ms");
+  playMonsterFeatImage($("stage"),art,featImage(c.mid,"fx"),delay+660);
 };
 const monsterFeatMark=(target,weaknesses,delay=0)=>{
   const body=elOf(target);if(!body)return;
@@ -5386,7 +5409,7 @@ const startBattle=async()=>{
   if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
   preFrames([...party,...foes]);
-  preloadMonsterFeats();
+  preloadMonsterFeats(party.map(p=>p.mid));
   const combos=duoOptions();
   if(isMain("bl")||combos.some(option=>option.key==="wave")){const dragon=new Image();dragon.src="art/spc-bailong.webp"}
   if(isMain("ss")||combos.some(option=>option.key==="guard")){const curtain=new Image();curtain.src=sandCurtainArt}
@@ -5868,6 +5891,7 @@ const ptDraw=()=>{
   ptInfo();
   const hasWk=pickMain==="wk"||pickAllies.includes("wk")||abOn("weituo-2");
   const mons=pickAllies.filter(id=>!CH[id]);
+  preloadMonsterFeats(mons);
   const atRisk=mons.filter(id=>rateOf(id,mons.length,unitOf(id).mst,eq)>0).length;
   const betrayNote=atRisk?`<span class='warn'>隊上有 ${atRisk} 隻妖怪可能窩裡反</span>`:
     mons.length?"本隊妖怪不會反叛":"全是師徒，不會窩裡反";
@@ -5976,6 +6000,7 @@ const drawTeam=()=>{
   $("tm-ally").innerHTML=pool.map(id=>card(id,pickAllies.includes(id),twAllyOk(id)?"":"disabled")).join("");
   const hasWk=pickMain==="wk"||pickAllies.includes("wk")||abOn("weituo-2");
   const mons=pickAllies.filter(id=>!CH[id]),nm=mons.length;
+  preloadMonsterFeats(mons);
   const mpv=mons.map(id=>`${BOSS[id].n}「${MPASSIVE[id].n}」：${MPASSIVE[id].d}`).join("；");
   const eqk=save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";
   const each=mons.map(id=>{const aw=awake(id),st=mstStars(BOSS[id].cy)+(aw?1:0);return `${BOSS[id].n}（${"★".repeat(st-(aw?1:0))}${aw?"✦":""}）<b>${Math.round(rateOf(id,nm,st,eqk)*100)}%</b>${kinOf(id,eqk)?`（${SF[eqk].n}鎮著）`:""}`}).join("、");

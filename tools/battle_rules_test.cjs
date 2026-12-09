@@ -47,6 +47,49 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
     assert.equal(chips.length,c.run('foes.filter(f=>f.shMax>0).length'));
     assert(c.run('foes.every(f=>f.sh===Math.max(0,f.shMax-1))'));
   });
+  await test('妖怪被動圖載好才開始播放，逾時或換場後的圖片不再出現',()=>{
+    const c=fixture(),timers=new Map();
+    let timerId=0,shown=0;
+    c.setTimeout=(cb,ms)=>{timers.set(++timerId,{cb,ms});return timerId};
+    c.clearTimeout=id=>timers.delete(id);
+    c.parent={appendChild(image){image.isConnected=true}};
+    c.onShow=()=>shown++;
+    c.run('inBattle=true');
+
+    const begin=()=>{
+      const handlers={};
+      const image={addEventListener(name,cb){handlers[name]=cb},remove(){this.isConnected=false}};
+      c.image=image;
+      c.run('playMonsterFeatImage(parent,image,"art/feat-huangfeng-fx.webp",850,onShow)');
+      assert.equal(image.hidden,true);
+      return {image,load:handlers.load,error:handlers.error};
+    };
+    const fireTimer=ms=>{
+      const entry=[...timers.entries()].find(([,timer])=>timer.ms===ms);
+      assert.ok(entry,`缺少 ${ms}ms 計時器`);
+      timers.delete(entry[0]);entry[1].cb();
+    };
+
+    const ready=begin();
+    assert.deepEqual([...timers.values()].map(t=>t.ms),[2000]);
+    ready.load();
+    assert.equal(ready.image.hidden,false);
+    assert.deepEqual([...timers.values()].map(t=>t.ms),[850]);
+    fireTimer(850);
+    assert.equal(ready.image.isConnected,false);
+
+    const slow=begin();
+    fireTimer(2000);slow.load();
+    assert.equal(slow.image.hidden,true);
+    const stale=begin();
+    c.run('stats={}');stale.load();
+    assert.equal(stale.image.isConnected,false);
+    const broken=begin();
+    broken.error();
+    assert.equal(broken.image.isConnected,false);
+    assert.equal(shown,1);
+    assert.equal(timers.size,0);
+  });
   await test('百眼魔君只在看穿新弱點時顯示千眼，紫風黃風怪維持原遮眼判定',async()=>{
     const c=fixture();c.f=foe({weak:[['火',1],['土',0],['水',0]]});
     c.run(`foes=[f];globalThis.eye={mid:'baiyan'};globalThis.cues=[];bubble=(u,t)=>cues.push(t)`);
