@@ -27,6 +27,16 @@ async function test(name,fn){await fn();passed++;console.log('PASS '+name)}
 function enable(c,keys){c.run(`save.sf.on=${JSON.stringify(keys)};save.sf.dao=Object.fromEntries(Object.keys(SF).map(k=>[k,60]));`)}
 async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemyAttack(f,party,f.atk,opts)')}
 (async()=>{
+  await test('借用中題或難題時按實際難度計道行，借成易題則不加',()=>{
+    const c=fixture();
+    c.run(`sfNow='taibai';inBattle=true;stage=null;EASY=[];MED=[];HARD=[{q:'難題',a:['對','錯']}];
+      sfGain('攻擊・易題',draw('e').drawLevel)`);
+    assert.equal(c.run('stats.dao'),2);
+    c.run("sfGain('絕技・難題','m');sfGain('招式・中題','e');sfGain('揭露弱點・典故・中題')");
+    assert.equal(c.run('stats.dao'),4);
+    c.run('sfSettle(true)');
+    assert.equal(c.run("sfDao('taibai')"),4);
+  });
   await test('黃風怪開戰只為實際削盾的敵人顯示盾 −1',async()=>{
     const c=fixture();
     c.run(`save.cleared.t7=3;stage=makeTrial(7);pickMain='bj';pickAllies=['huangfeng'];

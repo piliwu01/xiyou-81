@@ -2,6 +2,8 @@
 // 2026-12-06 使用者要「補上缺失的引導教學」：編隊、天賦、籤筒、鎮妖塔、煉丹、錯題本、圖鑑第一次打開有說明；戰鬥中第一次有道具、帶妖怪隊友有提示；第一關多一則考驗說明。
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const g=fs.readFileSync('src/game.js','utf8'),gc=fs.readFileSync('src/gacha.js','utf8'),tw=fs.readFileSync('src/tower.js','utf8');
+const battleTests=fs.readFileSync('tools/battle_rules_test.cjs','utf8');
+const fixture=new Function('require',battleTests.slice(0,battleTests.indexOf('const pc='))+'\nreturn fixture;')(require);
 const grab=(src,name)=>{const i=src.indexOf('const '+name+'=');assert.ok(i>=0,name+' 找不到');const m=/\}\};\r?\n/g;m.lastIndex=i;const r=m.exec(src);return src.slice(i,r.index+3)};
 let pass=0;const ok=(n,f)=>{f();pass++;console.log('通過：'+n)};
 const shinyRate=g.match(/const SHINY_P=([^;]+);/)[1];
@@ -37,7 +39,10 @@ ok('戰鬥中：帶妖怪隊友提示窩裡反；有道具且還能用時提示�
 ok('說明裡的數字和規則一致',()=>{
   assert.match(g,/PILL_MAX=5,PILL_PER_BATTLE=2/);assert.match(TUT.lab.d,/最多帶 5 件/);assert.match(TUT.lab.d,/每場共用 2 次/);assert.match(TUT.items.d,/每場共用 2 次/);
   assert.match(g,/betray:\.15/);assert.match(g,/loyal:\.05/);assert.match(TUT.monmate.d,/15%.*30%.*45%/);
-  assert.match(g,/const dropDan=.*\(f\.boss\?3:1\)/);assert.match(TUT.lab.d,/小妖得 1 顆妖丹、魔王 3 顆/);
+  const battle=fixture();
+  assert.equal(battle.run('dropDan({boss:false});stats.dan'),1);
+  assert.equal(battle.run('stats.dan=0;dropDan({boss:true});stats.dan'),3);
+  assert.match(TUT.lab.d,/小妖得 1 顆妖丹、魔王 3 顆/);
   const BD=+g.match(/BOOK_DAN=(\d+)/)[1],BP=+g.match(/BOOK_PERFECT=(\d+)/)[1];assert.match(TUT.book.d,new RegExp(`得 ${BD} 顆妖丹`));assert.match(TUT.book.d,new RegExp(`再加 ${BP} 顆`));
   assert.match(gc,/每天免費抽一支<\/b>（台北時間每天 0:00 更新）/);assert.match(TUT.dex.d,/32 位/)});
 ok('新增教學文案齊全，前三類仍能各自跳過',()=>{

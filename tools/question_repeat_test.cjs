@@ -114,6 +114,17 @@ test('未限單元的只出難題樓層抽整個難題池；完全沒難題時�
   load(c,[group(2,'易'),[],[]]);
   assert.ok(names(draw(c,2)).every(q=>q.startsWith('易')));
 });
+test('指定單元沒有難題時只借該單元的中易題，答對按實際難度計道行',()=>{
+  const c=fixture();
+  load(c,[group(1,'甲易','甲'),group(1,'甲中','甲'),group(2,'乙難','乙')]);
+  tower(c,['甲'],['hard']);
+  c.run("sfNow='taibai';stats.dao=0");
+  const borrowed=draw(c,2,['h']);
+  assert.deepEqual(borrowed.map(q=>[q.q,q.drawLevel]),[['甲中0','m'],['甲易0','e']]);
+  c.borrowed=borrowed;
+  c.run("borrowed.forEach(q=>sfGain('絕技・難題',q.drawLevel))");
+  assert.equal(c.run('stats.dao'),1);
+});
 test('鎮妖塔指定範圍無題時不會回退到整份題庫',()=>{
   const c=fixture();
   load(c,[group(2,'乙易','乙'),[],[]]);
