@@ -159,18 +159,18 @@ const FIG_CLS=['knock',...new Set(Object.values(ULT))].map(k=>k==='knock'?k:'ult
 let fig={cls:null,at:-1e9,span:0};
 function figAnim(cls,i,cols){
   const c=i%cols,side=(i%2?1:-1);
-  if(cls==='ult-wind')return{d:1900+(cols-1-c)*80,r:-(14+i%4*5),x:-(c*100+40)};
-  if(cls==='ult-fire')return{d:2000+((i*7)%cols)*45,r:side*6,x:0};
-  if(cls==='ult-mountain')return{d:1700+Math.floor(c*3/cols)*250,r:side*3,x:0};
+  if(cls==='ult-wind')return{d:(cols-1-c)*24,r:-(14+i%4*5),x:-(c*100+40)};
+  if(cls==='ult-fire')return{d:((i*7)%cols)*19,r:side*6,x:0};
+  if(cls==='ult-mountain')return{d:Math.floor(c*3/cols)*45,r:side*3,x:0};
   const row=Math.floor(i/cols);
-  if(cls==='ult-quake')return{d:1500+c*70,r:side*(6+i%3*3),x:0};
-  if(cls==='ult-bull')return{d:1700+c*80,r:side*(30+i%4*8),x:0};
-  if(cls==='ult-ghost')return{d:1700+((i*5)%cols)*60,r:0,x:0};
-  if(cls==='ult-mirror')return{d:1600+(i%3)*120,r:side*12,x:side*12};
-  if(cls==='ult-sack')return{d:1900+row*120,r:side*15,x:((cols-1)/2-c)*28};
-  if(cls==='ult-vase')return{d:1900+c*30,r:side*20,x:0};
-  if(cls==='ult-lion')return{d:1750+c*90,r:side*10,x:0};
-  return{d:1600+(i%12)*60,r:side*(8+i%5*3),x:0};
+  if(cls==='ult-quake')return{d:c*17,r:side*(6+i%3*3),x:0};
+  if(cls==='ult-bull')return{d:c*24,r:side*(30+i%4*8),x:0};
+  if(cls==='ult-ghost')return{d:((i*5)%cols)*17,r:0,x:0};
+  if(cls==='ult-mirror')return{d:(i%3)*36,r:side*12,x:side*12};
+  if(cls==='ult-sack')return{d:row*36,r:side*15,x:((cols-1)/2-c)*28};
+  if(cls==='ult-vase')return{d:c*14,r:side*20,x:0};
+  if(cls==='ult-lion')return{d:c*22,r:side*10,x:0};
+  return{d:(i%8)*16,r:side*(8+i%5*3),x:0};
 }
 function applyFig(f,i,cols,since=0){
   const a=figAnim(fig.cls,i,cols);
@@ -181,7 +181,7 @@ const colsOf=f=>parseInt(f.parentElement?.style.getPropertyValue('--cols'))||8;
 /* 陣型重畫時接續角色反應動畫（不然新資料一到，動畫就斷掉） */
 export function continueFig(card,i,cols){
   const since=performance.now()-fig.at;
-  if(fig.cls&&since<fig.span&&!RM())applyFig(card,i,cols,since);
+  if(fig.cls&&since>=0&&since<fig.span&&!RM())applyFig(card,i,cols,since);
 }
 
 /* ---------- A 第一段：蓄力（攻擊前 3 秒）---------- */
@@ -225,17 +225,19 @@ export function projHit({boss,bossName,move,big,damage,note,face,line,host=docum
   if(ult==='vase')put('raid-ult-vase.webp','uv');
   if(ult==='lion')[10,19,28,37,46,55,64,73,82].forEach((l,k)=>put('raid-ult-lion.webp','un',{left:l+'vw',bottom:(k%2?38:20)+'vh'},{'--md':(1250+k*110)+'ms','--f':k%2?-1:1}));
   if(ult)L.classList.add('ult','ult-'+ult);
-  L.append(el('i','tint'),img(ART+'raid-fx-'+boss+'.webp','fx'),img(ART+'raid-speed.webp','speed'),img(ART+'raid-front-'+boss+'-raise.webp','raise'),img(ART+'raid-front-'+boss+'-strike.webp','strike'),...U,seal,el('i','flash'),img(ART+'raid-crack.webp','crack'),dmg,ts);
+  L.append(el('i','tint'),img(ART+'raid-fx-'+boss+'.webp','fx'),img(ART+'raid-speed.webp','speed'),img(ART+'raid-front-'+boss+'-raise.webp','raise'),img(ART+'raid-front-'+boss+'-strike.webp','strike'),...U,seal,el('i','flash'),img(ART+'raid-crack.webp','crack'),el('i','raid-contact'),dmg,ts);
   host.append(L);
-  const T=RM()?[0,0,0]:[0,550,1150];
   const life=ult?6400:big?5600:4800;
-  fig={cls:ult?'ult-'+ult:'knock',at:performance.now(),span:life-600};
+  const contact=RM()?0:Math.round((big?5600:4800)*.24);
+  L.style.setProperty('--raid-contact',contact+'ms');
+  fig={cls:ult?'ult-'+ult:'knock',at:performance.now()+contact,span:life-contact-600};
   sfxWhoosh();duckBgm(life-400);
-  setTimeout(()=>sfxGong(big),T[1]);
-  setTimeout(()=>{sfxBoom(big);if(ult)sfxUlt(ult);
+  setTimeout(()=>sfxGong(big),RM()?0:550);
+  setTimeout(()=>{if(!L.isConnected)return;sfxBoom(big);if(ult)sfxUlt(ult);
     if(!RM()){const m=document.querySelector('main');m?.classList.remove('pjquake');void m?.offsetWidth;m?.classList.add('pjquake');
-      figures.forEach((f,i)=>applyFig(f,i,colsOf(f),performance.now()-fig.at))}
-  },T[2]);
+      const current=document.querySelectorAll('.formation .team .figure');
+      (current.length?current:figures).forEach((f,i)=>applyFig(f,i,colsOf(f),Math.max(0,performance.now()-fig.at)))}
+  },contact);
   setTimeout(()=>{L.remove();document.querySelectorAll('.figure').forEach(f=>f.classList.remove(...FIG_CLS));document.querySelector('main')?.classList.remove('pjquake')},life);
   return L;
 }

@@ -935,6 +935,29 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
 .num.mon-feat-chip,.num.mon-feat-damage{font-size:clamp(13px,2.25cqw,24px);top:57%}
 .num.mon-feat-chip{color:#ffe1a3;-webkit-text-stroke-color:#4c301e}
 .num.mon-feat-damage{color:#ffb077;-webkit-text-stroke-color:#571b14}
+.battle-feedback{position:absolute;z-index:6;left:50%;top:58%;width:clamp(38px,12cqw,142px);aspect-ratio:1;pointer-events:none;
+ color:var(--feedback-color);--feedback-delay:0ms;animation:battle-feedback .45s cubic-bezier(.16,1,.3,1) var(--feedback-delay) both}
+.battle-feedback::before,.battle-feedback::after{content:"";position:absolute;inset:0}
+.battle-feedback::before{border:2px solid currentColor;border-radius:50%;opacity:.86;box-shadow:0 0 13px currentColor,inset 0 0 11px currentColor}
+.battle-feedback::after{background:radial-gradient(circle,#fff6cd 2%,currentColor 23%,transparent 70%);opacity:.85}
+.battle-feedback.strong{width:clamp(52px,17cqw,174px)}
+.battle-feedback[data-kind="hit"]::before{inset:12%;opacity:.63}
+.battle-feedback[data-kind="hit"]::after{clip-path:polygon(50% 0,58% 31%,88% 13%,73% 42%,100% 53%,72% 62%,87% 90%,60% 75%,46% 100%,36% 72%,9% 87%,26% 59%,0 44%,30% 37%,13% 12%,43% 29%)}
+.battle-feedback[data-kind="heal"],.battle-feedback[data-kind="boost"],.battle-feedback[data-kind="loot"]{top:73%;width:clamp(34px,9cqw,106px);aspect-ratio:1.3}
+.battle-feedback[data-kind="shield"]::before{border:3px double currentColor;clip-path:polygon(50% 0,94% 18%,89% 68%,50% 100%,11% 68%,6% 18%);border-radius:24%}
+.battle-feedback[data-kind="control"]::before{border-style:dashed;transform:scale(.9) rotate(-18deg)}
+.num.num-feedback{z-index:8;animation:battle-number .78s cubic-bezier(.16,1,.3,1) var(--feedback-delay,0ms) both}
+.mon-feat-fire-charge{position:absolute;width:clamp(22px,8cqw,100px);aspect-ratio:1;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#fff5c2 1%,#ffd383 15%,#ff6c2c94 45%,transparent 71%);
+ animation:mon-feat-fire-charge var(--feat-duration) cubic-bezier(.16,1,.3,1) both}
+@keyframes battle-feedback{0%{opacity:0;transform:translate(-50%,-50%) scale(.36)}17%{opacity:.88;transform:translate(-50%,-50%) scale(.83)}55%{opacity:.49}100%{opacity:0;transform:translate(-50%,-50%) scale(1.33)}}
+@keyframes battle-number{0%{opacity:0;transform:translate(-50%,8%) scale(.68)}22%{opacity:1;transform:translate(-50%,-17%) scale(1.18)}58%{opacity:1;transform:translate(-50%,-38%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(.96)}}
+@keyframes mon-feat-fire-charge{0%,9%,41%,100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}28%{opacity:1;transform:translate(-50%,-50%) scale(.92)}35%{opacity:.85;transform:translate(-57%,-50%) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){
+ .battle-feedback{opacity:.56;transform:translate(-50%,-50%);animation:none}
+ .num.num-feedback{animation:none;transform:translate(-50%,-28%)}
+ .mon-feat-fire-charge{display:none}
+}
 @keyframes mon-art{0%{opacity:0;transform:translate(-50%,-44%) scale(.84)}24%,66%{opacity:.97;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-61%) scale(1.06)}}
 @keyframes mon-sweep{0%{opacity:0;transform:translate(-14%,-50%) scale(.7)}24%,72%{opacity:.96}100%{opacity:0;transform:translate(calc(var(--travel) - 32%),-50%) scale(1.1)}}
 @keyframes mon-ray{0%,100%{opacity:0}25%,78%{opacity:.94}}
@@ -973,9 +996,9 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
  88%{transform:translate(calc(-50% + var(--feat-step)*.23),-100%)}
 }
 @keyframes mon-feat-fire{
- 0%,30%{opacity:0;transform:translate(-50%,-50%) scale(.35,.74)}
- 43%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)*.23),calc(-50% + var(--feat-dy)*.23)) scale(1.04,.95)}
- 64%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)),calc(-50% + var(--feat-dy))) scale(1.14,1.12)}
+ 0%,33%{opacity:0;transform:translate(-50%,-35%) scale(.35,.54)}
+ 42%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)*.26),calc(-41% + var(--feat-dy)*.26)) scale(.94,.76)}
+ 64%,67%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)),calc(-50% + var(--feat-dy))) scale(1.14,1.12)}
  100%{opacity:0;transform:translate(calc(-50% + var(--feat-dx) - 30px),calc(-50% + var(--feat-dy))) scale(1.25,1.03)}
 }
 @keyframes mon-feat-charms{
@@ -4146,15 +4169,26 @@ let tsMood=-1,tsLine="";
 const tsFace=()=>{const d=Math.min(3,party.filter(p=>p.hp<=0).length);
   if(d!==tsMood){tsMood=d;tsLine=TS_LINES[d][Math.floor(Math.random()*TS_LINES[d].length)]}
   return `<div class="tsface d${d}"><img src="art/ts-${TS_FACE[d]}.webp" alt="唐僧"><q>${tsLine.split("|").map(t=>`<span>${t}</span>`).join("")}</q></div>`};
+const vitalsFeedback=new WeakMap();
+const showVitalsChange=u=>{
+  const old=vitalsFeedback.get(u);
+  const current={shield:u.sh,guard:u.guard||0,control:[!!u.dazed,!!u.miss,!!u.soaked,!!u.bottle,!!u.well,!!u.poison],buff:u.buff||1};
+  vitalsFeedback.set(u,current);
+  if(!old||!inBattle)return;
+  if(current.shield!==old.shield||current.guard>old.guard)battleFeedback(u,"shield",{heavy:current.shield===0});
+  if(current.control.some((active,i)=>active&&!old.control[i]))battleFeedback(u,"control");
+  if(current.buff>old.buff)battleFeedback(u,"boost");
+};
 const update=()=>{
   /* 2026-12-03 使用者：戰鬥配樂維持一首，魔王半血不再換成 boss 配樂（music/boss.mp3 暫不使用） */
   if(foes[target]&&foes[target].hp<=0){const k=foes.findIndex(f=>f.hp>0);if(k>=0)target=k}
   foes.forEach((f,i)=>{
     const el=elOf(f);if(!el)return;
+    showVitalsChange(f);
     el.classList.toggle("broken",f.broken>0);el.classList.toggle("tg",i===target&&f.hp>0&&cmdOn);el.classList.toggle("now-ring",cur===f.id);
     const tg=$("t-"+f.id);tg.innerHTML=`<span class="sh">${f.broken>0?"破":f.sh}</span>`+chips(f)+hpx(f)+(f.charging?'<span class="warnchip" title="下回合放大招">⚠</span>':"");tg.classList.toggle("broken",f.broken>0);tg.classList.toggle("gone",!!f.dead);
   });
-  party.forEach(p=>{const el=elOf(p);if(!el)return;const tg=$("t-"+p.id),guard=p.hp>0&&p.guard>0?p.guard:0,veil=p.hp>0?Math.max(0,(stats?.ssGuardTo||0)-round+1):0,cover=p.hp>0&&stats?.duoCover===p.id;
+  party.forEach(p=>{const el=elOf(p);if(!el)return;showVitalsChange(p);const tg=$("t-"+p.id),guard=p.hp>0&&p.guard>0?p.guard:0,veil=p.hp>0?Math.max(0,(stats?.ssGuardTo||0)-round+1):0,cover=p.hp>0&&stats?.duoCover===p.id;
     tg.innerHTML=`<span class="chip" style="background:var(--${p.e})">${p.e}</span>`+hpx(p)+
       (guard||cover?`<span class="spc-status spc-status-guard">${guard?"招架 "+guard:"護駕 1 次"}</span>`:veil?`<span class="spc-status spc-status-veil">護體 ${veil}</span>`:"");
     tg.classList.toggle("ko",p.hp<=0);el.classList.toggle("spc-guarding",!!(guard||cover));
@@ -4251,7 +4285,49 @@ const bubble=(u,t,ms=1200)=>{ms=Math.max(1700,ms*MSG);const el=elOf(u);if(!el)re
   const tg=document.getElementById("t-"+u.id),tr=tg&&tg.getBoundingClientRect(),hd=tr&&tr.width&&tr.top<r.top+r.height*.5?Math.min(r.top,tr.top):r.top; /* 頭上有血量標籤就停在它上面 */
   b.style.left=Math.min(st.width-w/2-4,Math.max(w/2+4,cx))+"px";b.style.top=Math.max((b.offsetHeight||22)+2,hd-st.top-4)+"px";
   b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),ms)};
-const floatNum=(u,t,cls="")=>{const el=elOf(u);if(!el)return;const s=document.createElement("span");s.className="num "+cls;s.textContent=t;el.appendChild(s);setTimeout(()=>s.remove(),950)};
+const hitStyles=new WeakMap();
+const feedbackColors={hit:"#ffb077",heal:"#88efb0",shield:"#8cddff",control:"#d3a4ff",boost:"#ffda79",loot:"#ffd86a"};
+let lastFeedbackSound=-Infinity;
+const battleFeedback=(u,kind,{color,heavy=false,dir,delay=0}={})=>{
+  const body=elOf(u);if(!inBattle||!body)return;
+  if(RM)delay=0;
+  const marker=document.createElement("span");
+  marker.className="battle-feedback";marker.dataset.kind=kind;
+  marker.classList.toggle("strong",heavy);marker.setAttribute("aria-hidden","true");
+  marker.style.setProperty("--feedback-color",color||feedbackColors[kind]);
+  marker.style.setProperty("--feedback-delay",delay+"ms");
+  body.querySelector(`.battle-feedback[data-kind="${kind}"]`)?.remove();
+  body.appendChild(marker);
+  setTimeout(()=>marker.remove(),delay+520);
+  if(kind==="hit"&&!RM){
+    const sprite=body.querySelector(".spr");
+    if(sprite?.animate){
+      const shift=(dir||((u.boss||u.mini)?-1:1))*(heavy?14:7);
+      sprite._battleRecoil?.cancel();
+      sprite._battleRecoil=sprite.animate([
+        {translate:"0 0",rotate:"0deg"},
+        {translate:`${shift}px 1px`,rotate:`${shift/2}deg`,offset:.19},
+        {translate:`${-shift*.22}px 0`,rotate:"0deg",offset:.68},
+        {translate:"0 0",rotate:"0deg"}
+      ],{duration:heavy?300:230,delay,easing:"cubic-bezier(.2,.74,.24,1)"});
+    }
+    const now=performance.now();
+    if(now-lastFeedbackSound>=130){lastFeedbackSound=now;specialSound(heavy?"contact-heavy":"contact")}
+  }
+};
+const floatNum=(u,t,cls="",effect)=>{
+  const el=elOf(u);if(!el)return;
+  const pending=hitStyles.get(u);hitStyles.delete(u);
+  const damage=typeof t==="number"&&t>0||cls==="mon-feat-damage";
+  const kind=damage?"hit":cls==="heal"&&/^\+\d+$/.test(String(t))&&Number(t)>0?"heal":
+    cls==="mon-feat-chip"||cls==="spc-shield-loss"?"shield":cls==="dan"?"loot":"";
+  const style={...pending,...effect,heavy:effect?.heavy??pending?.heavy??cls==="weak"};
+  if(kind)battleFeedback(u,kind,style);
+  const s=document.createElement("span");s.className="num "+cls;s.textContent=t;
+  if(kind)s.classList.add("num-feedback");
+  if(style.delay&&!RM)s.style.setProperty("--feedback-delay",style.delay+"ms");
+  el.appendChild(s);setTimeout(()=>s.remove(),950+(style.delay||0));
+};
 
 /* 攻擊逐格：素材均沿用站姿基準高度，姿勢寬度依圖片原比例自然變化。 */
 const FRAME_POSES={"banlan":["wind","atk","fol"],"lingxu":["wind","atk","fol"],"hukui":["wind","atk","fol"],"shimo":["wind","atk","fol"],"boyue":["wind","atk","fol"],"shiwei":["wind","atk","fol"],"jiruhuo":["wind","atk","fol"],"xunjiang":["wind","atk","fol"],"guipo":["wind","atk","fol"],"xiewei":["wind","atk","fol"],"jiasha":["wind","atk","fol"],"benbo":["wind","atk","fol"],"jialuohan":["wind","atk","fol"],"youlai":["wind","atk","fol"],"zhizhu":["wind","atk","fol"],"baimian":["wind","atk","fol"],"shujiang":["wind","atk","fol"],"huangshi":["wind","atk","fol"],"tuying":["wind","atk","fol"],"bishu":["wind","atk","fol"],"bichen":["wind","atk","fol"],"luli":["wind","atk","fol"],"yangli":["wind","atk","fol"],"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
@@ -4337,6 +4413,12 @@ const playMonsterFeatSequence=(c,target,onImpact,detail="")=>{
   flight.style.setProperty("--feat-dx",toX-fromX+"px");
   flight.style.setProperty("--feat-dy",to.y-from.y+"px");
   scene.append(actor,flight);stageEl.appendChild(scene);
+  if(id==="honghai"){
+    const charge=document.createElement("span");charge.className="mon-feat-fire-charge";
+    charge.style.left=(source.x-width*.40)+"px";charge.style.top=source.y+"px";
+    scene.appendChild(charge);
+    setTimeout(()=>{if(scene.isConnected)specialSound("fire-sweep")},430);
+  }
   played.add(id);(stats.featPoses??=new Set()).add(id);
   body.classList.add("mon-feat-performing");
   bubble(c,MPASSIVE[id].n+detail,1150);
@@ -4421,11 +4503,16 @@ const monsterFeatCue=(c,detail="")=>{
 };
 const monsterFeatArt=(c,target)=>{
   const body=elOf(target);if(!body)return;
+  const kind=monsterFeedbackKinds[c.mid];
+  if(kind)battleFeedback(target,kind);
   body.querySelector(`.mon-feat-art[data-source="${c.mid}"]`)?.remove();
   const image=document.createElement("img");
   image.className="mon-feat-art";image.alt="";image.setAttribute("data-source",c.mid);
   playMonsterFeatImage(body,image,featImage(c.mid,"fx"),720);
 };
+const monsterFeedbackKinds={xiong:"shield",te:"boost",liuzei:"control",hu:"shield",baigu:"control",huangpao:"boost",
+  yinjiao:"control",qingshi:"boost",tuolong:"shield",huli:"boost",dujiao:"control",liuer:"control",niumo:"shield",
+  huangmei:"boost",saitaisui:"control",baixiang:"shield",bailu:"boost",laoshu:"control",baozi:"control",jiuling:"control",xiniu:"boost"};
 const showMonsterFeat=(id,targets,detail="")=>{
   const c=findMonster(id);
   if(!c||!targets.length)return;
@@ -4483,17 +4570,18 @@ const burnWithHonghai=()=>{
   const honghai=party.find(p=>p.mid==="honghai"&&p.hp>0);
   const targets=foes.filter(f=>f.hp>1);
   if(!honghai||!targets.length)return;
-  const burn=()=>{
-    for(const f of targets){
+  const burn=(full=false)=>{
+    const distance=[...targets].sort((a,b)=>(b.pos?.l||0)-(a.pos?.l||0));
+    for(const [i,f] of distance.entries()){
       const d=Math.min(f.hp-1,Math.max(1,Math.round(f.max*.02)));
       f.hp-=d;
       monsterFeatArt(honghai,f);
-      floatNum(f,`−${d}`,"mon-feat-damage");
+      floatNum(f,`−${d}`,"mon-feat-damage",{color:"#ff8a46",heavy:full,delay:full?i*35:0});
     }
     update();
   };
   const front=targets.reduce((left,f)=>f.pos?.l<left.pos?.l?f:left);
-  const scene=playMonsterFeatSequence(honghai,front,burn);
+  const scene=playMonsterFeatSequence(honghai,front,()=>burn(true));
   if(scene)return scene;
   monsterFeatCue(honghai);burn();
 };
@@ -4517,6 +4605,7 @@ const reswing=async a=>{setFrame(a,"wind");await sleep(90);setFrame(a,"atk");awa
 const sparks=(el,col,n,far)=>{for(let i=0;i<n;i++){const k=document.createElement("span");k.className="spark";k.style.setProperty("--sc",col);const g=Math.random()*Math.PI*2,r=rnd(30,far);k.style.setProperty("--dx",Math.cos(g)*r+"px");k.style.setProperty("--dy",Math.sin(g)*r+"px");el.appendChild(k);setTimeout(()=>k.remove(),480)}};
 const impact=(a,t,big=false)=>{
   const te=elOf(t);if(!te)return;const col=ECOL[a.e]||"#fff";
+  hitStyles.set(t,{color:col,heavy:big,dir:Math.sign((t.pos?.l||0)-(a.pos?.l||0))});
   const s=document.createElement("span");s.className="slash";s.style.setProperty("--sc",col);s.style.setProperty("--r",Math.round(rnd(-60,40))+"deg");te.appendChild(s);setTimeout(()=>s.remove(),330);
   sparks(te,col,big?10:6,big?110:70);
   te.classList.add("flash");setTimeout(()=>te.classList.remove("flash"),90);
@@ -4529,7 +4618,7 @@ const swingOut=async a=>{
   await sleep(110);setFrame(a,"idle");el.classList.remove("swing");
   await sleep(160);el.style.transition="";el.style.zIndex="";
 };
-const shake=u=>{const el=elOf(u);if(!el)return;el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")};
+const shake=u=>{const el=elOf(u);if(!el)return;el.classList.remove("hit");if(RM||el.querySelector('.battle-feedback[data-kind="hit"]'))return;void el.offsetWidth;el.classList.add("hit")};
 let bT;
 const banner=(t,hint=false,ms=900)=>{ms=Math.max(1400,ms*MSG);const b=$("banner");b.textContent=t;b.classList.toggle("hint",hint);b.classList.add("on");clearTimeout(bT);bT=setTimeout(()=>b.classList.remove("on"),ms)};
 const cutIn=async c=>{
@@ -4669,7 +4758,7 @@ const strike=async(c,f,{hits=1,mult=1,chip=false,ally=false,credit=false,extraSh
     f.hp=Math.max(0,f.hp-d);
     if(ally&&canCatch({...f,hp:1})&&f.hp<1)f.hp=1; /* 隊友把收服的機會留給你 */
     if(!wasReady&&gourdReady(f))setTimeout(()=>{banner("快按「收服」！",true,1600);say("牠快撐不住了！用紫金葫蘆把牠收進來！","孫悟空",2200)},350);
-    impact(c,f,hits>1||!!w||f.broken>0);floatNum(f,d,w?"weak":"");shake(f);
+    impact(c,f,hits>1||!!w||f.broken>0);floatNum(f,d,w?"weak":"",chip||boosted?{heavy:true}:undefined);shake(f);
     talentPrime(c,f,credit);
     const followUpChip=allyBossChip&&f.boss&&!f.chief;
     if(f.broken===0&&(w||chip||followUpChip)){
@@ -4918,7 +5007,8 @@ const playSpecial=async(c,sp)=>{
       curtain.style.setProperty("--curtain-fade",curtainFade+"ms");
       curtain.style.setProperty("--curtain-fade-delay",curtainRise+curtainHold+"ms");
       await sleep(curtainRise);
-      healPct(.4);stats.ssGuardTo=round+1;stats.tlSsRescue=talentOn('self',3);update();
+      healPct(.4);stats.ssGuardTo=round+1;stats.tlSsRescue=talentOn('self',3);
+      party.filter(p=>p.hp>0).forEach(p=>battleFeedback(p,"shield"));update();
       await sleep(curtainHold+curtainFade+(RM?specialTiming.stillHold:0));
     }
     if(c.id==="bl"){
@@ -4968,7 +5058,7 @@ const playDuo=async(key,d,f)=>{
       await sleep(320);
       const healed=Math.min(patient.max-patient.hp,Math.round(patient.max*.30));
       patient.hp+=healed;if(healed)floatNum(patient,"+"+healed,"heal");
-      stats.duoCover=first.id;update();await sleep(980);
+      stats.duoCover=first.id;battleFeedback(first,"shield");update();await sleep(980);
     }
     if(key==="wave"){
       cur=second.id;update();sayOne("龍馬：大師兄，跟著浪頭上！");
@@ -5002,18 +5092,18 @@ const usePill=async k=>{
   save.items[k]=(save.items[k]||0)-1;stats.pills++;stats.pillUses=stats.pillUses||{};stats.pillUses[k]=(stats.pillUses[k]||0)+1;persist();
   const v=PILLS[k];banner(v.n+"！",true);
   if(k==="xian"){const t=party.filter(p=>p.hp>0).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];const h=Math.round(t.max*(abOn("guanyin-2")?.75:.5));t.hp=Math.min(t.max,t.hp+h);floatNum(t,"+"+h,"heal");bubble(t,"仙丹入口！")}
-  if(k==="qi"){energy=3;setMorale(1);bubble(main,"能量全滿")} /* 2026-12-03 平衡：加士氣 +1 */
+  if(k==="qi"){energy=3;setMorale(1);battleFeedback(main,"boost");bubble(main,"能量全滿")} /* 2026-12-03 平衡：加士氣 +1 */
   if(k==="peach"){healPct(.15);bubble(main,"蟠桃：全隊回復！")}
   if(k==="ginseng"){healPct(.30);bubble(main,"人參果：全隊回復！")}
   if(k==="fan"){
     const minis=foes.filter(f=>f.mini&&f.hp>0);
-    for(const f of minis){bubble(f,"被風吹走了！");floatNum(f,"吹離");f.hp=0;f.dead=true;f.charging=false;f.dazed=false;elOf(f).classList.add("down")}
+    for(const f of minis){battleFeedback(f,"control");bubble(f,"被風吹走了！");floatNum(f,"吹離");f.hp=0;f.dead=true;f.charging=false;f.dazed=false;elOf(f).classList.add("down")}
     stats.noMini=0;sayOne(`芭蕉扇吹離了 ${minis.length} 隻小妖！不掉妖丹，魔王仍能再召喚。`,2200,"小妖被吹走！不掉妖丹，魔王仍能再召喚");
   }
-  if(k==="sleep")foes.filter(f=>f.mini&&f.hp>0&&!f.dazed&&f.broken===0).forEach(f=>{f.dazed=true;f.dazeMsg="瞌睡蟲：睡著了…";bubble(f,"睡著了…")});
-  if(k==="needle"){const b=bossOf(),n=Math.min(2,b.sh);b.sh-=n;bubble(b,"繡花針：盾 −"+n);if(b.sh===0)await breakFoe(b)}
-  if(k==="wind"){stats.windTo=round+1;bubble(main,"定風丹：士氣穩固 2 回合")}
-  if(k==="ding"){const b=bossOf();if(b&&b.hp>0){b.dazed=true;bubble(b,"被定住了！");if(b.charging){b.charging=false;b.waited=false;banner("大招被打斷！")}if(abOn("lingji-1")&&b.broken===0&&b.sh>0){b.sh--;if(b.sh===0)await breakFoe(b)}}}
+  if(k==="sleep")foes.filter(f=>f.mini&&f.hp>0&&!f.dazed&&f.broken===0).forEach(f=>{f.dazed=true;f.dazeMsg="瞌睡蟲：睡著了…";battleFeedback(f,"control");bubble(f,"睡著了…")});
+  if(k==="needle"){const b=bossOf(),n=Math.min(2,b.sh);b.sh-=n;if(n)battleFeedback(b,"shield");bubble(b,"繡花針：盾 −"+n);if(b.sh===0)await breakFoe(b)}
+  if(k==="wind"){stats.windTo=round+1;battleFeedback(main,"shield");bubble(main,"定風丹：士氣穩固 2 回合")}
+  if(k==="ding"){const b=bossOf();if(b&&b.hp>0){b.dazed=true;battleFeedback(b,"control");bubble(b,"被定住了！");if(b.charging){b.charging=false;b.waited=false;banner("大招被打斷！")}if(abOn("lingji-1")&&b.broken===0&&b.sh>0){b.sh--;battleFeedback(b,"shield");if(b.sh===0)await breakFoe(b)}}}
   update();await sleep(1100);resolveTurn();
 };
 const act=async kind=>{
@@ -5025,6 +5115,7 @@ const act=async kind=>{
     const ok=await ask(draw("e"),`防禦蓄氣・${twR("hard")?"難題":"易題"}`);
     if(ok){
       stats.defendRound=round;
+      battleFeedback(main,"shield");
       const gained=energy<3;
       energy=Math.min(3,energy+1);
       bubble(main,gained?"防禦・能量 +1":"防禦・能量已滿");
@@ -5245,6 +5336,7 @@ const reviveUnit=(p,rate,source='復活')=>{
   if(!p||!party.includes(p)||!(p.hp<=0)||!Number.isFinite(p.max)||p.max<=0||!Number.isFinite(rate)||rate<=0)return false;
   p.hp=Math.max(1,Math.min(p.max,Math.round(p.max*rate)));reviveUsed=true;
   stats.revives=(stats.revives||0)+1;stats.reviveSources=stats.reviveSources||{};stats.reviveSources[source]=(stats.reviveSources[source]||0)+1;
+  battleFeedback(p,"heal",{heavy:true});
   return true;
 };
 const hurt=(p,d)=>{
@@ -6293,8 +6385,9 @@ const sfFxOf=(k,f)=>{const live=foes.filter(x=>x.hp>0),b=bossOf(),pc=party.filte
   return [r,[elOf(f&&f.hp>0?f:b)],1.6]};
 const sfSpell=async f=>{
   const k=sfNow,b=bossOf();
-  if(k==="taibai"){healPct(.15);setMorale(3);energy=Math.min(3,energy+1);bubble(main,"士氣 +3、能量 +1")}
-  if(k==="laojun"){healPct(.25);energy=Math.min(3,energy+2);setMorale(2);bubble(main,"能量 +2、士氣 +2")}
+  const guard=()=>party.filter(p=>p.hp>0).forEach(p=>battleFeedback(p,"shield"));
+  if(k==="taibai"){healPct(.15);setMorale(3);energy=Math.min(3,energy+1);battleFeedback(main,"boost");bubble(main,"士氣 +3、能量 +1")}
+  if(k==="laojun"){healPct(.25);energy=Math.min(3,energy+2);setMorale(2);battleFeedback(main,"boost");bubble(main,"能量 +2、士氣 +2")}
   if(k==="guanyin"){const rev=!stats.sfRev&&party.some(p=>p!==main&&p.hp<=0);let revived=false;
     party.forEach(p=>{if(p.hp<=0){if(rev&&reviveUnit(p,.3,'楊柳甘露')){revived=true;floatNum(p,"+"+p.hp,"heal");bubble(p,"站起來了！")}}else{const h=Math.round(p.max*.3);p.hp=Math.min(p.max,p.hp+h);floatNum(p,"+"+h,"heal")}});if(revived)stats.sfRev=1}
   if(k==="lingji"&&b&&b.hp>0){if(b.charging){b.charging=false;b.waited=false;banner("大招被打斷！")}b.dazed=true;b.dazeMsg="被金龍按住了…";bubble(b,"飛龍寶杖！");
@@ -6308,16 +6401,16 @@ const sfSpell=async f=>{
   if(k==="puxian"){if(f.hp>0&&f.broken===0&&f.sh>0){const n=Math.min(2,f.sh);f.sh-=n;bubble(f,`六牙白象：盾 −${n}`);update();if(f.sh===0)await breakFoe(f)}
     for(const x of foes.filter(x=>x!==f&&x.hp>0&&x.mini&&x.broken===0&&x.sh>0)){x.sh--;bubble(x,"妖氣盾 −1");if(x.sh===0)await breakFoe(x)}}
   if(k==="nanji"){healPct(.2);stats.njTo=round+1;bubble(main,"蟠桃延壽")}
-  if(k==="taiyi"){healPct(.15);setMorale(3);energy=Math.min(3,energy+1);bubble(main,"士氣 +3、能量 +1")}
+  if(k==="taiyi"){healPct(.15);setMorale(3);energy=Math.min(3,energy+1);battleFeedback(main,"boost");bubble(main,"士氣 +3、能量 +1")}
   if(k==="taiyin")foes.filter(x=>x.hp>0).forEach(x=>{x.miss=1;x.missMsg="被月光晃了眼，打偏了！";bubble(x,"月光好刺眼…")});
   if(k==="juling"&&f.hp>0){await strike(main,f,{mult:2.2});if(f.hp>0&&f.broken===0&&f.sh>0){const n=Math.min(2,f.sh);f.sh-=n;bubble(f,`妖氣盾 −${n}`);update();if(f.sh===0)await breakFoe(f)}}
-  if(k==="sitian"){sfGuardTo=round+1;sfGuardM=.5;party.filter(p=>p.hp>0).forEach(p=>bubble(p,"四天護法"));banner("2 回合傷害 −50%",true)}
+  if(k==="sitian"){sfGuardTo=round+1;sfGuardM=.5;guard();party.filter(p=>p.hp>0).forEach(p=>bubble(p,"四天護法"));banner("2 回合傷害 −50%",true)}
   if(k==="mile"){const ms=foes.filter(x=>x.hp>0&&x.mini).sort((a,c)=>a.hp-c.hp).slice(0,abOn("mile-2")?2:1);
     if(ms.length)for(const x of ms)await bagFoe(x);
     else if(b&&b.hp>0){if(b.charging){b.charging=false;b.waited=false;banner("大招被打斷！")}b.dazed=true;b.dazeMsg="被人種袋罩住了…";bubble(b,"停一回合！")}}
-  if(k==="weituo"){sfGuardTo=round+1;sfGuardM=.75;stats.wtTo=round+1;bubble(main,"金剛護法");banner("2 回合不會被一擊打倒",true)}
+  if(k==="weituo"){sfGuardTo=round+1;sfGuardM=.75;stats.wtTo=round+1;guard();bubble(main,"金剛護法");banner("2 回合不會被一擊打倒",true)}
   if(k==="maori"){const al=foes.filter(x=>x.hp>0);await swingIn(main,f.hp>0?f:al[0]);for(const x of al){await aoeHit(main,x,1.2);await sleep(140)}await swingOut(main)}
-  if(k==="yudi"){healPct(.1);sfGuardTo=round+1;sfGuardM=.6;party.filter(p=>p.hp>0).forEach(p=>bubble(p,"天兵護駕"));banner("2 回合傷害 −40%",true)}
+  if(k==="yudi"){healPct(.1);sfGuardTo=round+1;sfGuardM=.6;guard();party.filter(p=>p.hp>0).forEach(p=>bubble(p,"天兵護駕"));banner("2 回合傷害 −40%",true)}
   if(k==="longwang"){healPct(.2);foes.filter(x=>x.hp>0).forEach(x=>{x.soaked=true;bubble(x,"被龍雨淋濕…")})}
   update();await sleep(600);
 };
@@ -6341,7 +6434,7 @@ const ultEffect=async()=>{
   if(k==="lingji"&&b&&b.hp>0){b.dazed=2;b.charging=false;b.waited=false;b.dazeMsg="被定住了…";bubble(b,"停 2 回合！")}
   if(k==="wenshu")live.forEach(x=>{x.dazed=true;x.dazeMsg="被震住了…";bubble(x,"停一回合！")});
   if(k==="lijing")for(const x of live)if(x.broken===0&&x.sh>0){x.sh=0;await breakFoe(x)}
-  if(k==="yudi"||k==="weituo"||k==="sitian"){sfGuardTo=round;sfGuardM=.5;banner("全隊護身 1 回合",true)}
+  if(k==="yudi"||k==="weituo"||k==="sitian"){sfGuardTo=round;sfGuardM=.5;party.filter(p=>p.hp>0).forEach(p=>battleFeedback(p,"shield"));banner("全隊護身 1 回合",true)}
   if(k==="dizang"&&b&&b.hp>0){b.dazed=true;b.dazeMsg="被地藏王鎮住了…";bubble(b,"停一回合！")}
   if(k==="longwang"){healPct(.15);energy=Math.min(3,energy+1)}
   if(k==="mile")for(const x of live.filter(x=>x.mini))await bagFoe(x);
@@ -6823,10 +6916,12 @@ if(typeof MutationObserver!=="undefined"){const els=[...document.querySelectorAl
   const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(ac.state==="suspended")ac.resume();return ac};
   specialSound=(kind,chargeSeconds=1.2)=>{
     const v=bgmVol(),a=!FAST&&v&&ctx();if(!a)return ()=>{};
-    const t=a.currentTime,g=a.createGain(),tone=a.createOscillator(),charge=kind==="charge",length=charge?chargeSeconds:.24;
-    tone.type=charge?"sine":"triangle";tone.frequency.setValueAtTime(charge?115:155,t);
-    tone.frequency.exponentialRampToValueAtTime(charge?285:52,t+length);
-    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime((charge?.22:.5)*v,t+.025);
+    const t=a.currentTime,g=a.createGain(),tone=a.createOscillator(),charge=kind==="charge",sweep=kind==="fire-sweep";
+    const heavy=kind==="contact-heavy",contact=heavy||kind==="contact",length=charge?chargeSeconds:sweep?.32:contact?(heavy?.22:.13):.24;
+    tone.type=charge||contact?"sine":"triangle";tone.frequency.setValueAtTime(charge?115:sweep?240:155,t);
+    tone.frequency.exponentialRampToValueAtTime(charge?285:sweep?500:52,t+length);
+    const volume=charge?.22:sweep?.075:heavy?.16:contact?.09:.5;
+    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(volume*v,t+.025);
     g.gain.exponentialRampToValueAtTime(.001,t+length);
     tone.connect(g);g.connect(a.destination);tone.start(t);tone.stop(t+length);
     let stopped=false;

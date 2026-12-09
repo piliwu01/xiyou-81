@@ -1,4 +1,4 @@
-import {projCharge,projHit,continueFig,sfxOn,setSfx,raidBgm,bgmOn,setBgm} from './projfx.js?v=20261207b';
+import {projCharge,projHit,continueFig,sfxOn,setSfx,raidBgm,bgmOn,setBgm} from './projfx.js?v=20261209impact';
 const element=id=>document.getElementById(id);
 const root=element('content');
 const roles={
@@ -146,6 +146,7 @@ function renderBoard(){
 async function load(){
   const token=++version;
   disconnect();
+  seenRaidEffect=null;raidEffectLayer?.remove();raidEffectLayer=null;
   report('');
   root.replaceChildren();
   element('class-guide').hidden=true;
@@ -211,11 +212,12 @@ async function action(name,data={}){
   }catch(error){if(token===version)report(error.message);}
   finally{busy=false;if(token===version)schedule(500);}
 }
+let seenRaidEffect=null,raidEffectLayer=null;
 function accept(next){
   if(next?.code===dismissed)next=null;
   if(room&&next&&(next.created<room.created||next.code===room.code&&next.revision<room.revision))return;
   if(next)offset=next.serverNow-Date.now();
-  if(room?.code!==next?.code){lastEvent=0;disconnect();}
+  if(room?.code!==next?.code){lastEvent=0;seenRaidEffect=null;raidEffectLayer?.remove();raidEffectLayer=null;disconnect();}
   room=next;
   if(teacher())raidBgm(next?.status||'');
   if(next&&['active','paused'].includes(next.status))watchHits();else{seenHit=null;lastGuard=null;}
@@ -223,6 +225,7 @@ function accept(next){
   if(nextSignature!==signature){
     signature=nextSignature;
     renderRaid();
+    watchRaidEffects();
   }
   reconnect();
   if(room?.status==='active'&&room.me&&!room.me.question&&!room.me.feedback&&!nextRequested){
@@ -230,11 +233,50 @@ function accept(next){
     setTimeout(async()=>{try{if(view==='raid'&&room?.status==='active'&&!room.me?.question&&!room.me?.feedback)await action('next');}finally{nextRequested=false;schedule(500);}},100);
   }
 }
+const raidEffects={hit:['hp',n=>'傷害 −'+n],shield:['shield',n=>'削盾 −'+n],break:['shield',()=> '破盾！'],
+  interrupt:['hp',()=> '合擊打斷！'],boost:['skill',()=> '蓄力完成'],protect:['guard',()=> '八戒護駕'],heal:['guard',n=>'唐僧護持 +'+n]};
+function watchRaidEffects(){
+  if(!room)return;
+  const latest=room.events.at(-1)?.id||0,previous=seenRaidEffect;
+  seenRaidEffect=Math.max(previous??0,latest);
+  if(previous===null||latest<=previous)return;
+  const effects=new Map();
+  for(const event of room.events){
+    const effect=event.effect;
+    if(event.id<=previous||!effect||!Object.hasOwn(raidEffects,effect.kind)||(!teacher()&&event.actor&&event.actor!==user?.id))continue;
+    if((effect.kind==='heal'||effect.kind==='shield')&&!effect.amount)continue;
+    effects.set(effect.kind,(effects.get(effect.kind)||0)+(effect.amount||0));
+    if(effect.kind==='hit'&&effect.shield>0)effects.set('shield',(effects.get('shield')||0)+effect.shield);
+  }
+  if(!effects.size)return;
+  raidEffectLayer??=node('div',undefined,'raid-effect-layer');
+  const host=document.fullscreenElement||document.body;
+  if(raidEffectLayer.parentElement!==host)host.append(raidEffectLayer);
+  const rows=new Map();
+  for(const [kind,amount] of effects){
+    const [key,label]=raidEffects[kind];
+    const target=root.querySelector(`[data-raid-meter="${key}"]`)||root.querySelector('h2');
+    if(!target)continue;
+    const marker=node('span',label(amount),'raid-effect');marker.dataset.kind=kind;
+    const rect=target.getBoundingClientRect(),row=rows.get(key)||0;
+    rows.set(key,row+1);
+    marker.style.left=Math.max(64,Math.min(innerWidth-64,rect.left+rect.width/2))+'px';
+    marker.style.top=Math.max(8,Math.min(innerHeight-50,rect.top+5+row*25))+'px';
+    marker.setAttribute('aria-hidden','true');
+    raidEffectLayer.querySelector(`[data-kind="${kind}"]`)?.remove();raidEffectLayer.append(marker);
+    setTimeout(()=>marker.remove(),1080);
+    if(!calm()&&key==='hp'){
+      const boss=root.querySelector('.formation .boss');
+      if(boss){boss.classList.remove('skill-recoil');void boss.offsetWidth;boss.classList.add('skill-recoil');}
+    }
+  }
+}
 function meters(){
   const values=[['魔王血量',room.hp,room.maxHp],['妖氣盾',room.shield,room.maxShield]];
   const group=node('div',undefined,'meters');
-  for(const [label,value,max] of values){
+  for(const [i,[label,value,max]] of values.entries()){
     const item=node('div',label),bar=node('progress');
+    item.dataset.raidMeter=i?'shield':'hp';
     bar.max=Math.max(1,max);bar.value=value;
     item.append(node('b',value+'／'+max),bar);group.append(item);
   }
@@ -244,6 +286,7 @@ function meters(){
 /* B 師父被拖走：唐僧護持＝師父離妖洞還有幾步；被打時繩子把師父往洞口拖 */
 function tangPath(){
   const box=node('div',undefined,'path');box.setAttribute('role','img');
+  box.dataset.raidMeter='guard';
   box.setAttribute('aria-label','唐僧護持 '+room.guard+'／100：師父離妖洞還有 '+room.guard+' 步');
   const at=g=>'calc((100% - var(--ph) * 1.05) * '+(100-g)/100+')';
   const den=node('div',undefined,'den'),cave=node('img',undefined,'cave'),lurk=node('img',undefined,'lurk');
@@ -261,6 +304,8 @@ function tangPath(){
 function playHit(event){
   const hit=event.hit,big=hit.big,mine=room.me&&hit.wrong?.includes(user?.id);
   const layer=node('div',undefined,'hitfx'+(big?' big':'')+(mine?' mine':''));layer.setAttribute('role','alert');
+  const lifetime=big?3200:2600,contact=calm()?0:Math.round(lifetime*.16);
+  layer.style.setProperty('--raid-contact',contact+'ms');
   const fx=node('img',undefined,'fx');fx.src='../art/raid-fx-'+room.boss+'.webp';fx.alt='';
   /* 2026-12-07 學生手機也改正面出招：舉起武器 → 攻向螢幕、碎裂（圖與老師投影共用） */
   const front=k=>{const m=node('img',undefined,k);m.src='../art/raid-front-'+room.boss+'-'+k+'.webp';m.alt='';return m};
@@ -270,13 +315,17 @@ function playHit(event){
   const dmg=node('div','唐僧護持 −'+hit.damage,'dmg');if(note)dmg.append(node('small',note));
   const lines=tangLines[big?1:0],ts=node('div',undefined,'ts'),face=node('img');
   face.src=tangFace(room.guard);face.alt='';ts.append(face,node('q',lines[event.id%lines.length]));
-  layer.append(node('i',undefined,'tint'),fx,front('raise'),front('strike'),node('i',undefined,'flash'),crack,name,dmg,ts);
+  layer.append(node('i',undefined,'tint'),fx,front('raise'),front('strike'),node('i',undefined,'flash'),crack,node('i',undefined,'raid-contact'),name,dmg,ts);
   (document.fullscreenElement||document.body).append(layer);
-  if(!calm()){const main=document.querySelector('main');main.classList.remove('quake');void main.offsetWidth;main.classList.add('quake');
-    try{navigator.vibrate?.(big?[160,60,220]:[120,60,120]);}catch{}}
-  /* 投影畫面：全班角色依序被妖法打中 */
-  if(!calm())document.querySelectorAll('.team .figure').forEach((f,i)=>{f.style.setProperty('--d',400+(i%12)*60+'ms');f.classList.remove('hurt');void f.offsetWidth;f.classList.add('hurt');});
-  setTimeout(()=>{layer.remove();document.querySelectorAll('.figure.hurt').forEach(f=>f.classList.remove('hurt'));},big?3200:2600);
+  if(!calm())setTimeout(()=>{
+    if(!layer.isConnected)return;
+    const main=document.querySelector('main');main?.classList.remove('quake');void main?.offsetWidth;main?.classList.add('quake');
+    try{navigator.vibrate?.(big?[75,45,85]:65);}catch{}
+    document.querySelectorAll('.team .figure').forEach((f,i)=>{
+      f.style.setProperty('--d',(i%8)*24+'ms');f.classList.remove('hurt');void f.offsetWidth;f.classList.add('hurt');
+    });
+  },contact);
+  setTimeout(()=>{layer.remove();document.querySelectorAll('.figure.hurt').forEach(f=>f.classList.remove('hurt'));},lifetime);
 }
 /* 投影（老師端）：出招→命中的大畫面版本，全班角色被打飛 */
 function playHitProj(event){
@@ -370,7 +419,7 @@ function renderRaid(){
       const label=node('label','出戰角色 ');label.append(chooser);root.append(label,node('p','等老師開戰後即可答題。'));
     }else {
       const skill=button('技能 '+mine.energy+'／4',()=>action('skill'),!mine.skillReady||room.status!=='active');
-      skill.className='skill';skill.append(node('small',roles[mine.role][2]));root.append(skill);
+      skill.className='skill';skill.dataset.raidMeter='skill';skill.append(node('small',roles[mine.role][2]));root.append(skill);
       if(mine.question||mine.feedback){
         const q=node('div',undefined,'question');
         if(mine.question){

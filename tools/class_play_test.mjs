@@ -128,11 +128,14 @@ try{
   assert.equal((await raid('state','student0')).room.me.question.deadline-q.deadline,60000);
   const first=await raid('answer','student0',{code,id:q.id,choice:'甲'});
   assert.equal(first.room.hp,1975);
+  const hitEffect=first.room.events.findLast(x=>x.actor==='student0'&&x.effect?.kind==='hit');
+  assert.deepEqual(hitEffect?.effect,{kind:'hit',amount:25,shield:1});
   const feedback=first.room.me.feedback,correctIndex=q.options.indexOf('甲'),wrongIndex=q.options.indexOf('乙');
   assert.equal(feedback.answerLabel,q.optionLabels[correctIndex]);
   assert.equal(feedback.explanation,`（${'ＡＢＣＤ'[wrongIndex]}）乙。（${'ＡＢＣＤ'[correctIndex]}）甲正確。答案是 ${'ABCD'[correctIndex]}。`);
   const duplicate=await raid('answer','student0',{code,id:q.id,choice:'甲'});
   assert.equal(duplicate.room.hp,1975);
+  assert.equal(duplicate.room.events.filter(x=>x.actor==='student0'&&x.effect?.kind==='hit').length,1);
   const issued=await Promise.all(Array.from({length:29},(_,i)=>raid('next','student'+(i+1),{code})));
   await Promise.all(issued.map((entry,i)=>raid('answer','student'+(i+1),{code,id:entry.room.me.question.id,choice:'甲'})));
   const after=(await raid('state','teacher')).room;

@@ -731,6 +731,29 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
 .num.mon-feat-chip,.num.mon-feat-damage{font-size:clamp(13px,2.25cqw,24px);top:57%}
 .num.mon-feat-chip{color:#ffe1a3;-webkit-text-stroke-color:#4c301e}
 .num.mon-feat-damage{color:#ffb077;-webkit-text-stroke-color:#571b14}
+.battle-feedback{position:absolute;z-index:6;left:50%;top:58%;width:clamp(38px,12cqw,142px);aspect-ratio:1;pointer-events:none;
+ color:var(--feedback-color);--feedback-delay:0ms;animation:battle-feedback .45s cubic-bezier(.16,1,.3,1) var(--feedback-delay) both}
+.battle-feedback::before,.battle-feedback::after{content:"";position:absolute;inset:0}
+.battle-feedback::before{border:2px solid currentColor;border-radius:50%;opacity:.86;box-shadow:0 0 13px currentColor,inset 0 0 11px currentColor}
+.battle-feedback::after{background:radial-gradient(circle,#fff6cd 2%,currentColor 23%,transparent 70%);opacity:.85}
+.battle-feedback.strong{width:clamp(52px,17cqw,174px)}
+.battle-feedback[data-kind="hit"]::before{inset:12%;opacity:.63}
+.battle-feedback[data-kind="hit"]::after{clip-path:polygon(50% 0,58% 31%,88% 13%,73% 42%,100% 53%,72% 62%,87% 90%,60% 75%,46% 100%,36% 72%,9% 87%,26% 59%,0 44%,30% 37%,13% 12%,43% 29%)}
+.battle-feedback[data-kind="heal"],.battle-feedback[data-kind="boost"],.battle-feedback[data-kind="loot"]{top:73%;width:clamp(34px,9cqw,106px);aspect-ratio:1.3}
+.battle-feedback[data-kind="shield"]::before{border:3px double currentColor;clip-path:polygon(50% 0,94% 18%,89% 68%,50% 100%,11% 68%,6% 18%);border-radius:24%}
+.battle-feedback[data-kind="control"]::before{border-style:dashed;transform:scale(.9) rotate(-18deg)}
+.num.num-feedback{z-index:8;animation:battle-number .78s cubic-bezier(.16,1,.3,1) var(--feedback-delay,0ms) both}
+.mon-feat-fire-charge{position:absolute;width:clamp(22px,8cqw,100px);aspect-ratio:1;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,#fff5c2 1%,#ffd383 15%,#ff6c2c94 45%,transparent 71%);
+ animation:mon-feat-fire-charge var(--feat-duration) cubic-bezier(.16,1,.3,1) both}
+@keyframes battle-feedback{0%{opacity:0;transform:translate(-50%,-50%) scale(.36)}17%{opacity:.88;transform:translate(-50%,-50%) scale(.83)}55%{opacity:.49}100%{opacity:0;transform:translate(-50%,-50%) scale(1.33)}}
+@keyframes battle-number{0%{opacity:0;transform:translate(-50%,8%) scale(.68)}22%{opacity:1;transform:translate(-50%,-17%) scale(1.18)}58%{opacity:1;transform:translate(-50%,-38%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(.96)}}
+@keyframes mon-feat-fire-charge{0%,9%,41%,100%{opacity:0;transform:translate(-50%,-50%) scale(.2)}28%{opacity:1;transform:translate(-50%,-50%) scale(.92)}35%{opacity:.85;transform:translate(-57%,-50%) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){
+ .battle-feedback{opacity:.56;transform:translate(-50%,-50%);animation:none}
+ .num.num-feedback{animation:none;transform:translate(-50%,-28%)}
+ .mon-feat-fire-charge{display:none}
+}
 @keyframes mon-art{0%{opacity:0;transform:translate(-50%,-44%) scale(.84)}24%,66%{opacity:.97;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-61%) scale(1.06)}}
 @keyframes mon-sweep{0%{opacity:0;transform:translate(-14%,-50%) scale(.7)}24%,72%{opacity:.96}100%{opacity:0;transform:translate(calc(var(--travel) - 32%),-50%) scale(1.1)}}
 @keyframes mon-ray{0%,100%{opacity:0}25%,78%{opacity:.94}}
@@ -769,9 +792,9 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
  88%{transform:translate(calc(-50% + var(--feat-step)*.23),-100%)}
 }
 @keyframes mon-feat-fire{
- 0%,30%{opacity:0;transform:translate(-50%,-50%) scale(.35,.74)}
- 43%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)*.23),calc(-50% + var(--feat-dy)*.23)) scale(1.04,.95)}
- 64%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)),calc(-50% + var(--feat-dy))) scale(1.14,1.12)}
+ 0%,33%{opacity:0;transform:translate(-50%,-35%) scale(.35,.54)}
+ 42%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)*.26),calc(-41% + var(--feat-dy)*.26)) scale(.94,.76)}
+ 64%,67%{opacity:1;transform:translate(calc(-50% + var(--feat-dx)),calc(-50% + var(--feat-dy))) scale(1.14,1.12)}
  100%{opacity:0;transform:translate(calc(-50% + var(--feat-dx) - 30px),calc(-50% + var(--feat-dy))) scale(1.25,1.03)}
 }
 @keyframes mon-feat-charms{

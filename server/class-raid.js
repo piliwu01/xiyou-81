@@ -43,13 +43,14 @@ function settleQuestion(room,id,m,choice,now){
   m.right++; m.energy=Math.min(4,m.energy+1);
   const damage=Math.min(room.hp,(room.breakUntil>now?50:25)+(m.boost?40:0));
   m.boost=false; m.damage+=damage; room.hp-=damage;
-  events(room,m.name+' 造成 '+damage+' 點傷害',id);
-  chip(room,m,1,now);
+  const effect={kind:'hit',amount:damage,shield:0};
+  events(room,m.name+' 造成 '+damage+' 點傷害',id,{effect});
+  effect.shield=chip(room,m,1,now);
   if(room.hp===0){endRoom(room,'won',now);return;}
   if(room.warning){
     if(!room.combo.includes(id))room.combo.push(id);
     if(room.combo.length>=Math.max(2,Math.ceil(room.players/4))){
-      room.warning=false;room.interrupted=true;events(room,'師兄弟合擊！大招已打斷');
+      room.warning=false;room.interrupted=true;events(room,'師兄弟合擊！大招已打斷',null,{effect:{kind:'interrupt'}});
     }
   }
 }
@@ -58,8 +59,9 @@ function chip(room,m,amount,now){
   m.chip+=damage;
   room.shield-=damage;
   if(damage&&room.shield===0){
-    room.breakUntil=now+8000;events(room,'妖氣盾破裂，8 秒內基本傷害加倍');
+    room.breakUntil=now+8000;events(room,'妖氣盾破裂，8 秒內基本傷害加倍',null,{effect:{kind:'break'}});
   }
+  return damage;
 }
 /* 下一次魔王攻擊：一般 10、大招 18；上次攻擊後答錯的人數占全班比例，就加重同樣比例（全班都答錯＝兩倍） */
 function nextHit(room){
@@ -255,11 +257,12 @@ export class XiyouRaid {
             settleQuestion(room,id,m,input.choice,now);
           else if(action==='skill'&&m.energy>=4&&canSkill(room,m)){
             m.energy-=4;
-            if(m.role==='wk')m.boost=true;
-            if(m.role==='bj')room.protector=id;
-            if(m.role==='ss'){const heal=Math.min(8,100-room.guard);room.guard+=heal;m.heal+=heal;}
-            if(m.role==='bl')chip(room,m,2,now);
-            events(room,m.name+' 發動技能',id);
+            let effect;
+            if(m.role==='wk'){m.boost=true;effect={kind:'boost'};}
+            if(m.role==='bj'){room.protector=id;effect={kind:'protect'};}
+            if(m.role==='ss'){const heal=Math.min(8,100-room.guard);room.guard+=heal;m.heal+=heal;effect={kind:'heal',amount:heal};}
+            if(m.role==='bl')effect={kind:'shield',amount:chip(room,m,2,now)};
+            events(room,m.name+' 發動技能',id,{effect});
           }else reject('目前無法執行這項操作。',409);
         }else reject('目前無法執行這項操作。',409);
       }

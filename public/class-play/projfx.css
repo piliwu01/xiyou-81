@@ -39,7 +39,7 @@
 @keyframes pjhSpeed{0%{opacity:0}15%{opacity:1}70%{opacity:.9}100%{opacity:0}}
 @keyframes pjhLunge{0%{transform:scaleX(-1) translateX(-90vw);opacity:0}9%{transform:scaleX(-1) translateX(6vw);opacity:1}14%{transform:scaleX(-1) translateX(0)}24%{transform:scaleX(-1) translateX(-3vw)}32%{transform:scaleX(-1) translateX(0);opacity:1}44%,100%{transform:scaleX(-1) translateX(-8vw);opacity:.3}}
 @keyframes pjhSeal{0%,10%{opacity:0;transform:rotate(-18deg) translateY(-30vh)}15%{opacity:1;transform:rotate(-6deg) translateY(1vh)}18%,100%{opacity:1;transform:rotate(-6deg)}}
-@keyframes pjhFlash{0%,23%{opacity:0}24%{opacity:.95}29%{opacity:0}100%{opacity:0}}
+@keyframes pjhFlash{0%,23%{opacity:0}24%{opacity:.52}29%{opacity:0}100%{opacity:0}}
 @keyframes pjhCrack{0%,23%{opacity:0}25%{opacity:1}36%{opacity:.75}52%,100%{opacity:0}}
 @keyframes pjhDmg{0%,23%{opacity:0;transform:translate(-50%,-160%)}28%{opacity:1;transform:translate(-50%,-44%)}31%{transform:translate(-50%,-54%)}34%,100%{opacity:1;transform:translate(-50%,-50%)}}
 @keyframes pjhTs{0%,32%{opacity:0;translate:0 30px}38%,100%{opacity:1;translate:0 0}}
