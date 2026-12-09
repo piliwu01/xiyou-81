@@ -38,7 +38,8 @@ ok('戰鬥中：帶妖怪隊友提示窩裡反；有道具且還能用時提示�
   assert.equal(TUT.items.sel,'[data-cmd="more"]');assert.match(g,/data-cmd="more"/)});
 ok('說明裡的數字和規則一致',()=>{
   assert.match(g,/PILL_MAX=5,PILL_PER_BATTLE=2/);assert.match(TUT.lab.d,/最多帶 5 件/);assert.match(TUT.lab.d,/每場共用 2 次/);assert.match(TUT.items.d,/每場共用 2 次/);
-  assert.match(g,/betray:\.15/);assert.match(g,/loyal:\.05/);assert.match(TUT.monmate.d,/15%.*30%.*45%/);
+  assert.match(g,/betray:\.15/);assert.match(g,/loyal:\.05/);assert.match(TUT.monmate.d,/基礎反叛率.*15%.*30%.*45%/);
+  assert.match(TUT.monmate.d,/熟練度 3 星且已覺醒.*反叛率固定為 0%/);
   const battle=fixture();
   assert.equal(battle.run('dropDan({boss:false});stats.dan'),1);
   assert.equal(battle.run('stats.dan=0;dropDan({boss:true});stats.dan'),3);

@@ -2645,7 +2645,7 @@ const TUT={
  dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
  items:{g:"feat",t:"使用道具",d:"輪到你時按「道具・戰術」即可使用。每場共用 2 次，裝備八卦爐可用 3 次。使用道具不用答題，但會花掉主角這回合。",sel:'[data-cmd="more"]'},
  shiny:{g:"feat",t:"異色魔王",d:`重打已通關的一般關卡，有 ${shinyPercent} 機率遇到：配色不同，多一招原著法寶招。打倒多 3 顆妖丹；收服過一般版也能再收服異色版。`},
- monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"收服的妖怪當隊友很強，但輪到牠時可能「窩裡反」打自己人：隊上 1 隻妖怪 15%、2 隻 30%、3 隻 45%。牠陪你打贏越多場，星星越多，反叛率越低；覺醒也能再降。"}};
+ monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"隊上有 1、2、3 隻妖怪時，每隻的基礎反叛率分別是 15%、30%、45%。熟練度升星、覺醒和神佛加持都能降低反叛率。熟練度 3 星且已覺醒的妖怪，反叛率固定為 0%。"}};
 let pulseSel="";
 const coach=k=>new Promise(res=>{
   if(!TUT[k]||save.tut[k])return res();
@@ -3242,8 +3242,12 @@ const ptDraw=()=>{
   $("pt-grid").innerHTML=cards;
   $("pt-grid").querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.style.visibility="hidden",{once:true}));
   ptInfo();
-  const hasWk=pickMain==="wk"||pickAllies.includes("wk")||abOn("weituo-2"),nm=pickAllies.filter(x=>!CH[x]).length;
-  $("pt-note").innerHTML=[hasWk?`這組陣容可用「救命毫毛」${hairMax()} 根（越救越少）`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>",nm?`<span class='warn'>帶了 ${nm} 隻妖怪，牠們有機會窩裡反</span>`:"全是師徒，不會窩裡反","這組陣容會用在下一次出戰"].join("　｜　")};
+  const hasWk=pickMain==="wk"||pickAllies.includes("wk")||abOn("weituo-2");
+  const mons=pickAllies.filter(id=>!CH[id]);
+  const atRisk=mons.filter(id=>rateOf(id,mons.length,unitOf(id).mst,eq)>0).length;
+  const betrayNote=atRisk?`<span class='warn'>隊上有 ${atRisk} 隻妖怪可能窩裡反</span>`:
+    mons.length?"本隊妖怪不會反叛":"全是師徒，不會窩裡反";
+  $("pt-note").innerHTML=[hasWk?`這組陣容可用「救命毫毛」${hairMax()} 根（越救越少）`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>",betrayNote,"這組陣容會用在下一次出戰"].join("　｜　")};
 const openParty=()=>{bgm("menu");ptFill();ptSave();ptSlot="main";ptTab="ch";const nx=nextStage();$("pt-bg").style.backgroundImage=`url(${nx?nx.bg:"art/bg-huaguo.webp"})`;ptDraw();$("party").classList.add("on");$("pt-back").focus({preventScroll:true});coach("party").then(()=>$("pt-back").focus({preventScroll:true}))};
 $("pt-back").onclick=()=>{$("party").classList.remove("on");openLobby()};
 $("pt-slots").onclick=ev=>{const b=ev.target.closest(".pt-slot");if(!b)return;ptSlot=b.dataset.slot;
