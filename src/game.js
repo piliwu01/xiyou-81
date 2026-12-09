@@ -1,7 +1,12 @@
 {
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAST=/[?&]fast/.test(location.search);/* 只供自動測試 */
-const sleep=ms=>new Promise(r=>setTimeout(r,FAST?ms*.1:RM?ms*.4:ms));
+const BATTLE_SPEED_KEY="xiyou-battle-speed";
+let battleSpeed=(()=>{try{return localStorage.getItem(BATTLE_SPEED_KEY)==="2"?2:1}catch{return 1}})();
+/* 題目、網路與載圖仍使用實際時間。 */
+const battleMs=ms=>inBattle?ms/battleSpeed:ms;
+const battleLater=(fn,ms)=>setTimeout(fn,battleMs(ms));
+const sleep=ms=>new Promise(r=>battleLater(r,FAST?ms*.1:RM?ms*.4:ms));
 const $=id=>document.getElementById(id);
 const loadViewImages=id=>$(id).querySelectorAll("img[data-view-src]").forEach(img=>{img.src=img.dataset.viewSrc;img.removeAttribute("data-view-src")});
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1332,7 +1337,7 @@ const fpos=()=>PHONE()?FPOS_M:FPOS_D;
 const hpx=u=>{const r=Math.max(0,u.hp/u.max);return `<span class="hpx ${r<.25?"crit":r<.5?"low":""}" aria-label="${u.n} 血量 ${u.hp} / ${u.max}"><b>${u.hp}</b><small>/${u.max}</small><i style="width:${r*100}%"></i></span>`};
 /* 紫金葫蘆演出：葫蘆出現在主角手上（主角面向左，葫蘆口朝左） */
 const MOUTH=[.24,.18]; /* 葫蘆口在圖上的位置（左起、上起比例） */
-const eatHeal=()=>{if(abOn("nanji-1"))healPct(.03);if(!isMain("bj")||main.hp<=0)return;const h=Math.round(main.max*.08);main.hp=Math.min(main.max,main.hp+h);setTimeout(()=>{floatNum(main,"+"+h,"heal");bubble(main,"吃飽了！")},400);update()};
+const eatHeal=()=>{if(abOn("nanji-1"))healPct(.03);if(!isMain("bj")||main.hp<=0)return;const h=Math.round(main.max*.08);main.hp=Math.min(main.max,main.hp+h);battleLater(()=>{floatNum(main,"+"+h,"heal");bubble(main,"吃飽了！")},400);update()};
 const dropDan=(f,extra=0)=>{
   if(f.called)return;
   const bear=party.find(p=>p.mid==="heixiong"&&p.hp>0);
@@ -1512,7 +1517,8 @@ const drawMenu=()=>{
   if(menuMode==="tac"){
     m.innerHTML=`<div class="ttl">戰術（不花回合）</div>`+Object.entries(TAC).map(([k,v])=>`<button class="mi" data-tac="${k}" aria-pressed="${k===tactic}"><span>${v}</span></button>`).join("")+`<button class="mi" data-cmd="back"><span>返回</span></button>`;
   }else{
-    m.innerHTML=`<div class="ttl">${main?main.s:""}　目標：${tf?tf.s:""}</div>
+    m.innerHTML=`<div class="ttl battle-menu-title"><span>${main?main.s:""}　目標：${tf?tf.s:""}</span>
+    <button type="button" data-battle-speed aria-label="動畫加速" aria-pressed="${battleSpeed===2}" ${cmdOn?"":"disabled"}>動畫 ×${battleSpeed}</button></div>
     <button class="mi" data-cmd="atk" ${cmdOn?"":"disabled"}><span>攻擊</span><em>${boost?"×"+(boost+1)+"・":""}${boost>=3?"中題":"易題"}</em></button>
     <button class="mi" data-cmd="rev" ${cmdOn&&canRev?"":"disabled"}><span>揭露弱點</span><em>${tf&&tf.mini?"小妖不用":tf&&!tf.weak.some(w=>!w[1])?"已全揭露":(boost?"追擊×"+boost+"・":"")+"中題"}</em></button>
     <button class="mi" data-cmd="skill" ${cmdOn?"":"disabled"}><span>${main?main.skill:"招式"}</span><em>${boost?"×"+(boost+1)+"・":""}${boost>=3?"難題":"中題"}</em></button>
@@ -1521,6 +1527,7 @@ const drawMenu=()=>{
     ${sfNow&&morale>=10&&energy>=3?`<button class="mi ult" data-cmd="ult" ${cmdOn?"":"disabled"} title="用掉全部能量，${ultMoraleHint()}"><span>全隊合擊</span><em>難題</em></button>`:""}
     ${canCatch(foes.find(x=>x.boss))?`<button class="mi gourd" data-cmd="gourd" ${cmdOn&&gourdReady(tf)?"":"disabled"}><span>收服</span><em>${gourdReady(tf)?"難題・"+Math.round(gourdRate(tf)*100)+"%":"魔王血≤20%"}</em></button>`:""}
     <button class="mi" data-cmd="more" ${cmdOn?"":"disabled"}><span>道具・戰術</span><em>▸</em></button>
+    <button type="button" class="mi" data-cmd="leave" ${cmdOn?"":"disabled"}><span>返回大廳</span></button>
     <div class="boostrow"><span>蓄力</span>${[1,2,3].map(i=>`<button class="dot ${i<=boost?"use":i<=energy?"have":""}" data-b="${i}" aria-label="蓄力 ${i} 格" ${i>energy||!cmdOn?"disabled":""}></button>`).join("")}
     <button type="button" class="defend-btn" data-cmd="defend" aria-label="防禦蓄氣，${defendLevel}" title="答對${defendLevel}：本回合主角受到的攻擊傷害減半，能量 +1" ${cmdOn?"":"disabled"}>防禦蓄氣</button></div>
     <div class="hint">點妖怪可以換目標</div>`;
@@ -1539,7 +1546,7 @@ const sayWait=(line,who="")=>new Promise(res=>{
   const fin=e=>{if(done)return;if(e.type==="keydown"&&!["Enter"," "].includes(e.key))return;if(e.type==="click"&&e.target.closest&&e.target.closest("[data-bgm]"))return; /* 點音樂鈕只切音樂，不跳過台詞 */
     e.preventDefault();e.stopPropagation();done=true;s.classList.remove("on","wait");
     document.removeEventListener("click",fin,true);document.removeEventListener("keydown",fin,true);res()};
-  setTimeout(()=>{document.addEventListener("click",fin,true);document.addEventListener("keydown",fin,true)},300);
+  battleLater(()=>{document.addEventListener("click",fin,true);document.addEventListener("keydown",fin,true)},300);
 });
 /* 2026-11-29 使用者：戰鬥中的對白不要變兩行 → 戰鬥中一律走 sayOne（名字併進同一行，太長自動縮字） */
 const say=(line,who="",ms=2200)=>{if(inBattle)return sayOne(who?`${who}：${line}`:line,ms);sayRaw(line,who,ms)};
@@ -1549,7 +1556,7 @@ const sayDefeat=async f=>{
   if(f.boss&&line){if(!FAST)await sayWait(line,f.n);else say(line,f.n,1600)}
   else sayOne(`${f.n||f.s||"小妖"}倒下了！`,1600);
 };
-const sayRaw=(line,who="",ms=2200)=>{ms=Math.max(2600,ms*MSG);$("sub").classList.remove("one");$("sub-line").style.fontSize="";$("sub-who").textContent=who;$("sub-line").textContent=line;$("sub").classList.add("on");clearTimeout(subT);subT=setTimeout(()=>$("sub").classList.remove("on"),ms)};
+const sayRaw=(line,who="",ms=2200)=>{ms=Math.max(2600,ms*MSG);$("sub").classList.remove("one");$("sub-line").style.fontSize="";$("sub-who").textContent=who;$("sub-line").textContent=line;$("sub").classList.add("on");clearTimeout(subT);subT=battleLater(()=>$("sub").classList.remove("on"),ms)};
 /* 對白泡泡畫在獨立的上層 #bubs（2026-11-28 使用者：主角對白被血量擋住），位置跟著角色頭頂，再往上避開血量標籤 */
 const bubble=(u,t,ms=1200)=>{ms=Math.max(1700,ms*MSG);const el=elOf(u);if(!el)return;
   const layer=$("bubs"),st=$("stage").getBoundingClientRect(),r=el.getBoundingClientRect();
@@ -1557,7 +1564,7 @@ const bubble=(u,t,ms=1200)=>{ms=Math.max(1700,ms*MSG);const el=elOf(u);if(!el)re
   b.textContent=t;const w=b.offsetWidth||80,cx=r.left+r.width/2-st.left;
   const tg=document.getElementById("t-"+u.id),tr=tg&&tg.getBoundingClientRect(),hd=tr&&tr.width&&tr.top<r.top+r.height*.5?Math.min(r.top,tr.top):r.top; /* 頭上有血量標籤就停在它上面 */
   b.style.left=Math.min(st.width-w/2-4,Math.max(w/2+4,cx))+"px";b.style.top=Math.max((b.offsetHeight||22)+2,hd-st.top-4)+"px";
-  b.classList.add("on");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("on"),ms)};
+  b.classList.add("on");clearTimeout(b._t);b._t=battleLater(()=>b.classList.remove("on"),ms)};
 const hitStyles=new WeakMap();
 const feedbackColors={hit:"#ffb077",heal:"#88efb0",shield:"#8cddff",control:"#d3a4ff",boost:"#ffda79",loot:"#ffd86a"};
 let lastFeedbackSound=-Infinity;
@@ -1568,10 +1575,10 @@ const battleFeedback=(u,kind,{color,heavy=false,dir,delay=0}={})=>{
   marker.className="battle-feedback";marker.dataset.kind=kind;
   marker.classList.toggle("strong",heavy);marker.setAttribute("aria-hidden","true");
   marker.style.setProperty("--feedback-color",color||feedbackColors[kind]);
-  marker.style.setProperty("--feedback-delay",delay+"ms");
+  marker.style.setProperty("--feedback-delay",battleMs(delay)+"ms");
   body.querySelector(`.battle-feedback[data-kind="${kind}"]`)?.remove();
   body.appendChild(marker);
-  setTimeout(()=>marker.remove(),delay+520);
+  battleLater(()=>marker.remove(),delay+520);
   if(kind==="hit"&&!RM){
     const sprite=body.querySelector(".spr");
     if(sprite?.animate){
@@ -1582,10 +1589,10 @@ const battleFeedback=(u,kind,{color,heavy=false,dir,delay=0}={})=>{
         {translate:`${shift}px 1px`,rotate:`${shift/2}deg`,offset:.19},
         {translate:`${-shift*.22}px 0`,rotate:"0deg",offset:.68},
         {translate:"0 0",rotate:"0deg"}
-      ],{duration:heavy?300:230,delay,easing:"cubic-bezier(.2,.74,.24,1)"});
+      ],{duration:battleMs(heavy?300:230),delay:battleMs(delay),easing:"cubic-bezier(.2,.74,.24,1)"});
     }
     const now=performance.now();
-    if(now-lastFeedbackSound>=130){lastFeedbackSound=now;specialSound(heavy?"contact-heavy":"contact")}
+    if(now-lastFeedbackSound>=battleMs(130)){lastFeedbackSound=now;specialSound(heavy?"contact-heavy":"contact")}
   }
 };
 const floatNum=(u,t,cls="",effect)=>{
@@ -1598,8 +1605,8 @@ const floatNum=(u,t,cls="",effect)=>{
   if(kind)battleFeedback(u,kind,style);
   const s=document.createElement("span");s.className="num "+cls;s.textContent=t;
   if(kind)s.classList.add("num-feedback");
-  if(style.delay&&!RM)s.style.setProperty("--feedback-delay",style.delay+"ms");
-  el.appendChild(s);setTimeout(()=>s.remove(),950+(style.delay||0));
+  if(style.delay&&!RM)s.style.setProperty("--feedback-delay",battleMs(style.delay)+"ms");
+  el.appendChild(s);battleLater(()=>s.remove(),950+(style.delay||0));
 };
 
 /* 攻擊逐格：素材均沿用站姿基準高度，姿勢寬度依圖片原比例自然變化。 */
@@ -1690,15 +1697,15 @@ const playMonsterFeatSequence=(c,target,onImpact,detail="")=>{
     const charge=document.createElement("span");charge.className="mon-feat-fire-charge";
     charge.style.left=(source.x-width*.40)+"px";charge.style.top=source.y+"px";
     scene.appendChild(charge);
-    setTimeout(()=>{if(scene.isConnected)specialSound("fire-sweep")},430);
+    battleLater(()=>{if(scene.isConnected)specialSound("fire-sweep")},430);
   }
   played.add(id);(stats.featPoses??=new Set()).add(id);
   body.classList.add("mon-feat-performing");
   bubble(c,MPASSIVE[id].n+detail,1150);
   const battle=stats;
   return new Promise(resolve=>{
-    setTimeout(()=>{if(inBattle&&stats===battle)onImpact()},MON_FEAT_IMPACT);
-    setTimeout(()=>{scene.remove();body.classList.remove("mon-feat-performing");resolve()},MON_FEAT_DURATION);
+    battleLater(()=>{if(inBattle&&stats===battle)onImpact()},MON_FEAT_IMPACT);
+    battleLater(()=>{scene.remove();body.classList.remove("mon-feat-performing");resolve()},MON_FEAT_DURATION);
   });
 };
 /* 首次被動的放大演出排在目前動作結算後，讓多隻妖怪接連發動時也能看清楚。 */
@@ -1740,7 +1747,7 @@ const showQueuedMonsterFeatSpotlights=async()=>{
     fx.className="mon-feat-spotlight-fx";fx.alt="";
     panel.append(title,pose,fx);overlay.appendChild(panel);$("stage").appendChild(overlay);
     (battle.featActions??=new Set()).add(id);
-    await new Promise(resolve=>setTimeout(resolve,MON_FEAT_SPOTLIGHT));
+    await new Promise(resolve=>battleLater(resolve,MON_FEAT_SPOTLIGHT));
     overlay.remove();
   }
 };
@@ -1754,7 +1761,7 @@ const playMonsterFeatImage=(parent,image,src,duration,onShow)=>{
     if(!image.isConnected||!inBattle||stats!==battle){image.remove();return}
     image.hidden=false;
     onShow?.();
-    setTimeout(()=>image.remove(),duration);
+    battleLater(()=>image.remove(),duration);
   },{once:true});
   image.addEventListener("error",()=>{clearTimeout(deadline);image.remove()},{once:true});
   parent.appendChild(image);
@@ -1813,7 +1820,7 @@ const monsterFeatRay=(c,target,delay)=>{
   art.style.left=to.x+"px";art.style.top=to.y+"px";
   art.style.width=Math.max(40,Math.hypot(dx,dy))+"px";
   art.style.setProperty("--aim",Math.atan2(dy,dx)+"rad");
-  art.style.setProperty("--delay",delay+"ms");
+  art.style.setProperty("--delay",battleMs(delay)+"ms");
   playMonsterFeatImage($("stage"),art,featImage(c.mid,"fx"),delay+660);
 };
 const monsterFeatMark=(target,weaknesses,delay=0)=>{
@@ -1821,10 +1828,10 @@ const monsterFeatMark=(target,weaknesses,delay=0)=>{
   const mark=document.createElement("span");mark.className="mon-feat mon-feat-reveal";
   for(const [index,element] of weaknesses.entries()){
     const chip=document.createElement("span");
-    chip.textContent=element;chip.style.setProperty("--delay",delay+index*85+"ms");
+    chip.textContent=element;chip.style.setProperty("--delay",battleMs(delay+index*85)+"ms");
     mark.appendChild(chip);
   }
-  body.appendChild(mark);setTimeout(()=>mark.remove(),delay+1050);
+  body.appendChild(mark);battleLater(()=>mark.remove(),delay+1050);
 };
 const revealWithBaiyan=baiyan=>{
   let shown=0;
@@ -1875,13 +1882,13 @@ const swingIn=async(a,t)=>{
   await sleep(130);
 };
 const reswing=async a=>{setFrame(a,"wind");await sleep(90);setFrame(a,"atk");await sleep(40)};
-const sparks=(el,col,n,far)=>{for(let i=0;i<n;i++){const k=document.createElement("span");k.className="spark";k.style.setProperty("--sc",col);const g=Math.random()*Math.PI*2,r=rnd(30,far);k.style.setProperty("--dx",Math.cos(g)*r+"px");k.style.setProperty("--dy",Math.sin(g)*r+"px");el.appendChild(k);setTimeout(()=>k.remove(),480)}};
+const sparks=(el,col,n,far)=>{for(let i=0;i<n;i++){const k=document.createElement("span");k.className="spark";k.style.setProperty("--sc",col);const g=Math.random()*Math.PI*2,r=rnd(30,far);k.style.setProperty("--dx",Math.cos(g)*r+"px");k.style.setProperty("--dy",Math.sin(g)*r+"px");el.appendChild(k);battleLater(()=>k.remove(),480)}};
 const impact=(a,t,big=false)=>{
   const te=elOf(t);if(!te)return;const col=ECOL[a.e]||"#fff";
   hitStyles.set(t,{color:col,heavy:big,dir:Math.sign((t.pos?.l||0)-(a.pos?.l||0))});
-  const s=document.createElement("span");s.className="slash";s.style.setProperty("--sc",col);s.style.setProperty("--r",Math.round(rnd(-60,40))+"deg");te.appendChild(s);setTimeout(()=>s.remove(),330);
+  const s=document.createElement("span");s.className="slash";s.style.setProperty("--sc",col);s.style.setProperty("--r",Math.round(rnd(-60,40))+"deg");te.appendChild(s);battleLater(()=>s.remove(),330);
   sparks(te,col,big?10:6,big?110:70);
-  te.classList.add("flash");setTimeout(()=>te.classList.remove("flash"),90);
+  te.classList.add("flash");battleLater(()=>te.classList.remove("flash"),90);
   if(big){const st=$("stage");st.classList.remove("quake");void st.offsetWidth;st.classList.add("quake")}
 };
 const swingOut=async a=>{
@@ -1893,7 +1900,7 @@ const swingOut=async a=>{
 };
 const shake=u=>{const el=elOf(u);if(!el)return;el.classList.remove("hit");if(RM||el.querySelector('.battle-feedback[data-kind="hit"]'))return;void el.offsetWidth;el.classList.add("hit")};
 let bT;
-const banner=(t,hint=false,ms=900)=>{ms=Math.max(1400,ms*MSG);const b=$("banner");b.textContent=t;b.classList.toggle("hint",hint);b.classList.add("on");clearTimeout(bT);bT=setTimeout(()=>b.classList.remove("on"),ms)};
+const banner=(t,hint=false,ms=900)=>{ms=Math.max(1400,ms*MSG);const b=$("banner");b.textContent=t;b.classList.toggle("hint",hint);b.classList.add("on");clearTimeout(bT);bT=battleLater(()=>b.classList.remove("on"),ms)};
 const cutIn=async c=>{
   const im=$("cut-img"),noeye=!c.eye;
   $("cut").classList.toggle("noeye",noeye);$("cut").classList.toggle("flipc",!!c.flip);
@@ -1947,7 +1954,7 @@ const breakFoe=async(f,source=null)=>{
   if(abOn("puxian-0")&&main&&main.hp>0&&main.hp<main.max){const h=Math.round(main.max*.05);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
   f.broken=abOn("lijing-2")?3:2;update();
   const el=elOf(f);
-  for(let i=0;i<14;i++){const s=document.createElement("span");s.className="shard";const a=Math.random()*Math.PI*2,r=rnd(50,120);s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");el.appendChild(s);setTimeout(()=>s.remove(),760)}
+  for(let i=0;i<14;i++){const s=document.createElement("span");s.className="shard";const a=Math.random()*Math.PI*2,r=rnd(50,120);s.style.setProperty("--dx",Math.cos(a)*r+"px");s.style.setProperty("--dy",Math.sin(a)*r+"px");el.appendChild(s);battleLater(()=>s.remove(),760)}
   banner("BREAK　破防！");setMorale(1);await sleep(700);await coach("brk");
   if(f.charging){talentBlInterrupt(source);f.charging=false;f.waited=false;update();banner("大招被打斷！");sayOne(`${f.n}的${f.sp.name}被打斷了！`,1800);await sleep(700)}
   if(f.shinyK==="dujiao"){party.filter(p=>p.ringAtk).forEach(p=>{p.atk=p.ringAtk;p.ringAtk=0;bubble(p,"兵器拿回來了！")});update()}
@@ -2002,11 +2009,11 @@ const shinyRight=()=>{if(!inBattle||!party)return;
 const shinyAfter=async f=>{
   if(!f||!f.shinyK)return;
   if(f.shinyK==="niumo"&&!f.bull&&f.hp>0&&f.hp<=f.max*.5){f.bull=true;await sleep(250);
-    const el=elOf(f);f.img=shinyImg("niumo");f.fr="s-niumo";setFrame(f,"idle");if(el)el.animate([{filter:"brightness(3)"},{filter:"brightness(1)"}],{duration:700});
+    const el=elOf(f);f.img=shinyImg("niumo");f.fr="s-niumo";setFrame(f,"idle");if(el)el.animate([{filter:"brightness(3)"},{filter:"brightness(1)"}],{duration:battleMs(700)});
     const h=Math.round(f.max*.2);f.hp=Math.min(f.max,f.hp+h);f.atk=Math.round(f.atk*1.1);if(f.sp&&f.sp.dmg)f.sp={...f.sp,dmg:Math.round(f.sp.dmg*1.1)};
     banner("現出白牛原形！",true,1600);floatNum(f,"+"+h,"heal");sayOne("牛魔王現出白牛原形：回復 20% 血量、攻擊 +10%！",2000,"牛魔王現出白牛原形！");update();await sleep(1300)}
   if(f.shinyK==="baigu"&&f.hp<=0&&!f.dead&&f.fakeLeft>0){f.fakeLeft--;const el=elOf(f);
-    if(el)el.animate([{opacity:1},{opacity:0,offset:.3},{opacity:0,offset:.7},{opacity:1}],{duration:1500});
+    if(el)el.animate([{opacity:1},{opacity:0,offset:.3},{opacity:0,offset:.7},{opacity:1}],{duration:battleMs(1500)});
     banner("假死脫逃！",true,1500);sayOne(`白骨精留下假身逃走了，又換個樣子回來！（還剩 ${f.fakeLeft} 次假身）`,2000,`白骨精假死脫逃！（剩 ${f.fakeLeft} 次）`);
     await sleep(800);f.hp=Math.round(f.max*.25);f.sh=f.shMax;f.broken=0;f.charging=false;floatNum(f,"+"+f.hp,"heal");update();await sleep(700)}
 };
@@ -2030,7 +2037,7 @@ const strike=async(c,f,{hits=1,mult=1,chip=false,ally=false,credit=false,extraSh
     const wasReady=gourdReady(f);
     f.hp=Math.max(0,f.hp-d);
     if(ally&&canCatch({...f,hp:1})&&f.hp<1)f.hp=1; /* 隊友把收服的機會留給你 */
-    if(!wasReady&&gourdReady(f))setTimeout(()=>{banner("快按「收服」！",true,1600);say("牠快撐不住了！用紫金葫蘆把牠收進來！","孫悟空",2200)},350);
+    if(!wasReady&&gourdReady(f))battleLater(()=>{banner("快按「收服」！",true,1600);say("牠快撐不住了！用紫金葫蘆把牠收進來！","孫悟空",2200)},350);
     impact(c,f,hits>1||!!w||f.broken>0);floatNum(f,d,w?"weak":"",chip||boosted?{heavy:true}:undefined);shake(f);
     talentPrime(c,f,credit);
     const followUpChip=allyBossChip&&f.boss&&!f.chief;
@@ -2124,7 +2131,7 @@ const showQuestion=(q,label)=>new Promise(res=>{
     }
     if(ok&&inBattle)sfGain(label,q.drawLevel);
     const close=()=>{resetAiTutor();$("q-zoom").hidden=true;$("qov").classList.remove("on");$("q-x").hidden=true;$("q-actions").hidden=true;res(ok)};
-    if(ok){setTimeout(close,700);return}
+    if(ok){battleLater(close,700);return}
     /* 答錯（含超時）：顯示正確答案與解析，按【已理解】才關（2026-11-27 使用者要求） */
     addWrong(q);
     $("q-xa").textContent=shownAnswer;$("q-xt").textContent=feedbackExplanation||"（這題沒有解析）";
@@ -2278,7 +2285,7 @@ const playSpecial=async(c,sp)=>{
       const {curtainRise,curtainHold,curtainFade}=specialTiming;
       curtain.style.setProperty("--curtain-rise",curtainRise+"ms");
       curtain.style.setProperty("--curtain-fade",curtainFade+"ms");
-      curtain.style.setProperty("--curtain-fade-delay",curtainRise+curtainHold+"ms");
+      curtain.style.setProperty("--curtain-fade-delay",battleMs(curtainRise+curtainHold)+"ms");
       await sleep(curtainRise);
       healPct(.4);stats.ssGuardTo=round+1;stats.tlSsRescue=talentOn('self',3);
       party.filter(p=>p.hp>0).forEach(p=>battleFeedback(p,"shield"));update();
@@ -2327,7 +2334,7 @@ const playDuo=async(key,d,f)=>{
       curtain.style.setProperty("--curtain-width",Math.round(point.h*1.55)+"px");
       curtain.style.setProperty("--curtain-rise","320ms");
       curtain.style.setProperty("--curtain-fade","300ms");
-      curtain.style.setProperty("--curtain-fade-delay","1000ms");
+      curtain.style.setProperty("--curtain-fade-delay",battleMs(1000)+"ms");
       await sleep(320);
       const healed=Math.min(patient.max-patient.hp,Math.round(patient.max*.30));
       patient.hp+=healed;if(healed)floatNum(patient,"+"+healed,"heal");
@@ -2479,18 +2486,42 @@ const act=async kind=>{
   resolveTurn();
 };
 $("menu").addEventListener("click",ev=>{
+  const speed=ev.target.closest("[data-battle-speed]");
+  if(speed&&cmdOn&&inBattle){
+    battleSpeed=battleSpeed===1?2:1;
+    try{localStorage.setItem(BATTLE_SPEED_KEY,String(battleSpeed))}catch{}
+    speed.textContent="動畫 ×"+battleSpeed;
+    speed.setAttribute("aria-pressed",String(battleSpeed===2));
+    return;
+  }
   const d=ev.target.closest(".dot");if(d&&cmdOn){const i=+d.dataset.b;boost=boost===i?i-1:i;drawMenu();return}
   const t=ev.target.closest("[data-tac]");if(t){tactic=t.dataset.tac;menuMode="main";update();say(`戰術改為「${TAC[tactic]}」。`,main.n,1500);return}
   const pl=ev.target.closest("[data-pill]");if(pl&&!pl.disabled&&cmdOn){usePill(pl.dataset.pill);return}
   const duo=ev.target.closest("[data-duo]");if(duo){if(!duo.disabled)useDuo(duo.dataset.duo);return}
   const c=ev.target.closest("[data-cmd]");if(!c||c.disabled)return;
   const k=c.dataset.cmd;
+  if(k==="leave"){
+    if(inBattle&&cmdOn&&confirm("要結束這場戰鬥並返回大廳嗎？這場不計入勝敗，也不會領取戰鬥結算獎勵。"))resolveTurn("leave");
+    return;
+  }
   if(k==="spc"&&duoOptions().length){menuMode="special";drawMenu();$("menu").querySelector(".duo-choice button:not(:disabled)")?.focus({preventScroll:true});coach("duo");return}
   if(k==="tac"){menuMode="tac";drawMenu();coach("tactics");return}
   if(k==="back"){menuMode="main";drawMenu();return}
   if(k==="more"){menuMode="more";drawMenu();return}
   pulseSel="";act(k==="solo"?"spc":k);
 });
+
+/* 有限長度的戰鬥動畫與轉場跟著演出等待加速。呼吸、提示閃爍等循環維持原速。 */
+function speedUpBattleAnimation(event){
+  if(!inBattle||battleSpeed===1)return;
+  const animations=event.target.getAnimations?.()||[];
+  for(const animation of animations){
+    if(animation.animationName!==event.animationName||animation.transitionProperty!==event.propertyName)continue;
+    if(Number.isFinite(animation.effect?.getComputedTiming().endTime))animation.playbackRate=battleSpeed;
+  }
+}
+$("game").addEventListener("animationstart",speedUpBattleAnimation);
+$("game").addEventListener("transitionrun",speedUpBattleAnimation);
 
 /* ---------- 電腦隊友 ---------- */
 const pickFoe=(c,preferWeak)=>{
@@ -2638,12 +2669,12 @@ const hurt=(p,d)=>{
   }
   if(p.hp>0&&d>=p.hp){
     if(p.mid==="hu"&&!p.shed){p.shed=true;d=p.hp-1;showMonsterFeat("hu",[p],"・保留 1 HP")}
-    else if(p===main&&round<=(stats.wtTo||0)){d=p.hp-1;setTimeout(()=>bubble(p,"金剛護法！"),200)}
-    else if(p===main&&abOn("yudi-2")&&!stats.ySave){stats.ySave=1;d=p.hp-1;setTimeout(()=>bubble(p,"凌霄寶殿護住了！"),200)}
+    else if(p===main&&round<=(stats.wtTo||0)){d=p.hp-1;battleLater(()=>bubble(p,"金剛護法！"),200)}
+    else if(p===main&&abOn("yudi-2")&&!stats.ySave){stats.ySave=1;d=p.hp-1;battleLater(()=>bubble(p,"凌霄寶殿護住了！"),200)}
   }
   p.hp=Math.max(0,p.hp-d);floatNum(p,d);shake(p);
-  if(p.hp<=0&&p!==main&&abOn("taiyi-2")&&!stats.tyRev&&reviveUnit(p,.3,'太乙慈航')){stats.tyRev=1;setTimeout(()=>{bubble(p,"慈航！站起來了");floatNum(p,"+"+p.hp,"heal")},250)}
-  if(p.hp<=0&&p!==main&&!p.saved&&abOn("guanyin-1")&&Math.random()<.3&&reviveUnit(p,.25,'觀音救苦')){p.saved=true;setTimeout(()=>{bubble(p,"救苦！站起來了");floatNum(p,"+"+p.hp,"heal")},250);update();return}
+  if(p.hp<=0&&p!==main&&abOn("taiyi-2")&&!stats.tyRev&&reviveUnit(p,.3,'太乙慈航')){stats.tyRev=1;battleLater(()=>{bubble(p,"慈航！站起來了");floatNum(p,"+"+p.hp,"heal")},250)}
+  if(p.hp<=0&&p!==main&&!p.saved&&abOn("guanyin-1")&&Math.random()<.3&&reviveUnit(p,.25,'觀音救苦')){p.saved=true;battleLater(()=>{bubble(p,"救苦！站起來了");floatNum(p,"+"+p.hp,"heal")},250);update();return}
   if(p.hp<=0&&p===main&&hairLeft()>0){lifeHair();return}
   if(p.hp<=0)bubble(p,"倒下了…");update();
 };
@@ -2657,7 +2688,7 @@ const lifeHair=()=>{
   const wk=party.find(x=>x.id==="wk");
   banner(`救命毫毛！（第 ${"一二三"[n-1]||n} 根）`);say(main.id==="wk"?"拔根毫毛，吹口仙氣——俺老孫又站起來了！":`拔根毫毛，吹口仙氣——${main.s}，起來！`,"孫悟空",2000);
   if(wk&&wk!==main)bubble(wk,"毫毛，變！");
-  setTimeout(()=>{floatNum(main,"+"+main.hp,"heal");const el=elOf(main);if(el)sparks(el,"#ffe066",12,90)},250);
+  battleLater(()=>{floatNum(main,"+"+main.hp,"heal");const el=elOf(main);if(el)sparks(el,"#ffe066",12,90)},250);
   update();
 };
 const counterHit=async(g,f)=>{
@@ -2914,7 +2945,14 @@ const loop=async()=>{
   for(;;){
     if(round>1)energy=Math.min(3,energy+1);
     {const fz=foes[0];if(fz&&fz.shinyK==="linggan"&&round<=3&&fz.hp>0){banner("冰封河面！魔王搶先出手",true,1300);fz.iceRound=round;cur=fz.id;update();await sleep(550);await foeTurn(fz);await showQueuedMonsterFeatSpotlights();const r0=over();if(r0)return endBattle(r0)}}
-    cur=main.id;update();await tutorTurn();await playerTurn();
+    cur=main.id;update();await tutorTurn();
+    if(await playerTurn()==="leave"){
+      resolveTurn=null;
+      cur="";cmdOn=false;inBattle=false;
+      update();
+      openLobby();
+      return;
+    }
     await kaoRise();await showQueuedMonsterFeatSpotlights();let r=over();if(r)return endBattle(r);
     const skip=skipAllies,duoAlly=stats.duoAlly;skipAllies=false;stats.duoAlly="";
     if(skip&&allies.some(c=>c.hp>0)){banner("隊友亂了陣腳！",true,1200);say("剛才答錯，隊友這回合無法行動。","",1600);await sleep(1300)}
@@ -3623,7 +3661,7 @@ const ssAnswerHeal=(label="")=>{
 };
 const sfGain=(label="",drawLevel)=>{
   ssAnswerHeal(label);
-  if(abOn("taibai-1")&&energy<3&&Math.random()<.15){energy++;setTimeout(()=>bubble(main,"傳旨：能量 +1"),300)}
+  if(abOn("taibai-1")&&energy<3&&Math.random()<.15){energy++;battleLater(()=>bubble(main,"傳旨：能量 +1"),300)}
   if(!sfNow)return;
   const level=QUESTION_LEVELS[drawLevel]||label; /* 魔王典故沿用揭露弱點的中題標示 */
   const g=/難題/.test(level)?2:/中題/.test(level)?1:0;
@@ -4190,11 +4228,11 @@ if(typeof MutationObserver!=="undefined"){const els=[...document.querySelectorAl
   specialSound=(kind,chargeSeconds=1.2)=>{
     const v=bgmVol(),a=!FAST&&v&&ctx();if(!a)return ()=>{};
     const t=a.currentTime,g=a.createGain(),tone=a.createOscillator(),charge=kind==="charge",sweep=kind==="fire-sweep";
-    const heavy=kind==="contact-heavy",contact=heavy||kind==="contact",length=charge?chargeSeconds:sweep?.32:contact?(heavy?.22:.13):.24;
+    const heavy=kind==="contact-heavy",contact=heavy||kind==="contact",length=battleMs(charge?chargeSeconds:sweep?.32:contact?(heavy?.22:.13):.24);
     tone.type=charge||contact?"sine":"triangle";tone.frequency.setValueAtTime(charge?115:sweep?240:155,t);
     tone.frequency.exponentialRampToValueAtTime(charge?285:sweep?500:52,t+length);
     const volume=charge?.22:sweep?.075:heavy?.16:contact?.09:.5;
-    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(volume*v,t+.025);
+    g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(volume*v,t+battleMs(.025));
     g.gain.exponentialRampToValueAtTime(.001,t+length);
     tone.connect(g);g.connect(a.destination);tone.start(t);tone.stop(t+length);
     let stopped=false;
