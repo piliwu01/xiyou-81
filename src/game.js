@@ -750,7 +750,11 @@ const BAL={
   loyal:.05                                                 // 熟練度每多 1 顆星，該妖怪的反叛機率 −5%（越熟越忠心）
 };
 const ROLE={wk:"攻擊",bj:"坦克",ss:"平衡",bl:"速度",atk:"攻擊",brk:"坦克",sup:"平衡",dis:"速度"};
-const betrayRate=(n,stars=1)=>Math.max(0,Math.min(1,BAL.betray*n-BAL.loyal*(stars-1))); /* n＝隊上收服妖怪數；stars＝這隻的熟練度 */
+/* stars 包含覺醒星；4 星只會出現在熟練度 3 星且已覺醒的妖怪身上。 */
+const betrayRate=(n,stars=1)=>{
+  if(stars===4)return 0;
+  return Math.max(0,Math.min(1,BAL.betray*n-BAL.loyal*(stars-1)));
+};
 const partyLv=()=>Math.max(0,((stage&&stage.vol)||1)-1); /* 依出戰卷數計算；第二卷 ×1.2、第三卷 ×1.44；重玩前卷依前卷倍率 */
 const lvMul=()=>Math.pow(1+BAL.lvUp,partyLv());
 const bossHP=n=>BAL.bossHP*(1+BAL.hpGrow*(n-1));
@@ -3112,7 +3116,7 @@ const HELP_PAGES=[
  <li><b>異色魔王</b>：重打已通關的一般關卡，每次開戰有 ${shinyPercent} 機率遇到異色魔王（第一～八卷每隻魔王都有）。卷末試煉與鎮妖塔不會出現。異色版有專屬配色與原著法寶招，打倒多 3 顆妖丹；收服過一般版也能再收服異色版，帶上場時用異色的樣子。</li>
  <li><b>神佛開光</b>：已加入的神佛，又在籤筒抽到祂的神佛卡，就會<b>開光</b>（神佛譜卡片有金光）：請祂加持時打贏一場，道行額外 +2，比較快學會能力。</li>
  <li><b>師徒真身</b>：在籤筒抽到徒弟的仙品卡，這位徒弟就<b>現出真身</b>（戰場上腳下有金光、名字旁有「真」字）：上場時血量、攻擊 +5%；當主角時開戰能量 +1。</li>
- <li><b>窩裡反</b>：隊上帶 1 隻妖怪，每次輪到牠有 15% 機會打自己人；2 隻 30%、3 隻 45%。每顆星反叛率少 5%。</li>
+ <li><b>窩裡反</b>：隊上帶 1、2、3 隻妖怪時，每隻妖怪的基礎反叛率分別是 15%、30%、45%。從初始 1 星起，每多 1 顆熟練度星或覺醒星，反叛率少 5 個百分點。<b>熟練度 3 星且已覺醒</b>的妖怪，反叛率固定為 0%。</li>
  <li><b>妖怪被動</b>：收服的妖怪當隊友，符合條件時才發動。首次會看到專屬演出；頻繁生效的被動以短圖像與效果提示呈現。</li>
  </ul>`},
 {t:"神佛加持",art:`<div class="hp-sf"><img src="art/sf-taibai.webp" alt=""><img src="art/sf-guanyin.webp" alt=""></div><figcaption>打贏卷末試煉就有神佛加入</figcaption>`,
