@@ -9,17 +9,17 @@ const SH=new Function(grab(g,'SHINY')+';return SHINY')();
 ok('異色魔王：每隻資料齊全、圖檔存在、台詞一行放得下、都是遊戲裡的魔王',()=>{
   assert.ok(Object.keys(SH).length>=11);for(const k of Object.keys(SH))assert.match(g,new RegExp('\n '+k+':\{n:"'));for(const v of Object.values(SH))assert.ok(v.t.length<=6&&v.m.length<=12,v.t+v.m);
   for(const [k,v] of Object.entries(SH)){for(const f of ['v','k','d','line'])assert.ok(v[f],k+f);assert.ok(fs.existsSync(`public/art/shiny-${k}.webp`),k+' 圖');assert.ok(v.line.length<=20,v.line)}});
-ok('已通關的一般關卡有 15% 機率，首通前、試煉及鎮妖塔不會出現',()=>{
+ok('已通關的一般關卡有 20% 機率，首通前、試煉及鎮妖塔不會出現',()=>{
   const assignment=g.match(/^\s*shinyNow=(.*);$/m)[1];
   const pick=new Function('stage','save','SHINY','window','Math',grab(g,'SHINY_P')+';return '+assignment);
   const stage={id:8,boss:'niumo'},save={cleared:{8:1}};
   const roll=(value,current=stage,state=save)=>pick(current,state,SH,{}, {random:()=>value});
-  assert.equal(roll(.14999),'niumo');
-  assert.equal(roll(.15),'');
+  assert.equal(roll(.19999),'niumo');
+  assert.equal(roll(.2),'');
   assert.equal(roll(0,stage,{cleared:{}}),'');
   assert.equal(roll(0,{...stage,trial:true}),'');
   assert.equal(roll(0,{...stage,tower:true}),'');
-  assert.equal(Array.from({length:1000},(_,i)=>roll(i/1000)).filter(Boolean).length,150);
+  assert.equal(Array.from({length:1000},(_,i)=>roll(i/1000)).filter(Boolean).length,200);
 });
 ok('收服判定：收服過一般版，異色版還沒收過也能收；兩版都收過就不能再收',()=>{
   const cc=new Function('stage','save',grab(g,'canCatch')+';return canCatch');

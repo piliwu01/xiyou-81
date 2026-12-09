@@ -34,7 +34,7 @@ async function battle(cfg,seed){
       else if(sfNow&&round>=sfReady)cmd='sf';
       else if(energy>=3&&!(cfg.group==='神佛'&&!stats.ultDone))cmd='spc'; // 神佛組先把能量留給合擊
       else if(f&&!f.mini&&f.weak.some(w=>!w[1]))cmd='rev';
-      else{cmd=cfg.group==='神佛'&&!stats.ultDone?'skill':round%2?'atk':'skill';if(energy>0&&round%3===0)boost=Math.min(energy,round%6===0?3:1)}
+      else{cmd='skill';if(energy>0&&round%3===0)boost=Math.min(energy,round%6===0?3:1)}
       lastCmd=cmd+(boost?'+蓄力':'');used[lastCmd]=(used[lastCmd]||0)+1;if(cmd==='ult')stats.ultDone=1;await act(cmd);
     };
     for(let v=1;v<=8;v++)save.cleared['t'+v]=3;
@@ -85,7 +85,7 @@ for(const m of monKeys)for(const stage of STAGES_USED)configs.push({group:'妖�
   }
   // 覆蓋檢查：每位主角每種指令都答對成功過；每位神佛的法術與合擊都成功發動過。
   for(const main of ['wk','bj','ss','bl']){const cv=coverage['主角/'+main];
-    for(const k of ['atk','skill','spc',...(main==='wk'?[]:['rev']),'gourd'])if(!cv.ok[k])failures.push(`主角 ${main} 的 ${k} 沒有成功發動過`);
+    for(const k of ['skill','spc','rev','gourd'])if(!cv.ok[k])failures.push(`主角 ${main} 的 ${k} 沒有成功發動過`);
     if(!Object.keys(cv.ok).some(k=>k.includes('蓄力')))failures.push(`主角 ${main} 沒有成功蓄力過`);
     if(!cv.caught)failures.push(`主角 ${main} 沒有成功收服過`);}
   for(const sf of sfKeys){const cv=coverage['神佛/'+sf];for(const k of ['sf','ult'])if(!cv.ok[k])failures.push(`神佛 ${sf} 的 ${k} 沒有成功發動過`)}

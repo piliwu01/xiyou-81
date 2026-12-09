@@ -183,7 +183,20 @@
   .pt-grid{grid-template-columns:repeat(3,1fr);gap:6px}
 }
 #party .pt-back{margin-left:auto} /* #party button 的 margin:0 會蓋掉靠右 */
+/* 2026-12-09 使用者：陣容提醒從底下的長條移到上排標題列，改成小標籤 */
+#party .pt-head .pt-note{margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;padding:0!important;border:0!important;border-image:none!important;background:none!important}
+#party .pt-head .pt-note:empty{display:none}
+#party .pt-head .pt-back{margin-left:0}
+.pt-chip{font-size:13px;line-height:1.5;color:#f3e6c4;background:rgba(22,12,6,.82);border:1px solid rgba(216,178,90,.6);border-radius:999px;padding:3px 12px;white-space:nowrap}
+.pt-chip .warn{color:#ff9a8a;font-weight:700}
+@media (max-width:760px){#party .pt-head{flex-wrap:wrap;row-gap:6px}#party .pt-head .pt-note{order:3;width:100%;margin-left:0;justify-content:flex-start}#party .pt-head .pt-back{margin-left:auto}.pt-chip{font-size:12px;padding:2px 10px}}
 @media (max-width:760px){.pt-crown{display:none}} /* 手機格子太小，只留「主角」字樣 */
+/* 2026-12-09 使用者：帶會窩裡反的妖怪當隊友，格子要醒目：紅光呼吸（不縮放）＋上方紅印章「⚠ 窩裡反 N%」 */
+.pt-slot.pt-risk{animation:ptRisk 1.6s ease-in-out infinite}
+@keyframes ptRisk{0%,100%{filter:drop-shadow(0 0 2px #ff5a3c)}50%{filter:drop-shadow(0 0 10px #ff3b1f) drop-shadow(0 0 3px #ffb09a)}}
+.pt-rsk{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:2;padding:0 8px;background:#c4241a;border:1.5px solid #ffd27a;font:900 12px/20px "Noto Sans TC",sans-serif;color:#fff;white-space:nowrap;box-shadow:0 2px 0 #000;pointer-events:none}
+@media (max-width:760px){.pt-rsk{top:-18px;font-size:10px;line-height:15px;padding:0 3px;letter-spacing:-.02em}} /* 手機格子小：印章放在格子上方，不蓋「隊友 N」 */
+@media (prefers-reduced-motion:reduce){.pt-slot.pt-risk{animation:none;filter:drop-shadow(0 0 7px #ff3b1f)}}
 /* 出發箭頭改成跟朱漆匾額同一套配色：深紅底、金色雙線框、金色箭頭（2026-11-30 使用者） */
 .lb-pulse{background:linear-gradient(#b3261a,#7e140c);color:#ffe29a;border:2px solid #f3d58a;box-shadow:inset 0 0 0 2px #7e140c,inset 0 0 0 3px rgba(243,213,138,.7);text-shadow:0 1px 0 #3a0a04;animation:lbPul2 1.4s ease-in-out infinite}
 @keyframes lbPul2{50%{box-shadow:inset 0 0 0 2px #7e140c,inset 0 0 0 3px rgba(243,213,138,.7),0 0 10px 2px rgba(255,214,120,.55)}}

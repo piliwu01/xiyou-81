@@ -6,6 +6,11 @@
 .tipx{color:var(--gold2);margin-left:6px}
 .go2{min-height:44px;width:100%;margin-top:8px;border:1px solid var(--gold);background:transparent;color:var(--ink);font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
 .go2:focus-visible,.go2:hover{background:rgba(216,178,90,.15);outline:none}
+/* 2026-12-09 使用者：返回鈕上下都要有。右上角那顆（.topback）由 game.js 複製底部返回鈕產生 */
+.panel:has(>.topback:not([hidden])){position:relative}
+.panel>.go2.topback{position:absolute;top:12px;right:14px;z-index:3;width:auto;margin:0;padding:0 16px;white-space:nowrap}
+.panel>.go2.topback[hidden]{display:none}
+.panel:has(>.topback:not([hidden]))>h2{min-height:56px;display:flex;align-items:center;padding-right:130px;box-sizing:border-box} /* 標題列至少和右上角返回鈕一樣高，下面的清單不會被它壓到 */
 .go:disabled{opacity:.4;cursor:not-allowed}
 .stars{letter-spacing:.15em;font-size:24px!important}
 .end-rating,.end-exchange{margin-bottom:8px;padding:9px 12px;border:1px solid #9f7c45;border-radius:6px;background:#ffedc16b}
@@ -473,6 +478,13 @@
 .sfpips{display:flex;gap:4px;flex-wrap:wrap}
 .sfpips i{width:18px;height:18px;border:2px solid #7a5a30;background:#efe1bf}
 .sfpips i.on{background:#a3301f;border-color:#5a1408}
+/* 2026-12-09 使用者：慧根沒用完要醒目。分頁金光呼吸（不縮放）＋小印章；面板內紅底提示 */
+.sftab.sf-spare{position:relative;animation:sfSpare 1.6s ease-in-out infinite}
+@keyframes sfSpare{0%,100%{filter:drop-shadow(0 0 2px #ffd96a)}50%{filter:drop-shadow(0 0 10px #ffd96a) drop-shadow(0 0 3px #fff3b0)}}
+.sfsp-seal{position:absolute;right:-12px;top:-16px;background:#c4241a;color:#fff;border:2px solid #ffe08a;font:900 12px/1.3 "Noto Sans TC",sans-serif;padding:1px 7px;border-radius:12px;box-shadow:0 2px 0 #000;text-shadow:none;white-space:nowrap;pointer-events:none}
+.sfspare{margin:8px 0 0;padding:6px 10px;background:#7a1410;border:2px solid #ffd27a;color:#fff3cf;font-weight:700;font-size:15px;line-height:1.5}
+.sfspare b{color:#ffd96a;font-size:17px}
+@media (prefers-reduced-motion:reduce){.sftab.sf-spare{animation:none;filter:drop-shadow(0 0 7px #ffd96a)}}
 .sfslots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
 .sfsl{display:flex;gap:8px;align-items:center;font:inherit;font-size:14px;text-align:left;padding:6px 8px;border:1px solid rgba(90,55,20,.35);background:rgba(255,248,225,.3);color:var(--ink);cursor:pointer}
 .sfsl[aria-pressed=true]{background:rgba(163,48,31,.14);box-shadow:inset 0 0 0 2px rgba(163,48,31,.55)}
@@ -598,7 +610,7 @@
 .hp-page>figure{margin:0;position:sticky;top:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 .hp-page:not(:has(>figure))>.hp-text{grid-column:1/-1}
 .hp-tutorials{align-self:flex-start}
-.hp-page figcaption{font:900 15px "Noto Serif TC",serif;color:#7a5a30;text-align:center}
+.hp-page figcaption{font:900 15px "Noto Serif TC",serif;color:#7a5a30;text-align:center;white-space:nowrap} /* 2026-12-09 使用者：圖說被切成兩行很醜，一律一行（圖說要寫短） */
 .hp-page h3{margin:0 0 8px;font:900 clamp(22px,2vw,28px) "Noto Serif TC",serif;color:#9c2b1b}
 .hp-text{font-size:clamp(17px,1.35vw,20px);line-height:1.75;color:#2a1c0e}
 .hp-text ul{margin:0;padding-left:1.2em}.hp-text li{margin:0 0 .55em}
@@ -859,6 +871,34 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
 #menu .duo-choice .mi{width:100%;min-height:44px}
 #menu .duo-choice .mi span{white-space:normal}
 .spc-mark{position:absolute;left:var(--x);top:var(--y);display:block;width:var(--size);height:var(--size);transform:translate(-50%,-50%)}
+.ice-fissure{position:absolute;height:clamp(16px,3.7cqw,48px);translate:0 -50%;transform-origin:0 50%;
+ animation:ice-fissure-open var(--ice-travel) linear both;filter:drop-shadow(0 1px 3px #2c7dc3)}
+.ice-fissure::before,.ice-fissure::after{content:"";position:absolute;inset:0;
+ clip-path:polygon(0 48%,12% 43%,18% 23%,28% 55%,37% 38%,46% 51%,55% 24%,64% 53%,73% 38%,84% 57%,90% 33%,100% 47%,100% 58%,91% 53%,84% 79%,74% 58%,65% 77%,55% 51%,46% 73%,37% 57%,29% 76%,18% 48%,12% 60%,0 57%)}
+.ice-fissure::before{background:linear-gradient(105deg,#2c83b6,#eaffff 48%,#66cfff 72%,#c7faff);opacity:.83;
+ animation:ice-fissure-melt .48s ease-out var(--ice-settle) forwards}
+.ice-fissure::after{inset:15% 0;background:#e8ffff;
+ clip-path:polygon(0 51%,12% 48%,18% 32%,28% 61%,37% 45%,46% 57%,55% 32%,64% 61%,73% 45%,84% 64%,90% 39%,100% 53%,90% 48%,84% 72%,73% 53%,64% 69%,55% 42%,46% 66%,37% 53%,28% 69%,18% 40%,12% 55%,0 57%);
+ animation:ice-fissure-melt .42s ease-out var(--ice-settle) forwards}
+.spc-mark.ice-burst{width:calc(var(--size)*1.3);height:calc(var(--size)*.79);transform:translate(-50%,-87%);
+ filter:drop-shadow(0 0 7px #75dfff80);animation:ice-burst-out .62s ease-out both}
+.ice-burst::before{content:"";position:absolute;inset:auto -15% -6% -15%;height:22%;border-radius:50%;
+ background:radial-gradient(ellipse,#dafbff 5%,#68dafa 23%,#214f9fcc 48%,transparent 71%)}
+.ice-burst i,.ice-burst b{position:absolute;inset:0;transform-origin:50% 100%;
+ animation:ice-columns .37s cubic-bezier(.16,1,.3,1) both}
+.ice-burst i{clip-path:polygon(12% 95%,2% 56%,10% 50%,29% 84%,19% 34%,27% 16%,45% 72%,43% 19%,54% 0,66% 73%,75% 26%,83% 16%,88% 68%,97% 49%,100% 60%,90% 95%,66% 100%,32% 98%);
+ background:linear-gradient(103deg,#6acdfc 9%,#e5fbff 24%,#468bc7 29%,#8feaff 44%,#faffff 52%,#4290ce 57%,#acf3ff 76%,#79ceed 82%,#eaffff 94%)}
+.ice-burst b{clip-path:polygon(7% 29%,13% 30%,15% 35%,10% 36%,7% 29%,31% 19%,33% 13%,37% 16%,35% 22%,31% 19%,67% 18%,71% 10%,74% 15%,71% 21%,67% 18%,87% 37%,91% 28%,96% 33%,92% 41%,87% 37%);
+ background:#e6fbff;animation-name:ice-shards}
+@keyframes ice-fissure-open{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes ice-fissure-melt{to{opacity:0}}
+@keyframes ice-burst-out{0%,54%{opacity:1}to{opacity:0}}
+@keyframes ice-columns{from{transform:scale(.68,.08)}28%{transform:scale(1.05,1)}to{transform:scale(1,.92)}}
+@keyframes ice-shards{from{transform:translateY(13%) scale(.65);opacity:0}24%{opacity:1}to{transform:translateY(-24%) scale(1.14);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .spc-mark.ice-burst{opacity:.7}
+ .ice-burst i,.ice-burst b{animation:none}
+}
 .spc-hair{width:28px;height:12px;transform:translate(-50%,-50%) rotate(-25deg);border-block:2px solid #ffdd6d;border-radius:60%;
   box-shadow:0 0 12px #ffcb58;animation:spc-hair .34s ease-out both}
 .spc-clone{width:auto;height:var(--size);image-rendering:pixelated;transform:translate(-50%,-94%);

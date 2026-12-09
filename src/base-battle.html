@@ -22,7 +22,7 @@ html{overflow-x:clip}
 body{background:#07060a;color:var(--ink);font:15px/1.45 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 button{font:inherit;color:inherit}
 #game{position:relative;width:min(100vw,calc(100vh * 16 / 9));margin:0 auto;container-type:inline-size}
-#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#2a1d14 url(art/px-bg.webp) center/cover no-repeat}
+#stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#2a1d14}
 #stage::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(0,0,0,.55));pointer-events:none;z-index:1}
 .hud{background:var(--hud);border:1px solid rgba(216,178,90,.45);border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.4)}
 .u{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;z-index:3;transition:transform .2s,opacity .5s,filter .4s}
@@ -131,7 +131,8 @@ button{font:inherit;color:inherit}
 .morale{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;font-size:max(12px,.9cqw);color:var(--soft);border-top:1px solid rgba(216,178,90,.3);padding-top:.4cqw}
 .morale .bar{margin-top:0}
 .morale .bar i{background:linear-gradient(90deg,#e5533f,#f2c14e,#5fcf7d)}
-.morale b{color:var(--ink)}
+.morale b{color:var(--ink);white-space:nowrap}
+.morale .mor-pct{display:inline-block;min-width:6.4em;text-align:right;margin-left:4px;font-size:max(12px,.85em);font-weight:700;color:var(--soft)}.morale .mor-pct.up{color:#5fcf7d}.morale .mor-pct.dn{color:#ff8a70} /* 2026-12-09 士氣的隊友攻擊加成 */
 #menu{position:absolute;left:47%;top:13%;z-index:9;width:15%;min-width:170px;padding:.5cqw;display:none}
 #menu.on{display:block}
 #menu .ttl{font-size:max(11px,.85cqw);color:var(--gold2);padding:2px 8px 4px;border-bottom:1px solid rgba(216,178,90,.35);margin-bottom:3px}

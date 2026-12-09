@@ -155,9 +155,9 @@
       <b>Excel 格式和「題庫轉換器」範本相同</b>：題號、題目、選項A～D、答案、解析、單元、題型、難易度、出處、狀態。<br>
       <b>難易度對應的攻擊方式</b>
       <ul>
-        <li><b>易</b>：攻擊（蓄力 0～2 格）</li>
-        <li><b>中</b>（沒填也算中）：攻擊蓄滿 3 格、揭露弱點、招式（蓄力 0～2 格）、神佛法術</li>
-        <li><b>難</b>：招式蓄滿 3 格、絕技（七十二變等）、收服、全隊合擊</li>
+        <li><b>易</b>：防禦蓄氣、收服</li>
+        <li><b>中</b>（沒填也算中）：揭露弱點、招式（蓄力 0～2 格）、神佛法術</li>
+        <li><b>難</b>：招式蓄滿 3 格、絕技（七十二變等）、全隊合擊</li>
         <li><b>典故</b>（可不填）：題型填「典故」、單元填魔王名字；揭露這隻魔王的弱點時會優先出</li>
       </ul>
       <p>步驟：①下載題庫範本 → ②用 Excel 修改或加題 → ③在下方匯入。</p>
@@ -224,7 +224,7 @@
       </div>
     </section>
     <section id="sfp-wx" role="tabpanel" aria-labelledby="sft-wx" hidden>
-      <div class="sfwx">慧根 <span class="sfpips" id="sf-pips"></span><b id="sf-wxn"></b></div>
+      <div class="sfwx">慧根 <span class="sfpips" id="sf-pips"></span><b id="sf-wxn"></b></div><p class="sfspare" id="sf-spare" role="status" hidden></p>
       <div class="sfslots" id="sf-slots"></div>
       <p class="note">學會的能力勾起來才有效，換別的神佛加持也能帶。慧根上限＝通關之證數量 × 2；三階能力分別占 1／2／3 點。</p>
     </section>
@@ -379,13 +379,12 @@
 <div id="party" role="dialog" aria-modal="true" aria-labelledby="pt-h">
   <div class="lb-bg" id="pt-bg"></div>
   <div class="pt-wrap">
-    <header class="pt-head"><h2 id="pt-h">編隊</h2><small>先點上方格子選位置，再從名單挑人；會自動記住</small><button class="pt-back" id="pt-back">返回大廳</button></header>
+    <header class="pt-head"><h2 id="pt-h">編隊</h2><small>先點上方格子選位置，再從名單挑人；會自動記住，用在下一次出戰</small><div class="pt-note" id="pt-note" aria-live="polite"></div><button class="pt-back" id="pt-back">返回大廳</button></header><!-- 2026-12-09 使用者：底下的說明條太佔空間，移到上排標題列 -->
     <section class="pt-slots" id="pt-slots" aria-label="目前陣容"></section>
     <div class="pt-mid">
       <section class="pt-roster" aria-label="名單"><div class="pt-rtabs" id="pt-rt"></div><div class="pt-grid" id="pt-grid"></div></section>
       <aside class="pt-info" id="pt-info" aria-live="polite"></aside>
     </div>
-    <div class="pt-note" id="pt-note"></div>
   </div>
 </div>
 

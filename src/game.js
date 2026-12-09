@@ -400,6 +400,7 @@ const PARTNER={
    from：沿用現有魔王的圖與五行；招式只用兩種：蓄力重擊（sp，2 格盾打破就打斷）或護主（guard：替魔王擋下一次單體攻擊，之後只普攻）。 */
 const CHIEF_HP=.3,CHIEF_ATK=.5,CHIEF_SH=2;
 /* hp：該關中頭目血量（沒寫＝CHIEF_HP），2026-12-05 依自動對戰逐關調到和改前勝率相近 */
+/* 2026-12-09 使用者：豹哨長頭太大 → 兜洞牛頭將、花皮豹哨長不再借小妖 Q 版圖放大，改用新畫的 px／wind／atk／fol-niujiang、-baoshao（五行與弱點照舊） */
 const CHIEF={
  /* 第一卷 */
  xiong:{say:"寅將軍，捉到和尚記得分我一條腿！",from:"xiong",title:"雙叉嶺的熊山君",sp:{name:"熊掌拍擊",kind:"one",mult:1.6,line:"一掌拍下去，看你站不站得起來！"}},
@@ -421,7 +422,7 @@ const CHIEF={
  xunjiang:{say:"大王，河面我巡過了，沒人救得了他們！",n:"黑水河巡將",s:"巡將",e:"水",fr:"xunjiang",weak:[["土",0],["木",0]],title:"鼉龍手下的巡河將",line:"黑水河是我家大王的地盤，誰敢過河？",die:"浪……退了……",guard:1},
  guipo:{say:"大王莫慌，老身有一計：今夜凍住河面，等唐僧踏冰過河。",hp:.24,n:"斑衣鱖婆",s:"鱖婆",e:"水",fr:"guipo",weak:[["土",0],["木",0]],title:"靈感大王的軍師",line:"大王，老身有一計：今夜凍住河面……",die:"老身的妙計……算錯一步……",sp:{name:"冰封寒流",kind:"one",mult:1.6,line:"寒流一起，凍你個結結實實！"}},
  /* 第五卷 */
- niujiang:{say:"三件納錦背心是誘餌，你們還真穿上了！",hp:.34,fromMini:"niutou",n:"兜洞牛頭將",s:"牛頭將",title:"金兜洞的牛頭將",line:"大王的金剛琢在此，你們的兵器都留下吧！",die:"哞……撐不住了……",sp:{name:"牛角衝撞",kind:"one",mult:1.6,line:"低頭——衝！"}},
+ niujiang:{say:"三件納錦背心是誘餌，你們還真穿上了！",hp:.34,e:"土",fr:"niujiang",weak:[["木",1]],n:"兜洞牛頭將",s:"牛頭將",title:"金兜洞的牛頭將",line:"大王的金剛琢在此，你們的兵器都留下吧！",die:"哞……撐不住了……",sp:{name:"牛角衝撞",kind:"one",mult:1.6,line:"低頭——衝！"}},
  xiewei:{say:"娘娘的好事，誰也別想來打擾！",n:"蠍尾護衛",s:"蠍衛",e:"土",fr:"xiewei",weak:[["木",0],["金",0]],title:"琵琶洞的護衛",line:"誰敢打擾娘娘，先嚐嚐我的毒尾！",die:"毒尾……斷了……",sp:{name:"毒尾刺",kind:"one",mult:1.6,low:1,line:"專挑最弱的下手！"}},
  jiasha:{say:"我才是沙和尚！你們那邊的才是假的！",hp:.24,n:"假沙僧",s:"假沙僧",e:"土",fr:"jiasha",weak:[["木",0],["水",0]],title:"六耳獼猴手下猴精變的",line:"我才是真沙僧，你們是假的！",die:"吱！尾巴露出來了……",guard:1},
  /* 第六卷 */
@@ -435,7 +436,7 @@ const CHIEF={
  baimian:{say:"陛下的藥引備好了，就差這位和尚的一顆心。",hp:.24,n:"白面狐狸",s:"狐狸",e:"火",fr:"baimian",weak:[["水",0],["土",0]],title:"國丈獻給國王的美后",line:"陛下的藥引，就是一千一百一十一個孩子的心……",die:"父親……救我……",guard:1},
  shujiang:{say:"夫人大喜之日，外人一律不准進洞！",hp:.12,n:"守洞鼠將",s:"鼠將",e:"水",fr:"shujiang",weak:[["土",0],["木",0]],title:"無底洞的守洞將",line:"無底洞三百多里深，你們找得到夫人嗎？",die:"吱……鑽不回洞了……",guard:1},
  /* 第八卷 */
- baoshao:{say:"大王的梅花計已經擺好，看你們往哪裡分！",hp:.15,fromMini:"baobing",n:"花皮豹哨長",s:"豹哨長",title:"隱霧山的哨長",line:"霧裡看不見？我可看得一清二楚！",die:"霧……散了……",sp:{name:"霧中撲擊",kind:"one",mult:1.6,line:"從霧裡撲出來——！"}},
+ baoshao:{say:"大王的梅花計已經擺好，看你們往哪裡分！",hp:.15,e:"木",fr:"baoshao",weak:[["金",1]],n:"花皮豹哨長",s:"豹哨長",title:"隱霧山的哨長",line:"霧裡看不見？我可看得一清二楚！",die:"霧……散了……",sp:{name:"霧中撲擊",kind:"one",mult:1.6,line:"從霧裡撲出來——！"}},
  huangshi:{say:"祖翁，孫兒的釘鈀宴被他們砸了，替我出這口氣！",hp:.15,n:"黃獅精",s:"黃獅精",e:"金",fr:"huangshi",weak:[["火",0],["木",0]],title:"豹頭山虎口洞的黃獅精",line:"偷來的三件兵器，正好開個釘鈀宴！",die:"祖翁……孫兒不孝……",sp:{name:"四明鏟",kind:"one",mult:1.6,line:"四明鏟，鏟你個四腳朝天！"}},
  tuying:{say:"（月光凝成的兔影，悄悄擋在假公主身前）",hp:.2,n:"月宮兔影",s:"兔影",e:"水",fr:"tuying",weak:[["土",0],["火",0]],title:"玉兔精分出的月光影子",line:"（月光凝成的兔影，靜靜擋在公主前面）",die:"（兔影化成月光散了）",guard:1}
 };
@@ -715,7 +716,7 @@ const KAO={
  23:{n:"紫金鈴",d:"搖鈴放火、放煙、放沙：每 3 回合全隊損 8% 血。",burst:[3,.08]},
  24:{n:"千眼金光",d:"金光罩頂：每題限時 25 秒，時間到算答錯。",t:25},
  25:{n:"象鼻捲人",d:"長鼻一捲：每 3 回合捲住一位隊友，下一回合不能出手。",grab:[3,1]},
- 26:{n:"城中皆妖",d:"滿城都是妖怪：小妖全滅後，魔王每回合都叫回 1 隻。",call:1},
+ 26:{n:"城中皆妖",d:"滿城都是妖怪：開戰時多 1 隻小鑽風。",extraMini:"xiaozuan"}, /* 2026-12-09 魔王不再叫小妖，改成開戰多 1 隻 */
  27:{n:"妖術延壽",d:"國丈的延壽妖術：魔王每回合回 3% 血。",regen:.03},
  28:{n:"無底深洞",d:"老鼠精鑽洞：魔王第一次剩 30% 血以下時，遁入深洞回 20% 血。",rise:[.3,.2,"遁入深洞！"]},
  29:{n:"隱霧濃霧",d:"霧裡看不清：我方攻擊 −15%。",elAtk:["",.85]},
@@ -768,7 +769,7 @@ const bossAtk=n=>BAL.bossAtk*(1+BAL.atkGrow*(n-1));
 /* ---------- 題庫 ---------- */
 /* ---------- 題庫：內建題庫（老師的 Excel「內建題庫.xlsx」，建置時嵌入）＋老師在這台電腦匯入的題庫 ----------
    2026-11-27 使用者改方針：拿掉成語元素，所有題目都來自老師自己的題庫（不再有成語自動出題、內建成語題、內建典故題）。
-   難度對應：易＝攻擊（蓄力 0～2 格）；中＝攻擊蓄滿 3 格、揭露弱點（優先用老師匯入的典故題）、招式（蓄力 0～2 格）、神佛法術；難＝招式蓄滿 3 格、絕技、紫金葫蘆收服、全隊合擊。錯題練習使用原錯題，不限難度；缺題時依 draw 的順序借用其他難度。 */
+   難度對應（2026-12-09 拿掉攻擊、收服改易題）：易＝防禦蓄氣、紫金葫蘆收服；中＝揭露弱點（優先用老師匯入的典故題）、招式（蓄力 0～2 格）、神佛法術；難＝招式蓄滿 3 格、絕技、全隊合擊。錯題練習使用原錯題，不限難度；缺題時依 draw 的順序借用其他難度。 */
 let DEFAULT_BANK={};
 const BUILTIN_XLSX="__BUILTIN_XLSX__"; /* 空字串＝還沒放老師的題庫 */
 const XLSX_TEMPLATE="__XLSX__";
@@ -1078,10 +1079,10 @@ const rememberExchange=(priority,lines)=>{
 const WRONG_SKILL_MULT=.3;
 /* 主角被動：只有擔任主角（玩家操作）時才發動 */
 const PASSIVE={
- wk:{n:"火眼金睛",d:"開戰時看穿魔王全部弱點；打中弱點時傷害再 +10%；最大血量 +20%"},
+ wk:{n:"火眼金睛",d:"開戰時隨機看穿魔王 1 個弱點；打中弱點時傷害再 +10%；最大血量 +20%"},
  bj:{n:"皮糙肉厚",d:"受到的傷害減少 15%；每打倒一隻妖怪回復 8% 血量"},
  ss:{n:"任勞任怨",d:"全隊士氣不會低於 3；答錯反擊傷害減少 30%；使用原本要求中題或難題的指令並答對時，替血量比例最低的存活隊員回復 5% 最大血量（每回合最多 1 次）"},
- bl:{n:"乘風破陣",d:"開戰時能量多 1 格、最大血量 +10%；自己答對後以攻擊、招式或絕技讓魔王破防或打斷大招，回復 1 格能量（每回合最多 1 次，上限 3 格）。踏浪突襲攻擊蓄力中的魔王時，整招額外削 1 格盾"}};
+ bl:{n:"乘風破陣",d:"開戰時能量多 1 格、最大血量 +10%；自己答對後以招式或絕技讓魔王破防或打斷大招，回復 1 格能量（每回合最多 1 次，上限 3 格）。踏浪突襲攻擊蓄力中的魔王時，整招額外削 1 格盾"}};
 const isMain=id=>main&&main.id===id;
 /* 師徒當隊友時的被動（2026-11-28 使用者要求；當主角時不發動，改用上面的主角被動） */
 const ALLYPV={
@@ -1093,7 +1094,8 @@ const allyOn=id=>allies.some(p=>p.id===id&&p.hp>0);
 /* 收服妖怪的被動：帶上場（當隊友）就發動 */
 /* 異色魔王：重打已通關的一般關卡時抽選，換專屬配色並多一招原著法寶招；
    打倒多 3 顆妖丹；之前收服過一般版也能再收服異色版，收服後當隊友用異色的樣子（數值不變）。存檔 save.shiny。 */
-const SHINY_P=.15;
+/* 2026-12-09 使用者：異色魔王出現率 15% → 20% */
+const SHINY_P=.20;
 const shinyPercent=Math.round(SHINY_P*100)+"%";
 const SHINY={niumo:{v:"大白牛",t:"大白牛魔王",m:"半血會現出白牛原形",k:"現出白牛原形",d:"血量剩一半時現出白牛原形：回復 20% 血量、攻擊 +10%",line:"老孫，今日叫你見識俺的真身！"},
  honghai:{v:"青焰",t:"青焰紅孩兒",m:"水攻只剩 3 成傷害",k:"三昧真火",d:"青色真火護身：水屬性的攻擊被蒸掉大半、只剩 3 成傷害，弱點只剩「土」",line:"三昧真火燒成青色，龍王的雨也澆不滅！"},
@@ -1175,7 +1177,7 @@ const PILLS={
  needle:{n:"繡花針",cost:6, /* 2026-12-03 平衡：8→6 */icon:5,d:"選取魔王削減 2 格妖氣盾，削至 0 照常破防；選小妖時改對首位存活魔王",lore:"第 73 回：毗藍婆菩薩用寶針破解百眼魔君的金光。"},
  wind:{n:"定風丹",cost:5,icon:6,d:"本回合與下回合士氣不會下降；答錯仍受傷，效果不累積",lore:"第 59 回：靈吉菩薩贈丹，讓悟空不被芭蕉扇搧走。"},
  ginseng:{n:"人參果",cost:12,icon:0,art:"items-rare.webp",cols:2,zoom:1.35,once:true,d:"全體存活隊員回復 30% 最大血量，不會復活；每場限用 1 次",lore:"第 24 回：五莊觀的人參果又名草還丹，是鎮元大仙的仙果。"},
- fan:{n:"芭蕉扇",cost:15,icon:1,art:"items-rare.webp",cols:2,once:true,d:"借用一次，吹離所有小妖，不影響魔王、不掉妖丹；魔王仍能再召喚。每場限用 1 次",lore:"第 59 回：鐵扇公主的寶扇能將人搧走，悟空為過火焰山前來借扇。"}};
+ fan:{n:"芭蕉扇",cost:15,icon:1,art:"items-rare.webp",cols:2,once:true,d:"借用一次，吹離所有小妖，不影響魔王、不掉妖丹。每場限用 1 次",lore:"第 59 回：鐵扇公主的寶扇能將人搧走，悟空為過火焰山前來借扇。"}};
 const PILL_MAX=5,PILL_PER_BATTLE=2;
 const pillIcon=v=>{const cols=v.cols||7,z=v.zoom||1,x=((v.icon+.5)*z-.5)/(cols*z-1)*100;return `<i class="item-icon" style="--item-x:${x}%;${v.art?`--item-sheet:url(art/${v.art});--item-size:${cols*z*100}%;`:''}" aria-hidden="true"></i>`};
 /* 無效道具不能消耗庫存、回合或共用額度；選單與執行入口共用檢查。 */
@@ -1208,12 +1210,16 @@ const SF={
  taibai:{n:"太白金星",r:"sup",vol:1,from:"第一卷通關（雙叉嶺救了唐僧）",bonus:`全隊攻擊 +${Math.round(TAIBAI_ATK_UP*100)}%；開戰全隊士氣 +2`,
   sp:["金星護駕","全隊回 15% 血、士氣 +3、主角能量 +1；不花回合，施完還能再下指令"],ult:"合擊後士氣留在 8（平常回到 5）",
   ab:[["長庚","士氣 8 以上時，全隊攻擊 +10%"],["傳旨","答對題目時 15% 機率多得 1 格能量"],["招安","隊上所有收服妖怪的窩裡反機率減半"]]},
- guanyin:{n:"觀音菩薩",r:"heal",vol:2,from:"第二卷通關（黑風山收黑熊精）",bonus:"全隊血量 +10%",
+ guanyin:{n:"觀音菩薩",r:"heal",vol:2,start:1,from:"一開始就加入（原著第二卷黑風山收黑熊精）",bonus:"全隊血量 +10%",
   sp:["楊柳甘露","全隊回 30% 血；倒下的隊友以 30% 血站起來（每場復活 1 次，沒人倒下不消耗）"],ult:"合擊後全隊回 25% 血",
   ab:[["甘露","每回合結束全隊回 2% 血"],["救苦","隊友倒下時 30% 機率回 1/4 血站起來（每人每場 1 次）"],["慈航","九轉仙丹的效果從 50% 變成 75%"]]},
  lingji:{n:"靈吉菩薩",r:"dis",vol:2,from:"第二卷通關（飛龍寶杖擒黃風怪）",bonus:"全隊士氣不會低於 3；魔王的攻擊 −10%",
   sp:["飛龍寶杖","打斷選中魔王的大招，讓牠停一回合，妖氣盾 −2"],ult:"合擊後一隻魔王停 2 回合",
   ab:[["定風","魔王的大招要多蓄 1 回合才放得出來"],["八爪金龍","飛龍寶杖、定身符打中魔王時，再削 1 格妖氣盾"],["風不能侵","魔王的大招不會降低全隊士氣"]]},
+ /* 2026-12-09 使用者：韋陀護法從第六卷移到第二卷通關加入 */
+ weituo:{n:"韋陀護法",r:"def",vol:2,from:"第二卷通關（佛門護法，一路護持取經人）",bonus:"全隊血量 +15%；全隊受到的傷害 −8%",
+  sp:["金剛護法","接下來 2 回合，主角不會被一擊打倒（留 1 滴血），全隊受傷 −25%"],ult:"合擊後全隊護身 1 回合（傷害 −50%）",
+  ab:[["降魔","對破防中的妖怪傷害 +15%"],["護持","每回合結束主角回 3% 血"],["韋陀天尊","隊上沒有悟空也能用救命毫毛"]]},
  laojun:{n:"太上老君",r:"sup",vol:3,from:"第三卷通關（平頂山收回金角銀角）",bonus:"全隊攻擊 +12%；開戰全隊士氣 +1",
   sp:["九轉金丹","全隊回 25% 血、主角能量 +2、全隊士氣 +2；不花回合，施完還能再下指令"],ult:"合擊後主角能量全滿",
   ab:[["煉丹","煉丹爐每件道具少花 1 顆妖丹"],["金丹","開戰主角能量 +1"],["八卦爐","每場可以多用 1 次道具"]]},
@@ -1225,7 +1231,7 @@ const SF={
   ab:[["照妖","開戰時看穿魔王一個弱點"],["鎮妖","盾兵補盾有一半機率失敗"],["天兵壓陣","破防的暈眩多 1 回合"]]},
  nezha:{n:"哪吒三太子",r:"atk",vol:4,from:"第四卷通關（隨李天王借出天罡刀）",bonus:"主角攻擊 +12%、全隊血量 +10%",
   sp:["乾坤圈","對目標連打 2 下，每下 1.4 倍傷害"],ult:"合擊傷害 ×1.4（威力最高）",
-  ab:[["火尖槍","對小妖的傷害 +20%"],["混天綾","每場第一次被魔王大招打中，傷害 −50%"],["三頭六臂","主角攻擊後 20% 機率再追擊一下"]]},
+  ab:[["火尖槍","對小妖的傷害 +20%"],["混天綾","每場第一次被魔王大招打中，傷害 −50%"],["三頭六臂","主角招式答對後 20% 機率再追擊一下"]]},
  /* 2026-11-27 使用者要求加入：玉帝（管黃袍怪＝奎木狼）、西海龍王（管鼉龍＝外甥） */
  yudi:{n:"玉皇大帝",r:"def",vol:3,from:"第三卷通關（召回下凡的奎木狼星）",bonus:"全隊受到的傷害 −10%",
   sp:["天兵護駕","全隊回 10% 血；接下來 2 回合，全隊受到的傷害 −40%"],ult:"合擊後全隊護身 1 回合（傷害 −50%）",
@@ -1240,13 +1246,10 @@ const SF={
  dizang:{n:"地藏王菩薩",r:"dis",vol:5,from:"第五卷通關（諦聽聽出了真假美猴王）",bonus:"所有敵人攻擊 −10%；魔王大招的傷害再 −15%",
   sp:["諦聽辨真","看穿所有敵人的全部弱點，一隻魔王的下一次攻擊打偏，全隊回 20% 血"],ult:"合擊後一隻魔王停一回合",
   ab:[["善聆","揭露弱點答對時，主角能量 +1"],["超度","打倒妖怪時，主角回復 10% 血"],["諦聽示警","魔王放大招時，30% 機率全隊提前躲開"]]},
- /* 第六卷：祭賽國二郎神（哮天犬咬九頭蟲）、小雷音寺韋陀護法 */
+ /* 第六卷：祭賽國二郎神（哮天犬咬九頭蟲） */
  erlang:{n:"二郎神",r:"atk",vol:6,from:"第六卷通關（哮天犬咬下九頭蟲一顆頭）",bonus:"主角攻擊 +15%、全隊血量 +10%",
   sp:["天眼神光","對目標造成 2.5 倍傷害（打中弱點再 ×1.5）"],ult:"合擊傷害 ×1.4（威力最高）",
-  ab:[["天眼","打中弱點時傷害再 +15%"],["哮天犬","主角攻擊或招式後，25% 機率哮天犬追咬一口"],["八九玄功","救命毫毛每根多救回 15% 血"]]},
- weituo:{n:"韋陀護法",r:"def",vol:6,from:"第六卷通關（佛門護法，一路護持取經人）",bonus:"全隊血量 +15%；全隊受到的傷害 −8%",
-  sp:["金剛護法","接下來 2 回合，主角不會被一擊打倒（留 1 滴血），全隊受傷 −25%"],ult:"合擊後全隊護身 1 回合（傷害 −50%）",
-  ab:[["降魔","對破防中的妖怪傷害 +15%"],["護持","每回合結束主角回 3% 血"],["韋陀天尊","隊上沒有悟空也能用救命毫毛"]]},
+  ab:[["天眼","打中弱點時傷害再 +15%"],["哮天犬","主角招式答對後，25% 機率哮天犬追咬一口"],["八九玄功","救命毫毛每根多救回 15% 血"]]},
  /* 2026-11-29 使用者要求：黃眉大王是彌勒佛敲磬的童子，改由彌勒收服 */
  mile:{n:"彌勒佛",r:"dis",vol:6,from:"第六卷通關（用人種袋收回黃眉童子）",bonus:"魔王的攻擊 −10%",
   sp:["人種袋","把血最少的一隻小妖裝進袋裡收走；場上沒有小妖時，罩住魔王停一回合"],ult:"合擊後把場上所有小妖都裝進人種袋",
@@ -1287,12 +1290,14 @@ const kinOf=(id,eq)=>!!eq&&!!SF_KIN[id]&&SF_KIN[id][0]===eq;
 const rateOf=(id,n,st,eq)=>{const r=betrayRate(n,st)*(abOn("taibai-2")?.5:1); /* 太白「招安」：反叛率減半（2026-11-28） */return kinOf(id,eq)?Math.min(r,KIN_RATE):r};
 const SF_LATER=[];
 save.sf=save.sf||{eq:"",dao:{},on:[]};
-const sfOpen=k=>!!SF[k]&&!!sealOf(SF[k].vol);
+const sfOpen=k=>!!SF[k]&&(!!SF[k].start||!!sealOf(SF[k].vol)); /* 2026-12-09 使用者：觀音一開始就能設為加持神佛 */
 const sfDao=k=>save.sf.dao[k]||0;
 const sfCap=()=>2*Object.keys(VOLS).filter(v=>sealOf(+v)).length;
 const abKnown=key=>{const [k,i]=key.split("-");return !!SF[k]&&sfDao(k)>=SF_NODES[+i]};
 const abOn=key=>save.sf.on.includes(key)&&abKnown(key);
 const sfUsed=()=>save.sf.on.filter(abKnown).reduce((n,k)=>n+(+k.split("-")[1]+1),0);
+/* 2026-12-09 使用者：慧根沒用完要醒目提示。只在「還有學會、沒勾、放得下」的能力時才算，免得提示了卻沒東西可勾 */
+const sfSpare=()=>{const left=sfCap()-sfUsed();return left>0&&Object.keys(SF).some(k=>SF[k].ab.some((a,i)=>{const key=k+"-"+i;return i+1<=left&&abKnown(key)&&!save.sf.on.includes(key)}))?left:0};
 const sfTag=r=>`<span class="sfrole" style="background:${SFR[r][1]}">${SFR[r][0]}</span>`;
 const pillMax=()=>PILL_PER_BATTLE+(abOn("laojun-2")?1:0);
 const pillCost=v=>Math.max(1,v.cost-(abOn("laojun-0")?1:0));
@@ -1326,7 +1331,7 @@ const PPOS_D=[{l:35,b:4,h:30,w:21},{l:43,b:28,h:15,w:11},{l:45,b:8,h:16,w:11}],P
 /* 兩位搭檔（車遲國三大仙）：[搭檔1, 搭檔2, 小妖] */
 const PPOS2_D=[{l:35,b:4,h:30,w:21},{l:42,b:27,h:26,w:18},{l:46,b:8,h:16,w:11}],PPOS2_M=[{l:26,b:3,h:24,w:20},{l:39,b:30,h:24,w:21},{l:43,b:4,h:13,w:13}];
 /* 中頭目關：[中頭目站後排中間, 小妖前排左, 小妖前排右]；小妖不站魔王血量牌底下 */
-const CPOS_D=[{l:39,b:25,h:28,w:21},{l:34,b:4,h:16,w:11},{l:46,b:6,h:16,w:11}],CPOS_M=[{l:37,b:30,h:24,w:25},{l:30,b:2,h:13,w:13},{l:44,b:8,h:13,w:13}];
+const CPOS_D=[{l:39,b:25,h:28,w:21},{l:34,b:4,h:16,w:11},{l:46,b:6,h:16,w:11},{l:24,b:2,h:15,w:10}],CPOS_M=[{l:37,b:30,h:24,w:25},{l:30,b:2,h:13,w:13},{l:44,b:8,h:13,w:13},{l:10,b:2,h:12,w:12}]; /* 第 4 格：第 26 關考驗多出的小妖 */
 const pkeys=()=>stage?[].concat(stage.partner||[],stage.chief||[]):[]; /* partner 可以是一個 key 或陣列；中頭目站搭檔的位置 */
 const pnum=()=>pkeys().length||(stage&&stage.boss2&&stage.mini.length?1:0); /* 鎮妖塔守關：雙魔王又有小妖時，第二隻魔王站搭檔的位置 */
 const ppos=()=>stage&&stage.chief&&!stage.partner?(PHONE()?CPOS_M:CPOS_D):pkeys().length>1?(PHONE()?PPOS2_M:PPOS2_D):(PHONE()?PPOS_M:PPOS_D);
@@ -1366,7 +1371,7 @@ const TALENT_COMMON={
  guard:{n:'護持',d:'增加自身生存能力',nodes:[['強身','主角最大血量 +5%。'],['沉著','每場第一次實際命中的傷害減少 15%；閃避、替身不消耗次數。'],['堅毅','受擊前主角血量低於 40% 時，受到傷害再減少 8%。']]}
 };
 const TALENT_SELF={
- wk:{n:'本命',d:'悟空・弱點與連勢',nodes:[['破綻追擊','主角對破防中的敵人造成傷害 +5%。'],['棍勢相連','答對後以攻擊、招式或絕技打中弱點，讓下次答對的普通攻擊傷害 +8%；不累積。'],['如意棍法','棍勢相連的加成提高至 15%，取代原本的 8%。']]},
+ wk:{n:'本命',d:'悟空・弱點與連勢',nodes:[['破綻追擊','主角對破防中的敵人造成傷害 +5%。'],['棍勢相連','答對後以招式或絕技打中弱點，讓下次答對的招式傷害 +8%；不累積。'],['如意棍法','棍勢相連的加成提高至 15%，取代原本的 8%。']]},
  bj:{n:'本命',d:'八戒・招架與反擊',nodes:[['穩如山','主角處於鐵壁招架期間，受到傷害再減少 5%。'],['護隊回氣','主角替其他隊員擋下攻擊並實際受傷後，回復自身 3% 最大血量；每場最多 2 次。'],['倒打一耙','每回合主角第一次成功反擊傷害 +10%。']]},
  ss:{n:'本命',d:'沙僧・危急時救援',nodes:[['定心承擔','答錯受到的反擊傷害再減少 5%。'],['雪中送炭','任勞任怨救援血量低於 40% 的隊員時，補量由 5% 提高為 6%；仍每回合一次。'],['護心照應','每次捲簾護體期間，第一次實際發動任勞任怨時額外補目標 2% 最大血量；不增加補血次數。']]},
  bl:{n:'本命',d:'龍馬・破陣後護身',nodes:[['踏浪破陣','踏浪突襲攻擊出招時正在蓄力的魔王，整招傷害 +5%。'],['乘風護身','自己答對後破防打斷或用龍馬精神打斷大招，下一次實際受擊傷害減少 10%；每場最多觸發 2 次，每回合最多 1 次，不累積。'],['游龍護身','乘風護身減傷提高至 20%，取代原本的 10%；次數不增加。']]}
@@ -1427,6 +1432,10 @@ const layoutBattle=()=>{
   const np=pnum();
   const du=duo();
   foes.forEach(f=>{f.pos=f.boss&&du?dpos()[Math.min(bossN++,1)]:f.boss?(bossN++===0?fpos()[0]:np?(q=>f.hs?{...q,h:Math.round(q.h*f.hs)}:q)(ppos()[bossN-2]):(PHONE()?FPOS2_M:FPOS2_D)):(np?ppos()[np+miniN++]:fpos()[++miniN]);fitBattleUnit(f,elOf(f)?.querySelector(".spr img"))});
+  /* 2026-12-09 健檢：手機上魔王與搭檔魔王／中頭目的血量牌會疊到幾像素，疊到就把後面那張往右推開 */
+  const bt=foes.filter(f=>f.boss).map(f=>$("t-"+f.id)).filter(t=>t&&t.offsetWidth);
+  for(let i=1;i<bt.length;i++)for(let j=0;j<i;j++){const a=bt[j].getBoundingClientRect(),c=bt[i].getBoundingClientRect(),dx=Math.min(a.right,c.right)-Math.max(a.left,c.left),dy=Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top);
+    if(dx>0&&dy>0){const mv=c.left>=a.left?dx+3:-(dx+3),cur=parseFloat(bt[i].style.left)||0;bt[i].style.left=clamp(cur+mv,c.width/2+2,st.clientWidth-c.width/2-2)+"px"}}
   if($("sub").classList.contains("one"))fitSub();
 };
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>{layoutBattle();kaoPlace()}).observe($("stage"));/* 劇情結束後右欄出現、戰場變窄時，考驗標籤也跟著重新定位 */
@@ -1475,7 +1484,7 @@ const update=()=>{
   if(tf)$("bossbar").innerHTML=`<div class="nm"><b>${tf.n}</b><small>${tf.boss?"BOSS":tf.role}</small></div><div class="bar"><i style="width:${tf.hp/tf.max*100}%"></i></div><div class="weakrow">妖氣盾 ${tf.broken>0?"<b style='color:#ff8f82'>破防中</b>":tf.sh+" / "+tf.shMax}　弱點 ${chips(tf)}${tf.charging?`<span class="warn">⚠ 下回合：${tf.sp.name}</span>`:""}${tf.tip?`<span class="tipx">${tf.tip}</span>`:""}</div>`;
   $("plist").style.setProperty("--n",party.length);$("plist").style.setProperty("--n2",Math.ceil(party.length/2));
   $("plist").innerHTML=tsFace()+party.map(p=>{const r=p.hp/p.max;return `<div class="pr ${cur===p.id?"now":""} ${r<=0?"ko":r<.25?"crit":r<.5?"low":""}"><span class="n">${p===main?'<span style="color:var(--gold2)">★</span>':""}${p.s}${p.zs?'<b class="zs-mk" title="真身">真</b>':""}<small>${p===main?"你":p.kind==="mon"?p.type:"電腦"}</small></span><span class="hpn">${p.hp}<small> / ${p.max}</small></span><div class="bar"><i style="width:${r*100}%"></i></div></div>`}).join("")+
-    `<div class="morale">士氣<div class="bar"><i style="width:${morale*10}%"></i></div><b>${morale}</b></div><div class="morale" style="border:0;padding:0">戰術<span></span><b style="color:var(--gold2)">${TAC[tactic]}</b></div><button class="buffbtn" type="button">查看加成狀態</button>`;
+    `<div class="morale" title="士氣影響隊友的攻擊：士氣 5 是原本的 100%，每多或少 1 點，±8%">士氣<div class="bar"><i style="width:${morale*10}%"></i></div><b>${morale}<small class="mor-pct ${moralePct()>0?"up":moralePct()<0?"dn":""}">隊友攻 ${moralePct()>0?"+":moralePct()<0?"−":"±"}${Math.abs(moralePct())}%</small></b></div><div class="morale" style="border:0;padding:0">戰術<span></span><b style="color:var(--gold2)">${TAC[tactic]}</b></div><button class="buffbtn" type="button">查看加成狀態</button>`;
   const ord=[main,...allies,...foes];
   $("order").innerHTML='<span class="lab">行動順序</span>'+ord.map(u=>`<span class="pt ${u.shMax?"foe":""} ${u===main?"me":""} ${cur===u.id?"now":""} ${u.hp<=0?"out":""}" title="${u.n}"><img src="${u.img}" alt="${u.n}"></span>`).join("");
   $("order").querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.remove(),{once:true}));
@@ -1519,19 +1528,19 @@ const drawMenu=()=>{
   }else{
     m.innerHTML=`<div class="ttl battle-menu-title"><span>${main?main.s:""}　目標：${tf?tf.s:""}</span>
     <button type="button" data-battle-speed aria-label="動畫加速" aria-pressed="${battleSpeed===2}" ${cmdOn?"":"disabled"}>動畫 ×${battleSpeed}</button></div>
-    <button class="mi" data-cmd="atk" ${cmdOn?"":"disabled"}><span>攻擊</span><em>${boost?"×"+(boost+1)+"・":""}${boost>=3?"中題":"易題"}</em></button>
     <button class="mi" data-cmd="rev" ${cmdOn&&canRev?"":"disabled"}><span>揭露弱點</span><em>${tf&&tf.mini?"小妖不用":tf&&!tf.weak.some(w=>!w[1])?"已全揭露":(boost?"追擊×"+boost+"・":"")+"中題"}</em></button>
     <button class="mi" data-cmd="skill" ${cmdOn?"":"disabled"}><span>${main?main.skill:"招式"}</span><em>${boost?"×"+(boost+1)+"・":""}${boost>=3?"難題":"中題"}</em></button>
     ${sp?`<button class="mi spc" data-cmd="spc" ${cmdOn&&spReady?"":"disabled"} title="${pairs.length?"選擇單人絕技或雙人合體技":sp.d}"><span>${pairs.length?"絕技":sp.n}</span><em>${spReady?(pairs.length?"選擇招式":"難題"):"能量 "+energy+"/3"}</em></button>`:""}
     ${sfNow?`<button class="mi sfm${sfLit(sfNow)?" lit":""}" data-cmd="sf" ${cmdOn&&round>=sfReady?"":"disabled"} title="${SF[sfNow].sp[1]}"><span>${SF[sfNow].sp[0]}</span><em>${round>=sfReady?"中題":"等 "+(sfReady-round)+" 回合"}</em></button>`:""}
     ${sfNow&&morale>=10&&energy>=3?`<button class="mi ult" data-cmd="ult" ${cmdOn?"":"disabled"} title="用掉全部能量，${ultMoraleHint()}"><span>全隊合擊</span><em>難題</em></button>`:""}
-    ${canCatch(foes.find(x=>x.boss))?`<button class="mi gourd" data-cmd="gourd" ${cmdOn&&gourdReady(tf)?"":"disabled"}><span>收服</span><em>${gourdReady(tf)?"難題・"+Math.round(gourdRate(tf)*100)+"%":"魔王血≤20%"}</em></button>`:""}
+    ${canCatch(foes.find(x=>x.boss))?`<button class="mi gourd" data-cmd="gourd" ${cmdOn&&gourdReady(tf)?"":"disabled"}><span>收服</span><em>${gourdReady(tf)?"易題・"+Math.round(gourdRate(tf)*100)+"%":"魔王血≤20%"}</em></button>`:""}
     <button class="mi" data-cmd="more" ${cmdOn?"":"disabled"}><span>道具・戰術</span><em>▸</em></button>
     <button type="button" class="mi" data-cmd="leave" ${cmdOn?"":"disabled"}><span>返回大廳</span></button>
     <div class="boostrow"><span>蓄力</span>${[1,2,3].map(i=>`<button class="dot ${i<=boost?"use":i<=energy?"have":""}" data-b="${i}" aria-label="蓄力 ${i} 格" ${i>energy||!cmdOn?"disabled":""}></button>`).join("")}
     <button type="button" class="defend-btn" data-cmd="defend" aria-label="防禦蓄氣，${defendLevel}" title="答對${defendLevel}：本回合主角受到的攻擊傷害減半，能量 +1" ${cmdOn?"":"disabled"}>防禦蓄氣</button></div>
     <div class="hint">點妖怪可以換目標</div>`;
     if(pulseSel&&cmdOn){const el=m.querySelector(pulseSel);if(el)el.classList.add("pulse")}
+    m.dataset.n=m.querySelectorAll(".mi").length; /* 2026-12-09 指令數，給 CSS：雙欄版超過 6 個改三欄，不讓選單超出畫面 */
   }
 };
 let subT;
@@ -1610,7 +1619,7 @@ const floatNum=(u,t,cls="",effect)=>{
 };
 
 /* 攻擊逐格：素材均沿用站姿基準高度，姿勢寬度依圖片原比例自然變化。 */
-const FRAME_POSES={"banlan":["wind","atk","fol"],"lingxu":["wind","atk","fol"],"hukui":["wind","atk","fol"],"shimo":["wind","atk","fol"],"boyue":["wind","atk","fol"],"shiwei":["wind","atk","fol"],"jiruhuo":["wind","atk","fol"],"xunjiang":["wind","atk","fol"],"guipo":["wind","atk","fol"],"xiewei":["wind","atk","fol"],"jiasha":["wind","atk","fol"],"benbo":["wind","atk","fol"],"jialuohan":["wind","atk","fol"],"youlai":["wind","atk","fol"],"zhizhu":["wind","atk","fol"],"baimian":["wind","atk","fol"],"shujiang":["wind","atk","fol"],"huangshi":["wind","atk","fol"],"tuying":["wind","atk","fol"],"bishu":["wind","atk","fol"],"bichen":["wind","atk","fol"],"luli":["wind","atk","fol"],"yangli":["wind","atk","fol"],"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
+const FRAME_POSES={"banlan":["wind","atk","fol"],"niujiang":["wind","atk","fol"],"baoshao":["wind","atk","fol"],"lingxu":["wind","atk","fol"],"hukui":["wind","atk","fol"],"shimo":["wind","atk","fol"],"boyue":["wind","atk","fol"],"shiwei":["wind","atk","fol"],"jiruhuo":["wind","atk","fol"],"xunjiang":["wind","atk","fol"],"guipo":["wind","atk","fol"],"xiewei":["wind","atk","fol"],"jiasha":["wind","atk","fol"],"benbo":["wind","atk","fol"],"jialuohan":["wind","atk","fol"],"youlai":["wind","atk","fol"],"zhizhu":["wind","atk","fol"],"baimian":["wind","atk","fol"],"shujiang":["wind","atk","fol"],"huangshi":["wind","atk","fol"],"tuying":["wind","atk","fol"],"bishu":["wind","atk","fol"],"bichen":["wind","atk","fol"],"luli":["wind","atk","fol"],"yangli":["wind","atk","fol"],"jinjiao":["wind","atk","fol"],"tieshan":["wind","atk","fol"],"wukong":["wind","atk","fol"],"bajie":["wind","atk","fol"],"shaseng":["wind","atk","fol"],"bailongma":["wind","atk","fol"],"yin":["wind","atk","fol"],"xiong":["wind","atk","fol"],"te":["wind","atk","fol"],"liuzei":["wind","atk","fol"],"wolf":["atk"],"pangolin":["atk"],"fox":["atk"],"bai":["wind","atk","fol"],"heixiong":["wind","atk","fol"],"hu":["wind","atk","fol"],"huangfeng":["wind","atk","fol"],"baigu":["wind","atk","fol"],"huangpao":["wind","atk","fol"],"yinjiao":["wind","atk","fol"],"qingshi":["wind","atk","fol"],"kulou":["atk"],"chanchu":["atk"],"lujiao":["atk"],"honghai":["wind","atk","fol"],"tuolong":["wind","atk","fol"],"huli":["wind","atk","fol"],"linggan":["wind","atk","fol"],"huoyun":["atk"],"xiejiang":["atk"],"liyu":["atk"],"dujiao":["wind","atk","fol"],"xiezi":["wind","atk","fol"],"liuer":["wind","atk","fol"],"niumo":["wind","atk","fol"],"niutou":["atk"],"xieji":["atk"],"yuhu":["atk"],"jiutou":["wind","atk","fol"],"huangmei":["wind","atk","fol"],"saitaisui":["wind","atk","fol"],"baiyan":["wind","atk","fol"],"jiaobing":["atk"],"naoseng":["atk"],"zhuyi":["atk"],"baixiang":["wind","atk","fol"],"dapeng":["wind","atk","fol"],"bailu":["wind","atk","fol"],"laoshu":["wind","atk","fol"],"xiaozuan":["atk"],"xiangdun":["atk"],"shuyi":["atk"],"baozi":["wind","atk","fol"],"jiuling":["wind","atk","fol"],"xiniu":["wind","atk","fol"],"yutu":["wind","atk","fol"],"baobing":["atk"],"xidun":["atk"],"tuyao":["atk"],"diao":["atk"],"gui":["atk"],"mao":["atk"]};
 /* 2026-12-07 使用者「讓異色魔王也會換姿勢」：異色版的蓄力／出招／收招圖 art/<格>-s-<魔王>.webp，動作名 "s-<魔王>" */
 Object.keys(SHINY).forEach(b=>{FRAME_POSES["s-"+b]=["wind","atk","fol"]});
 const frBad=new Set();
@@ -1913,6 +1922,7 @@ const cutIn=async c=>{
 
 /* ---------- 規則 ---------- */
 const moraleMult=()=>0.6+morale*0.08;
+const moralePct=()=>Math.round((moraleMult()-1)*100); /* 2026-12-09 使用者：士氣條旁顯示隊友攻擊加成（士氣 5＝±0%，每點 8%） */
 const takeMult=()=>tactic==="atk"?1.2:tactic==="pro"?0.8:1;
 const ultMorale=()=>sfNow==="taibai"||sfNow==="taiyi"?8:5;
 const ultMoraleHint=()=>round<=(stats.windTo||0)?"定風丹保留士氣":`士氣回到 ${ultMorale()}`;
@@ -2366,7 +2376,7 @@ const useDuo=async key=>{
   }
   resolveTurn();
 };
-/* 使用道具（花掉這回合，不用答題） */
+/* 使用道具（不用答題；2026-12-09 使用者：也不花回合，用完回到指令選單） */
 const usePill=async k=>{
   if(!cmdOn||pillReason(k))return;setCmd(false);
   save.items[k]=(save.items[k]||0)-1;stats.pills++;stats.pillUses=stats.pillUses||{};stats.pillUses[k]=(stats.pillUses[k]||0)+1;persist();
@@ -2378,13 +2388,13 @@ const usePill=async k=>{
   if(k==="fan"){
     const minis=foes.filter(f=>f.mini&&f.hp>0);
     for(const f of minis){battleFeedback(f,"control");bubble(f,"被風吹走了！");floatNum(f,"吹離");f.hp=0;f.dead=true;f.charging=false;f.dazed=false;elOf(f).classList.add("down")}
-    stats.noMini=0;sayOne(`芭蕉扇吹離了 ${minis.length} 隻小妖！不掉妖丹，魔王仍能再召喚。`,2200,"小妖被吹走！不掉妖丹，魔王仍能再召喚");
+    sayOne(`芭蕉扇吹離了 ${minis.length} 隻小妖！不掉妖丹。`,2200,"小妖被吹走！不掉妖丹");
   }
   if(k==="sleep")foes.filter(f=>f.mini&&f.hp>0&&!f.dazed&&f.broken===0).forEach(f=>{f.dazed=true;f.dazeMsg="瞌睡蟲：睡著了…";battleFeedback(f,"control");bubble(f,"睡著了…")});
   if(k==="needle"){const b=bossOf(),n=Math.min(2,b.sh);b.sh-=n;if(n)battleFeedback(b,"shield");bubble(b,"繡花針：盾 −"+n);if(b.sh===0)await breakFoe(b)}
   if(k==="wind"){stats.windTo=round+1;battleFeedback(main,"shield");bubble(main,"定風丹：士氣穩固 2 回合")}
   if(k==="ding"){const b=bossOf();if(b&&b.hp>0){b.dazed=true;battleFeedback(b,"control");bubble(b,"被定住了！");if(b.charging){b.charging=false;b.waited=false;banner("大招被打斷！")}if(abOn("lingji-1")&&b.broken===0&&b.sh>0){b.sh--;battleFeedback(b,"shield");if(b.sh===0)await breakFoe(b)}}}
-  update();await sleep(1100);resolveTurn();
+  update();await sleep(800);menuMode="main";setCmd(true);
 };
 const act=async kind=>{
   if(!cmdOn)return;setCmd(false);
@@ -2406,24 +2416,18 @@ const act=async kind=>{
       await wrongPenalty(f);
     }
   }
-  if(kind==="atk"){ /* 蓄力（2026-11-28）：蓄幾格就多打幾下；蓄滿 3 格改中題；能量答錯也照扣 */
-    const b=boost,mid=b>=3;
-    const ok=await ask(draw(mid?"m":"e"),`攻擊・${b?"蓄力 "+b+"・":""}${mid?"中題":"易題"}`);
-    energy-=b;boost=0;update();
-    if(ok){const chain=isMain('wk')&&talentOn('self',2)&&stats.tlWkReady?(talentOn('self',3)?1.15:1.08):1;stats.tlWkReady=false;await strike(main,f,{hits:b+1,mult:chain,credit:true,boosted:b>0});await xtq(f);if(abOn("nezha-2")&&f.hp>0&&Math.random()<.2){bubble(main,"三頭六臂！");await strike(main,f,{mult:.6*chain,credit:true,boosted:b>0})}}
-    else{setMorale(-1);bubble(main,"打偏了…");say("答錯了！攻擊打偏。");await wrongPenalty(f)}
-  }
+  /* 2026-12-09 使用者：戰鬥選單拿掉「攻擊」，悟空「棍勢相連」與哪吒「三頭六臂」改掛在招式上 */
   if(kind==="skill"){
     const b=boost,hard=b>=3; /* 蓄滿 3 格（×4 連擊）出難題，其餘中題 */
     const ok=await ask(draw(hard?"h":"m"),`${main.skill}・${b?"蓄力 "+b+"・":""}${hard?"難題":"中題"}`);
     energy-=b;boost=0;
-    if(ok){const extraShield=isMain("bl")&&f.boss&&f.charging;setMorale(2);await cutIn(main);await strike(main,f,{hits:b+1,mult:1.2*(extraShield&&talentOn('self',1)?1.05:1),chip:true,credit:true,extraShield,boosted:b>0});await xtq(f)}
+    if(ok){const extraShield=isMain("bl")&&f.boss&&f.charging,chain=isMain('wk')&&talentOn('self',2)&&stats.tlWkReady?(talentOn('self',3)?1.15:1.08):1;stats.tlWkReady=false;setMorale(2);await cutIn(main);await strike(main,f,{hits:b+1,mult:1.2*chain*(extraShield&&talentOn('self',1)?1.05:1),chip:true,credit:true,extraShield,boosted:b>0});await xtq(f);if(abOn("nezha-2")&&f.hp>0&&Math.random()<.2){bubble(main,"三頭六臂！");await strike(main,f,{mult:.6*chain,credit:true,boosted:b>0})}}
     else{setMorale(-2);bubble(main,"招式減弱…");say(`答錯了！招式只打 1 下（攻擊倍率 ×${WRONG_SKILL_MULT}）。`);await strike(main,f,{mult:WRONG_SKILL_MULT});await wrongPenalty(f)}
   }
   if(kind==="gourd"){
     const b=BOSS[stage.boss];
     showGourd();say("我叫你一聲，你敢答應嗎？",main.n,1800);await sleep(1000);
-    const ok=await ask(draw("h"),`收服${b.n}・難題`);
+    const ok=await ask(draw("e"),`收服${b.n}・易題`); /* 2026-12-09 使用者：收服改答易題 */
     if(!ok){hideGourd();setMorale(-1);say("答錯了，葫蘆沒反應！");await wrongPenalty(f)}
     else{
       const win=Math.random()<gourdRate(f),g=$("gourdfx"),el=elOf(f);
@@ -2727,6 +2731,25 @@ const evadeHit=(f,p,wrong=false)=>{
   }
   return false;
 };
+/* 冰裂沿隊伍站位推進，沿用原有受擊順序、保護和閃避判定。 */
+const iceFissure=(from,to,ms)=>{
+  const dx=to.x-from.x,dy=to.y-from.y;
+  const crack=document.createElement("i");
+  crack.className="ice-fissure";crack.setAttribute("aria-hidden","true");
+  crack.style.left=from.x+"px";crack.style.top=from.y+"px";
+  crack.style.width=Math.hypot(dx,dy)+2+"px";
+  crack.style.rotate=Math.atan2(dy,dx)+"rad";
+  crack.style.setProperty("--ice-travel",ms+"ms");
+  crack.style.setProperty("--ice-settle",battleMs(ms)+"ms");
+  $("special-fx").appendChild(crack);
+  battleLater(()=>crack.remove(),ms+540);
+};
+const iceBurst=point=>{
+  const burst=specialMark("ice-burst",point);
+  burst.setAttribute("aria-hidden","true");
+  burst.appendChild(document.createElement("i"));burst.appendChild(document.createElement("b"));
+  battleLater(()=>burst.remove(),620);
+};
 const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeAction=false}={})=>{
   const mainHpBefore=main.hp,revivesBefore=stats.revives||0;
   const alive=party.filter(x=>x.hp>0),cover=alive.find(x=>x.id===stats.duoCover&&(x===main||!allyBlocked(x)));
@@ -2740,7 +2763,9 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
   if(!list.length)return;
   const brace=guard&&elOf(guard);
   if(brace){setFrame(guard,"wind");brace.classList.add("posing","spc-bracing")}
-  await swingIn(f,list[0]);
+  const ice=special&&all&&f.sp?.name==="冰封通天河",caster=ice&&elOf(f);
+  if(caster){setFrame(f,"wind");caster.classList.add("posing");await sleep(RM?160:320)}
+  else await swingIn(f,list[0]);
   const hits=list.filter(p=>p.hp>0&&!evadeHit(f,p,wrong));
   if(stats.featEvade){const scene=stats.featEvade;stats.featEvade=null;await scene}
   const scale=enemyScale(f,special&&hits.length>0)*takeMult()*(guard?.4:1);
@@ -2748,11 +2773,26 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
     if(liveBosses().some(x=>x.hp<x.max*.5))showMonsterFeat("saitaisui",[f],"・敵方攻擊 −15%");
     if(special)showMonsterFeat("tuolong",hits,"・魔王大招減傷");
   }
-  for(const p of hits){
+  let iceFrom;
+  if(caster){
+    setFrame(f,"atk");caster.classList.remove("posing");caster.classList.add("swing");
+    iceFrom=specialPoint(f,.98);iceBurst(iceFrom);specialSound("contact-heavy");
+  }
+  for(const p of caster?list:hits){
+    if(caster){
+      const point=specialPoint(p,.99);
+      const travel=RM?0:clamp(Math.round(Math.hypot(point.x-iceFrom.x,point.y-iceFrom.y)/$("stage").clientWidth*860),90,440);
+      if(travel){iceFissure(iceFrom,point,travel);await sleep(travel)}
+      iceFrom=point;
+      if(!hits.includes(p))continue;
+      iceBurst(point);
+      hitStyles.set(p,{color:"#92e9ff",heavy:p!==guard,dir:1});
+    }
     const penalty=wrong?(isMain("ss")?.7:1)*(isMain('ss')&&talentOn('self',1,p)?.95:1)*(abOn("yudi-1")?.7:1)*(abOn("sitian-1")?.75:1):1;
     const defend=p===main&&stats.defendRound===round?.5:1;
     const before=p.hp;
-    impact(f,p,p!==guard);hurt(p,Math.round(base*scale*penalty*defend*(p.taunt?.7:1)*rnd(.85,1.15)));
+    if(!caster)impact(f,p,p!==guard);
+    hurt(p,Math.round(base*scale*penalty*defend*(p.taunt?.7:1)*rnd(.85,1.15)));
     if(protectedMate&&p===interceptor&&p.hp<before){
       rememberExchange(3,[[protectedMate.s,protectedMate.id==="wk"?"這回倒是你救了俺。":"剛才那一下，多虧二師兄替我擋著。"],["八戒","記得請俺吃齋飯！"]]);
     }
@@ -2853,14 +2893,14 @@ const TUT={
  start:{t:"歡迎來到戰鬥！",d:"右邊是你的隊伍，你操作的是有★的主角；左邊是魔王、中頭目和小妖。中頭目會幫魔王出招，但不能收服；小妖各有本事：盾兵會替魔王補盾、醫妖會補血。輪到你時，畫面中間會出現指令選單。"},
  /* 2026-12-06 補：第一關考驗小牌 */
  kao:{t:"這一關的考驗",d:"每一關都有一條照原著設計的「考驗」，寫在戰場上的「考驗」小牌（滑鼠移上去或長按看說明）。這關是跌進雙叉嶺陷坑：開戰時全隊先損 10% 血。"},
- turn1:{t:"第一步：攻擊",d:"先按「攻擊」試試看：答對一題易題，就打頭上有 ▼ 的那隻妖怪。想換目標，就點那隻妖怪。",sel:'[data-cmd="atk"]'},
- turn2:{t:"第二步：招式",d:"這次試試主角的「招式」（例如如意金箍棒）。要答一題中題，答對傷害更高，還能打穿妖氣盾。",sel:'[data-cmd="skill"]'},
- boost:{later:true,t:"蓄力",d:"先點選單下方的蓄力圓點，再選指令。攻擊、招式每蓄一格多打一擊，蓄滿 3 格會提高題目難度。揭露弱點蓄力可看穿全部弱點並追擊。蓄力會用掉能量。",sel:'.boostrow'},
+ turn1:{t:"第一步：出招",d:"先按閃光的主角招式（悟空是「如意金箍棒」）試試看：答對一題中題，就打頭上有 ▼ 的那隻妖怪。想換目標，就點那隻妖怪。",sel:'[data-cmd="skill"]'},
+ turn2:{t:"第二步：揭露弱點",d:"點魔王或中頭目當目標，再按「揭露弱點」答一題中題，就能看穿牠怕的屬性；之後打中弱點，傷害更高。小妖沒有弱點可揭露。",sel:'[data-cmd="rev"]'}, /* 2026-12-09 拿掉攻擊後第一步已教招式，第二步改教揭露弱點 */
+ boost:{later:true,t:"蓄力",d:"先點選單下方的蓄力圓點，再選指令。招式每蓄一格多打一擊，蓄滿 3 格會提高題目難度。揭露弱點蓄力可看穿全部弱點並追擊。蓄力會用掉能量。",sel:'.boostrow'},
  wrong:{later:true,t:"答錯了也沒關係",d:"答錯通常會遭妖怪反擊，隊友可能無法行動。角色招式答錯仍打一擊，攻擊倍率為 0.3。答錯的題目可以到「錯題本」重練。"},
  brk:{later:true,t:"破防！",d:"妖氣盾歸零後，妖怪通常會暈眩 2 回合，受到雙倍傷害。裝備托塔李天王的「天兵壓陣」可延長至 3 回合。"},
  charge:{later:true,t:"魔王在蓄力大招",d:"下回合魔王會放大招！這回合打破牠的妖氣盾、答對白龍馬的絕技題，或使用定身符，都能打斷蓄力。"},
  full:{later:true,t:"能量滿了：絕技",d:"能量累積到 3 格就能選主角的絕技。發動要答對難題，答錯也會耗掉全部能量。四位主角的絕技各有不同用途。",sel:'[data-cmd="spc"]'},
- gourd:{later:true,t:"收服魔王",d:"可收服的魔王剩 20% 血量或更低時，點牠當目標再按「收服」。答對難題就有機會收服，之後可在「編隊」讓牠上場。",sel:'[data-cmd="gourd"]'},
+ gourd:{later:true,t:"收服魔王",d:"可收服的魔王剩 20% 血量或更低時，點牠當目標再按「收服」。答對易題就有機會收服，之後可在「編隊」讓牠上場。",sel:'[data-cmd="gourd"]'},
  map:{t:"打完第一關了！",d:"回到大廳後，可以看「妖怪圖鑑」、練習「錯題本」，也可以用打怪得到的妖丹去「煉丹爐」購買道具。"},
  defend:{later:true,t:"防禦蓄氣",d:"答對易題，本回合主角受到的攻擊傷害減半並回 1 格能量，隊友照常行動。答錯或超時會遭反擊。鎮妖塔只出難題的樓層優先出難題，範圍內沒有難題時會借題。"},
  tactics:{later:true,t:"切換戰術",d:"在「道具・戰術」可調整隊伍打法。專心破盾會優先打妖氣盾，全力進攻提高隊友攻擊也會提高受傷，「保護我」可降低受傷。切換不用答題，也不花回合。"},
@@ -2879,7 +2919,7 @@ const TUT={
  teachBank:{g:"feat",staff:true,t:"發布班級題庫",d:"選擇上傳給目前班級或全部班級，再選 Excel。系統會先檢查檔案，請核對發布對象、題數及圖片，確認後再發布。"},
  teachAccounts:{g:"feat",staff:true,t:"學生帳號",d:"可建立、重設或刪除學生帳號。建立後先保存臨時密碼，學生第一次登入時須改密碼。取經與題靈冒險共用帳號。"},
  /* 神佛加持教學（2026-11-27）：any＝不限第一關 */
- sfteam:{any:1,t:"神佛來助陣了！",d:"打贏卷末試煉，有神佛加入了。在下面的「神佛加持」點一位神佛，祂就會加持主角：有數值加成，戰鬥中多一個「法術」指令。不想加持就選「不加持」。"},
+ sfteam:{any:1,t:"神佛來助陣了！",d:"觀音菩薩一開始就會幫忙，打贏卷末試煉還有更多神佛加入。在下面的「神佛加持」點一位神佛，祂就會加持主角：有數值加成，戰鬥中多一個「法術」指令。不想加持就選「不加持」。"},
  sfspell:{any:1,t:"神佛的法術",d:"選單多了一個法術（就是加持神佛的招式）。要答一題中題，答對就發動；用完要等 3 回合才能再用。",sel:'[data-cmd="sf"]'},
  sfult:{any:1,t:"全隊合擊",d:"士氣滿 10、能量滿 3 格時可合擊，答錯仍有一半威力。合擊用掉全部能量，士氣通常回到 5；太白或太乙加持時回到 8，定風丹生效時保留士氣。",sel:'[data-cmd="ult"]'},
  sfpu:{any:1,t:"神佛譜怎麼看",d:"道行按實際題目難度計算，答對中題 +1、難題 +2（打贏才算數）。道行到 10、30、60 會學會能力；在「靈台方寸」勾起來才有效，換神佛也能帶。每拿到一張通關之證，慧根 +2。"},
@@ -2891,7 +2931,7 @@ const TUT={
  lab:{g:"feat",t:"煉丹爐",d:"打倒小妖得 1 顆妖丹、魔王 3 顆，錯題本答對也有。用妖丹買道具，每種最多帶 5 件。從「道具・戰術」使用，每場共用 2 次，裝備八卦爐可用 3 次。"},
  book:{g:"feat",t:"錯題本",d:"答錯的題目會收進這裡。按「開始練習」一次最多練 10 題，答對就畫掉並得 2 顆妖丹；一輪全部答對再加 3 顆，每天第一次還送一支籤。"},
  dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
- items:{g:"feat",t:"使用道具",d:"輪到你時按「道具・戰術」即可使用。每場共用 2 次，裝備八卦爐可用 3 次。使用道具不用答題，但會花掉主角這回合。",sel:'[data-cmd="more"]'},
+ items:{g:"feat",t:"使用道具",d:"輪到你時按「道具・戰術」即可使用。每場共用 2 次，裝備八卦爐可用 3 次。使用道具不用答題，也不花回合，用完還能接著出招。",sel:'[data-cmd="more"]'},
  shiny:{g:"feat",t:"異色魔王",d:`重打已通關的一般關卡，有 ${shinyPercent} 機率遇到：配色不同，多一招原著法寶招。打倒多 3 顆妖丹；收服過一般版也能再收服異色版。`},
  monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"隊上有 1、2、3 隻妖怪時，每隻的基礎反叛率分別是 15%、30%、45%。熟練度升星、覺醒和神佛加持都能降低反叛率。熟練度 3 星且已覺醒的妖怪，反叛率固定為 0%。"}};
 let pulseSel="";
@@ -2928,18 +2968,7 @@ const fitSub=(short="")=>{const s=$("sub"),l=$("sub-line");s.classList.add("one"
   const fit=min=>{l.style.fontSize="";let fs=parseFloat(getComputedStyle(l).fontSize);while(l.getBoundingClientRect().width>room&&fs>min){fs-=.5;l.style.fontSize=fs+"px"}return l.getBoundingClientRect().width<=room};
   if(!fit(13)&&short){l.textContent=short;fit(10)}else fit(10)};
 /* ---------- 戰鬥流程 ---------- */
-/* 2026-11-29 使用者：場上小妖全部消失後，魔王每 2 回合叫回 1 隻小妖（滿血滿盾；叫來的不掉妖丹）。試煉沒有小妖，不適用 */
-const callMini=async()=>{
-  if(!stage||stage.trial)return;
-  const b=foes.find(f=>f.boss&&f.hp>0);
-  if(!b||foes.some(f=>f.mini&&f.hp>0)){stats.noMini=0;return}
-  stats.noMini=(stats.noMini||0)+1;if(stats.noMini<(kao("call")||2))return;
-  const dead=foes.filter(f=>f.mini);if(!dead.length)return;
-  stats.noMini=0;const x=dead[Math.floor(Math.random()*dead.length)];
-  cur=b.id;update();bubble(b,"小的們，給我上！");await sleep(700);
-  Object.assign(x,{hp:x.max,sh:x.shMax,broken:0,dazed:false,dead:false,charging:false,miss:0,heals:0,turns:0,called:true});
-  const el=elOf(x);el.classList.remove("down");sparks(el,"#b070ff",10,60);update();
-  banner(`${b.n}叫來了${x.n}！`,true,1300);say(`場上沒有小妖了，${b.n}又叫來一隻${x.n}！`,"",1800);await sleep(1300)};
+/* 2026-12-09 使用者：小妖打完後魔王不再叫小妖（原本每 2 回合叫回 1 隻的 callMini 已刪除） */
 const over=()=>{if(foes.every(f=>f.hp<=0))return "win";if(main.hp<=0||party.every(p=>p.hp<=0))return "lose";return ""};
 const loop=async()=>{
   for(;;){
@@ -2977,7 +3006,6 @@ const loop=async()=>{
     if(abOn("longwang-0"))healPct(.02);
     await kaoEnd();await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r);
     if(twR("regen"))liveBosses().forEach(b=>{if(b.hp<b.max){const h=Math.round(b.max*.05);b.hp=Math.min(b.max,b.hp+h);floatNum(b,"+"+h,"heal")}});
-    await callMini();
     round++;
   }
 };
@@ -2991,14 +3019,15 @@ const startBattle=async()=>{
   /* 攻擊倍率：一般關卡倍率 >1 乘 1.15、<1 乘 0.8；鎮妖塔改成隨倍率平滑變化（0.8～1.3），調難度時才不會跨過 1 就突然變難 */
   const aF=(lo=.8)=>stage.tower?clamp(.8+(sm-.6)*.75,.8,1.3):sm>1?1.15:sm<1?lo:1;
   const bf={id:"f-"+stage.boss,n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,head:b.head,boss:true,...b.foe,max:Math.round(H*sm),atk:Math.round(A*aF()),sp:{...b.foe.sp,dmg:Math.round((b.foe.sp.dmg||0)*A)},pos:duo()?dpos()[0]:fpos()[0]};
-  const dup=k=>stage.mini.filter(x=>x===k).length>1,seen={};
+  const mk=[...stage.mini,...(kao("extraMini")?[kao("extraMini")]:[])]; /* 第 26 關考驗多 1 隻小妖 */
+  const dup=k=>mk.filter(x=>x===k).length>1,seen={};
   if(stage.trial){bf.max=Math.round(bf.max*TRIAL.hp);bf.atk=Math.round(bf.atk*TRIAL.atk)}
   const b2=stage.boss2&&BOSS[stage.boss2];
   /* 搭檔魔王（可以一位或兩位）；和主魔王錯開回合蓄力 */
   const pfs=b2?[]:pkeys().map((k,j)=>{const ch=!PARTNER[k],pb=ch?chiefOf(k):PARTNER[k],HP=ch?(pb.hp||CHIEF_HP):PARTNER_HP,AT=ch?CHIEF_ATK:PARTNER_ATK;return {id:"f-"+(ch?"c-":"")+k,...pb,boss:true,partner:true,max:Math.round(H*sm*HP),atk:Math.round(A*AT*aF()),sp:{...pb.sp,dmg:Math.round((pb.sp.dmg||0)*A*AT)},pos:(q=>pb.hs?{...q,h:Math.round(q.h*pb.hs)}:q)(ppos()[j])}});
   const bf2=b2?{id:"f-"+stage.boss2,n:b2.n,s:b2.s,e:b2.e,img:b2.img,fr:b2.fr,head:b2.head,boss:true,...b2.foe,max:Math.round(H*TRIAL.hp*sm),atk:Math.round(A*TRIAL.atk*aF(1)),sp:{...b2.foe.sp,dmg:Math.round((b2.foe.sp.dmg||0)*A*TRIAL.atk)},pos:pnum()?ppos()[0]:dpos()[1]}:null;
   if(stage.trial)bf.sp={...bf.sp,dmg:Math.round((bf.sp.dmg||0)*TRIAL.atk)};
-  const ms=stage.mini.map((k,i)=>{const n=seen[k]=(seen[k]||0)+1,suf=dup(k)?"甲乙丙"[n-1]:"";const r=BAL.mini[MINI[k].ai];return {...MINI[k],max:Math.round(H*r.hp),atk:Math.round(A*r.atk),n:MINI[k].n+suf,s:MINI[k].s+suf,id:"f-"+k+i,mini:true,pos:pnum()?ppos()[pnum()+i]:fpos()[i+1]}});
+  const ms=mk.map((k,i)=>{const n=seen[k]=(seen[k]||0)+1,suf=dup(k)?"甲乙丙"[n-1]:"";const r=BAL.mini[MINI[k].ai];return {...MINI[k],max:Math.round(H*r.hp),atk:Math.round(A*r.atk),n:MINI[k].n+suf,s:MINI[k].s+suf,id:"f-"+k+i,mini:true,pos:pnum()?ppos()[pnum()+i]:fpos()[i+1]}});
   foes=[bf,...(bf2?[bf2]:[]),...pfs,...ms].map((f,i)=>({...f,hp:f.max,sh:f.shMax,broken:0,dazed:false,turns:f.boss&&i>0?i:0,heals:0,weak:f.weak.map(w=>w.slice()),loreCount:0}));
   if(twR("sh5"))foes.filter(f=>f.boss).forEach(f=>{f.shMax=5;f.sh=5});
   if(twR("atk20"))foes.filter(f=>f.boss).forEach(f=>{f.atk=Math.round(f.atk*1.2);if(f.sp&&f.sp.dmg)f.sp={...f.sp,dmg:Math.round(f.sp.dmg*1.2)}});
@@ -3027,7 +3056,7 @@ const startBattle=async()=>{
   $("intro-q").textContent=shinyNow?SHINY[shinyNow].line:bf.line;
   if(shinyNow)$("intro-n").textContent="✦ "+$("intro-n").textContent.replace(BOSS[shinyNow].n,SHINY[shinyNow].t); /* 手機一行放得下：「✦ 大白牛魔王・鐵扇公主」 */
   const chf=pfs.find(f=>f.chief);
-  $("intro-m").textContent=chf?`中頭目${chf.n}${chiefTip(chf,bf.n)}。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):pfs.length?`${pn}是搭檔，不能收服；${"兩三四"[pfs.length-1]}位輪流蓄力大招。小妖：`+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。"+(stage.mini.length?"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):""):"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
+  $("intro-m").textContent=chf?`中頭目${chf.n}${chiefTip(chf,bf.n)}。小妖：`+[...new Set(mk)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):pfs.length?`${pn}是搭檔，不能收服；${"兩三四"[pfs.length-1]}位輪流蓄力大招。小妖：`+[...new Set(mk)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。"+(stage.mini.length?"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):""):"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
   $("game").classList.add("introing");$("intro").classList.add("on");await sleep(4200);$("intro").classList.remove("on");$("game").classList.remove("introing");await sleep(200);
   if(shinyNow){const sv=SHINY[shinyNow],f0=foes[0];banner("此劫非比尋常！",true,1600);sayOne(`異色${BOSS[shinyNow].n}・${sv.k}：${sv.d}。`,3000,`異色${sv.t}：${sv.m}！`);await sleep(2200);if(TUT.shiny)TUT.shiny.d=TUT.shiny.d.split("這一隻的")[0]+`這一隻的異色招「${sv.k}」：${sv.d}。`;await coach("shiny");
     if(shinyNow==="heixiong"){const ks=Object.keys(PILLS).filter(k=>save.items[k]>0);if(ks.length){const k=ks[Math.floor(Math.random()*ks.length)];save.items[k]--;stats.stolen=k;persist();bubble(f0,`偷走了${PILLS[k].n}！`);sayOne(`黑熊精偷走了你的「${PILLS[k].n}」！打贏才拿得回來。`,2200,`被偷走「${PILLS[k].n}」！`);update();await sleep(1500)}else{bubble(f0,"什麼都沒得偷……");await sleep(900)}}
@@ -3086,7 +3115,7 @@ const startBattle=async()=>{
   const pv=PASSIVE[main.id];
   if(pv){banner("被動・"+pv.n,true,1500);
     if(main.id==="wk"&&shinyNow==="huangfeng"){bubble(main,"眼睛被神風吹傷了！");sayOne("悟空的眼睛被三昧神風吹傷，冷淚直流，看不穿弱點！",2200,"悟空眼睛被吹傷，看不穿弱點！")}
-    else if(main.id==="wk")for(const f0 of liveBosses()){const ws=f0.weak;ws.forEach(x=>x[1]=1);if(ws.length){bubble(f0,"弱點全被看穿了！");sayOne(`${main.s}・火眼金睛：看穿${f0.n}怕「${ws.map(x=>x[0]).join("」「")}」！`,2200)}}
+    else if(main.id==="wk")for(const f0 of liveBosses()){const hid=f0.weak.filter(x=>!x[1]),w=hid[Math.floor(Math.random()*hid.length)]; /* 2026-12-09 使用者：只看穿 1 個（隨機） */const ws=w?[w]:[];ws.forEach(x=>x[1]=1);if(ws.length){bubble(f0,"弱點被看穿了！");sayOne(`${main.s}・火眼金睛：看穿${f0.n}怕「${ws.map(x=>x[0]).join("」「")}」！`,2200)}}
     else sayOne(`${main.s}的被動「${pv.n}」：${pv.d}`,2400,`${main.s}被動「${pv.n}」發動！`);
     update();await sleep(1300)}
   if(shinyNow==="huangfeng")foes[0].weak.forEach(w=>w[1]=0); /* 紫風黃風怪：開戰看穿的弱點全部吹散，要自己打中才知道 */
@@ -3189,13 +3218,13 @@ const afterWin=async()=>{
   $("end").classList.remove("on");
   const b=BOSS[stage.boss];
   const bf=foes.find(x=>x.boss);
-  if(stage.trial){await showSeal(stage.vol);if(stage.vol===8)storyMood="ending"; /* 八十一難圓滿 */const nw=Object.keys(SF).filter(k=>SF[k].vol===stage.vol).map(k=>SF[k].n);
+  if(stage.trial){await showSeal(stage.vol);if(stage.vol===8)storyMood="ending"; /* 八十一難圓滿 */const nw=Object.keys(SF).filter(k=>SF[k].vol===stage.vol&&!SF[k].start).map(k=>SF[k].n); /* 觀音一開始就在，不算第二卷新加入 */
     await story(stage.post.concat(nw.length?[["",`${nw.join("、")}來助陣了！到大廳的「神佛譜」看看，出戰前可以在編隊畫面請祂加持主角。`]]:[]));openMap();return}
   if(bf&&bf.caughtNow&&bf.shinyK){const sv=SHINY[bf.shinyK],had=save.caught[stage.boss];save.shiny[bf.shinyK]=1;save.caught[stage.boss]=true;persist();storyMood="catch";
     await story(had?[["",`收服了異色${b.n}！往後帶牠上場，會用「${sv.v}」的樣子作戰（數值和一般版一樣）。`]]:catchTalk(stage.boss));await showCatch(b,shinyImg(bf.shinyK),`異色・${sv.t}`)}
   else if(bf&&bf.caughtNow){save.caught[stage.boss]=true;persist();storyMood="catch";await story(catchTalk(stage.boss));await showCatch(b)}
   else if(bf&&bf.shinyK&&!save.shiny[bf.shinyK]){await story([["",`異色${b.n}被直接打倒了，沒有收服。重打已通關的關卡，還有機會再遇到牠。`]])}
-  else if(!save.caught[stage.boss]){await story([["","這次直接把魔王打倒了，沒有收服。下次在牠血量 20% 以下時，按「收服」答對難題就能收服。"]])}
+  else if(!save.caught[stage.boss]){await story([["","這次直接把魔王打倒了，沒有收服。下次在牠血量 20% 以下時，按「收服」答對易題就能收服。"]])}
   await story(stage.post);
   await coach("map");
   openMap();
@@ -3231,8 +3260,8 @@ const showCatch=(b,img,nm)=>new Promise(res=>{
 /* ---------- 劇情 ---------- */
 /* 劇情頭像（2026-12-05；同日補 21 位中頭目）：從站姿圖裁出頭部，[圖寬÷圖高, 頭中心 x%, 上緣 y%, 正方形邊長佔圖高%]；
    師徒、唐僧用現成頭像；師徒與神佛在右、妖怪在左（和戰場站位一致）；沒有圖的說話者只顯示名字 */
-const ST_PF={"寅將軍":[1.557,43.0,0.0,61.7],"熊山君":[1.085,68,0,45],"特處士":[1.074,55,2,55],"六賊":[1.374,55,12,52],"白衣秀士":[1.096,65.9,0.0,61.7],"黑熊精":[1.335,37.9,0.0,61.7],"虎先鋒":[1.417,47.2,0.0,61.7],"黃風怪":[1.461,41.1,0.0,61.7],"白骨精":[1.052,49.6,0.0,61.7],"黃袍怪":[1.487,52,4,58],"銀角大王":[1.291,39.4,0.0,61.7],"青毛獅子怪":[1.272,47.9,0.0,61.7],"紅孩兒":[1.52,31.3,0.0,61.7],"鼉龍":[2.024,68,3,55],"虎力大仙":[1.43,36.8,0.0,61.7],"靈感大王":[1.585,39.6,0.0,61.7],"獨角兕大王":[1.393,55,6,58],"蠍子精":[1.087,31.7,0.0,61.7],"六耳獼猴":[1.95,40.5,0.0,61.7],"牛魔王":[1.5,43.7,0.0,61.7],"九頭蟲":[1.452,46.5,0.0,61.7],"黃眉大王":[1.028,50,10,55],"賽太歲":[1.478,43.7,0.0,61.7],"百眼魔君":[1.296,34.0,0.0,61.7],"黃牙白象":[1.507,52,4,58],"大鵬金翅鵰":[1.509,44.6,0.0,61.7],"白鹿國丈":[0.92,47.8,0.0,61.7],"地湧夫人":[1.207,50.9,0.0,61.7],"南山大王":[1.515,42.9,0.0,61.7],"九靈元聖":[1.072,51.3,0.0,61.7],"辟寒大王":[1.387,58,9,55],"玉兔精":[0.976,49.4,0.0,61.7],"金角大王":[1.102,46.1,0.0,61.7],"鐵扇公主":[1.446,46,12,48],"鹿力大仙":[1.013,53.6,0.0,61.7],"羊力大仙":[0.95,40.6,0.0,61.7],"辟暑大王":[1.454,58,9,55],"辟塵大王":[1.415,58,9,55],"太白金星":[0.504,50,1,34],"斑斕猛虎":[2.028,81,4,56],"凌虛子":[1.183,41.8,0.0,61.9],"剝皮虎傀":[0.826,62.1,0.0,61.9],"屍魔化身":[0.78,60.1,0.0,61.9],"波月洞頭目":[1.198,34.2,0.0,61.9],"假王侍衛":[0.883,41.5,0.0,61.9],"急如火":[1.539,25.6,0.0,61.9],"黑水河巡將":[2.035,56,2,50],"斑衣鱖婆":[1.102,46.3,0.0,61.9],"兜洞牛頭將":[1.033,38.5,0.0,61.9],"蠍尾護衛":[1.098,50,18,50],"假沙僧":[1.078,51.9,0.0,61.9],"奔波兒灞":[1.448,72,5,48],"假羅漢":[0.972,52,3,48],"有來有去":[1.074,49.4,0.0,61.9],"蜘蛛精大姊":[0.852,46.1,0.0,61.9],"白面狐狸":[0.935,57.8,0.0,61.9],"守洞鼠將":[1.454,43.6,0.0,61.9],"花皮豹哨長":[0.963,56.9,0.0,61.9],"黃獅精":[1.539,38.7,0.0,61.9],"月宮兔影":[0.626,49.7,0.0,61.9],"觀音菩薩":[0.407,55,2,26],"靈吉菩薩":[0.633,52,1,26],"太上老君":[0.561,57,2,28],"文殊菩薩":[0.515,55,2,26],"托塔李天王":[0.559,47,2,28],"哪吒三太子":[0.737,47,2,26],"玉皇大帝":[0.622,50,3,28],"西海龍王":[0.646,52,2,28],"昴日星官":[0.476,55,3,26],"地藏王菩薩":[0.587,42,3,24],"二郎神":[0.678,38,4,26],"韋陀護法":[0.626,46,3,26],"彌勒佛":[0.822,54,3,30],"普賢菩薩":[0.924,30,3,26],"南極仙翁":[0.815,40,4,28],"太乙救苦天尊":[0.676,38,3,26],"太陰星君":[0.598,46,6,26],"巨靈神":[1.107,50,4,28],"四大天王":[0.624,39,4,26]};
-const ST_PF_IMG={"寅將軍":"art/px-yin.webp","熊山君":"art/px-xiong.webp","特處士":"art/px-te.webp","六賊":"art/px-liuzei.webp","白衣秀士":"art/px-bai.webp","黑熊精":"art/px-heixiong.webp","虎先鋒":"art/px-hu.webp","黃風怪":"art/px-huangfeng.webp","白骨精":"art/px-baigu.webp","黃袍怪":"art/px-huangpao.webp","銀角大王":"art/px-yinjiao.webp","青毛獅子怪":"art/px-qingshi.webp","紅孩兒":"art/px-honghai.webp","鼉龍":"art/px-tuolong.webp","虎力大仙":"art/px-huli.webp","靈感大王":"art/px-linggan.webp","獨角兕大王":"art/px-dujiao.webp","蠍子精":"art/px-xiezi.webp","六耳獼猴":"art/px-liuer.webp","牛魔王":"art/px-niumo.webp","九頭蟲":"art/px-jiutou.webp","黃眉大王":"art/px-huangmei.webp","賽太歲":"art/px-saitaisui.webp","百眼魔君":"art/px-baiyan.webp","黃牙白象":"art/px-baixiang.webp","大鵬金翅鵰":"art/px-dapeng.webp","白鹿國丈":"art/px-bailu.webp","地湧夫人":"art/px-laoshu.webp","南山大王":"art/px-baozi.webp","九靈元聖":"art/px-jiuling.webp","辟寒大王":"art/px-xiniu.webp","玉兔精":"art/px-yutu.webp","金角大王":"art/px-jinjiao.webp","鐵扇公主":"art/px-tieshan.webp","鹿力大仙":"art/px-luli.webp","羊力大仙":"art/px-yangli.webp","辟暑大王":"art/px-bishu.webp","辟塵大王":"art/px-bichen.webp","太白金星":"art/sf-taibai.webp","斑斕猛虎":"art/px-banlan.webp","凌虛子":"art/px-lingxu.webp","剝皮虎傀":"art/px-hukui.webp","屍魔化身":"art/px-shimo.webp","波月洞頭目":"art/px-boyue.webp","假王侍衛":"art/px-shiwei.webp","急如火":"art/px-jiruhuo.webp","黑水河巡將":"art/px-xunjiang.webp","斑衣鱖婆":"art/px-guipo.webp","兜洞牛頭將":"art/px-niutou.webp","蠍尾護衛":"art/px-xiewei.webp","假沙僧":"art/px-jiasha.webp","奔波兒灞":"art/px-benbo.webp","假羅漢":"art/px-jialuohan.webp","有來有去":"art/px-youlai.webp","蜘蛛精大姊":"art/px-zhizhu.webp","白面狐狸":"art/px-baimian.webp","守洞鼠將":"art/px-shujiang.webp","花皮豹哨長":"art/px-baobing.webp","黃獅精":"art/px-huangshi.webp","月宮兔影":"art/px-tuying.webp","觀音菩薩":"art/sf-guanyin.webp","靈吉菩薩":"art/sf-lingji.webp","太上老君":"art/sf-laojun.webp","文殊菩薩":"art/sf-wenshu.webp","托塔李天王":"art/sf-lijing.webp","哪吒三太子":"art/sf-nezha.webp","玉皇大帝":"art/sf-yudi.webp","西海龍王":"art/sf-longwang.webp","昴日星官":"art/sf-maori.webp","地藏王菩薩":"art/sf-dizang.webp","二郎神":"art/sf-erlang.webp","韋陀護法":"art/sf-weituo.webp","彌勒佛":"art/sf-mile.webp","普賢菩薩":"art/sf-puxian.webp","南極仙翁":"art/sf-nanji.webp","太乙救苦天尊":"art/sf-taiyi.webp","太陰星君":"art/sf-taiyin.webp","巨靈神":"art/sf-juling.webp","四大天王":"art/sf-sitian.webp"};
+const ST_PF={"寅將軍":[1.557,43.0,0.0,61.7],"熊山君":[1.085,68,0,45],"特處士":[1.074,55,2,55],"六賊":[1.374,55,12,52],"白衣秀士":[1.096,65.9,0.0,61.7],"黑熊精":[1.335,37.9,0.0,61.7],"虎先鋒":[1.417,47.2,0.0,61.7],"黃風怪":[1.461,41.1,0.0,61.7],"白骨精":[1.052,49.6,0.0,61.7],"黃袍怪":[1.487,52,4,58],"銀角大王":[1.291,39.4,0.0,61.7],"青毛獅子怪":[1.272,47.9,0.0,61.7],"紅孩兒":[1.52,31.3,0.0,61.7],"鼉龍":[2.024,68,3,55],"虎力大仙":[1.43,36.8,0.0,61.7],"靈感大王":[1.585,39.6,0.0,61.7],"獨角兕大王":[1.393,55,6,58],"蠍子精":[1.087,31.7,0.0,61.7],"六耳獼猴":[1.95,40.5,0.0,61.7],"牛魔王":[1.5,43.7,0.0,61.7],"九頭蟲":[1.452,46.5,0.0,61.7],"黃眉大王":[1.028,50,10,55],"賽太歲":[1.478,43.7,0.0,61.7],"百眼魔君":[1.296,34.0,0.0,61.7],"黃牙白象":[1.507,52,4,58],"大鵬金翅鵰":[1.509,44.6,0.0,61.7],"白鹿國丈":[0.92,47.8,0.0,61.7],"地湧夫人":[1.207,50.9,0.0,61.7],"南山大王":[1.515,42.9,0.0,61.7],"九靈元聖":[1.072,51.3,0.0,61.7],"辟寒大王":[1.387,58,9,55],"玉兔精":[0.976,49.4,0.0,61.7],"金角大王":[1.102,46.1,0.0,61.7],"鐵扇公主":[1.446,46,12,48],"鹿力大仙":[1.013,53.6,0.0,61.7],"羊力大仙":[0.95,40.6,0.0,61.7],"辟暑大王":[1.454,58,9,55],"辟塵大王":[1.415,58,9,55],"太白金星":[0.504,50,1,34],"斑斕猛虎":[2.028,81,4,56],"凌虛子":[1.183,41.8,0.0,61.9],"剝皮虎傀":[0.826,62.1,0.0,61.9],"屍魔化身":[0.78,60.1,0.0,61.9],"波月洞頭目":[1.198,34.2,0.0,61.9],"假王侍衛":[0.883,41.5,0.0,61.9],"急如火":[1.539,25.6,0.0,61.9],"黑水河巡將":[2.035,56,2,50],"斑衣鱖婆":[1.102,46.3,0.0,61.9],"兜洞牛頭將":[1.409,68,0.0,52],"蠍尾護衛":[1.098,50,18,50],"假沙僧":[1.078,51.9,0.0,61.9],"奔波兒灞":[1.448,72,5,48],"假羅漢":[0.972,52,3,48],"有來有去":[1.074,49.4,0.0,61.9],"蜘蛛精大姊":[0.852,46.1,0.0,61.9],"白面狐狸":[0.935,57.8,0.0,61.9],"守洞鼠將":[1.454,43.6,0.0,61.9],"花皮豹哨長":[1.333,70,0.0,46],"黃獅精":[1.539,38.7,0.0,61.9],"月宮兔影":[0.626,49.7,0.0,61.9],"觀音菩薩":[0.407,55,2,26],"靈吉菩薩":[0.633,52,1,26],"太上老君":[0.561,57,2,28],"文殊菩薩":[0.515,55,2,26],"托塔李天王":[0.559,47,2,28],"哪吒三太子":[0.737,47,2,26],"玉皇大帝":[0.622,50,3,28],"西海龍王":[0.646,52,2,28],"昴日星官":[0.476,55,3,26],"地藏王菩薩":[0.587,42,3,24],"二郎神":[0.678,38,4,26],"韋陀護法":[0.626,46,3,26],"彌勒佛":[0.822,54,3,30],"普賢菩薩":[0.924,30,3,26],"南極仙翁":[0.815,40,4,28],"太乙救苦天尊":[0.676,38,3,26],"太陰星君":[0.598,46,6,26],"巨靈神":[1.107,50,4,28],"四大天王":[0.624,39,4,26]};
+const ST_PF_IMG={"寅將軍":"art/px-yin.webp","熊山君":"art/px-xiong.webp","特處士":"art/px-te.webp","六賊":"art/px-liuzei.webp","白衣秀士":"art/px-bai.webp","黑熊精":"art/px-heixiong.webp","虎先鋒":"art/px-hu.webp","黃風怪":"art/px-huangfeng.webp","白骨精":"art/px-baigu.webp","黃袍怪":"art/px-huangpao.webp","銀角大王":"art/px-yinjiao.webp","青毛獅子怪":"art/px-qingshi.webp","紅孩兒":"art/px-honghai.webp","鼉龍":"art/px-tuolong.webp","虎力大仙":"art/px-huli.webp","靈感大王":"art/px-linggan.webp","獨角兕大王":"art/px-dujiao.webp","蠍子精":"art/px-xiezi.webp","六耳獼猴":"art/px-liuer.webp","牛魔王":"art/px-niumo.webp","九頭蟲":"art/px-jiutou.webp","黃眉大王":"art/px-huangmei.webp","賽太歲":"art/px-saitaisui.webp","百眼魔君":"art/px-baiyan.webp","黃牙白象":"art/px-baixiang.webp","大鵬金翅鵰":"art/px-dapeng.webp","白鹿國丈":"art/px-bailu.webp","地湧夫人":"art/px-laoshu.webp","南山大王":"art/px-baozi.webp","九靈元聖":"art/px-jiuling.webp","辟寒大王":"art/px-xiniu.webp","玉兔精":"art/px-yutu.webp","金角大王":"art/px-jinjiao.webp","鐵扇公主":"art/px-tieshan.webp","鹿力大仙":"art/px-luli.webp","羊力大仙":"art/px-yangli.webp","辟暑大王":"art/px-bishu.webp","辟塵大王":"art/px-bichen.webp","太白金星":"art/sf-taibai.webp","斑斕猛虎":"art/px-banlan.webp","凌虛子":"art/px-lingxu.webp","剝皮虎傀":"art/px-hukui.webp","屍魔化身":"art/px-shimo.webp","波月洞頭目":"art/px-boyue.webp","假王侍衛":"art/px-shiwei.webp","急如火":"art/px-jiruhuo.webp","黑水河巡將":"art/px-xunjiang.webp","斑衣鱖婆":"art/px-guipo.webp","兜洞牛頭將":"art/px-niujiang.webp","蠍尾護衛":"art/px-xiewei.webp","假沙僧":"art/px-jiasha.webp","奔波兒灞":"art/px-benbo.webp","假羅漢":"art/px-jialuohan.webp","有來有去":"art/px-youlai.webp","蜘蛛精大姊":"art/px-zhizhu.webp","白面狐狸":"art/px-baimian.webp","守洞鼠將":"art/px-shujiang.webp","花皮豹哨長":"art/px-baoshao.webp","黃獅精":"art/px-huangshi.webp","月宮兔影":"art/px-tuying.webp","觀音菩薩":"art/sf-guanyin.webp","靈吉菩薩":"art/sf-lingji.webp","太上老君":"art/sf-laojun.webp","文殊菩薩":"art/sf-wenshu.webp","托塔李天王":"art/sf-lijing.webp","哪吒三太子":"art/sf-nezha.webp","玉皇大帝":"art/sf-yudi.webp","西海龍王":"art/sf-longwang.webp","昴日星官":"art/sf-maori.webp","地藏王菩薩":"art/sf-dizang.webp","二郎神":"art/sf-erlang.webp","韋陀護法":"art/sf-weituo.webp","彌勒佛":"art/sf-mile.webp","普賢菩薩":"art/sf-puxian.webp","南極仙翁":"art/sf-nanji.webp","太乙救苦天尊":"art/sf-taiyi.webp","太陰星君":"art/sf-taiyin.webp","巨靈神":"art/sf-juling.webp","四大天王":"art/sf-sitian.webp"};
 const ST_AV={"孫悟空":CH_AV.wk,"豬八戒":CH_AV.bj,"沙悟淨":CH_AV.ss,"白龍馬":CH_AV.bl};
 const stPortrait=(who,face)=>{ /* face：台詞第三格標的唐僧表情（happy／frown／sweat／cry），沒標就用開心 */
   if(!who)return null;
@@ -3266,6 +3295,19 @@ const trialRow=(v,pos=[88,49],canCur=false)=>{const op=trialOpen(v),st=sealOf(v)
   return `<button class="stg trial${cur?" cur":""}" data-trial="${v}" ${op?"":"disabled"} style="left:${pos[0]}%;top:${pos[1]}%" title="${op?"隨機 2 隻本卷魔王・打贏得通關之證":"本卷關卡全部過關後開放"}"><span class="mnode trial${op?"":" lock"}"><i>試</i></span><span class="nan">卷末</span><b>卷末試煉</b><span class="bn">${op?"隨機兩隻本卷魔王":"全部過關後開放"}</span>${mapSeals(op,st)}</button>`};
 /* ---------- 大廳（2026-11-30）：返回按鈕依「從哪裡打開」回大廳或地圖 ---------- */
 let retHub="map";
+/* 2026-12-09 使用者：返回鈕上下都要有，清單一長才不用捲到最底。底部原本的鈕不動，右上角再放一顆一樣的（按下去等於按底部那顆）。
+   底部那顆一打開就看得到時，右上角不顯示（同一功能不在畫面上重複）；要捲動才看得到時才出現。 */
+{const TOPBACK=[["map","map-lobby"],["journal","journal-close"],["book","book-close"],["lab","lab-close"],["bankov","bk-close"],["sfov","sf-close"],["dex","dex-close"],["tch","tc-close"],["team","tm-back"],["buffov","buff-close"]];
+ const fitTop=(ov,id)=>{const o=$(ov),b=$(id),t=$(id+"-top");if(!o||!b||!t)return;if(!o.classList.contains("on")){t.hidden=true;return}
+   const r=b.getBoundingClientRect();let need=r.bottom>innerHeight+1||r.top<0;
+   for(let e=b.parentElement;e&&!need&&e!==document.body;e=e.parentElement){if(e.scrollHeight>e.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(e).overflowY)){const q=e.getBoundingClientRect();if(r.bottom>q.bottom+1)need=true}}
+   if(t.hidden!==!need)t.hidden=!need};
+ TOPBACK.forEach(([ov,id])=>{const b=$(id),o=$(ov),p=o&&o.querySelector(".panel");if(!b||!p||$(id+"-top"))return;
+  const t=document.createElement("button");t.type="button";t.className="go2 topback";t.id=id+"-top";t.hidden=true;if(b.hasAttribute("data-back"))t.setAttribute("data-back","");
+  t.textContent=b.textContent;t.onclick=()=>b.click();p.prepend(t);
+  new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>fitTop(ov,id)))).observe(o,{attributes:true,attributeFilter:["class"]});
+  new MutationObserver(ms=>{if(ms.some(m=>m.target!==t))requestAnimationFrame(()=>fitTop(ov,id))}).observe(p,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden"]})});
+ addEventListener("resize",()=>TOPBACK.forEach(([ov,id])=>fitTop(ov,id)));}
 const setRet=h=>{retHub=h;document.querySelectorAll("[data-back]").forEach(b=>b.textContent=h==="lobby"?"返回大廳":"返回地圖")};
 const goBack=()=>retHub==="lobby"?openLobby():openMap();
 const nextStage=()=>{
@@ -3285,6 +3327,7 @@ const openLobby=()=>{
   $("lb-dan").textContent=save.dan||0;$("lb-cap").textContent=`收服 ${capN}／${Object.keys(BOSS).length}`;$("lb-sf").textContent=`神佛 ${sfN}／${Object.keys(SF).length}`;
   $("lb-book-b").textContent=wn?`還有 ${wn} 題`:"目前沒有錯題";
   const bk=$("lb-book");let d=bk.querySelector(".lb-dot");if(wn){if(!d){d=document.createElement("span");d.className="lb-dot";bk.appendChild(d)}d.textContent=wn}else if(d)d.remove();
+  {const sb=document.querySelector('.lb-tab[data-go="sf"]'),sp=sfSpare();let sd=sb&&sb.querySelector(".lb-dot");if(sb){if(sp){if(!sd){sd=document.createElement("span");sd.className="lb-dot";sb.appendChild(sd)}sd.textContent="慧"+sp;sb.title=`還有 ${sp} 點慧根沒用`}else if(sd){sd.remove();sb.removeAttribute("title")}}} /* 2026-12-09 慧根沒用完：神佛譜入口紅點 */
   $("lb-hero").src=m.img;$("lb-hero").alt=m.n;
   $("lb-deity").hidden=!eq;if(eq)$("lb-deity").src=`art/sf-${eq}.webp`;
   $("lb-name").innerHTML=m.n+(eq?`<em>加持：${SF[eq].n}</em>`:"");
@@ -3307,28 +3350,27 @@ $("lb-go").onclick=async()=>{const nx=nextStage();leaveLobby();if(!nx){openMap()
 $("lb-book").onclick=()=>{leaveLobby();openBook()};
 /* ===== 遊戲規則：分頁說明（2026-12-02）。點分頁、上一頁／下一頁、左右鍵或手機左右滑切換 ===== */
 const HELP_PAGES=[
-{t:"怎麼過關",art:`<div class="hp-scene" style="background-image:url(art/bg-shuangcha.webp)"><img class="b" src="art/px-yin.webp" alt=""><img class="m1" src="art/px-xiong.webp" alt=""><img class="m2" src="art/px-pangolin.webp" alt=""><img class="m3" src="art/px-fox.webp" alt=""></div><figcaption>第 1 關：主魔王、中頭目與 2 隻小妖</figcaption>`,
+{t:"怎麼過關",art:`<div class="hp-scene" style="background-image:url(art/bg-shuangcha.webp)"><img class="b" src="art/px-yin.webp" alt=""><img class="m1" src="art/px-xiong.webp" alt=""><img class="m2" src="art/px-pangolin.webp" alt=""><img class="m3" src="art/px-fox.webp" alt=""></div><figcaption>第 1 關：魔王、中頭目、小妖</figcaption>`,
  body:`<ul>
  <li><b>一般關卡</b>：通常是主魔王、中頭目與 2 隻小妖；部分關卡改由搭檔魔王助陣，配 1～2 隻小妖。<b>卷末試煉</b>有 2 隻魔王，沒有小妖，也不能收服。</li>
  <li>打倒或收走<b>全部敵人</b>就勝利；<b>主角倒下</b>就失敗。</li>
  <li><b>關卡考驗</b>：每關一條照原著設計的考驗，看戰場上的「考驗」小牌。</li>
- <li>攻擊類指令與防禦蓄氣要答題；道具和戰術可直接使用。招式答錯仍打 1 下（攻擊倍率 ×${WRONG_SKILL_MULT}），合擊答錯仍有一半威力。</li>
+ <li>出招指令、收服與防禦蓄氣要答題；道具和戰術可直接使用，不花回合。招式答錯仍打 1 下（攻擊倍率 ×${WRONG_SKILL_MULT}），合擊答錯仍有一半威力。</li>
  <li><b>答錯（含超時）</b>通常會觸發反擊、敵人補 1 格盾、隊友停手。暈眩的敵人不會反擊或補盾；彌勒「金鐃」能擋補盾，文殊「智慧」有 25% 機率保住隊友行動。</li>
  <li><b>隊伍成長</b>：每往後一卷，隊伍血量與攻擊乘上 <b>1.2 倍</b>；第 3 卷是第 1 卷的 1.44 倍。重玩前卷時依該卷倍率計算。</li>
  </ul>
  <div class="hp-ts"><img src="art/ts-happy.webp" alt=""><img src="art/ts-frown.webp" alt=""><img src="art/ts-sweat.webp" alt=""><img src="art/ts-cry.webp" alt=""><p>右上角的<b>師父</b>會看隊員倒下幾人，換成開心、皺眉、冒冷汗、大哭的表情。</p></div>`},
 {t:"指令題目",art:`<img class="hp-big" src="art/atk-wukong.webp" alt=""><figcaption>答對才出招</figcaption>`,
  body:`<table class="hp-tb"><thead><tr><th>指令</th><th>題目</th></tr></thead><tbody>
- <tr><td><b>攻擊</b></td><td>易題（蓄滿 3 格改中題）</td></tr>
- <tr><td><b>防禦蓄氣</b></td><td>易題（鎮妖塔「只出難題」層依樓層的難題與借題規則）</td></tr>
+ <tr><td><b>防禦蓄氣</b>、<b>收服</b></td><td>易題（鎮妖塔「只出難題」層依樓層的難題與借題規則）</td></tr>
  <tr><td><b>揭露弱點</b>、<b>神佛法術</b></td><td>中題</td></tr>
  <tr><td><b>招式</b></td><td>中題（蓄滿 3 格改難題）</td></tr>
- <tr><td><b>絕技</b>、<b>雙人合體技</b>、<b>收服</b>、<b>全隊合擊</b></td><td>難題</td></tr></tbody></table>
+ <tr><td><b>絕技</b>、<b>雙人合體技</b>、<b>全隊合擊</b></td><td>難題</td></tr></tbody></table>
  <ul>
  <li>戰鬥題庫整輪抽完才重複。先抽同難度的新題，再借其他難度沒抽過的題；答題畫面會標示借用的難度。</li>
  <li>鎮妖塔的「只出難題」層在可用範圍有難題時，只從難題抽。可用範圍完全沒有難題時，才在同一範圍借用其他難度。</li>
  <li>純文字題每次出題都會重新排列選項，解析的選項代號會配合本次順序。圖上有選項代號時，按鈕會對照原圖。</li>
- <li><b>攻擊</b>打中弱點屬性，會削掉一格妖氣盾。<b>招式</b>可以打穿任何盾，傷害也比較高。</li>
+ <li><b>招式</b>可以打穿任何盾，打中弱點屬性傷害更高。</li>
  <li><b>揭露弱點</b>：答對通常揭露 1 個，裝備太陰星君的「清輝」可多揭露 1 個。蓄力至少 1 格可看穿全部，並按蓄力格數追擊。有這隻魔王的典故題時優先出題；鎮妖塔指定單元或只出難題時依樓層規則。</li>
  <li><b>雙人合體技</b>：主角與指定隊友同時上場，集滿 3 格能量可從「絕技」選用。答對難題後消耗搭檔本回合的行動，每場成功施放一次。答錯耗氣且可能遭反擊，下次集滿能量仍可重試。</li>
  ${Object.values(DUO).map(d=>`<li><b>${d.n}（${d.pair.map(id=>CH[id].s).join("＋")}）</b>：${d.d}</li>`).join("")}
@@ -3337,23 +3379,24 @@ const HELP_PAGES=[
  body:`<ul>
  <li><b>蓄力</b>：先點選單下方的圓點，再選指令，會用掉那幾格能量（答錯也照扣）。</li>
  <li><b>防禦蓄氣</b>：按蓄力列右側的按鈕，花掉主角這回合的行動。答對後，本回合主角受到的妖怪攻擊傷害減半，能量 +1（最多 3 格），隊友照常行動。已選的蓄力格數會取消，原有能量保留。答錯或超時會觸發一般答錯懲罰。</li>
- <li><b>攻擊</b>蓄幾格就多打幾下，蓄滿 3 格改答中題。<b>招式</b>蓄幾格就多打幾下，蓄滿 3 格連打 4 下、改答難題。<b>揭露弱點</b>看穿弱點後，再追擊蓄力的格數下。</li>
+ <li><b>招式</b>蓄幾格就多打幾下，蓄滿 3 格連打 4 下、改答難題。<b>揭露弱點</b>看穿弱點後，再追擊蓄力的格數下。</li>
  <li><b>破防</b>：妖氣盾歸零，妖怪會暈眩、受到雙倍傷害。一般關卡的隊友普攻通常會留最後一格盾。悟空「找到正主」、白龍馬「掙韁救主」與卷末試煉的隊友攻擊可以削掉最後一格。</li>
+ <li><b>士氣</b>：0～10，答對多半 +1、答錯多半 −1。士氣影響隊友的普通攻擊：士氣 5 是原本的 100%，每多 1 點 +8%、每少 1 點 −8%（士氣 10 是 +40%，士氣 0 是 −40%）。士氣條右邊的「隊友攻」就是目前的加成。</li>
  <li><b>大招預告</b>：魔王要放大招前會顯示「下回合：招式名」。這時打破牠的盾，或用定身符，就能打斷大招。</li>
  </ul>`},
 {t:"小妖魔王",art:`<div class="hp-trio"><figure><img src="art/px-pangolin.webp" alt=""><b>盾兵</b></figure><figure><img src="art/px-fox.webp" alt=""><b>醫妖</b></figure><figure><img src="art/px-wolf.webp" alt=""><b>狼兵</b></figure></div>`,
  body:`<ul>
  <li><b>盾兵</b>替魔王補妖氣盾，<b>醫妖</b>替魔王補血，<b>狼兵</b>會打斷你的蓄力。先打誰，你決定。</li>
- <li><b>魔王叫小妖</b>：場上的小妖全部被打倒（或收走）以後，魔王通常每 <b>2 回合</b>叫回 1 隻小妖（滿血、滿盾）。第 26 關的「城中皆妖」是每回合叫回 1 隻。</li>
- <li>叫來的小妖打倒<b>不會掉妖丹</b>。卷末試煉沒有小妖，也不會叫。</li>
+ <li><b>小妖打完就清場</b>：小妖被打倒（或收走、吹走）以後，魔王不會再叫小妖回來。第 26 關的「城中皆妖」開戰時多 1 隻小妖。</li>
+ <li>卷末試煉沒有小妖。</li>
  </ul>`},
 {t:"師徒四人",art:`<div class="hp-four"><img src="art/av-wukong.webp" alt=""><img src="art/av-bajie.webp" alt=""><img src="art/av-shaseng.webp" alt=""><img src="art/av-bailongma.webp" alt=""></div><figcaption>主角、隊友各有被動</figcaption>`,
  body:`<p class="hp-note"><b>主角被動</b>只有當主角時發動；<b>隊友被動</b>當隊友時發動；<b>絕技</b>要能量全滿 3 格、答對難題，會用掉全部能量。</p>
  <div class="hp-cards">
- <section><h4><img src="art/av-wukong.webp" alt="">悟空</h4><p><b>主角「火眼金睛」</b>開戰看穿魔王全部弱點，打中弱點傷害再 +10%。</p><p><b>隊友「護師心切」</b>主角被攻擊時 20% 機率幫忙架開（每場 3 次）。</p><p><b>絕技「七十二變」</b>分身攻擊所有敵人（每隻 2 倍傷害）、每隻削 1 格盾。</p></section>
+ <section><h4><img src="art/av-wukong.webp" alt="">悟空</h4><p><b>主角「火眼金睛」</b>開戰隨機看穿魔王 1 個弱點，打中弱點傷害再 +10%。</p><p><b>隊友「護師心切」</b>主角被攻擊時 20% 機率幫忙架開（每場 3 次）。</p><p><b>絕技「七十二變」</b>分身攻擊所有敵人（每隻 2 倍傷害）、每隻削 1 格盾。</p></section>
  <section><h4><img src="art/av-bajie.webp" alt="">八戒</h4><p><b>主角「皮糙肉厚」</b>受傷減 15%，每打倒一隻妖怪回 8% 血。</p><p><b>隊友「天蓬元帥」</b>開戰全隊血量 +8%。</p><p><b>絕技「鐵壁招架」</b>2 回合內敵人只能打他、傷害剩 4 成，還會全力反打。</p></section>
  <section><h4><img src="art/av-shaseng.webp" alt="">沙僧</h4><p><b>主角「任勞任怨」</b>士氣不低於 3、答錯被反擊傷害減 30%；使用原本要求中題或難題的指令並答對時，替血量比例最低的隊員補 5% 最大血量（每回合最多 1 次）。</p><p><b>隊友</b>一般補血回 20%；「捲簾護駕」主角血量低於 40% 時優先救援，回 30%。</p><p><b>絕技「捲簾護體」</b>全隊回 40% 最大血量，含當回合 2 回合減傷 15%。</p></section>
- <section><h4><img src="art/av-bailongma.webp" alt="">龍馬</h4><p><b>主角「乘風破陣」</b>開戰能量多 1 格；自己答對後用攻擊、招式或絕技讓魔王破防或打斷大招，回 1 格能量（每回合最多 1 次）。「踏浪突襲」攻擊蓄力中的魔王，額外削 1 格盾。</p><p><b>隊友「腳力千里」</b>開戰主角能量 +1。</p><p><b>絕技「龍馬精神」</b>衝撞所有敵人（每隻 1.4 倍傷害）、每隻削 1 格盾、打斷大招、士氣 +2。</p></section>
+ <section><h4><img src="art/av-bailongma.webp" alt="">龍馬</h4><p><b>主角「乘風破陣」</b>開戰能量多 1 格；自己答對後用招式或絕技讓魔王破防或打斷大招，回 1 格能量（每回合最多 1 次）。「踏浪突襲」攻擊蓄力中的魔王，額外削 1 格盾。</p><p><b>隊友「腳力千里」</b>開戰主角能量 +1。</p><p><b>絕技「龍馬精神」</b>衝撞所有敵人（每隻 1.4 倍傷害）、每隻削 1 格盾、打斷大招、士氣 +2。</p></section>
  </div>
  <p><b>隊友接續反應</b>　每位隊友每場各能接續一次，第二段在下次能行動時發動。</p>
  <ul>
@@ -3364,7 +3407,7 @@ const HELP_PAGES=[
  </ul>`},
 {t:"收服妖怪",art:`<img class="hp-big" src="art/gourd.webp" alt=""><figcaption>紫金葫蘆</figcaption>`,
  body:`<ul>
- <li><b>收服</b>：魔王血量剩 <b>20% 以下</b>，就能按「收服」拿出紫金葫蘆，答對一題難題就有機會收進葫蘆。</li>
+ <li><b>收服</b>：魔王血量剩 <b>20% 以下</b>，就能按「收服」拿出紫金葫蘆，答對一題易題就有機會收進葫蘆。</li>
  <li>魔王血量越少越容易收：剛到 20% 時 <b>60%</b>、快沒血時接近 <b>80%</b>、只剩 1 滴血時 <b>85%</b>（按鈕上會顯示機率）。<b>失敗</b>時魔王會掙脫並回復 5% 血。</li>
  <li>隊友不會搶著打死還沒收服的魔王，但你自己的攻擊會。</li>
  <li><b>熟練度</b>：收服的妖怪帶上場，打贏時牠還站著，就累積 1 場「同行」；每 <b>10 場</b>升一顆星，最高 3 星。每顆星血量和攻擊 +10%。</li>
@@ -3375,9 +3418,9 @@ const HELP_PAGES=[
  <li><b>窩裡反</b>：隊上帶 1、2、3 隻妖怪時，每隻妖怪的基礎反叛率分別是 15%、30%、45%。從初始 1 星起，每多 1 顆熟練度星或覺醒星，反叛率少 5 個百分點。<b>熟練度 3 星且已覺醒</b>的妖怪，反叛率固定為 0%。</li>
  <li><b>妖怪被動</b>：收服的妖怪當隊友，符合條件時才發動。首次會看到專屬演出；頻繁生效的被動以短圖像與效果提示呈現。</li>
  </ul>`},
-{t:"神佛加持",art:`<div class="hp-sf"><img src="art/sf-taibai.webp" alt=""><img src="art/sf-guanyin.webp" alt=""></div><figcaption>打贏卷末試煉就有神佛加入</figcaption>`,
+{t:"神佛加持",art:`<div class="hp-sf"><img src="art/sf-taibai.webp" alt=""><img src="art/sf-guanyin.webp" alt=""></div><figcaption>觀音先在，試煉再添神佛</figcaption>`,
  body:`<ul>
- <li><b>神佛加持</b>：打贏一卷的卷末試煉，就有神佛加入（大廳「神佛譜」）。出戰前在編隊畫面選一位：有數值加成，多一個<b>法術</b>指令（答中題，用完等 3 回合）。</li>
+ <li><b>神佛加持</b>：觀音菩薩一開始就在；打贏一卷的卷末試煉，就有新的神佛加入（大廳「神佛譜」）。出戰前在編隊畫面選一位：有數值加成，多一個<b>法術</b>指令（答中題，用完等 3 回合）。</li>
  <li><b>全隊合擊</b>：士氣滿 10、能量滿 3 格時可發動，答難題（答錯只有一半威力）；用掉全部能量，士氣回到 5（太白金星、太乙救苦天尊加持時回到 8）。傷害＝魔王最大血量 25% × 職能（攻擊者 1.4）× 隊伍加成（每位站著的隊友 +5%、收服妖怪每顆星 +3%）× 弱點已揭露 1.2；不會直接打死還沒收服的魔王。</li>
  <li><b>道行</b>：加持中依實際題目難度計算，答對中題 +1、難題 +2，易題不加。打贏這場才算數；到 10、30、60 學會能力，放進「靈台方寸」後換別的神佛也能帶。</li>
  <li><b>神佛鎮妖</b>：帶著鎮得住牠的神佛，這隻妖怪的反叛率最高只有 <b>5%</b>。</li>
@@ -3388,7 +3431,7 @@ const HELP_PAGES=[
 {t:"道具成長",art:`<div class="hp-items"><i style="--x:0"></i><i style="--x:1"></i><i style="--x:2"></i><i style="--x:3"></i></div><figcaption>妖丹買道具</figcaption>`,
  body:`<ul>
  <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳到「煉丹」直接購買九種道具，每種最多 5 件。</li>
- <li>戰鬥中從「道具・戰術」使用，共用<b>每場 2 次</b>（裝備「八卦爐」後 3 次），使用會花掉主角這回合。人參果補全隊 30% 血、不復活；芭蕉扇吹離所有小妖、不掉妖丹。這兩種每場各限 1 次。定風丹有效時也會保護合擊後的士氣下降。</li>
+ <li>戰鬥中從「道具・戰術」使用，共用<b>每場 2 次</b>（裝備「八卦爐」後 3 次），使用不用答題、也不花回合，用完還能接著出招。人參果補全隊 30% 血、不復活；芭蕉扇吹離所有小妖、不掉妖丹。這兩種每場各限 1 次。定風丹有效時也會保護合擊後的士氣下降。</li>
  <li><b>救命毫毛</b>：悟空還能施救時，主角倒下會立刻被救起。和原著第 15 回觀音給的一樣有三根，每場 3 次，但越救越少：第一根回一半血、第二根回 25%、第三根回 10%。裝備「八九玄功」後每根多回 15%；裝備「韋陀天尊」後沒帶悟空也能用。</li>
  <li><b>主角天賦</b>：第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。到「編隊」選主角再按「天賦」，戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置。只有當場主角生效。</li>
  </ul>`},
@@ -3469,7 +3512,7 @@ const ptFill=()=>{const ok=id=>CH[id]||save.caught[id];pickAllies=pickAllies.fil
   for(const id of Object.keys(CH))if(pickAllies.length<3&&id!==pickMain&&!pickAllies.includes(id))pickAllies.push(id)};
 const ptSave=()=>{save.lastMain=pickMain;save.lastAllies=pickAllies.slice();persist()};
 const ptEq=()=>save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";
-const ptSlotHtml=(id,lab,key,crown)=>{const u=crown?talentUnitOf(id):unitOf(id);return `<button class="pt-slot" data-slot="${key}" aria-pressed="${ptSlot===key}">${crown?'<span class="pt-crown">由你操作</span>':""}<span class="lab">${lab}</span><span class="pic"><img src="${u.img}" alt="" class="${u.flip?"flip":""}"></span><span class="nm">${etag(u.e)}${u.n}</span><span class="st">血 ${u.max}・攻 ${u.atk}</span></button>`};
+const ptSlotHtml=(id,lab,key,crown,risk=0)=>{const u=crown?talentUnitOf(id):unitOf(id),rp=Math.round(risk*100);return `<button class="pt-slot${rp?" pt-risk":""}" data-slot="${key}" aria-pressed="${ptSlot===key}"${rp?` aria-label="${lab}：${u.n}，可能窩裡反 ${rp}%"`:""}>${crown?'<span class="pt-crown">由你操作</span>':""}${rp?`<span class="pt-rsk" aria-hidden="true">⚠ 窩裡反 ${rp}%</span>`:""}<span class="lab">${lab}</span><span class="pic"><img src="${u.img}" alt="" class="${u.flip?"flip":""}"></span><span class="nm">${etag(u.e)}${u.n}</span><span class="st">血 ${u.max}・攻 ${u.atk}</span></button>`};
 const ptInfo=()=>{let h="";
   if(ptSlot==="sf"){const k=ptEq();
     if(!k)h=`<h3>不加持</h3><div class="sub">選一位神佛，主角會得到加成，還多一個「法術」指令。</div>`;
@@ -3480,11 +3523,11 @@ const ptInfo=()=>{let h="";
       h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>真身</dt><dd>${u.zs?`<b class="awk-on">真 已現真身</b>：血量、攻擊 +5%，當主角開戰能量 +1`:`在籤筒抽到「${u.n}」仙品卡就會現出真身（血量、攻擊 +5%，當主角開戰能量 +1）`}${u.zs?`<br><button type="button" class="dxtalk" data-zs="${id}">▶ 重聽真身台詞</button>`:""}</dd>${asMain?`<dt>主角被動「${PASSIVE[id].n}」</dt><dd>${PASSIVE[id].d}</dd><dt>絕技「${SPC[id].n}」</dt><dd>${SPC[id].d}</dd>`:`<dt>隊友被動「${ALLYPV[id].n}」</dt><dd>${ALLYPV[id].d}</dd><dt>當主角時</dt><dd>被動「${PASSIVE[id].n}」、絕技「${SPC[id].n}」</dd>`}</dl>`}
     else{const b=BOSS[id],st=u.mst,nm=pickAllies.filter(x=>!CH[x]).length,eq=ptEq();
       h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>熟練度</dt><dd>${starStr(mstStars(b.cy))}${mstStars(b.cy)<3?`（再同行 ${bondLeft(b.cy)} 場升星）`:"（已滿）"}</dd><dt>覺醒</dt><dd>${u.awk?`<b class="awk-on">✦ 已覺醒</b>：血量、攻擊 +10%，反叛率 −5%`:`在籤筒抽到「${b.n}」卡就會覺醒（血量、攻擊 +10%，反叛率 −5%）`}</dd><dt>妖怪被動「${MPASSIVE[id].n}」</dt><dd>${MPASSIVE[id].d}</dd><dt>窩裡反</dt><dd>${pickAllies.includes(id)?`這隊帶了 ${nm} 隻妖怪，牠的反叛率 <b>${Math.round(rateOf(id,nm,st,eq)*100)}%</b>${kinOf(id,eq)?`（${SF[eq].n}鎮著）`:""}`:"放進隊伍後才會計算"}</dd></dl>`}}
-  if(ptSlot==='main')h+=`<button class="pt-back tl-entry" data-talents="${pickMain}">天賦　${talentCost(talentBuild(pickMain))} / ${talentCapacity()} 點</button><p class="tl-entry-note">僅當主角生效；免費重配，各角色分別記住。</p>`;
+  if(ptSlot==='main'){const tUsed=talentCost(talentBuild(pickMain)),tCap=talentCapacity(),tLeft=Math.max(0,tCap-tUsed);h+=`<button class="pt-back tl-entry${tLeft?" tl-left":""}" data-talents="${pickMain}">✦ 主角天賦 <b>${tUsed} / ${tCap}</b> 點 ▸${tLeft?`<span class="tl-seal">可配 ${tLeft} 點！</span>`:""}</button><p class="tl-entry-note">僅當主角生效；免費重配，各角色分別記住。</p>`;} /* 2026-12-09 使用者選 B：朱漆牌；還有點數沒配時金光呼吸＋「可配 N 點！」 */
   $("pt-info").innerHTML=h};
 const ptDraw=()=>{
   const eq=ptEq();
-  $("pt-slots").innerHTML=ptSlotHtml(pickMain,"主角","main",true)+pickAllies.map((id,i)=>ptSlotHtml(id,"隊友 "+(i+1),String(i))).join("")+
+  $("pt-slots").innerHTML=ptSlotHtml(pickMain,"主角","main",true)+pickAllies.map((id,i,a)=>ptSlotHtml(id,"隊友 "+(i+1),String(i),false,CH[id]?0:rateOf(id,a.filter(x=>!CH[x]).length,unitOf(id).mst,eq))).join("") /* 2026-12-09 使用者：會窩裡反的妖怪隊友，格子要醒目提示 */+
     `<button class="pt-slot" data-slot="sf" aria-pressed="${ptSlot==="sf"}"><span class="lab">神佛加持</span><span class="pic">${eq?`<img src="art/sf-${eq}.webp" alt="">`:'<span class="empty">＋</span>'}</span><span class="nm">${eq?SF[eq].n:"不加持"}</span><span class="st">${eq?SFR[SF[eq].r][0]:(Object.keys(SF).some(sfOpen)?"點這格選神佛":"尚未有神佛")}</span></button>`;
   const tabs=ptSlot==="main"?[["ch","師兄弟"]]:ptSlot==="sf"?[["sf","神佛"]]:[["ch","師兄弟"],["mon","收服的妖怪"]];
   if(!tabs.some(t=>t[0]===ptTab))ptTab=tabs[0][0];
@@ -3504,7 +3547,7 @@ const ptDraw=()=>{
   const atRisk=mons.filter(id=>rateOf(id,mons.length,unitOf(id).mst,eq)>0).length;
   const betrayNote=atRisk?`<span class='warn'>隊上有 ${atRisk} 隻妖怪可能窩裡反</span>`:
     mons.length?"本隊妖怪不會反叛":"全是師徒，不會窩裡反";
-  $("pt-note").innerHTML=[hasWk?`這組陣容可用「救命毫毛」${hairMax()} 根（越救越少）`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>",betrayNote,"這組陣容會用在下一次出戰"].join("　｜　")};
+  $("pt-note").innerHTML=[hasWk?`救命毫毛 ${hairMax()} 根（越救越少）`:"<span class='warn'>沒帶悟空，沒有救命毫毛</span>",betrayNote].map(x=>`<span class="pt-chip">${x}</span>`).join("")}; /* 2026-12-09 移到上排標題列，「用在下一次出戰」併進標題旁的說明 */
 const openParty=()=>{bgm("menu");ptFill();ptSave();ptSlot="main";ptTab="ch";const nx=nextStage();$("pt-bg").style.backgroundImage=`url(${nx?nx.bg:"art/bg-huaguo.webp"})`;ptDraw();$("party").classList.add("on");$("pt-back").focus({preventScroll:true});coach("party").then(()=>$("pt-back").focus({preventScroll:true}))};
 $("pt-back").onclick=()=>{$("party").classList.remove("on");openLobby()};
 $("pt-slots").onclick=ev=>{const b=ev.target.closest(".pt-slot");if(!b)return;ptSlot=b.dataset.slot;
@@ -3775,6 +3818,8 @@ const drawSf=()=>{
   $("sf-eq").disabled=!op;$("sf-eq").textContent=!op?"還沒加入":save.sf.eq===k?"解除加持":"請這位神佛加持";
   const cap=sfCap(),u=sfUsed();
   $("sf-pips").innerHTML=cap?Array.from({length:cap},(_,i)=>`<i class="${i<u?"on":""}"></i>`).join(""):"";$("sf-wxn").textContent=`${u} / ${cap}`;
+  {const sp=sfSpare(),t=$("sft-wx");t.classList.toggle("sf-spare",!!sp);t.innerHTML=sp?`靈台方寸<span class="sfsp-seal">可用 ${sp}</span>`:"靈台方寸";t.setAttribute("aria-label",sp?`靈台方寸，還有 ${sp} 點慧根沒用`:"靈台方寸");
+   $("sf-spare").hidden=!sp;$("sf-spare").innerHTML=sp?`⚠ 還有 <b>${sp}</b> 點慧根沒用：勾選下面學會的能力就會生效。`:""} /* 2026-12-09 慧根沒用完的提示 */
   const all=Object.keys(SF).flatMap(kk=>SF[kk].ab.map((a,i)=>({kk,a,i,key:kk+"-"+i}))).filter(x=>abKnown(x.key));
   $("sf-slots").innerHTML=all.length?all.map(x=>`<button class="sfsl" data-key="${x.key}" aria-pressed="${save.sf.on.includes(x.key)}"><span class="box">${save.sf.on.includes(x.key)?"✓":""}</span><span class="cost">${x.i+1}</span><span><b>${x.a[0]}</b>：${x.a[1]}</span><span class="who">${SF[x.kk].n}</span></button>`).join(""):'<p class="note">還沒學會任何能力。請神佛加持後，在戰鬥中答對中題、難題累積道行（打贏才算；10、30、60 各學會一項）。</p>';
 };
@@ -3810,11 +3855,11 @@ const openBuff=()=>{
   const tb=main.talents||{war:0,guard:0,self:0};
   sec.push(`<h3>主角天賦（${talentCost(tb)} 點）</h3><ul>${Object.entries(talentBranches(main.id)).map(([key,b])=>b.nodes.slice(0,tb[key]).map(([n,d])=>buffRow(n,d)).join('')).join('')||buffRow('尚未配點','回到編隊選主角，再按「天賦」免費配點')}</ul>`);
   /* 目前的狀態 */
-  const st=[buffRow("士氣 "+morale,"隊友傷害 ×"+moraleMult().toFixed(2)+(sfNow==="lingji"||isMain("ss")?"（士氣不會低於 3）":"")),
+  const st=[buffRow("士氣 "+morale,"隊友攻擊 "+(moralePct()>0?"+":moralePct()<0?"−":"±")+Math.abs(moralePct())+"%（×"+moraleMult().toFixed(2)+"）"+(sfNow==="lingji"||isMain("ss")?"（士氣不會低於 3）":"")),
     buffRow("戰術・"+TAC[tactic],tactic==="atk"?"隊友攻擊 ×1.3，但我方受傷 ×1.2":tactic==="pro"?"我方受傷 ×0.8":"隊友專打妖氣盾"),
     buffRow("能量 "+energy+" / 3","可以蓄力，3 格全滿能用絕技")];
   if((main.buff||1)>1)st.push(buffRow("攻擊提升","主角下一次攻擊 ×"+main.buff));
-  if(stats.tlWkReady&&isMain('wk'))st.push(buffRow('棍勢待發','下次答對的普通攻擊傷害 +'+(talentOn('self',3)?15:8)+'%（不累積）'));
+  if(stats.tlWkReady&&isMain('wk'))st.push(buffRow('棍勢待發','下次答對的招式傷害 +'+(talentOn('self',3)?15:8)+'%（不累積）'));
   if(stats.tlBlGuard&&isMain('bl'))st.push(buffRow('乘風護身','下次實際受擊傷害 −'+(talentOn('self',3)?20:10)+'%'));
   if(round<=sfGuardTo)st.push(buffRow("神佛護身","我方受到的傷害 ×"+sfGuardM+"（到第 "+sfGuardTo+" 回合）"));
   if(round<=(stats.ssGuardTo||0))st.push(buffRow("捲簾護體","全隊受到的傷害 −15%（到第 "+stats.ssGuardTo+" 回合，可與神佛護身相乘）"));
@@ -3836,7 +3881,7 @@ const dexKin=k=>{const kin=SF_KIN[k];if(!kin)return '<p class="dxkin dim">神佛
   return `<p class="dxkin">神佛鎮妖：<b>${s.n}</b>（${kin[1]}）——請祂加持時帶牠上場，反叛率最高 5%${op?"":`<br><small>${s.n}要打贏第${"一二三四五六七八九"[s.vol-1]}卷的卷末試煉才會加入</small>`}</p>`};
 const openDex=()=>{bgm("menu");
   $("dex-list").innerHTML=Object.entries(BOSS).map(([k,b])=>{const c=save.caught[k],s=STAGES.find(x=>x.boss===k);
-    return `<div class="dx ${c?"":"no"}"><img src="${b.img}" alt=""><div><b>${c?b.n:"？？？"}</b><span class="dxs">第 ${s.nan[0]===s.nan[1]?s.nan[0]:s.nan[0]+"～"+s.nan[1]} 難・${c?etag(b.e)+"・"+b.ally.type:"尚未收服"}</span>${c?`<p>被動「<b>${MPASSIVE[k].n}</b>」：${MPASSIVE[k].d}</p>${dexKin(k)}<p class="dxm">熟練度 <span>${starStr(mstStars(b.cy),awake(k))}</span>　同行 ${bondN(b.cy)} 場${bondLeft(b.cy)?`（再 ${bondLeft(b.cy)} 場升星）`:"（已滿星）"}${awake(k)?"　<b class=\"awk-on\">已覺醒</b>":""}</p>${SHINY[k]?`<p>異色「${SHINY[k].t}」：${save.shiny[k]?'<b class="awk-on">✦ 已收服</b>，當隊友時用異色的樣子':"重打已通關的這一關，有機會遇到"}</p>`:""}${CATCH_TALK[k]?`<button type="button" class="dxtalk" data-k="${k}">▶ 重看收服對話</button>`:""}`:"<p>在這一關把牠打到血量 20% 以下，按「收服」答對難題就能收服。</p>"}</div></div>`}).join("");
+    return `<div class="dx ${c?"":"no"}"><img src="${b.img}" alt=""><div><b>${c?b.n:"？？？"}</b><span class="dxs">第 ${s.nan[0]===s.nan[1]?s.nan[0]:s.nan[0]+"～"+s.nan[1]} 難・${c?etag(b.e)+"・"+b.ally.type:"尚未收服"}</span>${c?`<p>被動「<b>${MPASSIVE[k].n}</b>」：${MPASSIVE[k].d}</p>${dexKin(k)}<p class="dxm">熟練度 <span>${starStr(mstStars(b.cy),awake(k))}</span>　同行 ${bondN(b.cy)} 場${bondLeft(b.cy)?`（再 ${bondLeft(b.cy)} 場升星）`:"（已滿星）"}${awake(k)?"　<b class=\"awk-on\">已覺醒</b>":""}</p>${SHINY[k]?`<p>異色「${SHINY[k].t}」：${save.shiny[k]?'<b class="awk-on">✦ 已收服</b>，當隊友時用異色的樣子':"重打已通關的這一關，有機會遇到"}</p>`:""}${CATCH_TALK[k]?`<button type="button" class="dxtalk" data-k="${k}">▶ 重看收服對話</button>`:""}`:"<p>在這一關把牠打到血量 20% 以下，按「收服」答對易題就能收服。</p>"}</div></div>`}).join("");
   $("dex").classList.add("on");$("dex-close").focus();coach("dex").then(()=>$("dex-close").focus());
 };
 /* 圖鑑重看收服對話（2026-12-05）：已覺醒的會連覺醒台詞一起播 */
