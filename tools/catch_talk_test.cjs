@@ -15,7 +15,7 @@ const mk=(caught,own)=>new Function('BOSS','AWAKE_LINE','CATCH_TALK','awake',gra
   (new Proxy({},{get:(_,k)=>({n:'名'+k})}),AW,CT,id=>!!(caught[id]&&own['b-'+id]));
 ok('收服時還沒有魔王卡：只播 2 句（師徒、魔王）',()=>{const L=mk({yin:1},{})('yin');assert.equal(L.length,2);assert.equal(L[1][0],'名yin')});
 ok('收服時已經抽過魔王卡（＝第一次覺醒）：再加旁白＋覺醒台詞共 4 句',()=>{const L=mk({yin:1},{'b-yin':1})('yin');assert.equal(L.length,4);assert.equal(L[2][0],'');assert.equal(L[3][1],AW.yin)});
-ok('收服處先播小對話再開收服面板',()=>{assert.match(g,/storyMood="catch";await story\(catchTalk\(stage\.boss\)\);await showCatch\(b\)/)});
+ok('收服處先播小對話再開收服面板',()=>{assert.match(g,/storyMood="catch";await story\(catchTalk\(capture\.boss\)\);await showCatch\(b\)/)});
 // 2026-12-05 加：神佛開光、師徒真身第一次也說一句；圖鑑可重看收服對話
 const SFN=Object.fromEntries([...g.matchAll(/^ ([a-z]+):\{n:"([^"]+)",r:/gm)].map(m=>[m[1],m[2]]));
 const LIT=new Function(grab(g,'LIT_LINE')+';return LIT_LINE')(),ZSL=new Function(grab(g,'ZS_LINE')+';return ZS_LINE')();

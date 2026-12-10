@@ -219,3 +219,22 @@ body:has(#story.on) #plist,body:has(#story.on) #menu,body:has(#team.on) #plist,b
 }
 /* 劇情、選角時橫拿戰場要佔滿（上面加寬右欄後要再寫一次，否則被蓋掉） */
 @media (orientation:landscape) and (max-height:600px){body:has(#story.on) #game,body:has(#team.on) #game{grid-template-columns:minmax(0,1fr)}}
+
+/* 短螢幕先讓戰場和完整指令進入首屏，隊伍和敵人詳細資料仍可往下看。 */
+@media (orientation:portrait) and (max-width:699px) and (max-height:700px){
+ #game{--battle-stage-h:min(49vw,32dvh)}
+ #game #stage{order:-2;flex-grow:0;min-height:145px}
+ #game #menu{order:-1}
+ #game .bossbar:not(:empty){margin-top:8px}
+}
+@media (orientation:landscape) and (max-height:440px){
+ #game{grid-template-rows:minmax(0,max-content) minmax(0,1fr)}
+ #game #menu{grid-row:1;align-self:start;max-height:100dvh}
+ #game #plist{grid-row:2;align-content:start;padding-block:1px;overflow:auto;scrollbar-width:thin}
+ #game #plist .pr .hpn{font-size:13px;line-height:1.15}
+ #game #plist .pips{line-height:1.05}
+ #game #plist .buffbtn{min-height:22px}
+ #game #menu .ttl button{min-height:32px}
+ #game #menu .boostrow{min-height:38px;padding:0 54px 0 4px}
+ #game #menu .defend-btn{min-height:38px}
+}

@@ -38,7 +38,7 @@ ok('大白牛變身、白骨精假死：所有會打倒魔王的地方都先檢�
   assert.match(g,/f0\.fakeLeft=party\.some\(p=>p\.id==="wk"\)\?1:2/)});
 ok('異色戰：打倒多 3 顆妖丹；收服後存 save.shiny，雲端合併不會弄丟；隊友換異色圖、用異色版動作圖',()=>{
   assert.match(g,/\(f\.boss\?3:1\)\+\(f\.shinyK\?3:0\)/);
-  assert.match(g,/save\.shiny\[bf\.shinyK\]=1/);assert.match(g,/for\(const k in R\.shiny\|\|\{\}\)if\(R\.shiny\[k\]\)m\.shiny\[k\]=1/);
+  assert.match(g,/save\.shiny\[capture\.shiny\]=1/);assert.match(g,/for\(const k in R\.shiny\|\|\{\}\)if\(R\.shiny\[k\]\)m\.shiny\[k\]=1/);
   assert.match(g,/img:sh\?shinyImg\(id\):b\.img,fr:sh\?\"s-\"\+id:b\.fr/)});
 ok('戰場泛紅光、異色魔王身上有光，減少動態時不閃',()=>{assert.match(css,/#stage\.shiny-on::after/);assert.match(css,/\.u\.shy:not\(\.flash\)/);assert.match(css,/prefers-reduced-motion:reduce\)\{#stage\.shiny-on::after\{animation:none\}/)});
 ok('圖鑑與遊戲規則有說明',()=>{assert.match(g,/SHINY\[k\]\?`<p>異色「/);assert.match(g,/<li><b>異色魔王<\/b>/)});

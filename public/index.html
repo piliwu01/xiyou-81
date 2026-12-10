@@ -1813,6 +1813,25 @@ body:has(#story.on) #plist,body:has(#story.on) #menu,body:has(#team.on) #plist,b
 /* 劇情、選角時橫拿戰場要佔滿（上面加寬右欄後要再寫一次，否則被蓋掉） */
 @media (orientation:landscape) and (max-height:600px){body:has(#story.on) #game,body:has(#team.on) #game{grid-template-columns:minmax(0,1fr)}}
 
+/* 短螢幕先讓戰場和完整指令進入首屏，隊伍和敵人詳細資料仍可往下看。 */
+@media (orientation:portrait) and (max-width:699px) and (max-height:700px){
+ #game{--battle-stage-h:min(49vw,32dvh)}
+ #game #stage{order:-2;flex-grow:0;min-height:145px}
+ #game #menu{order:-1}
+ #game .bossbar:not(:empty){margin-top:8px}
+}
+@media (orientation:landscape) and (max-height:440px){
+ #game{grid-template-rows:minmax(0,max-content) minmax(0,1fr)}
+ #game #menu{grid-row:1;align-self:start;max-height:100dvh}
+ #game #plist{grid-row:2;align-content:start;padding-block:1px;overflow:auto;scrollbar-width:thin}
+ #game #plist .pr .hpn{font-size:13px;line-height:1.15}
+ #game #plist .pips{line-height:1.05}
+ #game #plist .buffbtn{min-height:22px}
+ #game #menu .ttl button{min-height:32px}
+ #game #menu .boostrow{min-height:38px;padding:0 54px 0 4px}
+ #game #menu .defend-btn{min-height:38px}
+}
+
 /* 答題畫面（2026-12-03 使用者選定「C 金邊卷軸」）：戰場壓暗留在背後，右邊是出招角色與唐僧（2026-12-03 從左邊移到右邊）；
    題目放在金邊卷軸（art/quiz-scroll.webp）、選項是卡片（quiz-card.webp），A～D 用金印（quiz-seal.webp），
    答對蓋朱印（quiz-stamp.webp）、答錯暈墨（quiz-ink.webp），計時是一炷香（quiz-incense.webp）。框都是 9 宮格 border-image。 */
@@ -2613,7 +2632,7 @@ body:has(#story.on) #plist,body:has(#story.on) #menu,body:has(#team.on) #plist,b
       <div class="gcpanel">
         <div class="gctabs" role="tablist"><button class="go2" data-gctab="res" aria-pressed="true">抽籤結果</button><button class="go2" data-gctab="book" aria-pressed="false">收藏冊</button><button class="go2" data-gctab="ex" aria-pressed="false">香火兌換</button><button class="go2" data-gctab="rule" aria-pressed="false">機率說明</button></div>
         <div class="gcbody">
-          <section id="gc-t-res"><h3 id="gc-res-h">搖一搖籤筒吧！</h3><div class="gc-cards" id="gc-res"></div><p class="gc-hint" id="gc-res-hint">每張卡都是《西遊記》裡的角色，卡片上寫著相關的成語或典故。用妖丹抽，不加戰鬥數值。</p></section>
+          <section id="gc-t-res"><h3 id="gc-res-h">搖一搖籤筒吧！</h3><div class="gc-cards" id="gc-res"></div><p class="gc-hint" id="gc-res-hint">用妖丹或取經籤抽角色卡。卡片能讓已收服的妖怪覺醒、已加入的神佛開光，也能解鎖師徒真身。</p></section>
           <section id="gc-t-book" hidden></section><section id="gc-t-ex" hidden></section><section id="gc-t-rule" hidden></section>
         </div>
       </div>
@@ -2791,6 +2810,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 /* ---------- 存檔（本機快取；登入後另同步雲端） ---------- */
 const SAVE_KEY="xiyou-ch1-v1";
 const FIRST_THREE_STAR_DAN=10;
+const GC_PITY=50;
 const save=(()=>{try{return JSON.parse(localStorage.getItem(SAVE_KEY))||{}}catch(e){return {}}})();
 const threeStarClaims=state=>Array.isArray(state.threeStarClaims)?state.threeStarClaims:[];
 /* 天賦點由首通紀錄推算，不另存可重複領取的點數。舊存檔自動補足。 */
@@ -2812,14 +2832,27 @@ function cleanTalents(state){
 }
 /* 鎮妖塔存檔：m 月份、best 本月最高層、got 本月已領獎的層、rd 各層最少回合、miss 塔裡答錯的題目次數（給老師看）、title 稱號（ten、top＝取得的月份） */
 function twFix(t){if(typeof t.m!=="string")t.m="";t.best=Number.isInteger(t.best)?Math.max(0,Math.min(20,t.best)):0;for(const k of ["got","rd","miss","title"])if(!t[k]||typeof t[k]!=="object")t[k]={};return t}
-function twMerge(r,l){const R=twFix(JSON.parse(JSON.stringify(r||{}))),L=twFix(JSON.parse(JSON.stringify(l||{})));const t=R.m>L.m?R:L,o=t===R?L:R;t.title={...o.title,...t.title};
-  if(o.m===t.m){t.best=Math.max(t.best,o.best);Object.assign(t.got,o.got,t.got);for(const k in o.rd)t.rd[k]=Math.min(t.rd[k]||1e9,o.rd[k]);for(const k in o.miss)t.miss[k]=Math.max(t.miss[k]||0,o.miss[k])}return t}
+function twMerge(r,l,base){const R=twFix(copyProgress(r)),L=twFix(copyProgress(l));const t=R.m>L.m?R:L,o=t===R?L:R;t.title={...o.title,...t.title};
+  if(o.m===t.m){t.best=Math.max(t.best,o.best);Object.assign(t.got,o.got);for(const k in o.rd)t.rd[k]=Math.min(t.rd[k]||1e9,o.rd[k]);
+    t.miss=mergeCounts(o.miss,t.miss,base&&(base.m===t.m?base.miss||{}:{}));
+    t.miss=Object.fromEntries(Object.entries(t.miss).sort((a,b)=>b[1]-a[1]).slice(0,40))}return t}
 /* 取經籤筒存檔（2026-12-04）：own 各卡張數、xiang 香火、pity 距上次仙品、n 總抽數、free 免費抽日期、tix 籤、tl 已送過的籤、wear 戴的稱號與頭像框 */
 function gcFix(g){if(!g||typeof g!=="object")g={};for(const k of ["own","tl","wear"])if(!g[k]||typeof g[k]!=="object")g[k]={};
   for(const k of ["xiang","pity","n","tix"])g[k]=Number.isFinite(g[k])&&g[k]>0?Math.floor(g[k]):0;if(typeof g.free!=="string")g.free="";return g}
-/* 兩台裝置：整份取總抽數多的一邊，卡片張數取大、送籤紀錄取聯集（避免同一張籤領兩次） */
-function gcMerge(r,l){const R=gcFix(JSON.parse(JSON.stringify(r||{}))),L=gcFix(JSON.parse(JSON.stringify(l||{})));const t=R.n>L.n?R:L,o=t===R?L:R;
-  for(const k in o.own)t.own[k]=Math.max(t.own[k]||0,o.own[k]);Object.assign(t.tl,o.tl,t.tl);if(o.free>t.free)t.free=o.free;return t}
+function gcMerge(r,l,base){const R=gcFix(copyProgress(r)),L=gcFix(copyProgress(l)),B=gcFix(copyProgress(base));
+  const t=copyProgress(R.n>L.n?R:L);
+  t.own=mergeCounts(R.own,L.own,base?B.own:null);t.tl={...R.tl,...L.tl};
+  t.free=R.free>L.free?R.free:L.free;
+  if(base){
+    t.tix=Math.max(0,combineCount(R.tix,L.tix,B.tix)-sharedAwards(R.tl,L.tl,B.tl).length);
+    t.xiang=combineCount(R.xiang,L.xiang,B.xiang);
+    t.n=combineCount(R.n,L.n,B.n);
+    const localDraws=Math.max(0,L.n-B.n);
+    t.pity=L.pity<B.pity+localDraws?L.pity:Math.min(GC_PITY-1,R.pity+localDraws);
+    if(JSON.stringify(L.wear)===JSON.stringify(B.wear))t.wear=R.wear;
+    else t.wear=L.wear;
+  }
+  return t}
 const saveDefaults=()=>{save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
   save.wrong=save.wrong||{};save.wrongDone=save.wrongDone||{};pruneWrong(save);save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
   save.sf=save.sf||{eq:"",dao:{},on:[]};save.shiny=save.shiny&&typeof save.shiny==="object"?save.shiny:{};save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
@@ -2851,10 +2884,10 @@ const persist=()=>{if(cloud.owner!=null)keepPendingProgress();else try{localStor
 /* ---------- 帳號與雲端存檔（2026-11-30 使用者：像題靈一樣用學生帳號；共用題靈帳號） ----------
    cloud.on：這個網址有後端（正式站）；Claude Artifact、本機檔案開啟時沒有後端 → 照舊存在這台電腦。
    進度：persist 後 20 秒內合併成一次上傳；打完一場、離開頁面時立刻上傳（省資料庫寫入次數）。 */
-const cloud={on:false,user:null,owner:null,version:0,timer:0,saving:null,again:false,pending:null};
+const cloud={on:false,user:null,owner:null,version:0,base:null,attempt:null,generation:0,timer:0,saving:null,again:false,pending:null};
 const pendingKey=id=>SAVE_KEY+"-pending-"+id;
 function keepPendingProgress(){
-  cloud.pending=JSON.stringify({version:cloud.version,data:save});
+  cloud.pending=JSON.stringify({version:cloud.version,base:cloud.base,attempt:cloud.attempt,data:save});
   try{localStorage.setItem(pendingKey(cloud.owner),cloud.pending)}catch(e){}
 }
 function readPendingProgress(id){
@@ -2873,18 +2906,43 @@ async function api(path,opt={}){
 function cloudReady(){return cloud.on&&cloud.user&&!cloud.user.mustChange}
 function cloudDirty(){if(!cloudReady())return;clearTimeout(cloud.timer);cloud.timer=setTimeout(()=>cloudSave(),20000)}
 function saveSummary(){return {nan:nanDone(),caught:Object.keys(save.caught).filter(k=>save.caught[k]).length,sf:Object.keys(SF).filter(sfOpen).length,asked:save.stat.asked,right:save.stat.right}}
-/* 兩台裝置都玩過：星等取高、收服取聯集、妖丹取多，其餘以這台為準 */
-function mergeSave(remote,local){
-  const m=JSON.parse(JSON.stringify(local)),R=remote||{},mx=(a,b)=>{for(const k in b)a[k]=Math.max(a[k]||0,b[k]||0)};
-  mx(m.cleared,R.cleared||{});for(const k in R.caught||{})if(R.caught[k])m.caught[k]=true;m.shiny=m.shiny||{};for(const k in R.shiny||{})if(R.shiny[k])m.shiny[k]=1;mx(m.bond,R.bond||{});
+const copyProgress=data=>JSON.parse(JSON.stringify(data||{}));
+const combineCount=(remote,local,base)=>Math.max(0,(remote||0)+(local||0)-(base||0));
+const mergeCounts=(remote,local,base=null)=>Object.fromEntries([...new Set([...Object.keys(remote||{}),...Object.keys(local||{})])].map(k=>[
+  k,base?combineCount(remote?.[k],local?.[k],base[k]):Math.max(remote?.[k]||0,local?.[k]||0)]));
+const sharedAwards=(remote,local,base)=>Object.keys(remote||{}).filter(k=>remote[k]&&local?.[k]&&!base?.[k]);
+const receipts=state=>Array.isArray(state.syncReceipts)?state.syncReceipts:[];
+/* 只留下需要計算差額的起點，錯題全文和卡片圖片不用再放一份。 */
+function progressBase(source){
+  const {dan,classDan,threeStarClaims,items,bond,sf,stat,sl,wlog,tower,gacha}=source||{};
+  return copyProgress({dan,classDan,threeStarClaims,items,bond,sf:{dao:sf?.dao},stat,sl,
+    wlog:Object.fromEntries(Object.entries(wlog||{}).map(([k,w])=>[k,w.n])),tower,gacha});
+}
+/* 已知共同版本時，兩邊的新增和消耗都計入。舊草稿沒有起點，沿用原本的保守合併方式。 */
+function mergeSave(remote,local,base=null){
+  const m=copyProgress(local),R=remote||{},mx=(a,b)=>Object.assign(a,mergeCounts(b,a));
+  mx(m.cleared,R.cleared||{});for(const k in R.caught||{})if(R.caught[k])m.caught[k]=true;m.shiny=m.shiny||{};for(const k in R.shiny||{})if(R.shiny[k])m.shiny[k]=1;
+  m.bond=mergeCounts(R.bond,m.bond,base&&(base.bond||{}));
+  if(base)m.items=mergeCounts(R.items,m.items,base.items||{});
   const classDan=Math.max(m.classDan||0,R.classDan||0);
   const hereClaims=new Set(threeStarClaims(m)),remoteClaims=new Set(threeStarClaims(R));
   const claims=new Set([...hereClaims,...remoteClaims]);
   // 將各裝置尚未領過的關卡獎勵補入，再沿用原本的妖丹餘額合併規則。
   m.dan=Math.max((m.dan||0)+classDan-(m.classDan||0)+(claims.size-hereClaims.size)*FIRST_THREE_STAR_DAN,
     (R.dan||0)+classDan-(R.classDan||0)+(claims.size-remoteClaims.size)*FIRST_THREE_STAR_DAN);
+  if(base){
+    const startingClaims=new Set(threeStarClaims(base));
+    const repeatedStars=[...hereClaims].filter(k=>remoteClaims.has(k)&&!startingClaims.has(k)).length;
+    const month=R.tower?.m;
+    const repeatedTower=month&&month===m.tower?.m?sharedAwards(R.tower.got,m.tower.got,base.tower?.m===month?base.tower.got:null)
+      .reduce((total,f)=>total+(towerSet(month)?.[+f-1]?.d||0),0):0;
+    const balance=state=>(state.dan||0)-(state.classDan||0);
+    m.dan=Math.max(0,balance(R)+balance(local)-balance(base)+classDan-repeatedStars*FIRST_THREE_STAR_DAN-repeatedTower);
+  }
   m.threeStarClaims=[...claims];
-  m.classDan=classDan;if(R.sf)mx(m.sf.dao,R.sf.dao||{});
+  m.classDan=classDan;
+  m.sf.dao=mergeCounts(R.sf?.dao,m.sf.dao,base&&(base.sf?.dao||{}));
+  for(const k in m.sf.dao)m.sf.dao[k]=Math.min(SF_MAX,m.sf.dao[k]);
   m.wrongDone=m.wrongDone||{};mx(m.wrongDone,R.wrongDone||{});
   for(const [k,w] of Object.entries(R.wrong||{})){
     const here=m.wrong[k],latest=!here||(w.at||0)>(here.at||0)?w:here;
@@ -2892,62 +2950,101 @@ function mergeSave(remote,local){
     m.wrong[k]=prior.length?{...latest,prior}:latest;
   }
   pruneWrong(m);m.tut=Object.assign({},R.tut||{},m.tut);
-  for(const k in R.wlog||{})if(!m.wlog[k]||m.wlog[k].n<R.wlog[k].n)m.wlog[k]=R.wlog[k];
-  m.stat={asked:Math.max(m.stat.asked,(R.stat||{}).asked||0),right:Math.max(m.stat.right,(R.stat||{}).right||0)};
-  m.sl=m.sl&&typeof m.sl==='object'?m.sl:{};for(const k in R.sl||{})if(Array.isArray(R.sl[k])&&(!Array.isArray(m.sl[k])||m.sl[k][0]<R.sl[k][0]))m.sl[k]=R.sl[k]; /* 每關勝敗：取場數較多的一邊 */
+  for(const [k,w] of Object.entries(R.wlog||{})){
+    const here=m.wlog[k];
+    if(base&&here)m.wlog[k]={...here,n:combineCount(w.n,here.n,base.wlog?.[k])};
+    else if(!here||here.n<w.n)m.wlog[k]=w;
+  }
+  m.wlog=Object.fromEntries(Object.entries(m.wlog).slice(-300));
+  m.stat=mergeCounts(R.stat,m.stat,base&&(base.stat||{}));
+  m.sl=m.sl&&typeof m.sl==='object'?m.sl:{};
+  for(const [k,row] of Object.entries(R.sl||{}))if(Array.isArray(row)){
+    const here=m.sl[k];
+    if(base&&Array.isArray(here))m.sl[k]=[0,1,2,3].map(i=>combineCount(row[i],here[i],base.sl?.[k]?.[i]));
+    else if(!Array.isArray(here)||here[0]<row[0])m.sl[k]=row;
+  }
   // 每位主角整套取較新配置；逐項取最大會把免費洗點前後的效果重複相加。
   m.talents=m.talents||{};m.talentEdited=m.talentEdited||{};
   for(const id of ['wk','bj','ss','bl'])if((R.talentEdited?.[id]||0)>(m.talentEdited[id]||0)){
     m.talents[id]=R.talents?.[id]||{};m.talentEdited[id]=R.talentEdited[id];
   }
-  m.gacha=gcMerge(R.gacha,m.gacha); /* 取經籤筒 */
-  m.tower=twMerge(R.tower,m.tower); /* 鎮妖塔：同一個月取較高層、各層回合取少；稱號取聯集 */
+  m.gacha=gcMerge(R.gacha,m.gacha,base&&(base.gacha||{}));
+  m.tower=twMerge(R.tower,m.tower,base&&(base.tower||{}));
+  m.syncReceipts=[...new Set([...receipts(local),...receipts(R)])].slice(-32);
   m.questionRounds=mergeQuestionRounds(R.questionRounds,m.questionRounds);
   m.talents=cleanTalents(m);
   return m}
+function reconcileProgress(remote){
+  const data=remote.data||{};
+  // 回覆中斷時，同一份進度可能已寫入。用收據確認後，只合併送出之後的操作。
+  const delivered=cloud.attempt&&receipts(data).includes(cloud.attempt.id);
+  const base=delivered?progressBase(cloud.attempt.data):cloud.base;
+  const unchanged=delivered&&JSON.stringify(save)===JSON.stringify(cloud.attempt.data);
+  replaceProgress(unchanged?data:mergeSave(data,save,base));
+  cloud.version=remote.version;
+  cloud.base=progressBase(data);
+  cloud.attempt=null;
+  if(unchanged)clearPendingProgress(cloud.pending);
+  else keepPendingProgress();
+}
+function clearPendingProgress(sent){
+  if(readPendingProgress(cloud.owner)===sent)try{localStorage.removeItem(pendingKey(cloud.owner))}catch(e){}
+  cloud.pending=null;
+}
 async function cloudSave(keepalive=false){
   if(!cloudReady())return false;
   clearTimeout(cloud.timer);
   if(cloud.saving){cloud.again=true;return cloud.saving}
   const owner=cloud.owner;
-  let sent;
-  const send=()=>{
-    sent=cloud.pending;
-    return api("/save",{method:"PUT",body:{accountId:owner,data:save,version:cloud.version,summary:saveSummary()},keepalive});
-  };
-  cloud.saving=(async()=>{
+  const generation=cloud.generation;
+  const current=()=>generation===cloud.generation;
+  const request=(async()=>{
     try{
-      let r=await send();
-      if(owner!==cloud.owner)return false;
-      if(r._status===409&&r.save){
-        replaceProgress(mergeSave(r.save.data,save));
-        cloud.version=r.save.version;
-        keepPendingProgress();
-        r=await send();
+      for(let retry=0;retry<3;retry++){
+        if(!cloud.attempt){
+          const id=globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random()}`;
+          cloud.attempt={id,data:copyProgress(save),summary:saveSummary()};
+          keepPendingProgress();
+        }
+        const sent=cloud.pending,attempt=cloud.attempt;
+        const syncReceipts=[...receipts(attempt.data),attempt.id].slice(-32);
+        const r=await api("/save",{method:"PUT",body:{accountId:owner,data:{...attempt.data,syncReceipts},version:cloud.version,summary:attempt.summary},keepalive});
+        if(!current())return false;
+        if(r._status===409&&r.save){reconcileProgress(r.save);if(!cloud.pending)return true;continue}
+        if(!r.version)return false;
+        cloud.version=r.version;
+        const later=JSON.stringify(save)!==JSON.stringify(attempt.data);
+        const base=progressBase(attempt.data);
+        if(Number.isSafeInteger(r.classDan)&&r.classDan>(base.classDan||0)){
+          base.dan=(base.dan||0)+r.classDan-(base.classDan||0);
+          base.classDan=r.classDan;
+        }
+        if(Number.isSafeInteger(r.classDan)&&r.classDan>(save.classDan||0)){
+          save.dan=(save.dan||0)+r.classDan-(save.classDan||0);
+          save.classDan=r.classDan;
+        }
+        cloud.base=base;
+        cloud.attempt=null;
+        save.syncReceipts=syncReceipts;
+        if(later){keepPendingProgress();cloud.again=true}
+        else clearPendingProgress(sent);
+        return true;
       }
-      if(owner!==cloud.owner||!r.version)return false;
-      cloud.version=r.version;
-      if(Number.isSafeInteger(r.classDan)&&r.classDan>(save.classDan||0)){
-        save.dan=(save.dan||0)+r.classDan-(save.classDan||0);
-        save.classDan=r.classDan;
-      }
-      if(cloud.pending===sent){
-        if(sent&&readPendingProgress(owner)===sent)try{localStorage.removeItem(pendingKey(owner))}catch(e){}
-        cloud.pending=null;
-      }else if(readPendingProgress(owner)===cloud.pending){
-        keepPendingProgress();
-      }
-      return true;
+      cloud.again=true;
+      return false;
     }catch(e){
-      if(owner===cloud.owner&&e.status===401){cloud.user=null;classBank=null;loadBank();applyRoleUI()}
+      if(current()&&e.status===401){cloud.user=null;classBank=null;loadBank();applyRoleUI()}
       console.warn("雲端存檔失敗",e);
       return false;
     }finally{
-      cloud.saving=null;
-      if(cloud.again){cloud.again=false;cloudDirty()}
+      if(current()){
+        cloud.saving=null;
+        if(cloud.again){cloud.again=false;cloudDirty()}
+      }
     }
   })();
-  return cloud.saving;
+  cloud.saving=request;
+  return request;
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&cloudReady())cloudSave(true)});
 addEventListener("online",()=>{if(cloud.pending&&cloudReady())cloudSave()});
@@ -5973,6 +6070,12 @@ const endBattle=r=>{
   const won=r==="win",accurate=stats.asked>0&&stats.right*5>=stats.asked*4,noRevival=!reviveUsed;
   let stars=0;const oldTalentCap=talentCapacity();
   const previousStars=save.cleared[stage.id]||0;
+  const captured=won&&!stage.tower&&!stage.trial?foes.find(f=>f.boss&&f.caughtNow):null;
+  const capture=captured?{boss:stage.boss,shiny:captured.shinyK,had:!!save.caught[stage.boss]}:null;
+  if(capture){
+    save.caught[capture.boss]=true;
+    if(capture.shiny)save.shiny[capture.shiny]=1;
+  }
   if(r==="win"&&stats.stolen){save.items[stats.stolen]=(save.items[stats.stolen]||0)+1;stats.stolen=""} /* 守山黑熊精偷走的道具，打贏才還 */
   if(won){stars=1+Number(accurate)+Number(noRevival);if(!stage.tower)save.cleared[stage.id]=Math.max(previousStars,stars)}
   let starDan=0;
@@ -5991,7 +6094,7 @@ const endBattle=r=>{
   if(!stage.tower){const k=String(stage.id),a=Array.isArray(save.sl[k])?save.sl[k]:[0,0,0,0];save.sl[k]=[a[0]+1,a[1]+(r==="win"?1:0),a[2]+stats.asked,a[3]+stats.right]} /* 每關勝敗記錄；中途離開不算 */
   setTimeout(()=>cloudSave(),300);
   save.dan+=stats.dan;persist();
-  lastResult={r,stars};bgm(r==="win"?"win":"lose");
+  lastResult={r,stars,capture};bgm(r==="win"?"win":"lose");
   $("end-h").textContent=r==="win"?"戰鬥勝利":"戰鬥失敗";
   $("end-en").textContent=r==="win"?"VICTORY":"DEFEAT";
   const criteria=[
@@ -6034,13 +6137,14 @@ const afterWin=async()=>{
   $("end").classList.remove("on");
   const b=BOSS[stage.boss];
   const bf=foes.find(x=>x.boss);
+  const capture=lastResult?.capture;
   if(stage.trial){await showSeal(stage.vol);if(stage.vol===8)storyMood="ending"; /* 八十一難圓滿 */const nw=Object.keys(SF).filter(k=>SF[k].vol===stage.vol&&!SF[k].start).map(k=>SF[k].n); /* 觀音一開始就在，不算第二卷新加入 */
     await story(stage.post.concat(nw.length?[["",`${nw.join("、")}來助陣了！到大廳的「神佛譜」看看，出戰前可以在編隊畫面請祂加持主角。`]]:[]));openMap();return}
-  if(bf&&bf.caughtNow&&bf.shinyK){const sv=SHINY[bf.shinyK],had=save.caught[stage.boss];save.shiny[bf.shinyK]=1;save.caught[stage.boss]=true;persist();storyMood="catch";
-    await story(had?[["",`收服了異色${b.n}！往後帶牠上場，會用「${sv.v}」的樣子作戰（數值和一般版一樣）。`]]:catchTalk(stage.boss));await showCatch(b,shinyImg(bf.shinyK),`異色・${sv.t}`)}
-  else if(bf&&bf.caughtNow){save.caught[stage.boss]=true;persist();storyMood="catch";await story(catchTalk(stage.boss));await showCatch(b)}
+  if(capture?.shiny){const sv=SHINY[capture.shiny];storyMood="catch";
+    await story(capture.had?[["",`收服了異色${b.n}！往後帶牠上場，會用「${sv.v}」的樣子作戰（數值和一般版一樣）。`]]:catchTalk(capture.boss));await showCatch(b,shinyImg(capture.shiny),`異色・${sv.t}`)}
+  else if(capture){storyMood="catch";await story(catchTalk(capture.boss));await showCatch(b)}
   else if(bf&&bf.shinyK&&!save.shiny[bf.shinyK]){await story([["",`異色${b.n}被直接打倒了，沒有收服。重打已通關的關卡，還有機會再遇到牠。`]])}
-  else if(!save.caught[stage.boss]){await story([["","這次直接把魔王打倒了，沒有收服。下次在牠血量 20% 以下時，按「收服」答對易題就能收服。"]])}
+  else if(!save.caught[stage.boss]){await story([["","這次直接把魔王打倒了，沒有收服。下次在牠血量 20% 以下時，按「收服」答對易題，才有機會收服。"]])}
   await story(stage.post);
   await coach("map");
   openMap();
@@ -6353,7 +6457,7 @@ const ptDraw=()=>{
     cards=sk.length?`<button class="pt-card" data-sf="" aria-pressed="${!eq}"><span style="height:64px;display:grid;place-items:center;font:900 30px 'Noto Serif TC',serif;color:rgba(243,213,138,.6)">無</span><b>不加持</b><small>&nbsp;</small></button>`+sk.map(k=>`<button class="pt-card sf" data-sf="${k}" aria-pressed="${eq===k}"><img src="art/sf-${k}.webp" alt=""><b>${SF[k].n}</b><small>${SFR[SF[k].r][0]}・道行 ${sfDao(k)}${sfLit(k)?"・光":""}</small></button>`).join(""):"<p>打贏第一卷的「卷末試煉」，太白金星就會來加持。</p>"}
   else{const ids=ptTab==="ch"?Object.keys(CH):Object.keys(BOSS).filter(k=>save.caught[k]),cur=ptSlot==="main"?pickMain:pickAllies[+ptSlot];
     cards=ids.map(id=>{const u=unitOf(id),inT=id===pickMain?"主角":pickAllies.includes(id)?"隊伍":"",dis=ptSlot!=="main"&&id===pickMain;
-      return `<button class="pt-card" data-id="${id}" aria-pressed="${id===cur}" ${dis?"disabled":""}>${inT&&id!==cur?`<span class="pt-in">${inT}</span>`:""}<img src="${u.img}" alt="" class="${u.flip?"flip":""}"><b>${u.n}</b><small>${u.kind==="mon"?u.type+" "+"★".repeat(u.mst-(u.awk?1:0))+(u.awk?"✦":""):etag(u.e).replace(/<[^>]+>/g,"")+"屬性"+(u.zs?"・真身":"")}</small></button>`}).join("")||"<p>還沒有收服的妖怪。在關卡裡把魔王打到兩成血以下，按「收服」就能收服。</p>"}
+      return `<button class="pt-card" data-id="${id}" aria-pressed="${id===cur}" ${dis?"disabled":""}>${inT&&id!==cur?`<span class="pt-in">${inT}</span>`:""}<img src="${u.img}" alt="" class="${u.flip?"flip":""}"><b>${u.n}</b><small>${u.kind==="mon"?u.type+" "+"★".repeat(u.mst-(u.awk?1:0))+(u.awk?"✦":""):etag(u.e).replace(/<[^>]+>/g,"")+"屬性"+(u.zs?"・真身":"")}</small></button>`}).join("")||"<p>還沒有收服的妖怪。在關卡裡把魔王打到兩成血以下，按「收服」答對易題，就有機會收服。</p>"}
   $("pt-grid").innerHTML=cards;
   $("pt-grid").querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.style.visibility="hidden",{once:true}));
   ptInfo();
@@ -6697,7 +6801,7 @@ const dexKin=k=>{const kin=SF_KIN[k];if(!kin)return '<p class="dxkin dim">神佛
   return `<p class="dxkin">神佛鎮妖：<b>${s.n}</b>（${kin[1]}）——請祂加持時帶牠上場，反叛率最高 5%${op?"":`<br><small>${s.n}要打贏第${"一二三四五六七八九"[s.vol-1]}卷的卷末試煉才會加入</small>`}</p>`};
 const openDex=()=>{bgm("menu");
   $("dex-list").innerHTML=Object.entries(BOSS).map(([k,b])=>{const c=save.caught[k],s=STAGES.find(x=>x.boss===k);
-    return `<div class="dx ${c?"":"no"}"><img src="${b.img}" alt=""><div><b>${c?b.n:"？？？"}</b><span class="dxs">第 ${s.nan[0]===s.nan[1]?s.nan[0]:s.nan[0]+"～"+s.nan[1]} 難・${c?etag(b.e)+"・"+b.ally.type:"尚未收服"}</span>${c?`<p>被動「<b>${MPASSIVE[k].n}</b>」：${MPASSIVE[k].d}</p>${dexKin(k)}<p class="dxm">熟練度 <span>${starStr(mstStars(b.cy),awake(k))}</span>　同行 ${bondN(b.cy)} 場${bondLeft(b.cy)?`（再 ${bondLeft(b.cy)} 場升星）`:"（已滿星）"}${awake(k)?"　<b class=\"awk-on\">已覺醒</b>":""}</p>${SHINY[k]?`<p>異色「${SHINY[k].t}」：${save.shiny[k]?'<b class="awk-on">✦ 已收服</b>，當隊友時用異色的樣子':"重打已通關的這一關，有機會遇到"}</p>`:""}${CATCH_TALK[k]?`<button type="button" class="dxtalk" data-k="${k}">▶ 重看收服對話</button>`:""}`:"<p>在這一關把牠打到血量 20% 以下，按「收服」答對易題就能收服。</p>"}</div></div>`}).join("");
+    return `<div class="dx ${c?"":"no"}"><img src="${b.img}" alt=""><div><b>${c?b.n:"？？？"}</b><span class="dxs">第 ${s.nan[0]===s.nan[1]?s.nan[0]:s.nan[0]+"～"+s.nan[1]} 難・${c?etag(b.e)+"・"+b.ally.type:"尚未收服"}</span>${c?`<p>被動「<b>${MPASSIVE[k].n}</b>」：${MPASSIVE[k].d}</p>${dexKin(k)}<p class="dxm">熟練度 <span>${starStr(mstStars(b.cy),awake(k))}</span>　同行 ${bondN(b.cy)} 場${bondLeft(b.cy)?`（再 ${bondLeft(b.cy)} 場升星）`:"（已滿星）"}${awake(k)?"　<b class=\"awk-on\">已覺醒</b>":""}</p>${SHINY[k]?`<p>異色「${SHINY[k].t}」：${save.shiny[k]?'<b class="awk-on">✦ 已收服</b>，當隊友時用異色的樣子':"重打已通關的這一關，有機會遇到"}</p>`:""}${CATCH_TALK[k]?`<button type="button" class="dxtalk" data-k="${k}">▶ 重看收服對話</button>`:""}`:"<p>在這一關把牠打到血量 20% 以下，按「收服」答對易題，就有機會收服。</p>"}</div></div>`}).join("");
   $("dex").classList.add("on");$("dex-close").focus();coach("dex").then(()=>$("dex-close").focus());
 };
 /* 圖鑑重看收服對話（2026-12-05）：已覺醒的會連覺醒台詞一起播 */
@@ -6823,17 +6927,20 @@ const applyRoleUI=()=>{
 };
 const applyCloud=me=>{
   clearTimeout(cloud.timer);
+  cloud.generation++;cloud.saving=null;cloud.again=false;
   cloud.user=me.user;
   cloud.owner=me.user.id;
   cloud.version=me.save?.version||0;
+  cloud.base=progressBase(me.save?.data);
+  cloud.attempt=null;
   cloud.pending=readPendingProgress(cloud.owner);
   let pending;
   try{pending=JSON.parse(cloud.pending)}catch(e){}
   if(pending?.data){
     replaceProgress(pending.data);
-    if(me.save&&pending.version!==cloud.version)replaceProgress(mergeSave(me.save.data,save));
-    keepPendingProgress();
-    cloudDirty();
+    cloud.attempt=pending.attempt||null;
+    if(me.save&&pending.version!==cloud.version){cloud.base=pending.base||null;reconcileProgress(me.save)}
+    if(cloud.pending){keepPendingProgress();cloudDirty()}
   }else{
     cloud.pending=null;
     replaceProgress(me.save?.data);
@@ -7241,7 +7348,7 @@ const twLobby=()=>{const t=twNow();$("lb-tower-p").textContent=towerOpen()?(t.be
 /* ---------- 取經籤筒：抽籤收集卡（2026-12-04；build.py 把這個檔放進 game.js 同一個範圍）----------
    用遊戲裡賺的妖丹抽成語典故收集卡。凡品＝32 位魔王、靈品＝20 位神佛、仙品＝師徒四人（解鎖頭像框）。
    存檔 save.gacha（gcFix／gcMerge 在 game.js 開頭）：own 各卡張數、xiang 香火、pity 距上次仙品抽數、n 總抽數、free 今天免費抽的日期、tix 籤、tl 已領過的送籤紀錄、wear 戴的稱號與頭像框。 */
-const GC={one:10,ten:90,rate:[0,.80,.17,.03],xiang:[0,2,8,30],exc:[0,10,40,150],pity:50}; /* 價格與香火依集卡試算：集一半約 37 抽、集滿約 180 抽 */
+const GC={one:10,ten:90,rate:[0,.80,.17,.03],xiang:[0,2,8,30],exc:[0,10,40,150],pity:GC_PITY}; /* 價格與香火依集卡試算：集一半約 37 抽、集滿約 180 抽 */
 const GC_RN=["","凡品","靈品","仙品"];
 /* 第 9 關以後的魔王，遊戲資料只有典故名稱，這裡補成語（[成語, 意思, 和原著的關係]）。2026-12-04 Claude 擬，待老師確認 */
 const GC_CY={

@@ -10,6 +10,24 @@ function setup(){const c=fixture();c.a=ally('bj');c.b=ally('ss');c.run('party.pu
 function stars(c){c.run("endBattle('win')");return c.run('lastResult.stars')}
 (async()=>{
   await test('勝利、80% 答對且全隊未復活可獲三星',async()=>{const c=setup();assert.equal(stars(c),3);assert(c.run('$("end-r").textContent')!==undefined);assert(c.run('$("end-r").innerHTML').includes('全隊未使用復活'))});
+  await test('一般與異色收服在勝利結算就寫入，重開可讀到',()=>{
+    for(const shiny of [false,true]){
+      const c=setup();
+      c.run(`stage=STAGES[0];foes=[{boss:true,caughtNow:true,shinyK:${shiny?"stage.boss":"null"}}];`);
+      assert.equal(stars(c),3);
+      const saved=JSON.parse(c.localStorage.getItem('xiyou-ch1-v1'));
+      assert.equal(saved.caught.yin,true);
+      assert.equal(saved.shiny.yin,shiny?1:undefined);
+      assert.equal(c.run('lastResult.capture.had'),false);
+    }
+  });
+  await test('已收服普通版時仍記下新異色，保留異色專屬對話的判斷',()=>{
+    const c=setup();
+    c.run('stage=STAGES[0];save.caught.yin=true;foes=[{boss:true,caughtNow:true,shinyK:"yin"}];');
+    stars(c);
+    assert.equal(c.run('lastResult.capture.had'),true);
+    assert.equal(c.run('save.shiny.yin'),1);
+  });
   await test('兩星結算顯示差在答對率，數字與實際判定一致',async()=>{
     const c=setup();c.run('stats.asked=4;stats.right=3');
     assert.equal(stars(c),2);
