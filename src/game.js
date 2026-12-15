@@ -4328,28 +4328,25 @@ $("tc-close").onclick=()=>{tcCred=[];tcPick=new Set();$("tch").classList.remove(
 function enterJourney(){
   if(save.tut.prologue || (cloudReady() && cloud.user.role!=="student"))return openLobby();
   const name=cloudReady() && cloud.user.displayName?.trim() || "取經人";
-  const dialog=$("prologue"), buttons=$("pr-actions"), portrait=new Image();
+  const dialog=$("prologue"), buttons=$("pr-actions"), portrait=$("pr-figure");
   const replies=[
- ['⚔️ 弟子願意，縱有萬難，在所不辭！','孫悟空','av-wukong','好膽量！來，把手伸過來。咱倆拉個鉤，往後誰也不許丟下誰！'],
- ['📖 弟子想知道，真經究竟是什麼？','唐三藏','ts-happy','好一個「究竟」！貧僧也正想弄個明白。到了靈山，咱們一起翻開第一卷，如何？'],
- ['😏 有什麼好處嗎？','沙悟淨','av-shaseng','有啊！你瞧，這一路的行李都歸我挑。咦，你怎麼還帶了個箱子？'],
- ['🐷 請問……沿途供飯嗎？','豬八戒','av-bajie','哈哈哈！這位小兄弟，俺老豬喜歡！來，這半個饅頭分你，趁猴哥還沒瞧見！']
+ ['⚔️ 弟子願意，縱有萬難，在所不辭！','孫悟空','好膽量！來，把手伸過來。咱倆拉個鉤，往後誰也不許丟下誰！'],
+ ['📖 弟子想知道，真經究竟是什麼？','唐三藏','好一個「究竟」！貧僧也正想弄個明白。到了靈山，咱們一起翻開第一卷，如何？'],
+ ['😏 有什麼好處嗎？','沙悟淨','有啊！你瞧，這一路的行李都歸我挑。咦，你怎麼還帶了個箱子？'],
+ ['🐷 請問……沿途供飯嗎？','豬八戒','哈哈哈！這位小兄弟，俺老豬喜歡！來，這半個饅頭分你，趁猴哥還沒瞧見！']
 ];
   function finish(){
     if(!dialog.open)return;
     dialog.close();
-    $("pr-figure").replaceChildren();
+    portrait.replaceChildren();
     buttons.replaceChildren();
     save.tut.prologue=1;
     persist();
     cloudSave();
     openLobby();
   }
-  function scene(who,art,line,options){
-    if(portrait.dataset.art!==art){
-      portrait.dataset.art=art;
-      portrait.src='art/'+art+'.webp';
-    }
+  function scene(who,line,options){
+    portrait.innerHTML=stPortrait(who)?.html||"";
     $("pr-who").textContent=who;
     $("pr-text").textContent=line;
     buttons.replaceChildren(...options.map(([label,action])=>{
@@ -4361,19 +4358,17 @@ function enterJourney(){
     buttons.firstChild.focus({preventScroll:true});
   }
   function accept(){
-    scene("觀音菩薩","sf-guanyin",name+"，今日起，你便是護經使者。去吧，長安城外，他們正等著你呢。",[["踏上西行路",finish]]);
+    scene("觀音菩薩",name+"，今日起，你便是護經使者。去吧，長安城外，他們正等著你呢。",[["踏上西行路",finish]]);
   }
   function askVow(){
-    scene("觀音菩薩","sf-guanyin",name+"，你可願隨唐\u2060三\u2060藏西行，護送真經？",
-      replies.map(([choice,who,art,line])=>[choice,()=>scene(who,art,line,[["接下護經之任",accept]])]));
+    scene("觀音菩薩",name+"，你可願隨唐\u2060三\u2060藏西行，護送真經？",
+      replies.map(([choice,who,line])=>[choice,()=>scene(who,line,[["接下護經之任",accept]])]));
   }
-  portrait.alt="";
-  $("pr-figure").replaceChildren(portrait);
   $("pr-skip").onclick=finish;
   dialog.oncancel=e=>{e.preventDefault();finish()};
   bgm("story");
   dialog.showModal();
-  scene("觀音菩薩","sf-guanyin","取經之路，九九八十一難，尚缺一位護經之人。",[["下一句 ▸",askVow]]);
+  scene("觀音菩薩","取經之路，九九八十一難，尚缺一位護經之人。",[["下一句 ▸",askVow]]);
 }
 
 const openTitle=(initialFailure=false)=>{
