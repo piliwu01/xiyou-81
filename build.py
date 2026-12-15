@@ -26,6 +26,7 @@ html=f'''<!DOCTYPE html>
 <style>{css}
 {open('src/extra.css',encoding='utf-8').read()}
 {open('src/theme-scroll.css',encoding='utf-8').read()}
+{open('src/prologue.css',encoding='utf-8').read()}
 {open('src/lobby.css',encoding='utf-8').read()}
 {open('src/battle-responsive.css',encoding='utf-8').read()}
 {open('src/question.css',encoding='utf-8').read()}

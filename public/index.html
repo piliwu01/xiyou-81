@@ -1251,6 +1251,41 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
 .panel .bkmsg .good,.panel .bk em,.panel .review em{color:#1f6b33}
 .panel .tipx,.panel .dxs{color:#9c2b1b}
 
+/* 序章只在開啟時載入靈山背景 */
+#prologue{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:auto;background:#ffe4ba;color:#fff5d9;font:bold 18px "Microsoft JhengHei",sans-serif}
+#prologue #pr-skip{font-size:16px;min-height:42px;padding:8px 22px}
+#prologue .pr-stage{position:relative;isolation:isolate;min-height:100dvh;display:flex;flex-direction:column;align-items:center;overflow:hidden;padding:clamp(10px,2.8vh,36px) 3vw}
+#prologue .pr-stage:before{content:"";position:absolute;inset:0;background:url(art/bg-lingshan.webp) center/cover;z-index:-1;animation:pr-dawn 2.4s ease-out}
+@keyframes pr-dawn{from{opacity:.2;transform:scale(1.08)}}
+
+@keyframes pr-arrive{from{opacity:0;transform:translateY(24px)}}
+
+#prologue header{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#prologue h1{margin:0;font:900 clamp(20px,3vw,44px) "DFKai-SB",serif;letter-spacing:.04em;color:#55180a;text-shadow:0 0 4px #fff9ce,0 0 10px #fff9ce,0 0 18px white}
+
+
+#prologue figure{margin:0;flex:1;position:relative;width:100%;min-height:150px}
+#prologue img{position:absolute;bottom:0;left:36%;translate:-50%;width:70%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 12px #fff7c6);animation:pr-arrive .55s ease-out both}
+#prologue img[src*="av-"],#prologue img[src*="ts-"]{height:74%;max-height:360px}
+#prologue section{position:relative;width:min(100%,1050px);background:linear-gradient(115deg,#28150df7,#492216f5);border:3px double #f6c573;border-radius:14px;box-shadow:0 5px 24px #4e1c0e70;text-align:center;padding:clamp(12px,2.4vh,28px) 2%}
+#prologue h2{display:flex;justify-content:center;align-items:center;gap:.65em;margin:0;color:#ffcf76;font:900 clamp(22px,2.2vw,34px) "DFKai-SB",serif;letter-spacing:.08em}
+#prologue h2:before,#prologue h2:after{content:"";width:10%;height:1px;background:#c88a46}
+#prologue p{font-size:clamp(19px,1.8vw,30px);line-height:1.55;margin:.45em auto .7em;overflow-wrap:anywhere;text-wrap:balance}
+#prologue nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:940px;margin:auto}
+#prologue button{background:transparent url(art/btn-wood.webp) center/100% 100% no-repeat;border:0;min-height:clamp(54px,7.6vh,78px);font:inherit;font-size:clamp(16px,1.5vw,23px);padding:10px 5%;color:#fff4cc;cursor:pointer}
+#prologue nav button:only-child{grid-column:1/-1;width:min(270px,100%);justify-self:center}
+#prologue nav button:only-child,#prologue nav button:hover,#prologue nav button:focus-visible{background-image:url(art/btn-red.webp)}
+#prologue nav button:focus-visible{outline:3px solid white}
+@media(max-width:810px) and (min-height:521px){
+#prologue .pr-stage:before{background-position:65% center}#prologue img{left:43%}#prologue nav{grid-template-columns:1fr;gap:5px}#prologue button{min-height:49px}#prologue section{padding:12px 3%}#prologue p{font-size:18px}}
+
+@media(max-height:520px) and (orientation:landscape){
+#prologue .pr-stage{display:grid;grid-template-columns:28% 72%;grid-template-rows:auto 1fr;gap:4px 0;padding:6px 2vw}#prologue header{grid-column:1/-1}#prologue figure{height:100%}#prologue img{left:50%;width:100%;object-position:center}#prologue section{padding:6px 2%}#prologue p{font-size:17px;margin:.3em auto}#prologue nav{grid-template-columns:1fr;gap:3px}#prologue button{min-height:40px;padding:6px 5%}}
+
+@media(max-width:360px){#prologue button{font-size:14px;padding:6px 3%}#prologue figure{min-height:110px}#prologue h1{font-size:17px}#prologue .pr-stage{padding:8px 2vw}}
+
+@media(prefers-reduced-motion:reduce){#prologue .pr-stage:before,#prologue img{animation:none}}
+
 /* ===== 大廳（2026-11-30 使用者：選單改手遊感，按鈕用 A 像素匾額；預覽頁 lobby-preview.html 定案後套用） =====
    class 一律 lb- 開頭，避免和戰鬥畫面的 .go、.chip、.tab 等撞名 */
 #lobby{position:fixed;inset:0;z-index:26;display:none;overflow:hidden;color:#f4eedf;font-family:"Noto Sans TC",sans-serif;background:#120a05}
@@ -2777,6 +2812,16 @@ body:has(#story.on) #plist,body:has(#story.on) #menu,body:has(#team.on) #plist,b
 
 <!-- 2026-12-06 使用者選方案 B：大廳、開頭以外的畫面，右下角固定一顆音樂圓鈕 -->
 <button id="musfab" data-bgm="round" type="button" aria-label="切換音樂（開、小聲、關）" title="切換音樂（鍵盤 M）"><b aria-hidden="true">♪</b><span>開</span></button>
+<dialog id="prologue" aria-labelledby="pr-title">
+  <div class="pr-stage">
+    <header><h1 id="pr-title">序章・天命之人</h1><button id="pr-skip">略過</button></header>
+    <figure id="pr-figure"></figure>
+    <section>
+      <div aria-live="polite"><h2 id="pr-who"></h2><p id="pr-text"></p></div>
+      <nav id="pr-actions" aria-label="序章回應"></nav>
+    </section>
+  </div>
+</dialog>
 <div id="titlescr" class="on" role="dialog" aria-modal="true" aria-labelledby="ts-h">
   <div class="ts-art" aria-hidden="true"></div>
   <div class="ts-fog" aria-hidden="true"></div>
@@ -7159,6 +7204,58 @@ $("tc-cls").onchange=tcLoad;
 $("tc-close").onclick=()=>{tcCred=[];tcPick=new Set();$("tch").classList.remove("on");openLobby()};  /* 臨時密碼只留在這次打開的老師專區 */
 
 /* ---------- 登入（標題）畫面 ---------- */
+/* 序章沿用教學進度同步，僅記錄是否完成，不保存姓名或選項。 */
+function enterJourney(){
+  if(save.tut.prologue || (cloudReady() && cloud.user.role!=="student"))return openLobby();
+  const name=cloudReady() && cloud.user.displayName?.trim() || "取經人";
+  const dialog=$("prologue"), buttons=$("pr-actions"), portrait=new Image();
+  const replies=[
+ ['⚔️ 弟子願意，縱有萬難，在所不辭！','孫悟空','av-wukong','好膽量！來，把手伸過來。咱倆拉個鉤，往後誰也不許丟下誰！'],
+ ['📖 弟子想知道，真經究竟是什麼？','唐三藏','ts-happy','好一個「究竟」！貧僧也正想弄個明白。到了靈山，咱們一起翻開第一卷，如何？'],
+ ['😏 有什麼好處嗎？','沙悟淨','av-shaseng','有啊！你瞧，這一路的行李都歸我挑。咦，你怎麼還帶了個箱子？'],
+ ['🐷 請問……沿途供飯嗎？','豬八戒','av-bajie','哈哈哈！這位小兄弟，俺老豬喜歡！來，這半個饅頭分你，趁猴哥還沒瞧見！']
+];
+  function finish(){
+    if(!dialog.open)return;
+    dialog.close();
+    $("pr-figure").replaceChildren();
+    buttons.replaceChildren();
+    save.tut.prologue=1;
+    persist();
+    cloudSave();
+    openLobby();
+  }
+  function scene(who,art,line,options){
+    if(portrait.dataset.art!==art){
+      portrait.dataset.art=art;
+      portrait.src='art/'+art+'.webp';
+    }
+    $("pr-who").textContent=who;
+    $("pr-text").textContent=line;
+    buttons.replaceChildren(...options.map(([label,action])=>{
+      const b=document.createElement("button");
+      b.textContent=label;
+      b.onclick=action;
+      return b;
+    }));
+    buttons.firstChild.focus({preventScroll:true});
+  }
+  function accept(){
+    scene("觀音菩薩","sf-guanyin",name+"，今日起，你便是護經使者。去吧，長安城外，他們正等著你呢。",[["踏上西行路",finish]]);
+  }
+  function askVow(){
+    scene("觀音菩薩","sf-guanyin",name+"，你可願隨唐\u2060三\u2060藏西行，護送真經？",
+      replies.map(([choice,who,art,line])=>[choice,()=>scene(who,art,line,[["接下護經之任",accept]])]));
+  }
+  portrait.alt="";
+  $("pr-figure").replaceChildren(portrait);
+  $("pr-skip").onclick=finish;
+  dialog.oncancel=e=>{e.preventDefault();finish()};
+  bgm("story");
+  dialog.showModal();
+  scene("觀音菩薩","sf-guanyin","取經之路，九九八十一難，尚缺一位護經之人。",[["下一句 ▸",askVow]]);
+}
+
 const openTitle=(initialFailure=false)=>{
   bgm("title");
   const ts=$("titlescr"),button=$("ts-go"),note=$("ts-note");
@@ -7177,7 +7274,7 @@ const openTitle=(initialFailure=false)=>{
     button.disabled=false;status(ok);
     if(!ok){gone=false;button.focus({preventScroll:true});return}
     if(cloud.on&&!cloudReady()){await openAcct(cloud.user&&cloud.user.mustChange?"pwforce":"login");if(!cloudReady()){gone=false;return}}
-    document.removeEventListener("keydown",key);ts.classList.add("out");setTimeout(()=>{ts.classList.remove("on","out")},FAST?0:450);openLobby()};
+    document.removeEventListener("keydown",key);ts.classList.add("out");setTimeout(()=>{ts.classList.remove("on","out")},FAST?0:450);enterJourney()};
   const key=e=>{if($("acct").classList.contains("on"))return;if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}};
   $("ts-go").onclick=go;document.addEventListener("keydown",key);
 };
