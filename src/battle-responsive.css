@@ -1,6 +1,9 @@
 /* 戰鬥填滿瀏覽器可用區域；背景可以裁切，角色維持原圖比例。 */
 #game{width:100%;height:100vh;height:100dvh;margin:0;isolation:isolate;background:#211710;overflow:hidden;overflow:clip} /* 出招震動不能撐出頁面捲軸，否則會反覆觸發尺寸重算。 */
 #stage{width:100%;height:100%;aspect-ratio:auto}
+/* 2026-12-16 使用者：非全螢幕時角色懸空。背景原本沒有縮放、從左上角貼，視窗一矮地面就被切掉。
+   改成鋪滿並對齊底部：要裁只裁天空，地面至少占戰場下方約 32%，角色站位（離底 30% 以內）一定踩在地上。 */
+#stage{background-size:cover;background-position:center bottom;background-repeat:no-repeat}
 #menu{position:absolute;left:46%;top:3%;width:18%;min-width:190px;max-width:280px;max-height:52%;overflow:auto;scrollbar-width:thin;padding:4px}
 #menu.on{display:block}
 #menu .mi{min-height:clamp(34px,4dvh,46px);font-size:clamp(14px,1.15vw,19px);padding:0 6px}
