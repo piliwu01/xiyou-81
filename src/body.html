@@ -253,6 +253,18 @@
   </div>
   <div class="gc-modal" id="gc-modal" role="dialog" aria-modal="true"><div class="gc-mbox"><div id="gc-m-card"></div><div class="gc-mtxt" id="gc-m-txt"></div></div></div>
 </div>
+<section class="dyv" id="daily" aria-labelledby="dy-title"><div class="dy-paper">
+  <div><h2 id="dy-title">今日一難</h2><div class="dy-box" id="dy-box"><img id="dy-img" alt=""></div><h3 id="dy-name"></h3><p class="dy-rule" id="dy-rule"></p><p class="dy-gain" id="dy-gain"></p></div>
+  <div><h3 id="dy-ch"></h3><div class="dy-cal" id="dy-cal"></div><div class="dy-miles" id="dy-miles"></div><p class="dy-note">漏一天不會歸零，章數照樣累積，每月 1 日換新日曆。</p></div>
+  <div class="dy-foot"><button class="dy-wood" id="dy-back" type="button">返回大廳</button><button class="dy-red" id="dy-go" type="button">出戰</button></div>
+</div></section>
+<section class="dyv" id="dyfight" aria-label="今日一難戰鬥">
+  <div class="dy-top"><div class="dy-nm"><b id="dy-fn"></b><span id="dy-hp"></span></div><div class="dy-hpbar"><u id="dy-hp1"></u><i id="dy-hp2"></i></div><p class="dy-fr" id="dy-fr"></p></div>
+  <div class="dy-field" id="dy-field"><img class="dy-act" id="dy-foe" alt=""><img class="dy-act" id="dy-hero" alt=""><div class="dy-boom" id="dy-boom"></div></div>
+  <div class="dy-cmd"><p class="dy-say" id="dy-say" aria-live="polite"></p><div class="dy-dots" id="dy-dots"></div>
+    <div class="dy-moves"><button class="dy-red" id="dy-e" type="button"><b>穩紮穩打</b><span id="dy-es"></span></button><button class="dy-red" id="dy-h" type="button"><b>全力一擊</b><span id="dy-hs"></span></button><button class="dy-wood" id="dy-quit" type="button">離開</button></div></div>
+</section>
+<section class="dyv" id="dyend" aria-labelledby="dy-rh"><div class="dy-paper"><h2 id="dy-rh"></h2><p class="dy-rule" id="dy-rp"></p><p class="dy-loot" id="dy-rl"></p><ul id="dy-rw"></ul><p class="dy-note" id="dy-rn">這些題目已經收進錯題本。</p><div class="dy-foot"><button class="dy-red" id="dy-ok" type="button">去蓋章</button></div></div></section>
 <div class="ov" id="tower" role="dialog" aria-modal="true" aria-labelledby="tw-h">
   <div class="twbox">
     <header class="twtop"><h2 id="tw-h">鎮妖塔</h2><span class="twmonth" id="tw-month"></span><span class="twreset" id="tw-reset"></span><button class="go2" id="tw-back">返回大廳</button></header>
@@ -308,7 +320,7 @@
     <div class="lb-bub" id="lb-bub" aria-live="polite"></div>
     <div class="lb-name" id="lb-name"></div>
   </section>
-  <div class="lb-right"><button class="lb-go" id="lb-go"><small id="lb-go-s"></small><b>出　發</b><p id="lb-go-p"></p></button></div>
+  <div class="lb-right"><button class="dy-entry" id="dy-entry" type="button"><img id="dy-ei" alt=""><span><small id="dy-es1"></small><b>今日一難</b><em id="dy-ep"></em></span><span class="lb-dot" id="dy-edot">1</span></button><button class="lb-go" id="lb-go"><small id="lb-go-s"></small><b>出　發</b><p id="lb-go-p"></p></button></div>
   <nav class="lb-nav" aria-label="主選單">
     <button class="lb-tab" aria-current="page" data-go="lobby"><span class="lb-ico"><img id="lb-tab-av" alt=""></span><span>大廳</span></button>
     <button class="lb-tab" data-go="map"><span class="lb-ico"><img id="lb-tab-map" alt=""></span><span>取經路</span></button>

@@ -14,6 +14,7 @@ js=open('src/game.js',encoding='utf-8').read().replace('__BUILTIN_XLSX__',builti
 js=js.replace('/*__QUESTION_ORDER__*/',open('src/question-order.mjs',encoding='utf-8').read().rsplit('\nexport ',1)[0])
 js=js.replace('/*__TOWER_JS__*/',open('src/tower.js',encoding='utf-8').read()) # 鎮妖塔畫面（2026-12-04）
 js=js.replace('/*__GACHA_JS__*/',open('src/gacha.js',encoding='utf-8').read()) # 取經籤筒（2026-12-04）
+js=js.replace('/*__DAILY_JS__*/',open('src/daily.js',encoding='utf-8').read()) # 今日一難（2026-12-16）
 html=f'''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -34,6 +35,7 @@ html=f'''<!DOCTYPE html>
 {open('src/ui-scroll.css',encoding='utf-8').read()}
 {open('src/tower.css',encoding='utf-8').read()}
 {open('src/gacha.css',encoding='utf-8').read()}
+{open('src/daily.css',encoding='utf-8').read()}
 {open('src/battle-tablet.css',encoding='utf-8').read()}</style>
 </head>
 <body>

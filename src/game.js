@@ -60,10 +60,20 @@ function gcMerge(r,l,base){const R=gcFix(copyProgress(r)),L=gcFix(copyProgress(l
     else t.wear=L.wear;
   }
   return t}
+/* 今日一難（2026-12-16）：m 月份、d 各日的章（1＝到、2＝勝）。玩法與畫面在 daily.js；獎勵表放這裡，合併兩台裝置的進度時要用 */
+const DY_GAIN={done:5,win:3};
+const DY_MILES=[[2,"1 支籤",{tix:1}],[5,"10 妖丹",{dan:10}],[8,"1 支籤",{tix:1}],[12,"15 妖丹",{dan:15}],[16,"1 支籤",{tix:1}],[20,"2 支籤",{tix:2}]];
+function dyFix(b){const o={m:typeof b?.m==="string"?b.m:"",d:{}};for(const [k,v] of Object.entries(b?.d||{}))if(+k>=1&&+k<=31&&(v===1||v===2))o.d[k]=v;return o}
+const dyCount=b=>Object.keys(b.d).length;
+/* 這張日曆在 m 月一共發過多少妖丹（由章數推算，所以同一個章不會算兩次） */
+function dyDan(b,m){b=dyFix(b);if(b.m!==m)return 0;const n=dyCount(b);
+  return Object.values(b.d).reduce((t,v)=>t+DY_GAIN.done+(v===2?DY_GAIN.win:0),0)+DY_MILES.reduce((t,[k,,g])=>t+(n>=k?g.dan||0:0),0)}
+/* 取較新的月份；同月合併，同一天「勝」優先於「到」 */
+function dyMerge(r,l){const R=dyFix(r),L=dyFix(l);if(R.m!==L.m)return R.m>L.m?R:L;for(const k in R.d)L.d[k]=Math.max(L.d[k]||0,R.d[k]);return L}
 const saveDefaults=()=>{save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
   save.wrong=save.wrong||{};save.wrongDone=save.wrongDone||{};pruneWrong(save);save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
   save.sf=save.sf||{eq:"",dao:{},on:[]};save.shiny=save.shiny&&typeof save.shiny==="object"?save.shiny:{};save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
-  save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.gacha=gcFix(save.gacha);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
+  save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.gacha=gcFix(save.gacha);save.daily=dyFix(save.daily);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
 saveDefaults();
 /* ---------- 配樂（2026-11-30 使用者用 Suno 生成 13 首，music/<場景>.mp3）：換畫面淡出淡入；開／小聲／關三段，記在這台電腦 ---------- */
 const BGM_KEY="xiyou-bgm",BGM_LV=[0.7,0.3,0],BGM_TXT=["開","小聲","關"];
@@ -121,13 +131,13 @@ const sharedAwards=(remote,local,base)=>Object.keys(remote||{}).filter(k=>remote
 const receipts=state=>Array.isArray(state.syncReceipts)?state.syncReceipts:[];
 /* 只留下需要計算差額的起點，錯題全文和卡片圖片不用再放一份。 */
 function progressBase(source){
-  const {dan,classDan,threeStarClaims,items,bond,sf,stat,sl,wlog,tower,gacha}=source||{};
+  const {dan,classDan,threeStarClaims,items,bond,sf,stat,sl,wlog,tower,gacha,daily}=source||{};
   return copyProgress({dan,classDan,threeStarClaims,items,bond,sf:{dao:sf?.dao},stat,sl,
-    wlog:Object.fromEntries(Object.entries(wlog||{}).map(([k,w])=>[k,w.n])),tower,gacha});
+    wlog:Object.fromEntries(Object.entries(wlog||{}).map(([k,w])=>[k,w.n])),tower,gacha,daily});
 }
 /* 已知共同版本時，兩邊的新增和消耗都計入。舊草稿沒有起點，沿用原本的保守合併方式。 */
 function mergeSave(remote,local,base=null){
-  const m=copyProgress(local),R=remote||{},mx=(a,b)=>Object.assign(a,mergeCounts(b,a));
+  const m=copyProgress(local),R=remote||{},daily=dyMerge(R.daily,m.daily),mx=(a,b)=>Object.assign(a,mergeCounts(b,a));
   mx(m.cleared,R.cleared||{});for(const k in R.caught||{})if(R.caught[k])m.caught[k]=true;m.shiny=m.shiny||{};for(const k in R.shiny||{})if(R.shiny[k])m.shiny[k]=1;
   m.bond=mergeCounts(R.bond,m.bond,base&&(base.bond||{}));
   if(base)m.items=mergeCounts(R.items,m.items,base.items||{});
@@ -144,8 +154,11 @@ function mergeSave(remote,local,base=null){
     const repeatedTower=month&&month===m.tower?.m?sharedAwards(R.tower.got,m.tower.got,base.tower?.m===month?base.tower.got:null)
       .reduce((total,f)=>total+(towerSet(month)?.[+f-1]?.d||0),0):0;
     const balance=state=>(state.dan||0)-(state.classDan||0);
-    m.dan=Math.max(0,balance(R)+balance(local)-balance(base)+classDan-repeatedStars*FIRST_THREE_STAR_DAN-repeatedTower);
+    /* 今日一難：兩邊同一天的章只發一次；合起來才達標的集章妖丹在這裡補上 */
+    const dailyDan=state=>dyDan(state.daily,daily.m),dailyFix=dailyDan({daily})-dailyDan(R)-dailyDan(local)+dailyDan(base);
+    m.dan=Math.max(0,balance(R)+balance(local)-balance(base)+classDan-repeatedStars*FIRST_THREE_STAR_DAN-repeatedTower+dailyFix);
   }
+  m.daily=daily;
   m.threeStarClaims=[...claims];
   m.classDan=classDan;
   m.sf.dao=mergeCounts(R.sf?.dao,m.sf.dao,base&&(base.sf?.dao||{}));
@@ -1383,6 +1396,7 @@ const pillCost=v=>Math.max(1,v.cost-(abOn("laojun-0")?1:0));
 /* ---------- 戰鬥狀態 ---------- */
 let party=[],foes=[],main=null,allies=[],energy=1,boost=0,morale=5,tactic="brk",round=1,target=0,stats,resolveTurn=null,cmdOn=false,cur="",menuMode="main",skipAllies=false,reviveUsed=false;
 let stage=null,pickMain=save.lastMain||"wk",pickAllies=save.lastAllies||["bj","ss","bl"];
+let dyFight=null; /* 今日一難進行中（daily.js）：妖怪、出戰角色、是否可以重選一次 */
 let sfNow="",sfReady=1,inBattle=false,sfGuardTo=0,sfGuardM=1,sfSoak=false; /* 這場加持的神佛、法術可用的回合、是否在戰鬥中 */
 const TAC={atk:"全力進攻",brk:"專心破盾",pro:"保護我"};
 /* 救命毫毛（2026-12-07 使用者選「方案一：越救越少」）：和原著第 15 回一樣三根，每場 3 次，救回血量逐根遞減；二郎「八九玄功」改成每根多救回 15% */
@@ -2185,7 +2199,7 @@ const showQuestion=(q,label)=>new Promise(res=>{
   const feedbackExplanation=q.img?explain(q):reorderedExplanation(explain(q),q.ord||originalOptionOrder(q.a),opts);
   const shownAnswer=tagged(opts.indexOf(right));
   /* 2026-12-03 答題畫面「金邊卷軸」：左邊出招角色與唐僧（戰鬥中才有），A～D 一律用金印標示 */
-  const hero=inBattle&&main?main:null,qov=$("qov"),tsSet=(f,t)=>{$("q-tsimg").src=`art/ts-${f}.webp`;$("q-tssay").textContent=t};
+  const hero=inBattle&&main?main:dyFight?dyFight.hero:null,qov=$("qov"),tsSet=(f,t)=>{$("q-tsimg").src=`art/ts-${f}.webp`;$("q-tssay").textContent=t};
   qov.classList.toggle("no-side",!hero||!!q.img);qov.classList.toggle("has-hero",!!hero);
   if(hero){$("q-hero").src=hero.img;$("q-name").textContent=hero.n;$("q-av").src=CH_AV[hero.id]||hero.img;tsSet("happy",`${hero.s}，靠你了！`)}
   const actualLevel=QUESTION_LEVELS[q.drawLevel];
@@ -2229,7 +2243,10 @@ const showQuestion=(q,label)=>new Promise(res=>{
     const okb=$("q-ok");okb.onclick=()=>{okb.onclick=null;close()};
     setTimeout(()=>okb.focus({preventScroll:true}),50);$("q-x").scrollIntoView({block:"start"});
   };
-  $("q-o").onclick=ev=>{const b=ev.target.closest(".opt");if(b)finish(+b.dataset.i)};
+  let spare=!inBattle&&!!dyFight?.retry; /* 今日一難・六耳獼猴「真假難辨」：每題第一次選錯不算 */
+  $("q-o").onclick=ev=>{const b=ev.target.closest(".opt");if(!b||b.disabled)return;
+    if(spare&&!done&&opts[+b.dataset.i]!==right){spare=false;b.disabled=true;b.classList.add("no");$("q-fb").textContent="這個是假的！這次不算，再選一次。";return}
+    finish(+b.dataset.i)};
   if(q.img&&src&&!im.complete){im.addEventListener("load",go,{once:true});im.addEventListener("error",go,{once:true});setTimeout(go,4000)}else go();
 });
 /* 點圖放大，點任意處或按 Esc 關閉 */
@@ -3004,8 +3021,9 @@ const TUT={
  /* 畫面與功能說明（2026-12-06 使用者要補齊）：g:"feat"＝第一次打開那個畫面時出現，不限第一關，有自己的「跳過」 */
  party:{g:"feat",t:"編隊怎麼用",d:"上面一排是出戰位置：先點一格（主角、隊友或神佛加持），再從右邊挑人放進去。主角是你操作的人；收服的妖怪也能當隊友。點角色可以看詳細資料。"},
  talent:{g:"feat",t:"主角天賦",d:"第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置，只有當場主角生效。"},
- gacha:{g:"feat",t:"籤筒抽收集卡",d:"每天免費抽一支（台北時間 0:00 更新），錯題本一輪全對、鎮妖塔守關層也會送籤。抽到已收服妖怪的魔王卡會讓牠覺醒；重複的卡換成香火，可以換沒收集到的卡。詳細機率看「機率與規則」。"},
+ gacha:{g:"feat",t:"籤筒抽收集卡",d:"每天免費抽一支（台北時間 0:00 更新），錯題本一輪全對、鎮妖塔守關層、今日一難集章也會送籤。抽到已收服妖怪的魔王卡會讓牠覺醒；重複的卡換成香火，可以換沒收集到的卡。詳細機率看「機率與規則」。"},
  tower:{g:"feat",t:"鎮妖塔",d:"共 20 層，由下往上一層一層闖，每層有自己的規則（看「本層規則」）。第一次通過有妖丹，第 5、10、15、20 層還送籤。每月 1 日（台北時間）重置，敵人和規則會換一組；在「本月排行」可以和同學比。"},
+ daily:{g:"feat",t:"今日一難",d:`每天一隻妖怪、一條規則，最多 5 題。穩紮穩打答易題，全力一擊答難題、傷害較高。打完蓋「到」章得 ${DY_GAIN.done} 妖丹，打倒妖怪蓋「勝」章再加 ${DY_GAIN.win} 妖丹。沒打倒當天可以再挑戰，漏一天也不會歸零。`},
  lab:{g:"feat",t:"煉丹爐",d:"打倒小妖得 1 顆妖丹、魔王 3 顆，錯題本答對也有。用妖丹買道具，每種最多帶 5 件。從「道具・戰術」使用，每場共用 2 次，裝備八卦爐可用 3 次。"},
  book:{g:"feat",t:"錯題本",d:"答錯的題目會收進這裡。按「開始練習」一次最多練 10 題，答對就畫掉並得 2 顆妖丹；一輪全部答對再加 3 顆，每天第一次還送一支籤。"},
  dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
@@ -3422,6 +3440,7 @@ const openLobby=()=>{
   lbLi=0;$("lb-bub").textContent=lbLines[0];
   document.querySelectorAll(".lb-tab").forEach(t=>t.toggleAttribute("aria-current",t.dataset.go==="lobby"));
   document.querySelectorAll(".lb-tab[aria-current]").forEach(t=>t.setAttribute("aria-current","page"));
+  if(typeof dyLobby==="function")dyLobby(); /* 今日一難入口（daily.js） */
   if(typeof twLobby==="function")twLobby(); /* 鎮妖塔入口與稱號（tower.js） */
   $("lobby").classList.add("on");$("lb-go").focus({preventScroll:true});
   coach("lobby");
@@ -3520,6 +3539,14 @@ const HELP_PAGES=[
  <li><b>救命毫毛</b>：悟空還能施救時，主角倒下會立刻被救起。和原著第 15 回觀音給的一樣有三根，每場 3 次，但越救越少：第一根回一半血、第二根回 25%、第三根回 10%。裝備「八九玄功」後每根多回 15%；裝備「韋陀天尊」後沒帶悟空也能用。</li>
  <li><b>主角天賦</b>：第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。到「編隊」選主角再按「天賦」，戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置。只有當場主角生效。</li>
  </ul>`},
+{t:"今日一難",art:`<img class="hp-big" src="art/map-seal-on.webp" alt=""><figcaption>每天打完蓋一個章</figcaption>`,
+ body:()=>`<ul>
+ <li><b>每天一難</b>：大廳「出發」上方進入。每天（台北時間 0:00 換）一隻妖怪，大家遇到的都一樣，最多 5 題，把牠的血打光就贏。不用先過關，也不需要編隊。</li>
+ <li><b>出手</b>：<b>穩紮穩打</b>答易題，基本傷害 ${DY_BASE.e}；<b>全力一擊</b>答難題，基本傷害 ${DY_BASE.h}。該難度沒有新題時會借其他難度，傷害照選的招式算。答錯（含超時）沒有傷害，題目收進錯題本。隊伍等級、天賦、神佛加持不影響傷害。</li>
+ <li><b>蓋章</b>：答完 5 題還沒打倒，蓋「到」章，得 <b>${DY_GAIN.done} 妖丹</b>；5 題內打倒妖怪就蓋「勝」章，再加 <b>${DY_GAIN.win} 妖丹</b>（共 ${DY_GAIN.done+DY_GAIN.win}）。蓋「到」當天可以再挑戰，打倒就補 ${DY_GAIN.win} 妖丹、換成「勝」章。已經是「勝」章再練，不會重複給獎。中途離開不蓋章。</li>
+ <li><b>集章獎勵</b>：「到」和「勝」都算一個章，漏一天不歸零，每月 1 日換新日曆。${DY_MILES.map(([n,x])=>`${n} 個章 ${x}`).join("、")}。</li>
+ </ul>
+ <table class="hp-tb"><thead><tr><th>妖怪</th><th>規則</th></tr></thead><tbody>${DY_IDS.map(k=>`<tr><td><b>${BOSS[k].n}</b>（${DY_FOES[k].hp} 血）</td><td>${DY_FOES[k].t}：${DY_FOES[k].d}</td></tr>`).join("")}</tbody></table>`},
 {t:"評星細節",art:`<div class="hp-stars">★★★</div><figcaption>三個條件各得 1 星</figcaption>`,
  body:`<ul>
  <li><b>三星條件</b>：打贏得 1 星，答對率達 80%、全隊未使用復活各再加 1 星。戰後結算會顯示本場達成的條件和數值。</li>
@@ -4432,6 +4459,7 @@ if(typeof MutationObserver!=="undefined"){const els=[...document.querySelectorAl
   document.addEventListener("animationstart",ev=>{if(ev.animationName==="qstamp")stamp()},true)}
 /*__TOWER_JS__*/
 /*__GACHA_JS__*/
+/*__DAILY_JS__*/
 if(GO_LOBBY)history.replaceState(null,"",location.pathname);
 if(FAST){$("titlescr").classList.remove("on");openMap()}
 else if(GO_LOBBY){

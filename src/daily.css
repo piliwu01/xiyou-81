@@ -1,0 +1,126 @@
+/* ===== 今日一難（2026-12-16）：大廳入口、取經日曆、小戰鬥、結果。class 前綴 dy- ===== */
+/* 大廳入口：在「出發」上方 */
+#lobby .dy-entry{position:relative;display:flex;align-items:center;gap:10px;width:280px;margin-bottom:12px;text-align:left;border-style:solid;border-color:transparent;border-width:12px 16px;border-image:url(art/btn-red.webp) 72 76 fill/12px 16px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+#lobby .dy-entry:active{transform:translateY(2px)}
+.dy-entry img{width:62px;height:56px;object-fit:contain;flex:none}
+.dy-entry small{display:block;font-size:13px;color:#ffe7a6;white-space:nowrap}
+.dy-entry b{display:block;font:900 22px/1.3 "Noto Serif TC",serif;color:#fff3cf;letter-spacing:.08em;white-space:nowrap}
+.dy-entry em{display:block;font-style:normal;font-size:13px;color:#ffe9cf;white-space:nowrap}
+.dy-entry .lb-dot{top:-14px;right:-16px}
+
+.dyv{position:fixed;inset:0;z-index:27;display:none;font-family:"Noto Sans TC",sans-serif;color:#f4eedf}
+.dyv.on{display:flex}
+.dyv [hidden]{display:none!important}
+.dyv button{width:auto;margin:0;box-shadow:none;letter-spacing:normal;font:900 18px "Noto Serif TC",serif;min-height:54px;padding:0 12px;cursor:pointer;background:none;border-style:solid;border-color:transparent;white-space:nowrap}
+.dyv button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.dyv button:active{transform:translateY(2px)}
+.dyv .dy-wood{color:#f6e7c1;border-width:11px 20px;border-image:url(art/btn-wood.webp) 42 75 fill/11px 20px;text-shadow:0 1px 0 #1a0c04}
+.dyv .dy-red{color:#fff3cf;border-width:13px 18px;border-image:url(art/btn-red.webp) 72 76 fill/13px 18px;text-shadow:0 2px 0 #3a0a04}
+
+/* 左邊妖怪、右邊取經日曆 */
+#daily,#dyend{padding:10px;overflow:auto;background:#140b07 url(art/bg-shuangcha.webp) center/cover}
+#daily::before,#dyend::before{content:"";position:fixed;inset:0;background:rgba(14,8,4,.8)}
+#dyend{z-index:28;background:none}
+.dy-paper{position:relative;margin:auto;width:min(1080px,100%);color:#2a1c0e;border-style:solid;border-color:transparent;border-width:40px 42px;border-image:url(art/scroll-px-wide.webp) 96 98 fill/40px 42px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 34px;padding:4px 10px}
+.dy-paper h2{margin:0;font:900 30px/1.3 "Noto Serif TC",serif;letter-spacing:.1em;color:#24170a}
+.dy-paper h3{margin:0;font:900 21px/1.4 "Noto Serif TC",serif;color:#9c2b1b}
+.dy-paper p{margin:0}
+.dy-box{height:clamp(130px,29vh,270px);display:flex;align-items:flex-end;justify-content:center;background-size:cover;background-position:center 80%;border:2px solid #6b4a24;margin:8px 0}
+.dy-box img{height:94%;max-width:94%;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.dyv .dy-rule{font-size:17px;line-height:1.6;color:#3a2412}
+.dyv .dy-gain{margin-top:6px;font-size:15px;line-height:1.6;color:#5a4428}
+.dy-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:6px}
+.dy-cal i{font-style:normal;text-align:center;font-size:14px;color:#5a4428}
+.dy-day{position:relative;height:clamp(30px,5.2vh,46px);display:grid;place-items:center;font-size:15px;color:#5a4428;background:rgba(255,248,225,.45)}
+.dy-day.today{box-shadow:inset 0 0 0 2px #a3301f;font-weight:700;color:#a3301f}
+.dy-day.off{opacity:.5}
+.dy-day.sealed{color:transparent}
+.dy-seal{position:absolute;inset:0;margin:auto;height:100%;aspect-ratio:1;background:url(art/map-seal-on.webp) center/contain no-repeat;display:grid;place-items:center;font:900 clamp(15px,2.5vh,20px)/1 "Noto Serif TC",serif;color:#b3261a}
+.dy-seal.new{animation:dySeal .5s cubic-bezier(.3,1.5,.5,1) .35s backwards}
+@keyframes dySeal{from{opacity:0;transform:translateY(-46px) rotate(-16deg)}}
+.dy-miles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.dy-mile{text-align:center;padding:3px 2px;background:rgba(255,248,225,.45);border:1px solid rgba(90,55,20,.4);font-size:14px;color:#5a4428;white-space:nowrap}
+.dy-mile b{margin-right:6px;font:900 16px "Noto Serif TC",serif;color:#2a1c0e}
+.dy-mile.got{background:rgba(163,48,31,.14);border-color:#a3301f}
+.dy-mile.got b{color:#a3301f}
+.dyv .dy-note{font-size:14px;color:#5a4428;margin-top:4px}
+.dy-foot{grid-column:1/-1;display:flex;justify-content:center;gap:14px;margin-top:4px}
+.dyv .dy-foot button{min-width:190px}
+
+/* 戰鬥 */
+#dyfight{flex-direction:column;background-size:cover;background-position:center 70%;overflow:hidden}
+#dyfight::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,5,2,.5),transparent 30%,transparent 60%,rgba(10,5,2,.8))}
+.dy-top{position:relative;z-index:3;margin:12px auto 0;width:min(640px,94%);text-align:center}
+.dy-nm{display:flex;justify-content:space-between;align-items:baseline;font:900 22px "Noto Serif TC",serif;text-shadow:0 2px 3px #000}
+.dy-nm span{font:700 17px "Noto Sans TC",sans-serif}
+.dy-hpbar{height:20px;margin:5px 0;background:#1b0f08;border:2px solid #2b1a0d;position:relative}
+.dy-hpbar u,.dy-hpbar i{position:absolute;inset:0 auto 0 0}
+.dy-hpbar u{background:#f3d58a;transition:width .8s .25s}
+.dy-hpbar i{background:#d8452c;transition:width .45s}
+.dy-fr{display:inline-block;margin-top:2px;padding:4px 14px;background:rgba(22,12,6,.82);font-size:16px;color:#ffe7a6;white-space:nowrap}
+.dy-field{position:relative;flex:1;min-height:0}
+.dy-act{position:absolute;bottom:4%;height:min(78%,400px);width:40%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 8px rgba(0,0,0,.55));transition:transform .22s}
+#dy-foe{left:6%}#dy-hero{right:6%}
+.dy-act.idle{animation:dyBob 2.6s ease-in-out infinite}
+@keyframes dyBob{50%{translate:0 -5px}}
+#dy-hero.go{transform:translateX(-58%)}
+#dy-foe.go{transform:translateX(40%)}
+#dy-foe.hit{animation:dyHit .42s}
+#dy-hero.hit{animation:dyHit2 .42s}
+@keyframes dyHit{25%{translate:-26px 0;filter:brightness(2.4)}60%{translate:8px 0}}
+@keyframes dyHit2{25%{translate:26px 0;filter:brightness(2)}60%{translate:-8px 0}}
+#dy-foe.out{transform:translateY(60px);opacity:0;transition:.8s}
+#dy-foe.flee{transform:translateX(-160%);transition:.9s ease-in}
+.dy-boom{position:absolute;left:26%;bottom:28%;width:min(38%,300px);aspect-ratio:1;translate:-50% 30%;background-size:300% 300%;mix-blend-mode:screen;display:none;pointer-events:none;z-index:2}
+.dy-num{position:absolute;bottom:62%;z-index:4;font:900 clamp(40px,6vw,74px) "Noto Serif TC",serif;color:#fff0b8;-webkit-text-stroke:2px #7a1a08;paint-order:stroke fill;text-shadow:0 4px 0 #5a0a04;animation:dyNum 1.1s forwards;pointer-events:none;white-space:nowrap}
+.dy-num.heal{color:#b9f5a4;-webkit-text-stroke-color:#1c5a22;text-shadow:none}
+.dy-num.miss{font-size:clamp(26px,3.4vw,42px);color:#fff}
+@keyframes dyNum{0%{opacity:0;translate:0 20px}15%{opacity:1;translate:0 -8px}70%{opacity:1}100%{opacity:0;translate:0 -50px}}
+.dy-cmd{position:relative;z-index:3;padding:0 10px 14px;width:min(860px,100%);margin:0 auto;text-align:center}
+.dy-say{min-height:30px;font:700 19px/30px "Noto Sans TC",sans-serif;text-shadow:0 2px 3px #000;white-space:nowrap;margin-bottom:6px}
+.dy-dots{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.dy-dots span{width:34px;height:34px;display:grid;place-items:center;background:rgba(22,12,6,.8);border:2px solid #8a6a40;font:900 16px "Noto Serif TC",serif;color:#cdbf9f}
+.dy-dots .ok{background:#a3301f;border-color:#f3d58a;color:#fff3cf}
+.dy-dots .no{background:#3b3733;border-color:#777;color:#ddd}
+.dy-dots .now{border-color:#ffe7a6;color:#ffe7a6}
+.dy-moves{display:grid;grid-template-columns:1fr 1fr auto;gap:12px}
+.dyv .dy-moves button{padding:2px 4px}
+.dy-moves b{display:block;font-size:22px;letter-spacing:.08em}
+.dy-moves span{display:block;font:500 16px "Noto Sans TC",sans-serif;margin-top:2px}
+.dy-moves button:disabled{filter:brightness(.55);cursor:default}
+
+/* 結果 */
+#dyend .dy-paper{display:block;width:min(680px,100%);text-align:center}
+#dyend ul{list-style:none;text-align:left;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+#dyend li{padding:8px 12px;background:rgba(255,248,225,.5);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+#dyend li b{color:#2f6b2a}
+.dyv .dy-loot{font:700 18px/1.7 "Noto Sans TC",sans-serif;color:#9c2b1b}
+#dyend .dy-foot{margin-top:10px}
+
+@media(min-width:1600px){.dy-paper,.dy-top,.dy-cmd{zoom:1.25}}
+@media(max-width:900px){.dy-mile{font-size:13px}.dy-mile b{font-size:14px;margin-right:4px}
+ .dy-cmd{padding-bottom:68px}#daily,#dyend{padding-bottom:58px}} /* 右下角留給音樂圓鈕 */
+@media(max-width:760px){
+ #lobby .dy-entry{width:100%;margin-bottom:8px;border-width:8px 14px;border-image-width:8px 14px}
+ /* 入口多占一排：主角往上移、縮小一點，名牌和腳才不會被蓋住 */
+ #lobby .lb-stage{bottom:358px}#lobby .lb-hero{height:clamp(150px,calc(100vh - 640px),72%)}#lobby .lb-bub{top:max(7%,calc(614px - 54vh))}
+ .dy-entry img{width:50px;height:42px}.dy-entry b{font-size:18px}.dy-entry small,.dy-entry em{font-size:12px}.dy-entry .lb-dot{right:-6px;top:-10px}
+ .dy-paper{grid-template-columns:minmax(0,1fr);border-width:26px 20px;border-image-width:26px 24px;padding:0 2px;gap:8px}
+ .dy-paper h2{font-size:23px}.dy-paper h3{font-size:18px}.dy-box{height:120px;margin:4px 0}.dyv .dy-rule{font-size:16px;line-height:1.45}.dyv .dy-gain{font-size:14px;margin-top:2px}
+ .dy-day{height:30px}.dy-seal{font-size:14px}.dy-mile{font-size:12px;padding:3px 0}.dy-mile b{font-size:13px}.dy-miles{gap:3px;margin-top:6px}
+ .dy-foot{gap:6px}.dyv .dy-foot button{min-width:0;flex:1;font-size:16px;padding:0 2px}
+ .dy-fr{font-size:14px;padding:4px 8px}.dy-act{width:48%;height:56%;bottom:8%}#dy-foe{left:1%}#dy-hero{right:1%}.dy-say{font-size:16px}
+ .dy-moves{gap:6px;grid-template-columns:1fr 1fr}.dy-moves b{font-size:18px}.dy-moves span{font-size:14px}
+ .dyv .dy-moves #dy-quit{position:absolute;left:8px;bottom:6px;min-height:44px;font-size:14px;border-width:7px 12px;border-image-width:7px 12px}
+}
+/* 手機橫放：入口只留一行，「出發」跟著變矮；戰鬥角色站到血條與按鈕之間 */
+@media(max-height:520px) and (min-width:761px){
+ #lobby .dy-entry{width:220px;margin-bottom:6px;border-width:6px 14px;border-image-width:6px 14px;justify-content:center}
+ .dy-entry small,.dy-entry em{display:none}.dy-entry img{width:34px;height:26px}.dy-entry b{font-size:18px}.dy-entry .lb-dot{top:-8px;right:-8px}
+ #lobby .lb-go{width:220px;padding:0 4px 4px}#lobby .lb-go small{display:none}#lobby .lb-go b{font-size:26px;margin:0}#lobby .lb-go p{margin:0;font-size:12px}
+ .dy-top{margin-top:6px}.dy-nm{font-size:18px}.dy-hpbar{height:12px;margin:3px 0}.dy-fr{font-size:14px;padding:2px 10px}
+ .dy-field{margin-bottom:-66px}.dy-act{height:min(100%,190px)}
+ .dy-cmd{padding:0 70px 8px 10px}.dy-say{font-size:15px;line-height:22px;min-height:22px;margin-bottom:2px}.dy-dots{margin-bottom:4px}.dy-dots span{width:26px;height:26px;font-size:13px}
+ .dyv .dy-moves button{min-height:48px;border-width:8px 14px;border-image-width:8px 14px}.dy-moves b{font-size:17px}.dy-moves span{font-size:13px;margin:0}
+}
+@media(prefers-reduced-motion:reduce){.dyv *{animation-duration:.01s!important;transition-duration:.01s!important}}

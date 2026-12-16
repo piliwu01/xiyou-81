@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今日一難｜試玩預覽</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#120a05}
+/*LOBBY_CSS*/
+#bar{position:fixed;left:0;right:0;top:0;height:40px;z-index:99;display:flex;align-items:center;gap:14px;padding:0 12px;background:#f2ead8;color:#33210f;font:500 14px "Noto Sans TC",sans-serif;white-space:nowrap}
+#bar select,#bar button{font:inherit;height:30px;padding:0 6px;border:1px solid #8a6a40;border-radius:4px;background:#fffaf0;color:#33210f;color-scheme:light}
+#bar button{margin-left:auto;padding:0 12px;cursor:pointer}
+#app{position:fixed;inset:40px 0 0;overflow:hidden;transform:translate(0);font-family:"Noto Sans TC",sans-serif;color:#f4eedf}
+#lobby{z-index:1}
+/* 大廳入口：放在「出發」上方的空位 */
+#lobby .dy-entry{position:relative;display:flex;align-items:center;gap:10px;width:300px;margin-bottom:12px;text-align:left;border-style:solid;border-color:transparent;border-width:12px 16px;border-image:url(art/btn-red.webp) 72 76 fill/12px 16px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+#lobby .dy-entry:active{transform:translateY(2px)}
+.dy-entry img{width:66px;height:58px;object-fit:contain;flex:none}
+.dy-entry small{display:block;font-size:13px;color:#ffe7a6}
+.dy-entry b{display:block;font:900 22px/1.3 "Noto Serif TC",serif;color:#fff3cf;letter-spacing:.08em}
+.dy-entry p{font-size:13px;color:#ffe9cf}
+.dy-entry .lb-dot{top:-14px;right:-16px}
+.dy-entry.done .lb-dot{display:none}
+#lobby .lb-go{border-image:url(art/btn-wood.webp) 42 75 fill/16px 20px;text-align:center}
+#lobby .lb-go p{padding-right:0}
+
+.scr{position:absolute;inset:0;z-index:5;display:none}
+.scr.on{display:flex}
+button:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+.wood,.red{font:900 18px "Noto Serif TC",serif;min-height:54px;padding:0 12px;cursor:pointer;background:none;border-style:solid;border-color:transparent;white-space:nowrap}
+.wood{color:#f6e7c1;border-width:11px 20px;border-image:url(art/btn-wood.webp) 42 75 fill/11px 20px;text-shadow:0 1px 0 #1a0c04}
+.red{color:#fff3cf;border-width:13px 18px;border-image:url(art/btn-red.webp) 72 76 fill/13px 18px;text-shadow:0 2px 0 #3a0a04}
+.wood:active,.red:active{transform:translateY(2px)}
+
+/* 今日一難：左邊妖怪、右邊取經日曆 */
+#daily{background:rgba(14,8,4,.82);padding:10px;overflow:auto}
+.paper{margin:auto;width:min(1080px,100%);color:#2a1c0e;border-style:solid;border-color:transparent;border-width:40px 42px;border-image:url(art/scroll-px-wide.webp) 96 98 fill/40px 42px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 34px;padding:4px 10px}
+.paper h2{font:900 30px/1.3 "Noto Serif TC",serif;letter-spacing:.1em;color:#24170a}
+.paper h3{font:900 21px/1.4 "Noto Serif TC",serif;color:#9c2b1b}
+.foebox{height:clamp(130px,29vh,270px);display:flex;align-items:flex-end;justify-content:center;background-size:cover;background-position:center 80%;border:2px solid #6b4a24;margin:8px 0}
+.foebox img{height:94%;max-width:94%;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+.rule{font-size:17px;line-height:1.6;color:#3a2412}
+.gain{margin-top:6px;font-size:15px;line-height:1.6;color:#5a4428}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}
+.cal i{font-style:normal;text-align:center;font-size:14px;color:#5a4428}
+.day{position:relative;height:clamp(30px,5.2vh,46px);display:grid;place-items:center;font-size:15px;color:#5a4428;background:rgba(255,248,225,.45)}
+.day.today{box-shadow:inset 0 0 0 2px #a3301f;font-weight:700;color:#a3301f}
+.day.off{opacity:.5}
+.seal{position:absolute;inset:0;margin:auto;height:100%;aspect-ratio:1;background:url(art/map-seal-on.webp) center/contain no-repeat;display:grid;place-items:center;font:900 clamp(15px,2.5vh,20px)/1 "Noto Serif TC",serif;color:#b3261a}
+.day.sealed{color:transparent}
+.seal.new{animation:seal .5s cubic-bezier(.3,1.5,.5,1) .35s backwards}
+@keyframes seal{from{opacity:0;transform:translateY(-46px) rotate(-16deg)}}
+.miles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.mile{text-align:center;padding:3px 2px;background:rgba(255,248,225,.45);border:1px solid rgba(90,55,20,.4);font-size:14px;color:#5a4428;white-space:nowrap}
+.mile b{margin-right:6px;font:900 16px "Noto Serif TC",serif;color:#2a1c0e}
+.mile.got{background:rgba(163,48,31,.14);border-color:#a3301f}
+.mile.got b{color:#a3301f}
+.calnote{font-size:14px;color:#5a4428;margin-top:4px}
+.foot{grid-column:1/-1;display:flex;justify-content:center;gap:14px;margin-top:4px}
+.foot button{min-width:190px}
+
+/* 戰鬥 */
+#fight{flex-direction:column;background-size:cover;background-position:center 70%}
+#fight::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(10,5,2,.5),transparent 30%,transparent 60%,rgba(10,5,2,.8))}
+.ftop{position:relative;z-index:3;margin:12px auto 0;width:min(640px,94%);text-align:center}
+.ftop .nm{display:flex;justify-content:space-between;align-items:baseline;font:900 22px "Noto Serif TC",serif;text-shadow:0 2px 3px #000}
+.ftop .nm span{font:700 17px "Noto Sans TC"}
+.hp{height:20px;margin:5px 0;background:#1b0f08;border:2px solid #2b1a0d;position:relative}
+.hp u{position:absolute;inset:0 auto 0 0;background:#f3d58a;transition:width .8s .25s}
+.hp i{position:absolute;inset:0 auto 0 0;background:#d8452c;transition:width .45s}
+.frule{display:inline-block;margin-top:2px;padding:4px 14px;background:rgba(22,12,6,.82);font-size:16px;color:#ffe7a6;white-space:nowrap}
+.field{position:relative;flex:1;min-height:0}
+.act{position:absolute;bottom:4%;height:min(78%,400px);width:40%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 8px rgba(0,0,0,.55));transition:transform .22s}
+#foe{left:6%}#hero{right:6%}
+.act.idle{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -5px}}
+#hero.go{transform:translateX(-58%)}
+#foe.go{transform:translateX(40%)}
+#foe.hit{animation:hit .42s}
+#hero.hit{animation:hit2 .42s}
+@keyframes hit{25%{translate:-26px 0;filter:brightness(2.4)}60%{translate:8px 0}}
+@keyframes hit2{25%{translate:26px 0;filter:brightness(2)}60%{translate:-8px 0}}
+#foe.out{transform:translateY(60px);opacity:0;transition:.8s}
+#foe.flee{transform:translateX(-160%);transition:.9s ease-in}
+.boom{position:absolute;left:26%;bottom:28%;width:min(38%,300px);aspect-ratio:1;translate:-50% 30%;background-size:300% 300%;mix-blend-mode:screen;display:none;pointer-events:none;z-index:2}
+.num{position:absolute;bottom:62%;z-index:4;font:900 clamp(40px,6vw,74px) "Noto Serif TC",serif;color:#fff0b8;-webkit-text-stroke:2px #7a1a08;paint-order:stroke fill;text-shadow:0 4px 0 #5a0a04;animation:num 1.1s forwards;pointer-events:none;white-space:nowrap}
+.num.heal{color:#b9f5a4;-webkit-text-stroke-color:#1c5a22;text-shadow:none}
+.num.miss{font-size:clamp(26px,3.4vw,42px);color:#fff}
+@keyframes num{0%{opacity:0;translate:0 20px}15%{opacity:1;translate:0 -8px}70%{opacity:1}100%{opacity:0;translate:0 -50px}}
+.cmd{position:relative;z-index:3;padding:0 10px 14px;width:min(860px,100%);margin:0 auto;text-align:center}
+#say{min-height:30px;font:700 19px/30px "Noto Sans TC";text-shadow:0 2px 3px #000;white-space:nowrap;margin-bottom:6px}
+.dots{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.dots span{width:34px;height:34px;display:grid;place-items:center;background:rgba(22,12,6,.8);border:2px solid #8a6a40;font:900 16px "Noto Serif TC",serif;color:#cdbf9f}
+.dots .ok{background:#a3301f;border-color:#f3d58a;color:#fff3cf}
+.dots .no{background:#3b3733;border-color:#777;color:#ddd}
+.dots .now{border-color:#ffe7a6;color:#ffe7a6}
+.moves{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.moves button{padding:2px 4px}
+.moves b{display:block;font-size:22px;letter-spacing:.08em}
+.moves span{display:block;font:500 16px "Noto Sans TC";margin-top:2px}
+.moves button:disabled{filter:brightness(.55);cursor:default}
+
+/* 答題 */
+#quiz{z-index:20;background:rgba(18,12,6,.88);overflow:auto;padding:10px}
+.qwrap{margin:auto;width:min(980px,100%)}
+.qhead{display:flex;justify-content:space-between;font:900 20px "Noto Serif TC",serif;color:#f3e2bd;margin-bottom:6px}
+.clock{height:22px;margin-bottom:8px}
+.clock i{display:block;height:100%;border-style:solid;border-width:0 8px 0 32px;border-image:url(art/quiz-incense.webp) 0 24 0 102 fill}
+.qtext{font:700 clamp(21px,2vw,30px)/1.6 "Noto Sans TC";color:#2e1a0c;border-style:solid;border-width:clamp(24px,3vw,38px) clamp(40px,5vw,66px);border-image:url(art/quiz-scroll.webp) 105 175 fill}
+.opt{position:relative;display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;text-align:left;cursor:pointer;background:none;color:#2e1a0c;min-height:58px;border-style:solid;border-color:transparent;border-width:13px 30px;border-image:url(art/quiz-card.webp) 50 95 fill;font:600 clamp(18px,1.7vw,25px)/1.4 "Noto Sans TC"}
+.opt em{flex:none;width:40px;height:40px;display:grid;place-items:center;background:url(art/quiz-seal.webp) center/contain no-repeat;font:900 18px "Noto Serif TC",serif;color:#9c2b1b}
+.opt:disabled{cursor:default}
+.opt.dim{opacity:.6}
+.opt.no{text-decoration:line-through;color:#7a6a58}
+.opt.ok::after{content:"對";position:absolute;right:8px;width:56px;height:56px;display:grid;place-items:center;background:url(art/quiz-stamp.webp) center/contain no-repeat;font:900 28px "Noto Serif TC",serif;color:#b3261a;rotate:-10deg}
+#ex{margin-top:8px;color:#ffe9b0;font-size:18px;line-height:1.6}
+#qnext{display:block;margin:8px auto 0;min-width:200px}
+[hidden]{display:none!important}
+
+/* 結果 */
+#end{z-index:15;background:rgba(14,8,4,.82);overflow:auto;padding:10px}
+#end .paper{display:block;width:min(680px,100%);text-align:center}
+#end ul{list-style:none;text-align:left;margin:10px 0;display:grid;gap:6px}
+#end li{padding:8px 12px;background:rgba(255,248,225,.5);font-size:16px;line-height:1.5}
+#end li b{color:#2f6b2a}
+.loot{font:700 18px/1.7 "Noto Sans TC";color:#9c2b1b}
+#end .foot{margin-top:10px}
+
+@media(min-width:1600px){.paper,.ftop,.cmd,.qwrap{zoom:1.25}}
+@media(max-width:900px){.mile{font-size:13px}.mile b{font-size:14px;margin-right:4px}}
+@media(max-width:760px){
+ #bar{gap:8px;font-size:12px;padding:0 6px}#bar label span{display:none}#bar button{padding:0 6px}#bar select{max-width:130px}
+ #lobby .dy-entry{width:100%;margin-bottom:8px;border-width:8px 14px;border-image-width:8px 14px}.dy-entry img{width:50px;height:42px}.dy-entry b{font-size:18px}.dy-entry small,.dy-entry p{font-size:12px}.dy-entry .lb-dot{right:-6px;top:-10px}
+ #lobby .lb-stage{height:34vh;bottom:338px}
+ .paper{grid-template-columns:minmax(0,1fr);border-width:26px 20px;border-image-width:26px 24px;padding:0 2px;gap:8px}
+ .paper h2{font-size:23px}.paper h3{font-size:18px}.foebox{height:120px;margin:4px 0}.rule{font-size:16px;line-height:1.45}.gain{font-size:14px;margin-top:2px}.day{height:30px}.seal{font-size:14px}.mile{font-size:12px;padding:3px 0}.mile b{font-size:13px;margin-right:4px}.miles{gap:3px;margin-top:6px}
+ .foot{gap:6px}.foot button{min-width:0;flex:1;font-size:16px;padding:0 2px}
+ .frule{font-size:14px;padding:4px 8px}.act{width:48%;height:56%;bottom:8%}#foe{left:1%}#hero{right:1%}#say{font-size:16px}.moves{gap:6px}.moves b{font-size:18px}.moves span{font-size:14px}
+ .opt{border-width:11px 20px;gap:8px}.opt em{width:34px;height:34px}
+}
+@media(max-height:500px) and (min-width:761px){.dy-entry img,.dy-entry small,.dy-entry p,#lobby .lb-go p{display:none}#lobby .dy-entry{margin-bottom:6px;border-width:6px 16px;text-align:center;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="bar"><label><span>試玩：今天的妖怪 </span><select id="pickfoe" aria-label="今天的妖怪"></select></label><label><span>本月已蓋章 </span><select id="pickdays" aria-label="本月已蓋章天數"><option value="0">蓋章 0 天</option><option value="1" selected>蓋章 1 天</option><option value="4">蓋章 4 天</option><option value="7">蓋章 7 天</option><option value="11">蓋章 11 天</option></select></label><button id="reset">重新開始</button></div>
+<div id="app">
+ <div id="lobby" class="on">
+  <div class="lb-bg" style="background-image:url(art/bg-shuangcha.webp)"></div>
+  <header class="lb-top"><div class="lb-me"><div class="lb-av"><img src="art/av-wukong.webp" alt=""></div><div><b>取經人</b><div class="lb-prog"><span>第 7 難／81</span><span class="lb-bar"><i style="width:9%"></i></span></div></div></div>
+   <div class="lb-res"><div class="lb-chip"><img src="art/gourd.webp" alt="妖丹"><span id="dan">32</span></div><div class="lb-chip"><span class="lb-ic">籤</span><span id="tix">0</span></div></div></header>
+  <aside class="lb-side"><button class="lb-ev" data-x><small>錯題本</small><b>6 題待練</b><p>再練一次，記得更牢</p></button><button class="lb-ev" data-x><small>每月挑戰</small><b>鎮妖塔</b><p>每月 20 層挑戰</p></button><button class="lb-ev" data-x><small>全班活動</small><b>共同討伐</b><p>全班一起答題打魔王</p></button><button class="lb-ev" data-x><small>遊戲規則</small><b>怎麼玩？</b><p>指令、收服、神佛加持</p></button></aside>
+  <section class="lb-stage"><div class="lb-halo"></div><img class="lb-hero" src="art/px-wukong.webp" alt="孫悟空"><div class="lb-plat"></div><div class="lb-name">孫悟空</div></section>
+  <div class="lb-right">
+   <button class="dy-entry" id="entry"><img id="e-img" alt=""><span><small id="e-s"></small><b>今日一難</b><p id="e-p"></p></span><span class="lb-dot">1</span></button>
+   <button class="lb-go" data-x><small>下一關</small><b>出　發</b><p>第 8 難　兩界山頭</p></button></div>
+  <nav class="lb-nav" aria-label="主選單"><button class="lb-tab" aria-current="page"><span class="lb-ico"><img src="art/av-wukong.webp" alt=""></span><span>大廳</span></button><button class="lb-tab" data-x><span class="lb-ico"><img src="art/bg-shuangcha.webp" alt=""></span><span>取經路</span></button><button class="lb-tab" data-x><span class="lb-ico"><img src="art/av-bajie.webp" alt=""></span><span>編隊</span></button><button class="lb-tab" data-x><span class="lb-ico"><img src="art/gourd.webp" alt=""></span><span>煉丹</span></button><button class="lb-tab" data-x><span class="lb-ico"><img src="art/sf-guanyin.webp" alt=""></span><span>神佛譜</span></button><button class="lb-tab" data-x><span class="lb-ico"><img src="art/px-niumo.webp" alt=""></span><span>圖鑑</span></button><button class="lb-tab" data-x><span class="lb-ico"><img src="art/qian-tong.webp" alt=""></span><span>籤筒</span></button></nav>
+ </div>
+ <section class="scr" id="daily" aria-label="今日一難"><div class="paper">
+  <div><h2>今日一難</h2><div class="foebox" id="d-box"><img id="d-img" alt=""></div><h3 id="d-name"></h3><p class="rule" id="d-rule"></p><p class="gain" id="d-gain"></p></div>
+  <div><h3 id="c-h"></h3><div class="cal" id="cal"></div><div class="miles" id="miles"></div><p class="calnote">漏掉一天沒關係，章數不會歸零。</p></div>
+  <div class="foot"><button class="wood" id="d-back">返回大廳</button><button class="red" id="d-go"></button></div></div></section>
+ <section class="scr" id="fight" aria-label="戰鬥"><div class="ftop"><div class="nm"><b id="f-name"></b><span id="f-hp"></span></div><div class="hp"><u id="hp2"></u><i id="hp1"></i></div><div class="frule" id="f-rule"></div></div>
+  <div class="field" id="field"><img class="act" id="foe" alt=""><img class="act" id="hero" alt="孫悟空"><div class="boom" id="boom"></div></div>
+  <div class="cmd"><div id="say" aria-live="polite"></div><div class="dots" id="dots"></div><div class="moves"><button class="wood" id="m-e"><b>穩紮穩打</b><span id="m-e-s"></span></button><button class="red" id="m-h"><b>全力一擊</b><span id="m-h-s"></span></button></div></div></section>
+ <section class="scr" id="quiz" role="dialog" aria-modal="true" aria-label="答題"><div class="qwrap"><div class="qhead"><span id="q-lv"></span><span id="q-sec"></span></div><div class="clock"><i id="q-bar"></i></div><p class="qtext" id="q-t"></p><div id="q-o"></div><p id="ex" aria-live="polite"></p><button class="red" id="qnext" hidden>繼續</button></div></section>
+ <section class="scr" id="end" role="dialog" aria-modal="true" aria-label="結果"><div class="paper"><h2 id="r-h"></h2><p class="rule" id="r-p"></p><p class="loot" id="r-l"></p><ul id="r-w"></ul><div class="foot"><button class="red" id="r-ok"></button></div></div></section>
+</div>
+<script>
+/*CORE*/
+/* 每隻妖怪一條規則。dmg(難度, 狀態)＝答對的傷害；狀態：n 第幾題（0 起）、run 已連對幾題、brk 是否破甲 */
+const BASE={e:25,h:35},TURNS=5;
+const FOES={
+ huangfeng:{n:"黃風怪",t:"順風蓄勢",d:"每多連對 1 題，傷害再 +8。",bg:"huangfeng",hp:80,line:"嘗嘗我的三昧神風！",dmg:(k,s)=>BASE[k]+8*s.run},
+ baigu:{n:"白骨精",t:"屍魔三變",d:"前 2 題傷害減半，第 3 題起 ×1.5。",bg:"baihu",hp:80,line:"你猜，哪個才是我？",dmg:(k,s)=>Math.round(BASE[k]*(s.n<2?.5:1.5))},
+ honghai:{n:"紅孩兒",t:"三昧真火",d:"全力一擊 +10 傷害；答錯他回 5 血。",bg:"haoshan",hp:80,heal:5,line:"看我的三昧真火！",dmg:(k,s)=>BASE[k]+(k==="h"?10:0)},
+ niumo:{n:"牛魔王",t:"皮粗肉厚",d:"全力一擊答對後，下次傷害加倍。",bg:"huoyan",hp:100,line:"俺老牛皮厚得很！",dmg:(k,s)=>BASE[k]*(s.brk?2:1)},
+ liuer:{n:"六耳獼猴",t:"真假難辨",d:"第一次答錯不算，可以再選一次。",bg:"huaguo",hp:90,line:"我才是真的孫悟空！",retry:true,dmg:k=>BASE[k]}};
+const step=(id,s,k,ok)=>{const f=FOES[id],d=ok?f.dmg(k,s):0;
+ return {d,s:{...s,n:s.n+1,run:ok?s.run+1:0,brk:ok?id==="niumo"&&k==="h"&&!s.brk:s.brk,hp:ok?Math.max(0,s.hp-d):Math.min(f.hp,s.hp+(f.heal||0))}}};
+const GAIN={done:5,win:3}; /* 打完 5 妖丹，打倒再加 3 */
+const MILES=[[2,"1 支籤",{tix:1}],[5,"10 妖丹",{dan:10}],[8,"1 支籤",{tix:1}],[12,"15 妖丹",{dan:15}],[16,"1 支籤",{tix:1}],[20,"2 支籤",{tix:2}]];
+/*END*/
+const Q={e:[
+["「鍥而不捨」的「鍥」，讀音是什麼？",["ㄑㄧㄝˋ","ㄑㄧˋ","ㄒㄧㄝˋ","ㄐㄧㄝˊ"],"「鍥」讀ㄑㄧㄝˋ，是雕刻的意思。"],
+["下列成語，哪一個沒有錯別字？",["再接再厲","迫不急待","一股作氣","默守成規"],"正確寫法是迫不「及」待、一「鼓」作氣、「墨」守成規。"],
+["「她的笑容像春天的陽光」用了哪一種修辭？",["譬喻","設問","對偶","頂真"],"用「像」把笑容比作陽光，是譬喻。"],
+["「春風輕輕撫摸著大地」用了哪一種修辭？",["轉化","譬喻","排比","設問"],"把春風當成人來寫，是轉化中的擬人。"],
+["「門可羅雀」用來形容什麼？",["訪客稀少，十分冷清","人潮擁擠，十分熱鬧","風景優美，鳥類很多","家境富裕，門庭高大"],"門前冷清到可以張網捕雀。"],
+["一般認為，《西遊記》的作者是誰？",["吳承恩","羅貫中","施耐庵","曹雪芹"],"現在通行的說法是明代吳承恩。"],
+["一首五言絕句共有幾個字？",["20 個字","28 個字","40 個字","56 個字"],"每句 5 字，共 4 句。"],
+["古代男子「弱冠」是指幾歲？",["二十歲","十五歲","三十歲","四十歲"],"古代男子二十歲行冠禮，稱弱冠。"],
+["孔子說「六十而」什麼？",["耳順","不惑","知天命","立"],"三十而立、四十而不惑、五十而知天命、六十而耳順。"],
+["「相形見絀」的「絀」，讀音是什麼？",["ㄔㄨˋ","ㄓㄨㄛˊ","ㄑㄩ","ㄓㄨˋ"],"「絀」讀ㄔㄨˋ，是不足的意思。"]],
+h:[
+["「青，取之於藍，而青於藍」，後來多用來比喻什麼？",["學生的成就勝過老師","顏色調配十分巧妙","做事要懂得節省材料","朋友之間互相影響"],"青出於藍，比喻後輩勝過前輩。"],
+["「白髮三千丈，緣愁似箇長」主要用哪種修辭來寫愁？",["誇飾","對偶","設問","頂真"],"白髮不可能有三千丈，這是誇飾。"],
+["「不以物喜，不以己悲」表現出怎樣的胸襟？",["不因外物和自身的得失而喜悲","不願意和別人分享喜怒哀樂","對身邊的事物完全不關心","只為別人高興，不為自己高興"],"心情不受外在環境與個人遭遇左右。"],
+["「學而不思則罔」的「罔」是什麼意思？",["迷惑而沒有收穫","欺騙別人","沒有朋友","身體疲倦"],"只學習卻不思考，就會迷惑而無所得。"],
+["「臣本布衣」的「布衣」是指哪一種人？",["平民","官員","僧人","商人"],"平民穿布製的衣服，所以用布衣借代平民。"],
+["「醉翁之意不在酒」，後來多用來比喻什麼？",["表面做這件事，其實另有目的","喝酒過量會傷害身體","酒量很好，不容易醉","心情不好，喝酒解愁"],"比喻本意不在此，而另有用意。"],
+["象棋棋盤上的「楚河漢界」，和哪一段歷史有關？",["楚漢相爭","春秋爭霸","三國鼎立","安史之亂"],"項羽與劉邦曾以鴻溝為界。"],
+["「春風桃李花開日」，對仗最工整的下一句是哪一句？",["秋雨梧桐葉落時","夜泊秦淮近酒家","萬紫千紅總是春","霜葉紅於二月花"],"春風對秋雨、桃李對梧桐、花開對葉落。"],
+["「吾日三省吾身」的「省」，音和義哪一組正確？",["ㄒㄧㄥˇ，反省","ㄕㄥˇ，節省","ㄒㄧㄥˇ，探望父母","ㄕㄥˇ，減少"],"這裡讀ㄒㄧㄥˇ，是自我反省。"],
+["「讀書只會死背，從來不想道理」，最適合用哪句話提醒？",["學而不思則罔","思而不學則殆","敏而好學","三人行，必有我師焉"],"死背而不思考，正是「學而不思」。"]]};
+const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms)),art=n=>ART[n];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"})),Y=now.getFullYear(),M=now.getMonth(),D=now.getDate();
+const ids=Object.keys(FOES);
+let foe=ids[Math.floor(Date.UTC(Y,M,D)/864e5)%ids.length],stamps={},fresh=false,dan=32,tix=0,S,pool,log,busy,tried,gen=0,clock=0,left=60;
+const show=id=>{["daily","fight","quiz","end"].forEach(x=>$(x).classList.toggle("on",x===id||(x==="fight"&&(id==="quiz"||id==="end"))));$("lobby").inert=!!id;$("fight").inert=id==="quiz"||id==="end"};
+const count=()=>Object.keys(stamps).length;
+function paint(){const f=FOES[foe],done=stamps[D];
+ $("e-img").src=$("d-img").src=art("px-"+foe);$("d-img").alt=f.n;$("e-s").textContent=`${M+1} 月 ${D} 日　${f.n}`;$("e-p").textContent=done==="勝"?"今天已蓋「勝」章":done?"再挑戰，換成「勝」章":"最多 5 題，約 3 分鐘";$("entry").classList.toggle("done",!!done);
+ $("dan").textContent=dan;$("tix").textContent=tix;
+ $("d-box").style.backgroundImage=`url(${art("bg-"+f.bg)})`;$("d-name").textContent=f.n+"・"+f.t;$("d-rule").textContent=f.d;
+ $("d-go").textContent=done==="勝"?"再練一次":done?"再挑戰":"出戰";
+ $("d-gain").textContent=done==="勝"?"今天的獎勵領完了，再練不會重複給。":done?`再挑戰一次，打倒妖怪就補 ${GAIN.win} 妖丹，換成「勝」章。`:`打完就蓋章，得 ${GAIN.done} 妖丹；打倒妖怪再加 ${GAIN.win} 妖丹。`;
+ $("c-h").textContent=`取經日曆　${M+1} 月已蓋 ${count()} 個章`;
+ const days=new Date(Y,M+1,0).getDate(),lead=new Date(Y,M,1).getDay();
+ $("cal").innerHTML=[..."日一二三四五六"].map(x=>`<i>${x}</i>`).join("")+"<span></span>".repeat(lead)+Array.from({length:days},(_,i)=>{const d=i+1,s=stamps[d];return `<div class="day${d===D?" today":""}${d>D?" off":""}${s?" sealed":""}">${d}${s?`<span class="seal${fresh&&d===D?" new":""}">${s}</span>`:""}</div>`}).join("");
+ $("miles").innerHTML=MILES.map(([n,t])=>`<div class="mile${count()>=n?" got":""}"><b>${n} 個章</b>${count()>=n?"已領":t}</div>`).join("")}
+function reset(){gen++;clearInterval(clock);stamps={};fresh=false;dan=32;tix=0;const n=Math.min(+$("pickdays").value,D-1);for(let i=1;i<=n;i++)stamps[D-i]=i%3?"勝":"到";show("");paint()}
+const say=t=>$("say").textContent=t;
+function hud(){const f=FOES[foe];$("f-hp").textContent=`血量 ${S.hp}／${f.hp}`;$("hp1").style.width=$("hp2").style.width=S.hp/f.hp*100+"%";
+ $("dots").innerHTML=Array.from({length:TURNS},(_,i)=>`<span class="${log[i]?(log[i].ok?"ok":"no"):i===S.n?"now":""}">${log[i]?(log[i].ok?"對":"錯"):i+1}</span>`).join("");
+ if(S.n<TURNS){$("m-e-s").textContent=`基本題，傷害 ${f.dmg("e",S)}`;$("m-h-s").textContent=`挑戰題，傷害 ${f.dmg("h",S)}`}$("m-e").disabled=$("m-h").disabled=busy}
+async function start(){const f=FOES[foe],g=++gen;S={n:0,run:0,brk:false,hp:f.hp};log=[];tried=false;busy=true;pool={e:shuffle(Q.e),h:shuffle(Q.h)};
+ $("fight").style.backgroundImage=`url(${art("bg-"+f.bg)})`;$("f-name").textContent=f.n;$("f-rule").textContent=f.t+"："+f.d;
+ $("foe").className="act idle";$("foe").alt=f.n;$("foe").src=art("px-"+foe);$("hero").className="act idle";$("hero").src=art("px-wukong");show("fight");hud();
+ say(`${f.n}：${f.line}`);await wait(1300);if(g===gen)ready()}
+function ready(){busy=false;hud();say(S.n===TURNS-1?"最後一題，選一招決勝負！":`第 ${S.n+1} 題，選一招出手`)}
+function ask(k){if(busy)return;busy=true;hud();const [t,o,x]=pool[k].pop(),opts=shuffle(o),g=gen;
+ $("q-lv").textContent=k==="e"?"穩紮穩打・基本題":"全力一擊・挑戰題";$("q-t").textContent=t;$("ex").textContent="";$("qnext").hidden=true;left=60;
+ $("q-o").innerHTML="";opts.forEach((v,i)=>{const b=document.createElement("button");b.className="opt";b.innerHTML=`<em>${"ABCD"[i]}</em><span></span>`;b.lastChild.textContent=v;b.onclick=()=>pick(v,b);$("q-o").append(b)});
+ const btns=[...$("q-o").children];
+ const tick=()=>{$("q-sec").textContent=`剩 ${left} 秒`;$("q-bar").style.width=Math.max(8,left/60*100)+"%"};tick();clearInterval(clock);clock=setInterval(()=>{left--;tick();if(left<=0)finish(false,null)},1000);
+ function pick(v,b){if(v!==o[0]&&FOES[foe].retry&&!tried){tried=true;b.disabled=true;b.classList.add("no");$("ex").textContent="這個是假的！這次不算，再選一次。";return}finish(v===o[0],b)}
+ function finish(ok,b){clearInterval(clock);btns.forEach((z,i)=>{z.disabled=true;if(opts[i]===o[0])z.classList.add("ok");else if(z===b)z.classList.add("no");else z.classList.add("dim")});
+  $("ex").textContent=(ok?"答對了！":b?"答錯了。":"時間到。")+x;log.push({ok,t,a:o[0],x});const n=$("qnext");n.hidden=false;n.onclick=()=>{n.onclick=null;if(g===gen)hit(k,ok)};n.focus();n.scrollIntoView({block:"nearest"})}
+ show("quiz");btns[0].focus()}
+function num(t,cls,side){const e=document.createElement("div");e.className="num "+cls;e.style[side]="16%";e.textContent=t;$("field").append(e);setTimeout(()=>e.remove(),1150)}
+async function boom(n){const b=$("boom");b.style.backgroundImage=`url(${art(n)})`;b.style.display="block";for(let i=0;i<9;i++){b.style.backgroundPosition=`${i%3*50}% ${Math.floor(i/3)*50}%`;await wait(50)}b.style.display="none"}
+async function hit(k,ok){const g=gen,f=FOES[foe],h=$("hero"),e=$("foe"),before=S,r=step(foe,S,k,ok);show("fight");
+ if(ok){say("孫悟空："+(k==="h"?"妖怪，吃俺老孫一棒！":"看棒！"));h.className="act";h.src=art("wind-wukong");await wait(260);if(g!==gen)return;h.classList.add("go");await wait(200);if(g!==gen)return;h.src=art("atk-wukong");e.className="act hit";num(r.d,"","left");S=r.s;hud();await boom(k==="h"?"fx-ult":"fx-atk");if(g!==gen)return;h.className="act idle";h.src=art("px-wukong");e.className="act idle";
+  if(S.hp>0&&S.n<TURNS){if(S.brk)say("破甲了！下一次答對，傷害加倍。");else if(foe==="huangfeng"&&S.run>1)say(`連對 ${S.run} 題，威力越來越強！`);else if(foe==="baigu"&&before.n===1)say("看穿假身了！接下來傷害 ×1.5。")}}
+ else{say(`${f.n}：${f.line}`);e.className="act go";e.src=art("atk-"+foe);await wait(260);if(g!==gen)return;h.className="act hit";num("沒打中","miss","right");S=r.s;if(S.hp>before.hp)num("+"+(S.hp-before.hp),"heal","left");hud();await wait(520);if(g!==gen)return;e.className="act idle";e.src=art("px-"+foe);h.className="act idle"}
+ await wait(900);if(g!==gen)return;
+ if(S.hp<=0||S.n>=TURNS)return over(g);ready()}
+async function over(g){const win=S.hp<=0,f=FOES[foe];$("foe").className="act "+(win?"out":"flee");say(win?`打倒${f.n}了！`:`${f.n}溜走了，下次再來收拾他！`);await wait(1100);if(g!==gen)return;
+ const first=!stamps[D],up=!first&&win&&stamps[D]==="到",loot=[];if(up){stamps[D]="勝";fresh=true;dan+=GAIN.win;loot.push(`妖丹 +${GAIN.win}，「到」章換成「勝」章`)}if(first){stamps[D]=win?"勝":"到";fresh=true;const d=GAIN.done+(win?GAIN.win:0);dan+=d;loot.push(`妖丹 +${d}`);const m=MILES.find(x=>x[0]===count());if(m){dan+=m[2].dan||0;tix+=m[2].tix||0;loot.push(`集滿 ${m[0]} 個章，再得 ${m[1]}`)}}
+ $("r-h").textContent=win?"降妖成功":first?"今天也走完一難":"差一點點";$("r-p").textContent=`出手 ${log.length} 次，答對 ${log.filter(x=>x.ok).length} 題。`+(win?"":`${f.n}還剩 ${S.hp} 血。`);$("r-l").textContent=loot.join("；")||(stamps[D]==="勝"?"今天的獎勵已經領完了":"再試一次，打倒妖怪就能換成「勝」章");
+ const ul=$("r-w");ul.innerHTML="";log.filter(x=>!x.ok).forEach(x=>{const li=document.createElement("li"),b=document.createElement("b");li.append(x.t,document.createElement("br"));b.textContent="答案："+x.a;li.append(b,"　"+x.x);ul.append(li)});
+ $("r-ok").textContent=first||up?"去蓋章":"返回日曆";show("end");$("r-ok").focus()}
+$("pickfoe").innerHTML=ids.map(i=>`<option value="${i}">${FOES[i].n}</option>`).join("");$("pickfoe").value=foe;
+$("pickfoe").onchange=e=>{foe=e.target.value;reset()};$("pickdays").onchange=$("reset").onclick=reset;
+$("entry").onclick=()=>{show("daily");$("d-go").focus()};$("d-back").onclick=()=>{show("");$("entry").focus()};$("d-go").onclick=start;
+$("m-e").onclick=()=>ask("e");$("m-h").onclick=()=>ask("h");$("r-ok").onclick=()=>{show("daily");paint();fresh=false;$("d-back").focus()};
+document.querySelectorAll("[data-x]").forEach(b=>{b.setAttribute("aria-disabled","true");b.title="這次只試玩「今日一難」"});
+reset();
+</script>
+</body>
+</html>
