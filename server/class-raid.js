@@ -1,4 +1,4 @@
-import {dayOf,raidBosses,recordAnswer,reject,roles} from './class-play.js';
+import {answerStatement,dayOf,raidBosses,reject,roles} from './class-play.js';
 import {labeledOption,originalOptionOrder,reorderedExplanation} from '../src/question-order.mjs';
 
 const live = room => ['waiting','active','paused'].includes(room?.status);
@@ -125,7 +125,9 @@ function snapshot(room,context){
     ends:room.ends||null,attackAt:live(room)?room.attackAt||null:null,warning:room.warning,combo:room.combo?.length||0,
     ...(live(room)&&room.status!=='waiting'?{nextHit:nextHit(room)}:{}),
     comboNeed:Math.max(2,Math.ceil((room.players||entries.length)/4)),pausedAt:room.pausedAt,
-    serverNow:Date.now(),events:room.events,host:room.host===context.id,
+    serverNow:Date.now(),
+    events:context.teacher?room.events:room.events.filter(e=>e.hit||!e.actor||e.actor===context.id), /* 學生只需要自己的與全隊的事件，少傳資料 */
+   host:room.host===context.id,
     members:entries.map(([id,x])=>({id,name:x.name,role:x.role,
       ...(!live(room)?{damage:x.damage,heal:x.heal,protect:x.protect,chip:x.chip}:{}),
       ...(!live(room)&&(context.teacher||id===context.id)?{asked:x.asked,right:x.right}:{})})),
@@ -144,47 +146,100 @@ export class XiyouRaid {
     this.queue=result.catch(()=>{});
     return result;
   }
-  async flush(){
+  /* 2026-12-16 使用者：學生反應討伐有點卡。
+     題庫另外存（每次作答不必整份重寫）；答題紀錄先留在房間，由 alarm 每 2 秒整批寫進 D1，
+     寫的時候不佔用房間的排隊，全班不再等資料庫。寫入都是 INSERT OR IGNORE，重送不會重複計算。 */
+  async load(){
     const room=await this.state.storage.get('room');
-    if(!room?.outbox.length)return;
-    while(room.outbox.length){
-      const job=room.outbox[0];
-      if(job.award){
-        await this.env.DB.prepare(`INSERT OR IGNORE INTO xiyou_class_awards
+    if(room&&!room.bank)room.bank=this.bank??=await this.state.storage.get('bank');
+    return room;
+  }
+  async put({bank,...room}){
+    if(this.bank!==bank){await this.state.storage.put('bank',bank);this.bank=bank;}
+    await this.state.storage.put('room',room);
+  }
+  async write(jobs){
+    const db=this.env.DB;
+    await db.batch(await Promise.all(jobs.map(job=>job.award
+      ?db.prepare(`INSERT OR IGNORE INTO xiyou_class_awards
           SELECT ?, 'raid', ?, ?, ? WHERE
           (SELECT COUNT(*) FROM xiyou_class_awards WHERE user_id=? AND kind='raid' AND day=?)<3`)
-          .bind(job.id,job.roomId,job.day,job.amount,job.id,job.day).run();
-      }else await recordAnswer(this.env.DB,job);
-      room.outbox.shift();
-      await this.state.storage.put('room',room);
-    }
+          .bind(job.id,job.roomId,job.day,job.amount,job.id,job.day)
+      :answerStatement(db,job))));
   }
   async save(room){
     room.revision=(room.revision||0)+1;
-    await this.state.storage.put('room',room);
-    if(room.outbox.length){
-      try{await this.flush();}catch(error){console.error('xiyou raid outbox',error.message);}
+    if(room.outbox.length&&!room.flushAt)room.flushAt=Date.now()+2000;
+    await this.put(room);
+    /* 已經結束就沒有人在答題，直接寫完，回大廳馬上領得到妖丹 */
+    if(!live(room)&&room.outbox.length){
+      try{await this.write(room.outbox);room.outbox=[];room.flushAt=0;}
+      catch(error){console.error('xiyou raid outbox',error.message);room.flushAt=Date.now()+5000;}
+      await this.put(room);
     }
-    await this.schedule(await this.state.storage.get('room'));
-    for(const socket of this.state.getWebSockets()){
-      try{socket.send('refresh');}catch{socket.close(1011);}
-    }
+    await this.schedule(room);
+    this.broadcast();
+  }
+  /* 直接把每個人的最新戰況推過去（最多每 0.3 秒一次），手機不必各自再來要一次 */
+  broadcast(){
+    if(this.pushTimer||!this.state.getWebSockets().length)return;
+    this.pushTimer=setTimeout(()=>this.locked(async()=>{
+      this.pushTimer=null;this.pushedAt=Date.now();
+      const room=await this.load();
+      for(const socket of this.state.getWebSockets())this.push(socket,room);
+    }),Math.max(0,(this.pushedAt||0)+300-Date.now()));
+  }
+  push(socket,room){
+    try{
+      const context=socket.deserializeAttachment();
+      socket.send(context?JSON.stringify({type:'state',...snapshot(room,context)}):'refresh');
+    }catch{try{socket.close(1011);}catch{}}
   }
   async schedule(room){
-    if(room.outbox.length){await this.state.storage.setAlarm(Date.now()+2000);return;}
-    if(room.status==='waiting'){await this.state.storage.setAlarm(room.created+1800000);return;}
-    if(room.status!=='active'){await this.state.storage.deleteAlarm();return;}
-    const warnAt=room.strike%3===0&&!room.warning&&!room.interrupted?room.attackAt-5000:Infinity;
-    const next=Math.min(room.ends,room.attackAt,room.breakUntil||Infinity,warnAt,...Object.values(room.members).map(m=>m.question?.deadline||Infinity));
-    await this.state.storage.setAlarm(Math.max(Date.now()+1,next));
+    const times=[];
+    if(room.outbox.length)times.push(room.flushAt||0);
+    if(room.status==='waiting')times.push(room.created+1800000);
+    if(room.status==='active'){
+      times.push(room.ends,room.attackAt,room.breakUntil||Infinity,...Object.values(room.members).map(m=>m.question?.deadline||Infinity));
+      if(room.strike%3===0&&!room.warning&&!room.interrupted)times.push(room.attackAt-5000);
+    }
+    if(!times.length){await this.state.storage.deleteAlarm();return;}
+    await this.state.storage.setAlarm(Math.max(Date.now()+1,Math.min(...times)));
   }
-  alarm(){
-    return this.locked(async()=>{
-      const room=await this.state.storage.get('room');
-      if(!room)return;
-      if(advance(room,Date.now())||room.outbox.length)await this.save(room);
+  async alarm(){
+    const due=await this.locked(async()=>{
+      const room=await this.load();
+      if(!room)return null;
+      if(advance(room,Date.now()))await this.save(room);
       else await this.schedule(room);
+      return room.outbox.length&&(room.flushAt||0)<=Date.now()?{id:room.id,jobs:[...room.outbox]}:null;
     });
+    if(!due)return;
+    let failed=false;
+    try{await this.write(due.jobs);}catch(error){failed=true;console.error('xiyou raid outbox',error.message);}
+    await this.locked(async()=>{
+      const room=await this.load();
+      if(room?.id!==due.id)return;
+      if(!failed)room.outbox.splice(0,due.jobs.length);
+      room.flushAt=room.outbox.length?Date.now()+(failed?5000:2000):0;
+      await this.put(room);
+      await this.schedule(room);
+    });
+  }
+  /* 學生作答直接走已登入的即時連線，不必每次重查登入 */
+  async webSocketMessage(socket,message){
+    let data;try{data=message.length<=4000&&JSON.parse(message);}catch{}
+    const context=socket.deserializeAttachment();
+    if(!data||typeof data.requestId!=='string'||!context)return;
+    let reply;
+    try{
+      if(context.teacher||!['role','next','answer','skill'].includes(data.action))reject('無效的討伐操作。',404);
+      reply=await this.locked(()=>this.perform(data.action,context,{...data.input,requestId:data.requestId}));
+    }catch(error){
+      if(!error.status)console.error('xiyou raid',error.message);
+      reply={error:error.status?error.message:'討伐服務暫時無法完成。'};
+    }
+    try{socket.send(JSON.stringify({type:'reply',requestId:data.requestId,...reply}));}catch{}
   }
   async fetch(req){
     try{return await this.locked(()=>this.handle(req));}
@@ -195,21 +250,27 @@ export class XiyouRaid {
   }
   async handle(req){
     const action=new URL(req.url).pathname.slice(1);
-    let room=await this.state.storage.get('room');
     if(action==='socket'){
+      const room=await this.load();
       const context=JSON.parse(decodeURIComponent(req.headers.get('X-Player')));
       if(!room||!(context.teacher||Object.hasOwn(room.members,context.id)))reject('請先加入討伐。',403);
       const pair=new WebSocketPair();
       this.state.acceptWebSocket(pair[1]);
-      pair[1].send('refresh');
+      pair[1].serializeAttachment(context);
+      this.push(pair[1],room);
       return new Response(null,{status:101,webSocket:pair[0]});
     }
-    const {context,input,bank}=await req.json(),now=Date.now();
+    const {context,input,bank}=await req.json();
+    return Response.json(await this.perform(action,context,input,bank),{headers:{'Cache-Control':'no-store'}});
+  }
+  async perform(action,context,input,bank){
+    let room=await this.load();
+    const now=Date.now();
     if(room&&advance(room,now))await this.save(room);
-    if(action==='state')return Response.json(snapshot(room,context));
+    if(action==='state')return snapshot(room,context);
     if(action==='create'){
       if(room?.outbox.length){
-        await this.flush();room=await this.state.storage.get('room');
+        await this.write(room.outbox);room.outbox=[];
       }
       if(live(room))reject('本班仍有一場討伐進行中。',409);
       const minutes=Number(input.minutes),custom=Number(input.hp||0);
@@ -219,7 +280,7 @@ export class XiyouRaid {
     }else{
       if(!room||input.code!==room.code)reject('房間碼不符，請確認班級與房號。',404);
       const id=context.id,m=Object.hasOwn(room.members,id)?room.members[id]:null;
-      if(input.requestId&&room.requests?.[id]?.includes(input.requestId))return Response.json(snapshot(room,context));
+      if(input.requestId&&room.requests?.[id]?.includes(input.requestId))return snapshot(room,context);
       if(action==='join'){
         if(!m){
           if(room.status!=='waiting')reject('討伐已開始。',409);
@@ -247,7 +308,7 @@ export class XiyouRaid {
       }else{
         if(!m)reject('請先加入討伐。',403);
         if(action==='role'&&room.status==='waiting'&&roles.includes(input.role))m.role=input.role;
-        else if(action==='answer'&&m.feedback?.id===input.id)return Response.json(snapshot(room,context));
+        else if(action==='answer'&&m.feedback?.id===input.id)return snapshot(room,context);
         else if(room.status==='active'){
           if(action==='next'){
             if(m.lockUntil>now)reject('答錯了，請等 '+Math.ceil((m.lockUntil-now)/1000)+' 秒再答下一題。',409);
@@ -272,6 +333,6 @@ export class XiyouRaid {
       room.requests[context.id]=[...(room.requests[context.id]||[]).slice(-15),input.requestId];
     }
     await this.save(room);
-    return Response.json(snapshot(room,context),{headers:{'Cache-Control':'no-store'}});
+    return snapshot(room,context);
   }
 }

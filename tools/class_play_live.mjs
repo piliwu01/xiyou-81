@@ -56,9 +56,23 @@ try{
   const after=await raid('answer',studentToken,{code,id:issued.id,choice:'甲'});
   assert.equal(after.room.hp,575);
   assert.equal((await raid('state',teacherToken)).room.hp,575);
-  assert.equal((await api('class/hero',studentToken)).boards.weekCorrect.mine.right,1);
+  /* 2026-12-16 即時連線作答與推送 */
+  {
+    const ws=new WebSocket(base.replace('https','wss')+'/api/class/raid/socket',{headers:{cookie:'xiyou81_session='+studentToken,origin:base}});
+    const waits=new Map(),lat=[];let states=0,n=0;
+    ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.type==='state')states++;else waits.get(d.requestId)?.(d);};
+    await new Promise((ok,no)=>{ws.onopen=ok;ws.onerror=()=>no(new Error('即時連線失敗'));});
+    const say=(action,input={})=>new Promise((ok,no)=>{const requestId='live-'+n++,t=performance.now();setTimeout(()=>no(new Error('即時連線沒回應')),8000).unref();
+      waits.set(requestId,d=>{lat.push(Math.round(performance.now()-t));d.error?no(new Error(d.error)):ok(d.room);});
+      ws.send(JSON.stringify({action,requestId,input:{code,...input}}));});
+    for(let i=0;i<5;i++){const q=(await say('next')).me.question;assert.equal((await say('answer',{id:q.id,choice:'甲'})).me.feedback.correct,true);}
+    await new Promise(r=>setTimeout(r,800));ws.close();
+    assert(states>1);console.log('即時連線回應毫秒：'+lat.join(', ')+'；推送 '+states+' 次');
+    const t=performance.now();await raid('state',studentToken);console.log('一般網路請求：'+Math.round(performance.now()-t)+' 毫秒');
+  }
   await raid('end',teacherToken,{code});
   code=null;
+  assert.equal((await api('class/hero',studentToken)).boards.weekCorrect.mine.right,1);
   console.log('正式站登入權限、兩個榜單、開房、作答、扣血及計分驗證通過');
 }finally{
   try{

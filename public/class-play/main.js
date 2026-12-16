@@ -166,8 +166,22 @@ async function load(){
 }
 function disconnect(){
   if(socket){socket.onclose=null;socket.close();socket=null;}
-  connected=false;clearTimeout(refreshTimer);
+  connected=false;clearTimeout(refreshTimer);dropReplies();
 }
+/* 2026-12-16 討伐變順：戰況由伺服器直接推送，作答也走同一條即時連線；連線斷掉或 4 秒沒回音就改走原本的網路請求。
+   同一個 requestId 伺服器只算一次，改走另一條路不會重複作答。 */
+const replies=new Map();
+function dropReplies(){for(const x of [...replies.values()])x.lost();}
+function viaSocket(name,payload,requestId){
+  return new Promise((resolve,reject)=>{
+    const done=fn=>value=>{clearTimeout(timer);replies.delete(requestId);fn(value);};
+    const lost=done(()=>reject(Object.assign(new Error('連線中斷'),{retry:true})));
+    const ws=socket,timer=setTimeout(()=>{lost();ws.close();},4000);
+    replies.set(requestId,{resolve:done(resolve),reject:done(reject),lost});
+    ws.send(JSON.stringify({action:name,requestId,input:payload}));
+  });
+}
+const rest=()=>connected?15000:500;
 function reconnect(){
   if(socket||!room||!['waiting','active','paused'].includes(room.status))return;
   const url=new URL('../api/class/raid/socket',location.href);
@@ -176,8 +190,16 @@ function reconnect(){
   const ws=new WebSocket(url);
   socket=ws;
   ws.onopen=()=>{if(socket===ws)connected=true;};
-  ws.onmessage=()=>{if(socket===ws){connected=true;schedule(350);}};
-  ws.onclose=()=>{if(socket===ws){connected=false;socket=null;schedule(1500);}};
+  ws.onmessage=event=>{
+    if(socket!==ws)return;
+    connected=true;
+    let data;try{data=JSON.parse(event.data);}catch{schedule(350);return;}
+    if(data.type==='reply'){const r=replies.get(data.requestId);if(data.error)r?.reject(new Error(data.error));else r?.resolve(data);return;}
+    if(data.type!=='state')return;
+    if(busy)pushed=data;else accept(data.room);
+    if(socket===ws)schedule(rest());
+  };
+  ws.onclose=()=>{if(socket===ws){connected=false;socket=null;dropReplies();schedule(1500);}};
 }
 function schedule(ms){
   clearTimeout(refreshTimer);
@@ -193,7 +215,7 @@ async function refresh(token){
   finally{
     refreshing=false;
     if(view==='raid'){
-      schedule(refreshPending?100:connected?8000:2000);
+      schedule(refreshPending?100:connected?15000:2000);
       refreshPending=false;
     }
   }
@@ -206,12 +228,30 @@ async function action(name,data={}){
     const payload={code:room?.code,...data};
     const key=JSON.stringify([cls,name,payload]);
     if(pendingRequest?.key!==key)pendingRequest={key,id:crypto.randomUUID()};
-    const result=await api('class/raid/'+name,{...payload,requestId:pendingRequest.id});
-    pendingRequest=null;
+    const requestId=pendingRequest.id;
+    let result;
+    if(!teacher()&&['role','next','answer','skill'].includes(name)&&connected&&socket?.readyState===1){
+      try{result=await viaSocket(name,payload,requestId);}catch(error){if(!error.retry){pendingRequest=null;throw error;}}
+    }
+    result??=await api('class/raid/'+name,{...payload,requestId});
+    pendingRequest=null;sending=null;
     if(token===version)accept(result.room);
-  }catch(error){if(token===version)report(error.message);}
-  finally{busy=false;if(token===version)schedule(500);}
+  }catch(error){if(token===version){report(error.message);if(sending){sending=null;if(room)paint();}}}
+  finally{
+    busy=false;sending=null;const late=pushed;pushed=null;
+    if(token===version){if(late)accept(late.room);schedule(rest());}
+  }
 }
+let pushed=null,sending=null;
+/* 手指正按著畫面，或正在選角色時，先不重畫，放開再補，按鈕才不會按到一半被換掉 */
+let pressedAt=0,paintLater=false;
+const holding=()=>Date.now()-pressedAt<1500||!teacher()&&room?.status==='waiting'&&document.activeElement?.name==='role'&&root.contains(document.activeElement);
+function paint(){
+  if(holding()){if(!paintLater){paintLater=true;setTimeout(()=>{paintLater=false;if(view==='raid')paint();},200);}return;}
+  renderRaid();watchRaidEffects();
+}
+root.addEventListener('pointerdown',()=>{pressedAt=Date.now();});
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{setTimeout(()=>{pressedAt=0;},60);});
 let seenRaidEffect=null,raidEffectLayer=null;
 function accept(next){
   if(next?.code===dismissed)next=null;
@@ -224,13 +264,12 @@ function accept(next){
   const nextSignature=JSON.stringify(next&&{...next,serverNow:0});
   if(nextSignature!==signature){
     signature=nextSignature;
-    renderRaid();
-    watchRaidEffects();
+    paint();
   }
   reconnect();
   if(room?.status==='active'&&room.me&&!room.me.question&&!room.me.feedback&&!nextRequested){
     nextRequested=true;
-    setTimeout(async()=>{try{if(view==='raid'&&room?.status==='active'&&!room.me?.question&&!room.me?.feedback)await action('next');}finally{nextRequested=false;schedule(500);}},100);
+    setTimeout(async()=>{try{if(view==='raid'&&room?.status==='active'&&!room.me?.question&&!room.me?.feedback)await action('next');}finally{nextRequested=false;schedule(rest());}},100);
   }
 }
 const raidEffects={hit:['hp',n=>'傷害 −'+n],shield:['shield',n=>'削盾 −'+n],break:['shield',()=> '破盾！'],
@@ -415,7 +454,7 @@ function renderRaid(){
     if(room.status==='waiting'){
       const list=Object.fromEntries(Object.entries(roles).map(([id,r])=>[id,r[0]+' · '+r[2]]));
       const chooser=select('role',list,mine.role);
-      chooser.onchange=()=>action('role',{role:chooser.value});
+      chooser.onchange=()=>{const role=chooser.value;chooser.blur();action('role',{role});};
       const label=node('label','出戰角色 ');label.append(chooser);root.append(label,node('p','等老師開戰後即可答題。'));
     }else {
       const skill=button('技能 '+mine.energy+'／4',()=>action('skill'),!mine.skillReady||room.status!=='active');
@@ -426,7 +465,16 @@ function renderRaid(){
           const clock=node('b');clock.id='question-clock';
           q.append(clock,node('h3',mine.question.text));
           const options=node('div',undefined,'options');
-          mine.question.options.forEach((choice,i)=>options.append(button(mine.question.optionLabels?.[i]??choice,()=>action('answer',{id:mine.question.id,choice}),room.status!=='active')));
+          const id=mine.question.id;
+          mine.question.options.forEach((choice,i)=>{
+            const sent=sending?.id===id,b=button(mine.question.optionLabels?.[i]??choice,()=>{
+              if(busy)return;
+              sending={id,choice};b.classList.add('sent');for(const x of options.children)x.disabled=true;
+              action('answer',{id,choice});
+            },room.status!=='active'||sent);
+            if(sent&&sending.choice===choice)b.classList.add('sent');
+            options.append(b);
+          });
           q.append(options);root.append(q);tick();
         }else {
           q.append(node('h3',mine.feedback.text),node('p',(mine.feedback.correct?'答對了。':'正確答案是「'+(mine.feedback.answerLabel??mine.feedback.answer)+'」。')+'\n'+(mine.feedback.explanation||'（這題沒有附解析）'),'feedback'),
@@ -464,7 +512,7 @@ function tick(){
   if(questionClock&&room.me?.question)questionClock.textContent='本題剩餘 '+Math.max(0,Math.ceil((room.me.question.deadline-now)/1000))+' 秒';
   /* 答錯後 5 秒才能按下一題（伺服器也會擋） */
   const nb=element('next-btn');
-  if(nb){const left=Math.ceil(((room.me?.lockUntil||0)-now)/1000);nb.disabled=room.status!=='active'||left>0;nb.textContent=left>0?'被定身了…'+left+' 秒':nb.dataset.label;}
+  if(nb){const left=Math.ceil(((room.me?.lockUntil||0)-now)/1000);nb.disabled=room.status!=='active'||left>0||busy;nb.textContent=left>0?'被定身了…'+left+' 秒':nb.dataset.label;}
   const fu=element('fu');
   if(fu){
     const left=Math.ceil(((room.me?.lockUntil||0)-now)/1000);

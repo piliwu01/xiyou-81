@@ -42,10 +42,11 @@ export async function bankFor(db,cls){
   }
   return {title:row.title,version:row.updated_at,questions};
 }
-export async function recordAnswer(db,{cls,id,day,key,version,correct}){
+export async function answerStatement(db,{cls,id,day,key,version,correct}){
   const fingerprint=await sha(JSON.stringify([version,key]));
-  await db.prepare('INSERT OR IGNORE INTO xiyou_rank_answers VALUES(?,?,?,?,?)').bind(cls,id,day,fingerprint,+correct).run();
+  return db.prepare('INSERT OR IGNORE INTO xiyou_rank_answers VALUES(?,?,?,?,?)').bind(cls,id,day,fingerprint,+correct);
 }
+export const recordAnswer=async(db,job)=>(await answerStatement(db,job)).run();
 function board(rows,kind,minimum,me){
   const compare=kind==='capture'?(a,b)=>b.count-a.count:kind==='accuracy'
     ?(a,b)=>b.right*a.count-a.right*b.count||b.right-a.right

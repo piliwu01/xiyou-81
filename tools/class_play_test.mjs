@@ -28,7 +28,7 @@ const db={prepare(sql){
     run:async()=>({meta:built.run(...params)})
   });
   return {bind,...bind()};
-}};
+},batch:async list=>{if(db.fail)throw new Error('D1 暫停');return Promise.all(list.map(x=>x.run()));}};
 const origin='https://test.example',rooms=new Map();
 const env={DB:db,XIYOU_RAID:{idFromName:x=>x,get(cls){
   if(!rooms.has(cls)){
@@ -177,5 +177,40 @@ try{
   assert.equal((await api('class/claim','student0',{})).awarded,true);
   assert.equal((await api('class/claim','student0',{})).awarded,false);
   assert.equal((await api('me','student0')).save.data.dan,15);
+  /* 2026-12-16 討伐變順：作答不等資料庫、整批寫入、寫失敗會重試不重複、即時連線作答與推送 */
+  {
+    const data=new Map(),sent=[];let attached={id:'s1',name:'甲生',teacher:false,cls:'318'};
+    const ws={deserializeAttachment:()=>attached,send:x=>sent.push(JSON.parse(x)),close(){}};
+    const storage={get:async k=>structuredClone(data.get(k)),put:async(k,v)=>data.set(k,structuredClone(v)),setAlarm:async at=>data.set('alarm',at),deleteAlarm:async()=>data.delete('alarm')};
+    const room=new XiyouRaid({storage,getWebSockets:()=>[ws]},env);
+    const count=()=>sqlite.prepare("SELECT COUNT(*) AS n FROM xiyou_rank_answers WHERE user_id='s1'").get().n;
+    const one=bank.map(x=>({text:x.題目,answer:'甲',options:['甲','乙','丙','丁'],originalOptions:null,explanation:'',key:x.題目}));
+    const T={id:'t',name:'師',teacher:true,cls:'318'};
+    const c=(await room.perform('create',T,{boss:'xiong',minutes:10,hp:9000},{title:'t',version:1,questions:one})).room.code;
+    await room.perform('join',attached,{code:c});await room.perform('start',T,{code:c});
+    assert.equal(data.get('room').bank,undefined);assert.equal(data.get('bank').questions.length,45);
+    const say=async(requestId,action,input={})=>{await room.webSocketMessage(ws,JSON.stringify({requestId,action,input:{code:c,...input}}));return sent.findLast(x=>x.requestId===requestId);};
+    const asked=await say('n1','next'),mq=asked.room.me.question;
+    assert.equal(asked.type,'reply');assert(mq.id);
+    const got=await say('a1','answer',{id:mq.id,choice:'甲'});
+    assert.equal(got.room.me.feedback.correct,true);assert.equal(got.room.hp,8975);
+    assert.equal(count(),0,'作答當下不等資料庫');
+    assert.equal((await room.perform('answer',attached,{code:c,id:mq.id,choice:'甲',requestId:'a1'})).room.hp,8975,'改走另一條路重送不會重複扣血');
+    assert((await say('x1','start')).error,'即時連線不能做老師操作');
+    db.fail=true;clock+=2001;const err=console.error;console.error=()=>{};await room.alarm();console.error=err;db.fail=false;
+    assert.equal(count(),0);assert.equal(data.get('room').outbox.length,1);
+    clock+=5001;await room.alarm();await room.alarm();
+    assert.equal(count(),1);assert.equal(data.get('room').outbox.length,0);
+    /* 資料庫寫到一半又有人作答：新的那筆要留著等下一批 */
+    const q2=(await say('n2','next')).room.me.question;await say('a2','answer',{id:q2.id,choice:'甲'});clock+=2001;
+    const write=room.write.bind(room);room.write=async jobs=>{const q3=(await say('n3','next')).room.me.question;await say('a3','answer',{id:q3.id,choice:'甲'});return write(jobs);};
+    await room.alarm();room.write=write;
+    assert.equal(count(),2);assert.equal(data.get('room').outbox.length,1);
+    clock+=2001;await room.alarm();assert.equal(count(),3);
+    await new Promise(r=>setTimeout(r,20));
+    sent.length=0;await room.perform('pause',T,{code:c});room.pushedAt=0;await new Promise(r=>setTimeout(r,400));
+    assert.equal(sent.at(-1)?.type,'state');assert.equal(sent.at(-1).room.status,'paused');
+    clearTimeout(room.pushTimer);
+  }
   console.log('班級權限、排行榜去重、30 人並發、暫停、重連、結算與獎勵、答錯加重與 5 秒冷卻驗證通過');
 }finally{Date.now=now;}
