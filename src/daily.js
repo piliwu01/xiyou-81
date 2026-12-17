@@ -66,7 +66,7 @@ const dyHit=async(k,ok,g)=>{
   const id=dyFight.foe,f=DY_FOES[id],H=dyFight.hero,h=$("dy-hero"),e=$("dy-foe"),was=dyS,next=dyStep(id,dyS,k,ok),gone=()=>g!==dyGen;
   if(ok){
     dySay(`${H.s}：${k==="h"?H.line:"看招！"}`);h.className="dy-act";h.src=dyImg(H.fr,"wind");await sleep(260);if(gone())return;
-    h.classList.add("go");await sleep(200);if(gone())return;
+    h.classList.add("rush");await sleep(200);if(gone())return;
     h.src=dyImg(H.fr,"atk");e.className="dy-act hit";dyNum(f.dmg(k,was),"","left");dyS=next;dyHud();await dyBoom(k==="h"?"fx-ult":"fx-atk");if(gone())return;
     h.className="dy-act idle";h.src=dyImg(H.fr);e.className="dy-act idle";
     if(dyS.hp>0&&dyS.n<DY_TURNS){
@@ -74,7 +74,7 @@ const dyHit=async(k,ok,g)=>{
       else if(id==="huangfeng"&&dyS.run>1)dySay(`連對 ${dyS.run} 題，威力越來越強！`);
       else if(id==="baigu"&&was.n===1)dySay("看穿假身了！接下來傷害 ×1.5。")}
   }else{
-    dySay(`${BOSS[id].n}：${f.line}`);e.className="dy-act go";e.src=dyImg(id,"atk");await sleep(260);if(gone())return;
+    dySay(`${BOSS[id].n}：${f.line}`);e.className="dy-act rush";e.src=dyImg(id,"atk");await sleep(260);if(gone())return;
     h.className="dy-act hit";dyNum("沒打中","miss","right");dyS=next;if(dyS.hp>was.hp)dyNum("+"+(dyS.hp-was.hp),"heal","left");dyHud();await sleep(520);if(gone())return;
     e.className="dy-act idle";e.src=dyImg(id);h.className="dy-act idle"}
   await sleep(900);if(gone())return;

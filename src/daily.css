@@ -63,8 +63,9 @@
 #dy-foe{left:6%}#dy-hero{right:6%}
 .dy-act.idle{animation:dyBob 2.6s ease-in-out infinite}
 @keyframes dyBob{50%{translate:0 -5px}}
-#dy-hero.go{transform:translateX(-58%)}
-#dy-foe.go{transform:translateX(40%)}
+/* 不要用 .go：那是全站主要按鈕的樣式，會在角色背後塗上底色 */
+#dy-hero.rush{transform:translateX(-58%)}
+#dy-foe.rush{transform:translateX(40%)}
 #dy-foe.hit{animation:dyHit .42s}
 #dy-hero.hit{animation:dyHit2 .42s}
 @keyframes dyHit{25%{translate:-26px 0;filter:brightness(2.4)}60%{translate:8px 0}}
