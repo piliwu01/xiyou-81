@@ -47,7 +47,7 @@ const dyReady=()=>{dyBusy=false;dyHud();dySay(dyS.n===DY_TURNS-1?"最後一題�
 const dyStart=async()=>{
   if(dyBusy)return;dyBusy=true;const g=++dyGen;
   await bankReady;if(g!==dyGen)return;
-  if(bankEmpty()){dyBusy=false;dyShow("");await story([["","還沒有題庫，沒辦法出題。請老師到「題庫設定」下載範本、填好題目後匯入。"]]);openLobby();return}
+  if(bankEmpty()){dyBusy=false;dyShow("");setRet("lobby");await noBank();return}
   const t=dyToday(),f=DY_FOES[t.foe],k=CH[pickMain]?pickMain:"wk",hero={...CH[k],id:k};
   dyFight={...t,hero,retry:!!f.retry};dyS={n:0,run:0,brk:false,hp:f.hp};dyLog=[];
   stats={asked:0,right:0,learned:new Set(),wrongs:[]};

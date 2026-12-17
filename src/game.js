@@ -3742,12 +3742,12 @@ $("map-vols").addEventListener("click",ev=>{const b=ev.target.closest(".vt");if(
 $("map-list").addEventListener("click",async ev=>{
   const b=ev.target.closest(".stg");if(!b||b.disabled)return;
   await bankReady;
-  if(bankEmpty()){$("map").classList.remove("on");await story([["","還沒有題庫，沒辦法出題。請老師到「題庫設定」下載範本、填好題目後匯入（或把 Excel 交給製作者放進遊戲）。"]]);openBankOv();return}
+  if(bankEmpty()){$("map").classList.remove("on");await noBank();return}
   $("map").classList.remove("on");await goStage(b.dataset.trial?makeTrial(+b.dataset.trial):STAGES[+b.dataset.i]);
 });
 const goStage=async(st,skipPre=false)=>{
   await bankReady;
-  if(bankEmpty()){await story([["","還沒有題庫，沒辦法出題。請老師到「題庫設定」下載範本、填好題目後匯入（或把 Excel 交給製作者放進遊戲）。"]]);openBankOv();return}
+  if(bankEmpty()){await noBank();return}
   stage=st;$("stage").style.backgroundImage=`url(${stage.bg})`;
   if(skipPre)stage._needPre=true;else{storyMood="story-tense";await story(stPre(stage))}
   openTeam()};
@@ -4050,10 +4050,17 @@ $("book-go").onclick=async()=>{
 /* 題庫設定（老師用） */
 const showBankInfo=()=>{const b=bankInfo;
   $("bk-info").innerHTML=`目前使用：<b>${b.src}</b>${b.at?`（匯入於 ${new Date(b.at).toLocaleString("zh-TW")}）`:""}<br>易 <b>${b.e}</b> 題・中 <b>${b.m}</b> 題・難 <b>${b.h}</b> 題・典故 <b>${b.lore}</b> 題`};
-const openBankOv=()=>{bgm("menu");showBankInfo();$("bk-msg").innerHTML="";$("bk-text").value="";$("bankov").classList.add("on");$("bk-close").focus()};
+/* 只有老師能匯入題庫；沒有連線後端的離線版沒有身分可分，保留匯入（2026-12-17） */
+const canImportBank=()=>!cloud.on||cloudReady()&&cloud.user.role==="teacher";
+const noBank=async()=>{
+  if(canImportBank()){await story([["","還沒有題庫，沒辦法出題。請老師到「題庫設定」下載範本、填好題目後匯入（或把 Excel 交給製作者放進遊戲）。"]]);openBankOv();return}
+  await story([["","還沒有題庫，沒辦法出題。請告訴老師，等老師發布題庫後，重新登入就能出發。"]]);goBack();
+};
+const openBankOv=()=>{if(!canImportBank()){goBack();return}bgm("menu");showBankInfo();$("bk-msg").innerHTML="";$("bk-text").value="";$("bankov").classList.add("on");$("bk-close").focus()};
 $("map-bank").onclick=()=>{$("map").classList.remove("on");openBankOv()};
 $("bk-close").onclick=()=>{$("bankov").classList.remove("on");goBack()};
 const importBank=(txt,sheets)=>{
+  if(!canImportBank()){$("bk-msg").innerHTML='<span class="bad">只有老師可以匯入題庫。請用老師帳號重新登入。</span>';return}
   let d,warn=[];
   if(sheets){const r=rowsToBank(sheets);
     if(!r.found){$("bk-msg").innerHTML='<span class="bad">找不到表頭。第一列要有「題目」「選項A～D」「答案」。可以先下載題庫範本照著填。</span>';return}
@@ -4111,7 +4118,7 @@ const twTime=ms=>ms?new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",
 const applyRoleUI=()=>{
   const u=cloudReady()?cloud.user:null;
   $("lb-tch").hidden=!(u&&u.role==="teacher");
-  $("map-bank").hidden=!!(u&&u.role!=="teacher");   /* 學生不需要題庫設定 */
+  $("map-bank").hidden=!canImportBank();   /* 學生、登入過期都不顯示題庫設定 */
   $("map-reset").hidden=!!u;                          /* 雲端存檔時不提供「清除這台電腦的紀錄」 */
   $("lb-me").classList.toggle("lb-click",!!u);$("lb-me").title=u?"帳號：修改密碼、登出":"";
   /* 2026-12-02 使用者找不到登出：登入時在名字旁顯示「帳號・登出」小標，名牌可用鍵盤操作 */
