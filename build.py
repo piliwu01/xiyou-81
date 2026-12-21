@@ -15,6 +15,20 @@ js=js.replace('/*__QUESTION_ORDER__*/',open('src/question-order.mjs',encoding='u
 js=js.replace('/*__TOWER_JS__*/',open('src/tower.js',encoding='utf-8').read()) # 鎮妖塔畫面（2026-12-04）
 js=js.replace('/*__GACHA_JS__*/',open('src/gacha.js',encoding='utf-8').read()) # 取經籤筒（2026-12-04）
 js=js.replace('/*__DAILY_JS__*/',open('src/daily.js',encoding='utf-8').read()) # 今日一難（2026-12-16）
+fusion=open('src/fusion.js',encoding='utf-8').read()
+parents=re.findall(r"^ *\['(\w+)','(\w+)'",fusion,re.M)
+bosses=set(re.findall(r'^ (\w+):\{n:',js.split('const BOSS={')[1].split('const MINI=')[0],re.M))
+levels=set(re.findall(r'^ *\{id:\d+,.*?\bboss:"(\w+)"',js.split('const STAGES=[')[1].split('const VOLS=')[0],re.M))
+if len(parents)!=24 or len({tuple(sorted(row)) for row in parents})!=24:
+    raise ValueError('融合配方須有 24 組且不可重複')
+for i,pair in enumerate(parents):
+    allowed=bosses & levels if i<22 else {'fu0','fu2','fu4','fu5'}
+    if len(set(pair))!=2 or not set(pair)<=allowed:
+        raise ValueError(f'第 {i+1} 式含無法收服或取得的素材')
+    for suffix in ('','s'):
+        if not os.path.isfile(f'public/art/fusion/{i}{suffix}.webp'):
+            raise ValueError(f'缺少第 {i+1} 式圖片')
+js=js.replace('/*__FUSION_JS__*/',fusion)
 html=f'''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -36,7 +50,7 @@ html=f'''<!DOCTYPE html>
 {open('src/tower.css',encoding='utf-8').read()}
 {open('src/gacha.css',encoding='utf-8').read()}
 {open('src/daily.css',encoding='utf-8').read()}
-{open('src/battle-tablet.css',encoding='utf-8').read()}</style>
+{open('src/battle-tablet.css',encoding='utf-8').read()}{open('src/fusion.css',encoding='utf-8').read()}</style>
 </head>
 <body>
 {open('src/body.html',encoding='utf-8').read()}

@@ -1,6 +1,6 @@
 // 逐技能完整對戰回歸：node tools/skill_regression_test.cjs [每組場數，預設 3]
 // 直接載入 src/game.js 的實際戰鬥流程（開戰、主角指令、隊友、敵方回合、結算），略過動畫與音效。
-// 涵蓋：4 位主角的攻擊／蓄力／招式／絕技／揭露弱點／收服、20 位神佛的加成＋法術＋合擊＋三項慧根能力、32 隻收服妖怪的被動。
+// 涵蓋：4 位主角的攻擊／蓄力／招式／絕技／揭露弱點／收服、20 位神佛的加成＋法術＋合擊＋三項慧根能力、32 隻收服妖怪與 24 隻融合妖怪的被動。
 // 每場第一次全隊合擊固定答對，確保每位神佛的合擊成功路徑一定被測到；其餘題目依易 85%／中 70%／難 55% 隨機。
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const game=fs.readFileSync('src/game.js','utf8');
@@ -21,7 +21,7 @@ async function battle(cfg,seed){
     bubble=(u,t)=>{keep(t);return Promise.resolve()};banner=t=>{keep(t);return Promise.resolve()};floatNum=(u,t)=>keep(t);
     update=()=>{if(foes[target]&&foes[target].hp<=0){const i=foes.findIndex(f=>f.hp>0);if(i>=0)target=i}};
     let lastCmd='';
-    ask=async(q,label)=>{shuffle(q.a.slice());const prob=/易/.test(label)?.85:/難/.test(label)?.55:.7;const ok=Math.random()<prob||(/全隊合擊/.test(label)&&!stats.ultOkOnce&&(stats.ultOkOnce=1));stats.asked++;if(ok){stats.right++;okUsed[lastCmd]=(okUsed[lastCmd]||0)+1;if(inBattle)sfGain(label)}else stats.wrongs.push(q);return ok};
+    ask=async(q,label)=>{shuffle(q.a.slice());const prob=/易/.test(label)?.85:/難/.test(label)?.55:.7;const ok=Math.random()<prob||(/全隊合擊/.test(label)&&!stats.ultOkOnce&&(stats.ultOkOnce=1));if(inBattle)fuAnswer(ok);stats.asked++;if(ok){stats.right++;okUsed[lastCmd]=(okUsed[lastCmd]||0)+1;if(inBattle)sfGain(label)}else stats.wrongs.push(q);return ok};
     playerTurn=async()=>{
       if(round>150)throw Error('round cap');
       party.forEach(p=>{p.guard=Math.max(0,(p.guard||0)-1);if(!p.guard)p.counter=false});
@@ -46,6 +46,7 @@ async function battle(cfg,seed){
     stage=typeof cfg.stage==='string'?makeTrial(+cfg.stage.slice(1)):STAGES.find(s=>s.id===cfg.stage);
     if(cfg.gourd&&stage.boss)save.caught[stage.boss]=false;
     pickMain=cfg.main;pickAllies=cfg.allies;lastResult=null;
+    for(const id of pickAllies)if(fuMap.has(id))fuData().own[id]=1;
     const realLoop=${loop};
     loop=()=>{globalThis.battlePromise=realLoop()};
   `);

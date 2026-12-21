@@ -1,0 +1,43 @@
+#fu-room{position:fixed;inset:0;overflow:auto;background:#051221;color:#fff0ca;z-index:1800;text-align:center;font:17px/1.5 "Noto Sans TC",sans-serif;touch-action:pan-y}
+#fu-room[hidden]{display:none}
+.fu-wrap{max-width:1050px;margin:auto;min-height:100%;background:#0d2537;padding-bottom:24px}
+#fu-room button{cursor:pointer;background:#153549;color:#ffedc5;border:1px solid #ba9757;border-radius:8px;font:inherit;font-weight:700;padding:9px 13px;margin:3px}
+#fu-room button:disabled{opacity:.56;cursor:default}
+#fu-room button:focus-visible,#fu-room button:hover{outline:2px solid #ffcb6f}
+#fu-room .fu-main{background:#982e19;border:2px solid #ffbc61}
+.fu-bar{display:flex;align-items:center;justify-content:space-between;padding:9px 3%;border-bottom:2px solid #b78c48;background:#081624}
+.fu-bar b,#fu-room h2,#fu-room h3{font:900 28px KaiTi,"DFKai-SB",serif;color:#ffdc89;margin:8px}
+.fu-hall{display:flex;position:relative;align-items:end;justify-content:space-between;padding:0 4% 2%;height:clamp(220px,48vh,512px);background:center 56%/cover url(art/fusion/hall.webp);overflow:hidden;border-bottom:2px solid #b78c48}
+#fu-room .fu-slot{background:none;border:0;width:28%;height:69%;display:flex;flex-direction:column;justify-content:end;align-items:center;padding:0}
+.fu-slot img{width:100%;height:78%;object-fit:contain;filter:drop-shadow(0 4px 6px #001)}
+.fu-slot span{background:#071322ec;border:1px solid #e2b565;border-radius:6px;padding:5px 9px;white-space:nowrap}
+.fu-note{padding:10px 4%}
+#fu-room p{margin:8px 0}
+#fu-room small{display:block;font-size:15px;color:#b8dbdf}
+.fu-grid,.fu-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:9px;padding:12px}
+.fu-grid{grid-template-columns:repeat(auto-fit,minmax(116px,1fr))}
+.fu-grid img,.fu-list img{display:block;margin:auto;width:92px;height:92px;object-fit:contain}
+.fu-list article{display:flex;align-items:center;text-align:left;gap:10px;border:1px solid #415d70;padding:10px;border-radius:12px;background:#0a1c2c}
+.fu-list article div{flex:1}
+.fu-dark{filter:brightness(0) drop-shadow(0 0 4px #99efec)}
+.fu-born{justify-content:center;align-items:center;padding:0;background-blend-mode:multiply;background-color:#7891a7}
+.fu-born img{height:90%;width:92%;object-fit:contain;filter:drop-shadow(0 0 20px #ffcd68);animation:fuBorn .65s ease-out}
+.fu-cast .fu-slot{animation:fuCast 1.2s forwards;--fly:128%}
+.fu-cast .fu-slot:last-child{--fly:-128%}
+.fu-cast:after{content:"";position:absolute;top:55%;left:50%;box-shadow:0 0 35px 18px #ffe279;animation:fuLight 1.45s forwards}
+@keyframes fuLight{70%{transform:scale(2)}100%{transform:scale(30)}}
+@keyframes fuCast{to{transform:translateX(var(--fly)) scale(.08);filter:brightness(4);opacity:0}}
+@keyframes fuBorn{from{transform:scale(.25);filter:brightness(0)}}
+@media(max-width:760px){
+.fu-hall{height:67vw;min-height:0;background-size:119% auto;padding:0 1% 2%}
+.fu-bar b,#fu-room h2,#fu-room h3{font-size:21px;margin:5px 0}
+#fu-room button{font-size:15px;padding:8px 6px}
+.fu-bar{padding:6px 1%}
+.fu-slot span{padding:4px}
+.fu-grid{grid-template-columns:repeat(3,1fr);gap:2px;padding:4px}
+.fu-grid img{max-width:20vw}
+.lb-nav .lb-tab{min-width:0;padding-inline:0}
+.lb-nav .lb-tab>span:last-child{white-space:nowrap;font-size:clamp(10px,2.85vw,14px)}
+.lb-nav .lb-ico{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){#fu-room *{animation:none!important}}
