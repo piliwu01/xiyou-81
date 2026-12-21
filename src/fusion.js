@@ -45,7 +45,7 @@ const fuName=k=>fuMap.get(k)?.n||BOSS[k].n
 const fuHave=k=>fuMap.has(k)?save.fusion?.own?.[k]>0:!!save.caught[k]
 const fuSh=k=>fuMap.has(k)?!!save.fusion?.rare?.[k]:!!save.shiny?.[k]
 const fuOwned=()=>fuAll.filter(t=>fuHave(t.id)).map(t=>t.id)
-const fuParty=()=>[...fuOwned(),...Object.keys(BOSS).filter(k=>save.caught[k])]
+const fuParty=()=>[...fuOwned(),...Object.keys(BOSS).filter(k=>save.caught[k]&&!jrAway(k))]
 function fuUnit(t){
  const shiny=fuSh(t.id),cy='融合・'+t.n,mst=mstStars(cy),scale=(1+BAL.mstUp*(mst-1))*lvMul()
  // 一般與異色原圖都朝右，編隊及戰場沿用收服妖怪的左向顯示。
@@ -138,7 +138,7 @@ function fuPage(content){
 function fuCleanTeam(ids){
  let used=false
  return [...new Set(ids)].filter(k=>{
- if(k===pickMain||!CH[k]&&!fuHave(k))return false
+ if(jrAway(k)||k===pickMain||!CH[k]&&!fuHave(k))return false
  if(!fuMap.has(k))return !!(CH[k]||BOSS[k])
  if(used)return false
  used=true;return true

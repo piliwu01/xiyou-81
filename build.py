@@ -29,6 +29,7 @@ for i,pair in enumerate(parents):
         if not os.path.isfile(f'public/art/fusion/{i}{suffix}.webp'):
             raise ValueError(f'缺少第 {i+1} 式圖片')
 js=js.replace('/*__FUSION_JS__*/',fusion)
+js=js.replace('/*__JOURNEY_JS__*/',open('src/journey.js',encoding='utf-8').read())
 html=f'''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -50,7 +51,7 @@ html=f'''<!DOCTYPE html>
 {open('src/tower.css',encoding='utf-8').read()}
 {open('src/gacha.css',encoding='utf-8').read()}
 {open('src/daily.css',encoding='utf-8').read()}
-{open('src/battle-tablet.css',encoding='utf-8').read()}{open('src/fusion.css',encoding='utf-8').read()}</style>
+{open('src/battle-tablet.css',encoding='utf-8').read()}{open('src/fusion.css',encoding='utf-8').read()}{open('src/journey.css',encoding='utf-8').read()}</style>
 </head>
 <body>
 {open('src/body.html',encoding='utf-8').read()}

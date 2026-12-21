@@ -2606,6 +2606,59 @@ body:has(#fu-room:not([hidden])) #coach.on{z-index:1801;animation:none;mask-imag
  body:has(#fu-room:not([hidden])) #co-d{line-height:1.45;margin:6px 0}
  body:has(#fu-room:not([hidden])) #co-skip{margin-top:3px}
 }
+#jr[hidden]{display:none}
+#jr,#jr-help{color:#fff6de;font:600 17px/1.55 "Microsoft JhengHei",sans-serif;position:fixed;z-index:5000;text-align:center}
+#jr{inset:0;background:#091627 center/cover;overflow:auto;touch-action:pan-y;display:flex}
+#jr *{box-sizing:border-box}
+#jr .jwrap{margin:auto;width:min(1100px,95vw);padding:20px 10px 36px}
+#jr header,#jr footer,#jr .jline,#jr-help{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#jr header{justify-content:space-between;color:#ffe4ac;font-size:16px;border-bottom:1px solid #f6d59475;padding:10px 0;text-shadow:0 2px 4px #000}
+#jr h1,#jr h2{color:#ffdf91;font-family:DFKai-SB,KaiTi,serif;text-shadow:0 3px 3px #120c0b;font-weight:bold;line-height:1.22;margin:16px auto 8px}
+#jr h1{font-size:clamp(38px,6vw,76px);letter-spacing:.12em}
+#jr h2{font-size:clamp(22px,2.3vw,32px)}
+#jr p{color:#f7eee0;margin:6px 0 14px;text-shadow:0 2px 4px #000}
+#jr button{display:block;cursor:pointer;background:#102337ed;border:1px solid #ac9468;border-radius:12px;color:#ffe5a7;font:inherit;padding:12px 22px;box-shadow:0 6px 20px #02071355;transition:transform .2s}
+#jr button:hover:enabled,#jr button:focus-visible,#jr button.chosen{border-color:#ffdf79;box-shadow:0 0 0 2px #ffdf79;background:#184356}
+#jr button:disabled{cursor:default;opacity:.76}
+#jr button.gold,#jr button.jcard b{background:linear-gradient(#ffe5a3,#e6aa55);color:#49280d;border-color:#ffdf87}
+#jr .jcards,#jr .jgrid,#jr .jpool{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px auto}
+#jr button.jcard{padding:0 0 22px;overflow:hidden;border:2px solid #c19e5f;background:linear-gradient(#13293e,#081729)}
+#jr .jcard b{border-radius:8px;padding:8px 25px;display:inline-block}
+#jr .jscene{height:clamp(165px,26vh,300px);background:center/cover;display:flex;align-items:end;justify-content:center;box-shadow:inset 0 -24px 26px #13293e}
+#jr .jscene img{width:43%;height:80%;margin:0 -6%;object-fit:contain;filter:drop-shadow(0 5px 6px #080620)}
+#jr .jscene img:nth-child(2){position:relative;z-index:1;height:96%}
+#jr .jscene img:only-child{width:94%;height:100%}
+#jr .jgrid{grid-template-columns:repeat(4,1fr)}
+#jr .jgrid.solo{grid-template-columns:1fr;max-width:300px}
+#jr .jgrid button{padding:10px}
+#jr .jgrid img,#jr .jline img,#jr .jpool img{display:block;object-fit:contain;margin:auto;width:100%;height:clamp(100px,18vh,215px)}
+#jr .jline img{width:24vw;max-width:200px}
+#jr .jpool{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;max-height:38vh;overflow:auto;padding:5px}
+#jr .jpool button{padding:5px;font-size:15px}
+#jr .jpool img{height:74px}
+#jr footer{margin:22px auto 12px}
+#jr small{color:#c1d1df}
+#jr-help{inset:25% auto auto 50%;transform:translateX(-50%);background:#092232f5;border:2px solid #f3c169;padding:16px;border-radius:14px;width:min(94vw,440px);pointer-events:none;animation:jr-in .4s ease-out}
+#jr-help img{width:108px}
+@keyframes jr-in{from{transform:translateX(30%);opacity:0}}
+@media(max-width:800px){
+ #jr{font-size:15px}
+ #jr header{font-size:14px}
+ #jr .jcards{grid-template-columns:1fr;gap:12px;margin:12px auto}
+ #jr button.jcard{padding:0 6px 0 0;display:grid;grid-template-columns:40% 1fr;align-items:center;gap:3px}
+ #jr .jscene{grid-row:1/4;height:100%;min-height:146px}
+ #jr .jcard h2,#jr .jcard p{margin:4px auto}
+ #jr .jcard p{font-size:13px}
+ #jr .jcard b{padding:4px 9px;margin:0 auto 6px}
+ #jr .jgrid{grid-template-columns:repeat(2,1fr);gap:10px;margin:14px auto}
+ #jr .jgrid img{height:110px}
+ #jr .jgrid p{margin:0;font-size:13px}
+ #jr footer{gap:7px;margin:12px 0}
+ #jr button{padding:10px 11px}
+ #jr .jwrap{padding:4px 0 20px}
+ #jr .jpool{grid-template-columns:repeat(3,1fr)}
+}
+#jr-help.jr-mon img{transform:scaleX(-1)}
 </style>
 </head>
 <body>
@@ -2638,7 +2691,7 @@ body:has(#fu-room:not([hidden])) #coach.on{z-index:1801;animation:none;mask-imag
     <div class="en">JOURNEY OF 81 TRIALS ・ VOLUME I</div>
     <div class="prog" id="map-prog"></div>
     <div class="mapwrap" id="map-wrap"><div class="stgs" id="map-list"></div></div><!-- 2026-12-03 取經路改成山水長卷：每關是路上的圓章 -->
-    <div class="maprow"><button class="go2" id="map-lobby">返回大廳</button><button class="go2" id="map-book">錯題本</button><button class="go2" id="map-journal">取經手記</button><button class="go2" id="map-help">遊戲規則</button><button class="go2" id="map-bank" title="題庫設定（老師用）">題庫（老師）</button></div>
+    <div class="maprow"><button class="go2" id="jr-map">取經奇遇</button><button class="go2" id="map-lobby">返回大廳</button><button class="go2" id="map-book">錯題本</button><button class="go2" id="map-journal">取經手記</button><button class="go2" id="map-help">遊戲規則</button><button class="go2" id="map-bank" title="題庫設定（老師用）">題庫（老師）</button></div>
     <div hidden><button id="map-dex"></button><button id="map-lab"></button><button id="map-sf"></button></div><!-- 2026-11-30 圖鑑／煉丹爐／神佛譜改由大廳導覽列進入 -->
     <button class="lnk" id="map-reset">清除這台電腦上的紀錄</button>
   </div>
@@ -2940,6 +2993,7 @@ body:has(#fu-room:not([hidden])) #coach.on{z-index:1801;animation:none;mask-imag
     <button class="lb-tab" data-go="sf"><span class="lb-ico"><img data-view-src="art/sf-guanyin.webp" alt=""></span><span>神佛譜</span></button>
     <button class="lb-tab" data-go="dex"><span class="lb-ico"><img data-view-src="art/px-niumo.webp" alt=""></span><span>圖鑑</span></button>
     <button class="lb-tab" data-go="fusion"><span class="lb-ico"><img data-view-src="art/fusion/0.webp" alt="" style="object-fit:contain"></span><span>煉妖爐</span></button>
+    <button class="lb-tab" data-go="journey"><span hidden class="lb-dot" id="jr-dot">!</span><span class="lb-ico"><img data-view-src="art/journey/3.webp" alt="" style="object-fit:contain"></span><span>奇遇</span></button>
     <button class="lb-tab" data-go="gacha"><span class="lb-ico"><img data-view-src="art/qian-tong.webp" alt="" style="object-fit:contain;padding:2px"></span><span>籤筒</span></button>
   </nav>
 </div>
@@ -3026,6 +3080,7 @@ body:has(#fu-room:not([hidden])) #coach.on{z-index:1801;animation:none;mask-imag
     </section>
   </div>
 </dialog>
+<section id="jr" hidden aria-label="取經奇遇"></section>
 <div id="titlescr" class="on" role="dialog" aria-modal="true" aria-labelledby="ts-h">
   <div class="ts-art" aria-hidden="true"></div>
   <div class="ts-fog" aria-hidden="true"></div>
@@ -3173,9 +3228,60 @@ const mergeCounts=(remote,local,base=null)=>Object.fromEntries([...new Set([...O
 const sharedAwards=(remote,local,base)=>Object.keys(remote||{}).filter(k=>remote[k]&&local?.[k]&&!base?.[k]);
 const receipts=state=>Array.isArray(state.syncReceipts)?state.syncReceipts:[];
 /* 只留下需要計算差額的起點，錯題全文和卡片圖片不用再放一份。 */
+/* 取經奇遇。進度每次重新取自 save，雲端衝突合併後不沿用舊物件。 */
+const jrIds=["bj","ss","bl","wk"];
+const jrRoutes=[
+ ["火焰山","火晶石","huoyan",3],["通天河","龍宮寶物","tongtian",4],
+ ["廣寒宮","月華","tianzhu",5],["五莊觀","人參果","chanyuan",6]
+];
+let journeyUI=null;
+const jrDark=i=>"art/journey/"+i+".webp";
+const jrNew=()=>({skins:{},loot:[0,0,0,0]});
+const jrState=()=>save.journey||(save.journey=jrNew());
+const jrCount=()=>Math.min(20,new Set(Object.values(save.wrongDone||{})).size);
+const jrUnlocked=k=>jrIds.includes(k)&&jrCount()>=(jrIds.indexOf(k)+1)*5;
+const jrSkin=k=>save.journey?.skins?.[k]&&jrUnlocked(k)?{img:jrDark(jrIds.indexOf(k)),fr:"",flip:true}:{};
+const jrAway=k=>!!save.journey?.trip?.ids.includes(k);
+const jrToken=()=>globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random();
+const jrTotal=j=>j.loot.reduce((n,v)=>n+v,0);
+const jrValue=j=>j.loot.reduce((n,v,r)=>n+v*2*jrRoutes[r][3],0);
+function jrAdvance(){
+  const t=save.journey?.trip;
+  if(t&&t.steps.length<jrRoutes[t.r][3]){t.steps.push(jrToken());persist()}
+}
+function jrClaim(){
+  const j=jrState(),t=j.trip;
+  if(!t||t.steps.length!==jrRoutes[t.r][3])return 0;
+  const n=t.steps.length*2;
+  j.loot[t.r]++;delete j.trip;save.dan+=n;persist();return n;
+}
+function jrMerge(m,R,base){
+  if(!m.journey&&!R.journey)return;
+  const a=R.journey||jrNew(),b=m.journey||jrNew(),start=base?.journey||jrNew();
+  // 序號是已完成的遠征總數。相同序號的兩次領取只保留一份。
+  const same=jrTotal(a)===jrTotal(b);
+  const winner=jrTotal(a)>=jrTotal(b)?a:b;
+  const j=copyProgress(winner);
+  if(same){
+    if(!a.trip&&b.trip)j.trip=b.trip;
+    if(a.trip&&a.trip.uid===b.trip?.uid)
+      j.trip.steps=[...new Set([...a.trip.steps,...b.trip.steps])].slice(0,jrRoutes[j.trip.r][3]);
+  }
+  if(base)m.dan=Math.max(0,m.dan+jrValue(j)+jrValue(start)-jrValue(a)-jrValue(b));
+  for(const k of jrIds){
+    const value=b.skins[k]!==start.skins[k]?b.skins[k]:a.skins[k];
+    if(value!=null)j.skins[k]=value;
+  }
+  // 同一助陣的消耗以先存入雲端的裝置為準。
+  const x=a.aid,y=b.aid;
+  const aid=!x?y:!y?x:x.seq!==y.seq?(x.seq>y.seq?x:y):x.spent||x.uid!==y.uid?x:y;
+  if(aid)j.aid=copyProgress(aid);
+  m.journey=j;
+  if(j.trip&&m.lastAllies)m.lastAllies=m.lastAllies.filter(k=>!j.trip.ids.includes(k));
+}
 function progressBase(source){
   const {dan,classDan,threeStarClaims,items,bond,sf,stat,sl,wlog,tower,gacha,daily,fusion}=source||{};
-  return copyProgress({dan,classDan,threeStarClaims,items,bond,sf:{dao:sf?.dao},stat,sl,
+  return copyProgress({journey:source?.journey,dan,classDan,threeStarClaims,items,bond,sf:{dao:sf?.dao},stat,sl,
     wlog:Object.fromEntries(Object.entries(wlog||{}).map(([k,w])=>[k,w.n])),tower,gacha,daily,fusion});
 }
 /* 已知共同版本時，兩邊的新增和消耗都計入。舊草稿沒有起點，沿用原本的保守合併方式。 */
@@ -3206,6 +3312,7 @@ function mergeSave(remote,local,base=null){
     const dailyDan=state=>dyDan(state.daily,daily.m),dailyFix=dailyDan({daily})-dailyDan(R)-dailyDan(local)+dailyDan(base);
     m.dan=Math.max(0,balance(R)+balance(local)-balance(base)+classDan-repeatedStars*FIRST_THREE_STAR_DAN-repeatedTower+dailyFix);
   }
+  jrMerge(m,R,base);
   m.daily=daily;
   m.threeStarClaims=[...claims];
   m.classDan=classDan;
@@ -3259,7 +3366,7 @@ function clearPendingProgress(sent){
   if(readPendingProgress(cloud.owner)===sent)try{localStorage.removeItem(pendingKey(cloud.owner))}catch(e){}
   cloud.pending=null;
 }
-async function cloudSave(keepalive=false){
+async function cloudSave(keepalive=false,signal){
   if(!cloudReady())return false;
   clearTimeout(cloud.timer);
   if(cloud.saving){cloud.again=true;return cloud.saving}
@@ -3276,7 +3383,7 @@ async function cloudSave(keepalive=false){
         }
         const sent=cloud.pending,attempt=cloud.attempt;
         const syncReceipts=[...receipts(attempt.data),attempt.id].slice(-32);
-        const r=await api("/save",{method:"PUT",body:{accountId:owner,data:{...attempt.data,syncReceipts},version:cloud.version,summary:attempt.summary},keepalive});
+        const r=await api("/save",{method:"PUT",body:{accountId:owner,data:{...attempt.data,syncReceipts},version:cloud.version,summary:attempt.summary},keepalive,signal});
         if(!current())return false;
         if(r._status===409&&r.save){reconcileProgress(r.save);if(!cloud.pending)return true;continue}
         if(!r.version)return false;
@@ -4229,7 +4336,7 @@ function pruneWrong(state){
 }
 function resolveWrong(key,w){
   for(const id of [wrongStamp(key),...(w.prior||[])])save.wrongDone[id]=Math.max(Date.now(),w.at||0,save.wrongDone[id]||0);
-  delete save.wrong[key];
+  delete save.wrong[key];jrAdvance();
 }
 const nextWrongTime=(key,w)=>Math.max(Date.now(),(w.at||0)+1,...[wrongStamp(key),...(w.prior||[])].map(id=>(save.wrongDone[id]||0)+1));
 const addWrong=q=>{if(q.noBook)return;{const k=wkey(q),L=save.wlog,o=L[k]||{q:q.q,a:q.a[0],n:0,...(q.img&&q.img[0]!=="#"?{img:q.img}:{})};o.n++;delete L[k];L[k]=o;const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}
@@ -4568,7 +4675,7 @@ const talentBlInterrupt=c=>{
   stats.tlBlGuardRound=round;stats.tlBlGuardCount=(stats.tlBlGuardCount||0)+1;stats.tlBlGuard=true;bubble(main,'乘風護身！');update();
 };
 const unitOf=id=>{ // 隊伍成員：師徒或已收服的魔王
-  if(CH[id]){const z=zhen(id),zm=z?1+ZS_UP:1;return {...CH[id],id,kind:"pc",max:Math.round(BAL.baseHP*BAL.role[ROLE[id]]*lvMul()*zm),atk:Math.round(CH[id].atk*lvMul()*zm),zs:z}}
+  if(CH[id]){const z=zhen(id),zm=z?1+ZS_UP:1;return {...CH[id],...jrSkin(id),id,kind:"pc",max:Math.round(BAL.baseHP*BAL.role[ROLE[id]]*lvMul()*zm),atk:Math.round(CH[id].atk*lvMul()*zm),zs:z}}
   if(fuMap.has(id))return fuUnit(fuMap.get(id));
   const b=BOSS[id];const aw=awake(id),m=mstStars(b.cy)+(aw?1:0),mm=(1+BAL.mstUp*(m-1))*lvMul(); /* m＝熟練度星＋覺醒星 */
   const sh=!!(save.shiny&&save.shiny[id]);
@@ -5313,7 +5420,7 @@ const showQuestion=(q,label)=>new Promise(res=>{
     if(left<=0)finish(-1);else requestAnimationFrame(tick)};
   const finish=i=>{
     if(done)return;done=true;clock.hidden=true;zoomTime.hidden=true;$("q-zoom").hidden=true;
-    const ok=i>=0&&opts[i]===right;if(inBattle)fuAnswer(ok);
+    const ok=i>=0&&opts[i]===right;if(inBattle)fuAnswer(ok);if(inBattle&&ok&&!stage.tower&&!stage.trial)jrAdvance();
     [...$("q-o").children].forEach((b,k)=>{b.disabled=true;if(opts[k]===right)b.classList.add("ok");else if(k===i)b.classList.add("no");else b.classList.add("dim")});
     tm.classList.remove("low");if(hero)tsSet(ok?"happy":"frown",ok?"好徒兒！答得好！":"唉，再想想……");
     $("q-fb").textContent=ok?(hero?`答對了！${hero.s}出招！`:"答對了！"):i<0?"時間到！蓋印的是正確答案。":"答錯了，蓋印的是正確答案。";
@@ -6339,6 +6446,7 @@ const startBattle=async()=>{
   if(abOn("maori-0"))for(const f0 of liveBosses()){const w=f0.weak.find(x=>!x[1]);if(w){w[1]=1;bubble(f0,`啼曉：弱點是「${w[0]}」！`)}}
   if(abOn("lijing-0"))for(const f0 of liveBosses()){const w=f0.weak.find(x=>!x[1]);if(w){w[1]=1;bubble(f0,`照妖：弱點是「${w[0]}」！`)}}
   update();
+  if(journeyUI)await journeyUI.assist();
   loop();
 };
 let lastResult=null;
@@ -6425,6 +6533,7 @@ const afterWin=async()=>{
   else if(!save.caught[stage.boss]){await story([["","這次直接把魔王打倒了，沒有收服。下次在牠血量 20% 以下時，按「收服」答對易題，才有機會收服。"]])}
   await story(stage.post);
   await coach("map");
+  if(!stage.tower&&journeyUI&&await journeyUI.meet())return;
   openMap();
 };
 /* 通關之證：朱印＋卷名 */
@@ -6515,18 +6624,18 @@ const nextStage=()=>{
 const LB_AV={wk:"av-wukong",bj:"av-bajie",ss:"av-shaseng",bl:"av-bailongma"};
 let lbLines=[],lbLi=0;
 const openLobby=()=>{
-  loadViewImages("lobby");
+  loadViewImages("lobby");journeyUI?.status();
   setRet("lobby");stage=null;bgm("lobby");$("lb-who").textContent=cloudReady()?cloud.user.displayName:"取經人";applyRoleUI();
   const n=nanDone(),nx=nextStage(),m=CH[pickMain]||CH.wk,mk=CH[pickMain]?pickMain:"wk",eq=save.sf&&save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";
   const capN=Object.keys(BOSS).filter(k=>save.caught[k]).length,sfN=Object.keys(SF).filter(sfOpen).length,wn=Object.keys(save.wrong||{}).length;
   $("lb-bg").style.backgroundImage=`url(${nx?nx.bg:"art/bg-huaguo.webp"})`;
-  $("lb-av").src=`art/${LB_AV[mk]}.webp`;$("lb-tab-av").src=m.img;$("lb-tab-map").src=nx?nx.bg:"art/bg-huaguo.webp";
+  $("lb-av").src=`art/${LB_AV[mk]}.webp`;$("lb-tab-av").src=jrSkin(mk).img||m.img;$("lb-tab-map").src=nx?nx.bg:"art/bg-huaguo.webp";
   $("lb-nan").textContent=`第 ${n}／81 難`;$("lb-bar").style.width=(n/81*100)+"%";
   $("lb-dan").textContent=save.dan||0;$("lb-cap").textContent=`收服 ${capN}／${Object.keys(BOSS).length}`;$("lb-sf").textContent=`神佛 ${sfN}／${Object.keys(SF).length}`;
   $("lb-book-b").textContent=wn?`還有 ${wn} 題`:"目前沒有錯題";
   const bk=$("lb-book");let d=bk.querySelector(".lb-dot");if(wn){if(!d){d=document.createElement("span");d.className="lb-dot";bk.appendChild(d)}d.textContent=wn}else if(d)d.remove();
   {const sb=document.querySelector('.lb-tab[data-go="sf"]'),sp=sfSpare();let sd=sb&&sb.querySelector(".lb-dot");if(sb){if(sp){if(!sd){sd=document.createElement("span");sd.className="lb-dot";sb.appendChild(sd)}sd.textContent="慧"+sp;sb.title=`還有 ${sp} 點慧根沒用`}else if(sd){sd.remove();sb.removeAttribute("title")}}} /* 2026-12-09 慧根沒用完：神佛譜入口紅點 */
-  $("lb-hero").src=m.img;$("lb-hero").alt=m.n;
+  $("lb-hero").src=jrSkin(mk).img||m.img;$("lb-hero").alt=m.n;
   $("lb-deity").hidden=!eq;if(eq)$("lb-deity").src=`art/sf-${eq}.webp`;
   $("lb-name").innerHTML=m.n+(eq?`<em>加持：${SF[eq].n}</em>`:"");
   $("lb-go-s").textContent=n?"繼續取經":"開始取經";
@@ -6712,7 +6821,7 @@ document.querySelectorAll(".lb-tab").forEach(t=>t.onclick=async()=>{const g=t.da
   document.querySelectorAll(".lb-tab").forEach(x=>x.removeAttribute("aria-current"));t.setAttribute("aria-current","page");
   leaveLobby();
   if(g==="map")openMap();else if(g==="lab")openLab();else if(g==="sf")openSf();else if(g==="dex")openDex();
-  else if(g==="team")openParty();else if(g==="fusion")fuEnter();else if(g==="gacha")openGacha()});
+  else if(g==="journey")journeyUI.home();else if(g==="team")openParty();else if(g==="fusion")fuEnter();else if(g==="gacha")openGacha()});
 $("map-lobby").onclick=()=>{$("map").classList.remove("on");openLobby()};
 
 /* ---------- 獨立編隊畫面（2026-11-30 使用者：大廳的「編隊」不要跟關卡一樣，要單獨的介面） ----------
@@ -6833,6 +6942,7 @@ const openMap=()=>{setRet("map");bgm("map");
   let k=0,curSet=false;
   $("map-list").innerHTML=STAGES.map((s,i)=>{if(s.vol!==mapVol)return "";const b=BOSS[s.boss],st=save.cleared[s.id]||0,op=unlocked(i),[x,y]=MAP_POS[Math.min(k++,MAP_POS.length-1)],cur=op&&!st&&!curSet;if(cur)curSet=true;
     return `<button class="stg${cur?" cur":""}" data-i="${i}" ${op?"":"disabled"} style="left:${x}%;top:${y}%"><span class="mnode${op?"":" lock"}">${op?`<img src="${b.img}" alt="">`:""}</span><span class="nan">第 ${s.nan[0]===s.nan[1]?s.nan[0]:s.nan[0]+"～"+s.nan[1]} 難</span><b>${s.name}</b><span class="bn">${op?b.n:"？？？"}</span>${mapSeals(op,st)}</button>`}).join("")+trialRow(mapVol,MAP_POS[Math.min(k,MAP_POS.length-1)],!curSet);
+  journeyUI?.status();
   $("map").classList.add("on");
   const f=$("map-list").querySelector(".stg:not(:disabled)");if(f)f.focus({preventScroll:true});
   const w=$("map-wrap"),c=$("map-list").querySelector(".cur");w.scrollLeft=c&&w.scrollWidth>w.clientWidth?Math.max(0,c.offsetLeft-w.clientWidth/2):0; /* 手機上長卷可左右捲：捲到目前那關 */
@@ -6876,6 +6986,7 @@ const drawTeam=()=>{
   $("tm-note").innerHTML+=se?`<br><span class="pvline">神佛加持「<b>${se.n}</b>」：${se.bonus}；法術「${se.sp[0]}」</span>`:"";
   const sk=Object.keys(SF).filter(sfOpen);
   $("tm-sf").innerHTML=twR("noSF")?'<p class="sfnone">這一層不能帶守護神（神佛加持關閉）。</p>':kao("noSF")?`<p class="sfnone">這一關不能帶守護神（考驗「${kao("n")}」）。</p>`:sk.length?[`<button class="sfchip" data-sf="" aria-pressed="${!se}">不加持</button>`,...sk.map(k=>`<button class="sfchip" data-sf="${k}" aria-pressed="${save.sf.eq===k}"><img src="art/sf-${k}.webp" alt="">${SF[k].n}</button>`)].join(""):'<p class="sfnone">打贏第一卷的「卷末試煉」，太白金星就會來加持。</p>';
+  if(journeyUI)$("tm-note").innerHTML+=journeyUI.teamNote();
   $("tm-go").disabled=stage&&stage.tower?pickAllies.length<1||!twMainOk(pickMain):pickAllies.length!==3;
   [$("tm-main"),$("tm-ally")].forEach(g=>g.querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.style.visibility="hidden",{once:true})));
 };
@@ -6895,7 +7006,7 @@ $("tm-main").addEventListener("click",ev=>{const b=ev.target.closest(".pick");if
 $("tm-ally").addEventListener("click",ev=>{const b=ev.target.closest(".pick");if(!b)return;const id=b.dataset.id;
   if(b.disabled)return;if(fuMap.has(id)&&!pickAllies.includes(id)&&pickAllies.some(k=>fuMap.has(k))){pickAllies[pickAllies.findIndex(k=>fuMap.has(k))]=id;drawTeam();return}if(pickAllies.includes(id))pickAllies=pickAllies.filter(x=>x!==id);else if(pickAllies.length<allyCap())pickAllies.push(id);else{pickAllies.shift();pickAllies.push(id)}drawTeam()});
 $("tm-sf").addEventListener("click",ev=>{const b=ev.target.closest(".sfchip");if(!b)return;save.sf.eq=b.dataset.sf;persist();drawTeam()});
-$("tm-go").onclick=async()=>{if($("tm-go").disabled)return;$("team").classList.remove("on");
+$("tm-go").onclick=async()=>{if($("tm-go").disabled)return;if(pickAllies.some(jrAway)){openTeam();return}$("team").classList.remove("on");
   if(!stage.tower){save.lastMain=pickMain;save.lastAllies=pickAllies.slice();persist()} /* 塔裡有隊伍限制，不改大廳記住的隊伍 */ /* 大廳顯示上次的主角 */
   if(stage&&stage._needPre){stage._needPre=false;storyMood="story-tense";await story(stPre(stage))} /* 從大廳「編隊」直接進來的，出戰前補看開場劇情 */
   startBattle()};
@@ -7210,7 +7321,7 @@ $("lab-list").addEventListener("click",ev=>{ /* 2026-12-02 使用者決定：取
   const nb=$("lab-list").querySelector(`.lbgo[data-k="${k}"]`);(nb&&!nb.disabled?nb:$("lab-close")).focus();
 });
 $("dex-close").onclick=()=>{$("dex").classList.remove("on");goBack()};
-$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
+$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;delete save.journey;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
 
 /* ---------- 帳號畫面與老師專區（2026-11-30） ---------- */
 const twTime=ms=>ms?new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—";
@@ -7975,7 +8086,7 @@ const fuName=k=>fuMap.get(k)?.n||BOSS[k].n
 const fuHave=k=>fuMap.has(k)?save.fusion?.own?.[k]>0:!!save.caught[k]
 const fuSh=k=>fuMap.has(k)?!!save.fusion?.rare?.[k]:!!save.shiny?.[k]
 const fuOwned=()=>fuAll.filter(t=>fuHave(t.id)).map(t=>t.id)
-const fuParty=()=>[...fuOwned(),...Object.keys(BOSS).filter(k=>save.caught[k])]
+const fuParty=()=>[...fuOwned(),...Object.keys(BOSS).filter(k=>save.caught[k]&&!jrAway(k))]
 function fuUnit(t){
  const shiny=fuSh(t.id),cy='融合・'+t.n,mst=mstStars(cy),scale=(1+BAL.mstUp*(mst-1))*lvMul()
  // 一般與異色原圖都朝右，編隊及戰場沿用收服妖怪的左向顯示。
@@ -8068,7 +8179,7 @@ function fuPage(content){
 function fuCleanTeam(ids){
  let used=false
  return [...new Set(ids)].filter(k=>{
- if(k===pickMain||!CH[k]&&!fuHave(k))return false
+ if(jrAway(k)||k===pickMain||!CH[k]&&!fuHave(k))return false
  if(!fuMap.has(k))return !!(CH[k]||BOSS[k])
  if(used)return false
  used=true;return true
@@ -8209,6 +8320,202 @@ fuRoot.onclick=e=>{
  }
  }
 }
+
+/* 使用正式題庫、錯題本與班級編隊。所有入口共用同一份進度。 */
+journeyUI=(()=>{
+const jr=$("jr")
+let route=0,selected=[],meeting=null
+const member=k=>Object.hasOwn(CH,k)?CH[k]:Object.hasOwn(BOSS,k)?BOSS[k]:fuMap.get(k)
+const portrait=k=>fuMap.has(k)?fuPic(fuMap.get(k),false):member(k).img
+const skill=k=>({yin:"重擊魔王 15% 血量，士氣 +1",honghai:"全體敵人各減 15% 血量",heixiong:"能量 +1，士氣 +1",wk:"重擊魔王 20% 血量",bj:"我方士氣 +2",ss:"全體敵人各減 12% 血量",bl:"能量 +1"})[k]||"重擊魔王 15% 血量"
+const limit=ms=>typeof AbortSignal.timeout==="function"?AbortSignal.timeout(ms):undefined
+const eligible=()=>cloudReady()&&cloud.user.role==="student"&&!!cloud.user.className
+function pending(){
+ const a=save.journey?.aid
+ return eligible()&&a&&!a.spent&&a.cls===cloud.user.className&&member(a.id)?a:null
+}
+function sync(){
+ persist()
+ if(cloudReady())cloudSave()
+}
+const jrImg=src=>`<img src="${src}" alt="">`
+const jrBtn=(act,label,off=false,cls="")=>`<button class="${cls}" data-act="${act}" ${off?"disabled":""}>${label}</button>`
+function jrShow(title,body,bg="huaguo"){
+ jr.hidden=false
+ jr.style.backgroundImage=`linear-gradient(#0a152873,#071220eb 90%),url(art/bg-${bg}.webp)`
+ const back=meeting?"pass":title?"home":"lobby"
+ jr.innerHTML=`<div class="jwrap"><header>${jrBtn(back,meeting?"揮手道別":title?"‹ 取經奇遇":"‹ 遊戲大廳")}<span>妖丹 ${save.dan} 顆</span></header>
+ <h1>${title||"取經奇遇"}</h1>${body}</div>`
+ jr.scrollTop=0
+ jr.querySelector("button").focus({preventScroll:true})
+}
+function home(){
+ meeting=null
+ const t=jrState().trip,a=pending(),n=jrCount()
+ const card=(act,bg,pic,title,line,cta)=>jrBtn(act,`<div class="jscene" style="background-image:url(art/bg-${bg}.webp)">${pic}</div><h2>${title}</h2><p>${line}</p><b>${cta}　›</b>`,false,"jcard")
+ jrShow("",`<p>西行路上，今天想去哪裡？</p><div class="jcards">
+ ${card("heart","yinwu",jrImg(jrDark(Math.min(3,Math.floor(n/5)))),"心魔降臨",`訂正錯題，解鎖暗黑造型<br>已降伏 ${Math.floor(n/5)} / 4 位心魔`,n>=20?"更換造型":"挑戰心魔")}
+ ${card("trip","huoyan",(t?.ids||Object.keys(BOSS).slice(0,3)).map(k=>jrImg(fuImage(k))).join(""),"妖怪遠征隊",t?`${jrRoutes[t.r][0]} · 已答對 ${t.steps.length} / ${jrRoutes[t.r][3]} 題<br>${t.ids.map(k=>BOSS[k].n).join("、")}`:"派出 3 隻閒置妖怪<br>答對題目，帶回各地珍寶",t?"查看遠征":"挑選隊員")}
+ ${card("peer","liangjie",a?jrImg(portrait(a.id)):["ss","wk","bj"].map(k=>jrImg(CH[k].img)).join(""),"同班偶遇",a?`${esc(a.name)} 的${member(a.id).n}將助陣<br>${skill(a.id)}`:"主線過關有 20% 機會遇見同學<br>邀一位隊員幫忙下一戰",a?"查看助陣":"偶遇規則")}
+ </div><footer>${jrBtn("map","前往取經地圖",false,"gold")}</footer>`)
+}
+function available(){
+ return Object.entries(save.wrong).filter(([,w])=>!w.img||imgSrc(w.img))
+}
+function isNew(k,w){
+ return ![wrongStamp(k),...(w.prior||[])].some(id=>save.wrongDone[id])
+}
+function heart(msg=""){
+ const n=jrCount(),i=Math.floor(n/5),list=available(),skins=jrState().skins
+ jrShow("心魔降臨",`<p>每訂正 5 道不同的錯題，就能降伏一位心魔。歷史訂正也算，同一題只算一次。</p>
+ <div class="jgrid">${jrIds.map((k,m)=>jrBtn("skin:"+k,`${jrImg(jrDark(m))}<b>心魔${CH[k].s}</b><p>${m<i?skins[k]?"已穿戴 · 換回原貌":"穿戴暗黑造型":m===i?"訂正 "+n%5+" / 5 題":"累積 "+(m+1)*5+" 題解鎖"}</p>`,m>=i,m===i?"chosen":"")).join("")}</div>
+ <p role="status">${msg||"已訂正 "+n+" / 20 題 · "+(list.length?"可訂正 "+list.length+" 題，每題可得 "+BOOK_DAN+" 顆妖丹":Object.keys(save.wrong).length?"圖片暫時無法載入，請確認題庫。":"錯題本已清空！")}</p>
+ <footer>${list.length?jrBtn("correct",i<4?"迎戰心魔"+CH[jrIds[i]].s:"繼續訂正",false,"gold"):""}${jrBtn("map","前往取經地圖")}</footer>`,"yinwu")
+}
+async function question(fix){
+ const owner=cloud.generation
+ jr.hidden=true;stats=null
+ await bankReady
+ if(owner!==cloud.generation)return
+ refreshWrongPictures()
+ const list=available(),row=list.find(([k,w])=>isNew(k,w))||list[0]
+ if(fix&&!row)return heart()
+ if(!fix&&bankEmpty())return trip("目前沒有可練習的題目，請先載入題庫。")
+ const q=fix?row[1]:draw("e"),uid=jrState().trip?.uid
+ const source=fix&&!q.o&&[...EASY,...MED,...HARD,...Object.values(LORE).flat()].find(x=>x.ord&&wkey(x)===row[0])
+ const ok=await ask({...q,noBook:fix,ord:q.o||source?.ord||q.ord,x:source?.x||q.x},fix?"心魔降臨・訂正錯題":"遠征途中")
+ if(owner!==cloud.generation)return
+ if(fix){
+  const [key]=row,w=save.wrong[key]
+  if(!w)return heart()
+  if(!ok){w.miss++;w.at=nextWrongTime(key,w);persist();return heart("心魔還在，再試一次！")}
+  const before=jrCount()
+  resolveWrong(key,w);save.dan+=BOOK_DAN
+  const n=jrCount(),unlock=n>before&&n%5===0
+  if(unlock)jrState().skins[jrIds[n/5-1]]=true
+  sync()
+  heart(unlock?"已穿上暗黑"+CH[jrIds[n/5-1]].s+"造型！":n===before?"訂正成功！這題已計入過進度。":"答對了！心魔失去一層護盾。")
+ }else{
+  if(ok&&uid&&uid===jrState().trip?.uid)jrAdvance()
+  trip(ok?"答對了！隊伍向前一步。":"答錯了，隊伍原地休息。")
+ }
+}
+const pool=()=>Object.keys(BOSS).filter(k=>save.caught[k]&&![pickMain,...pickAllies,...(save.lastAllies||[])].includes(k))
+function trip(msg=""){
+ const j=jrState(),t=j.trip,r=t?t.r:route,[place,item,bg,need]=jrRoutes[r]
+ const hero=k=>jrImg(fuImage(k))+BOSS[k].n
+ jrShow("妖怪遠征隊",`<p role="status">${msg||"主線一般戰、錯題訂正或遠征練習，每答對一題前進一步。"}</p>
+ <div class="jgrid routes">${jrRoutes.map(([p,it,b,count],i)=>jrBtn("route:"+i,`<b>${p}</b><p>${it} × ${j.loot[i]}｜${count} 題</p>`,!!t,i===r?"chosen":"")).join("")}</div>
+ <h2>${place} · ${item} ＋ ${need*2} 顆妖丹</h2>
+ ${t?`<div class="jline">${t.ids.map(k=>`<div>${hero(k)}</div>`).join("")}</div>
+ <p>${t.steps.length===need?"遠征歸來！":"途中"}　${t.steps.length} / ${need}</p>
+ <footer>${t.steps.length===need?jrBtn("claim:"+t.uid,"領取珍寶",false,"gold"):jrBtn("practice","遠征練習",false,"gold")+jrBtn("map","主線出戰")+jrBtn("heart","訂正錯題")}</footer>`:
+ `<p>${pool().length<3?"還需要 "+(3-pool().length)+" 隻閒置的主線妖怪。可以先調整編隊或去收服。":"選 3 隻未上陣的主線妖怪，歸隊前無法出戰。"}</p>
+ <div class="jpool">${pool().map(k=>jrBtn("pick:"+k,hero(k),!selected.includes(k)&&selected.length===3,selected.includes(k)?"chosen":"")).join("")}</div>
+ <footer>${jrBtn("send","派遣遠征　"+selected.length+" / 3",selected.length!==3,"gold")}${jrBtn("map","前往取經地圖")}</footer>`}`,bg)
+}
+function peer(){
+ const a=pending(),ids=meeting?.team||(a?[a.id]:[])
+ jrShow("同班偶遇",`<h2>${meeting?esc(meeting.name)+"一行人來了！":a?esc(a.name)+" 的隊員已就位":"西行路上，與同學並肩作戰"}</h2>
+ <div class="jgrid ${ids.length===1?"solo":""}">${ids.map(k=>jrBtn("invite:"+k,jrImg(portrait(k))+`<b>${member(k).n}</b><p>${skill(k)}</p>`,!!a)).join("")}</div>
+ <p>${meeting?"點選一位隊員，或揮手道別。":a?"已邀請隊員。":"學生登入後，每次主線過關有 20% 機會遇到同班同學上次儲存的隊伍，對方不用在線。"}<br>受邀隊員在下一場普通主線開場助陣一次。試煉和鎮妖塔不消耗助陣。</p>
+ <footer>${meeting?jrBtn("pass","揮手道別"):jrBtn("map","前往取經地圖",false,"gold")}</footer>`,"liangjie")
+}
+async function meet(){
+ if(!eligible()||pending()||Math.random()>=.2)return false
+ const generation=cloud.generation
+ try{
+  const result=await api("/class/encounter",{method:"POST",body:{previous:jrState().aid?.name||""},signal:limit(3500)})
+  if(generation!==cloud.generation||!eligible()||pending()||!result.peer)return false
+  const team=result.peer.team.filter(k=>member(k))
+  if(!team.length)return false
+  meeting={name:result.peer.name,team,generation}
+  peer();return true
+ }catch{return false}
+}
+async function assist(){
+ const a=pending()
+ if(!a||stage.tower||stage.trial)return
+ const {name,id,uid}=a,token=jrToken(),generation=cloud.generation
+ // 先以既有版本檢查提交消耗紀錄，同一邀請只有先成功的裝置可出招。
+ if(cloud.saving)await Promise.race([cloud.saving,new Promise(r=>setTimeout(r,3000))])
+ if(cloud.saving||navigator.onLine===false)return
+ if(generation!==cloud.generation||pending()?.uid!==uid)return
+ jrState().aid.spent=token;persist()
+ if(!await cloudSave(false,limit(4000))||generation!==cloud.generation||cloud.base?.journey?.aid?.spent!==token){
+  if(generation===cloud.generation&&jrState().aid?.spent===token){
+   delete jrState().aid.spent;persist()
+  }
+  return
+ }
+ const tag=document.createElement("div")
+ tag.id="jr-help"
+ if(!Object.hasOwn(CH,id))tag.className="jr-mon"
+ tag.innerHTML=jrImg(portrait(id))+`<div>${esc(name)} 的${member(id).n}助陣！<br>${skill(id)}</div>`
+ document.body.append(tag)
+ if(id==="yin"||id==="heixiong")setMorale(1)
+ if(id==="bj")setMorale(2)
+ else if(id==="bl"||id==="heixiong")energy=Math.min(3,energy+1)
+ else for(const f of foes.filter(f=>f.hp>1&&(id==="ss"||id==="honghai"||f===bossOf()))){
+  const d=Math.min(f.hp-1,Math.round(f.max*(id==="ss" ? 0.12 : id==="wk" ? 0.2 : 0.15)))
+  f.hp-=d;floatNum(f,d)
+ }
+ update();await sleep(1900);tag.remove()
+}
+function map(){
+ meeting=null;jr.hidden=true;openMap()
+}
+$("jr-map").onclick=()=>{$("map").classList.remove("on");home()}
+jr.onclick=e=>{
+ const b=e.target.closest("button")
+ if(!b||b.disabled||jr.hidden)return
+ const [act,k]=b.dataset.act.split(":"),j=jrState()
+ switch(act){
+ case "home":home();break
+ case "map":case "pass":map();break
+ case "lobby":jr.hidden=true;openLobby();break
+ case "heart":refreshWrongPictures();heart();break
+ case "skin":if(jrUnlocked(k)){j.skins[k]=!j.skins[k];sync();heart()}break
+ case "correct":question(true);break
+ case "practice":if(j.trip)question(false);else trip();break
+ case "trip":selected=[];trip();break
+ case "route":route=+k;trip();break
+ case "pick":{
+  const y=jr.scrollTop
+  selected=selected.includes(k)?selected.filter(id=>id!==k):[...selected,k]
+  trip();jr.scrollTop=y;break
+ }
+ case "send":
+  if(!j.trip&&selected.length===3&&selected.every(id=>pool().includes(id))){
+   j.trip={uid:jrToken(),r:route,ids:selected,steps:[]};selected=[];sync();trip("遠征隊出發了！")
+  }else{selected=[];trip()}
+  break
+ case "claim":{
+  if(j.trip?.uid!==k){trip();break}
+  const item=jrRoutes[j.trip.r][1],n=jrClaim()
+  if(n){sync();trip("帶回"+item+"和 "+n+" 顆妖丹，隊員已歸隊！")}
+  break
+ }
+ case "peer":peer();break
+ case "invite":
+  if(!meeting||meeting.generation!==cloud.generation||pending()||!meeting.team.includes(k)){map();break}
+  j.aid={name:meeting.name,id:k,seq:(j.aid?.seq||0)+1,uid:jrToken(),cls:cloud.user.className}
+  sync();map();break
+ }
+}
+function status(){
+ const t=save.journey?.trip,ready=t&&t.steps.length===jrRoutes[t.r][3],a=pending()
+ $("jr-dot").hidden=!ready&&!a
+ $("jr-map").textContent=ready?"奇遇・領獎":a?"奇遇・助陣":"取經奇遇"
+}
+function teamNote(){
+ const a=pending(),t=save.journey?.trip
+ const help=a&&!stage.tower&&!stage.trial?"<br>同班助陣　"+esc(a.name)+" 的"+member(a.id).n+"・"+skill(a.id):""
+ return help+(t?"<br>遠征中　"+t.ids.map(k=>BOSS[k].n).join("、")+"（"+t.steps.length+" / "+jrRoutes[t.r][3]+"）":"")
+}
+return {home,meet,assist,status,teamNote}
+})()
+
 
 if(GO_LOBBY)history.replaceState(null,"",location.pathname);
 if(FAST){$("titlescr").classList.remove("on");openMap()}

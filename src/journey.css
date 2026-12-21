@@ -1,0 +1,53 @@
+#jr[hidden]{display:none}
+#jr,#jr-help{color:#fff6de;font:600 17px/1.55 "Microsoft JhengHei",sans-serif;position:fixed;z-index:5000;text-align:center}
+#jr{inset:0;background:#091627 center/cover;overflow:auto;touch-action:pan-y;display:flex}
+#jr *{box-sizing:border-box}
+#jr .jwrap{margin:auto;width:min(1100px,95vw);padding:20px 10px 36px}
+#jr header,#jr footer,#jr .jline,#jr-help{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#jr header{justify-content:space-between;color:#ffe4ac;font-size:16px;border-bottom:1px solid #f6d59475;padding:10px 0;text-shadow:0 2px 4px #000}
+#jr h1,#jr h2{color:#ffdf91;font-family:DFKai-SB,KaiTi,serif;text-shadow:0 3px 3px #120c0b;font-weight:bold;line-height:1.22;margin:16px auto 8px}
+#jr h1{font-size:clamp(38px,6vw,76px);letter-spacing:.12em}
+#jr h2{font-size:clamp(22px,2.3vw,32px)}
+#jr p{color:#f7eee0;margin:6px 0 14px;text-shadow:0 2px 4px #000}
+#jr button{display:block;cursor:pointer;background:#102337ed;border:1px solid #ac9468;border-radius:12px;color:#ffe5a7;font:inherit;padding:12px 22px;box-shadow:0 6px 20px #02071355;transition:transform .2s}
+#jr button:hover:enabled,#jr button:focus-visible,#jr button.chosen{border-color:#ffdf79;box-shadow:0 0 0 2px #ffdf79;background:#184356}
+#jr button:disabled{cursor:default;opacity:.76}
+#jr button.gold,#jr button.jcard b{background:linear-gradient(#ffe5a3,#e6aa55);color:#49280d;border-color:#ffdf87}
+#jr .jcards,#jr .jgrid,#jr .jpool{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px auto}
+#jr button.jcard{padding:0 0 22px;overflow:hidden;border:2px solid #c19e5f;background:linear-gradient(#13293e,#081729)}
+#jr .jcard b{border-radius:8px;padding:8px 25px;display:inline-block}
+#jr .jscene{height:clamp(165px,26vh,300px);background:center/cover;display:flex;align-items:end;justify-content:center;box-shadow:inset 0 -24px 26px #13293e}
+#jr .jscene img{width:43%;height:80%;margin:0 -6%;object-fit:contain;filter:drop-shadow(0 5px 6px #080620)}
+#jr .jscene img:nth-child(2){position:relative;z-index:1;height:96%}
+#jr .jscene img:only-child{width:94%;height:100%}
+#jr .jgrid{grid-template-columns:repeat(4,1fr)}
+#jr .jgrid.solo{grid-template-columns:1fr;max-width:300px}
+#jr .jgrid button{padding:10px}
+#jr .jgrid img,#jr .jline img,#jr .jpool img{display:block;object-fit:contain;margin:auto;width:100%;height:clamp(100px,18vh,215px)}
+#jr .jline img{width:24vw;max-width:200px}
+#jr .jpool{grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;max-height:38vh;overflow:auto;padding:5px}
+#jr .jpool button{padding:5px;font-size:15px}
+#jr .jpool img{height:74px}
+#jr footer{margin:22px auto 12px}
+#jr small{color:#c1d1df}
+#jr-help{inset:25% auto auto 50%;transform:translateX(-50%);background:#092232f5;border:2px solid #f3c169;padding:16px;border-radius:14px;width:min(94vw,440px);pointer-events:none;animation:jr-in .4s ease-out}
+#jr-help img{width:108px}
+@keyframes jr-in{from{transform:translateX(30%);opacity:0}}
+@media(max-width:800px){
+ #jr{font-size:15px}
+ #jr header{font-size:14px}
+ #jr .jcards{grid-template-columns:1fr;gap:12px;margin:12px auto}
+ #jr button.jcard{padding:0 6px 0 0;display:grid;grid-template-columns:40% 1fr;align-items:center;gap:3px}
+ #jr .jscene{grid-row:1/4;height:100%;min-height:146px}
+ #jr .jcard h2,#jr .jcard p{margin:4px auto}
+ #jr .jcard p{font-size:13px}
+ #jr .jcard b{padding:4px 9px;margin:0 auto 6px}
+ #jr .jgrid{grid-template-columns:repeat(2,1fr);gap:10px;margin:14px auto}
+ #jr .jgrid img{height:110px}
+ #jr .jgrid p{margin:0;font-size:13px}
+ #jr footer{gap:7px;margin:12px 0}
+ #jr button{padding:10px 11px}
+ #jr .jwrap{padding:4px 0 20px}
+ #jr .jpool{grid-template-columns:repeat(3,1fr)}
+}
+#jr-help.jr-mon img{transform:scaleX(-1)}

@@ -63,6 +63,23 @@ async function api(path,id,input,expected=200,method=input===undefined?'GET':'PO
 }
 const raid=(action,id,input,expected)=>api('class/raid/'+action+(id==='teacher'||id==='other'?'?class=318':''),id,input,expected);
 try{
+  // 在記憶體資料庫測試真正的登入、班級隔離與輸出欄位。
+  {
+    const meet='class/encounter?class=999';
+    const put=(id,lastMain,lastAllies)=>sqlite.prepare('INSERT INTO xiyou_progress(user_id,data,updated_at) VALUES(?,?,?)')
+      .run(id,JSON.stringify({lastMain,lastAllies,dan:987,wrong:{private:true}}),clock);
+    sqlite.exec('SAVEPOINT encounter');
+    put('outsider','wk',['bj']);
+    put('student0','bj',['wk']);
+    await api(meet,'teacher',{},403);
+    assert.deepEqual(await api(meet,'student0',{}),{peer:null});
+    put('student1','ss',['ss','yin','__proto__','fu23','fu24','bl']);
+    assert.deepEqual(await api(meet,'student0',{}),{peer:{name:'student1',team:['ss','yin','fu23','bl']}});
+    put('student2','wk',['bj']);
+    assert.equal((await api(meet,'student0',{previous:'student1'})).peer.name,'student2');
+    sqlite.exec('ROLLBACK TO encounter; RELEASE encounter');
+    console.log('同班偶遇身分、隔班、排除本人、欄位及陣容驗證通過');
+  }
   const draft={className:'上傳測試',title:'第一份',data:{題目:bank},expectedUpdatedAt:null};
   await api('admin/bank','teacher',draft);
   await api('admin/bank','other',{...draft,title:'過期草稿'},409);

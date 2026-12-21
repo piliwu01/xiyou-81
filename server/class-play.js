@@ -120,6 +120,32 @@ export async function classPlay(env,user,path,method,body,url,req){
   const cls=teacher?String(url.searchParams.get('class')||body.className||'').trim():user.class_name;
   if(!cls||cls.length>40)reject('請先選擇班級。',403);
   const now=Date.now(),day=dayOf(now);
+  if(path==='/class/encounter'&&method==='POST'){
+    if(teacher)reject('僅限學生偶遇同班隊伍。',403);
+    // 班級及本人身分只取自登入資料。只取公開的最後編隊，略過尚未編隊者。
+    const {results}=await db.prepare(`SELECT u.display_name AS name,
+      json_extract(p.data,'$.lastMain') AS leader,
+      json_extract(p.data,'$.lastAllies') AS members
+      FROM users u JOIN xiyou_progress p ON p.user_id=u.id
+      WHERE u.role='student' AND u.class_name=? AND u.id<>? AND u.must_change=0
+      AND json_valid(p.data) AND json_type(p.data,'$.lastAllies')='array'
+      ORDER BY random()`).bind(cls,user.id).all();
+    const previous=body.previous;
+    let fallback=null;
+    for(const row of results){
+      if(!roles.includes(row.leader))continue;
+      const team=[row.leader];
+      for(const id of JSON.parse(row.members)){
+        if(typeof id!=='string'||team.includes(id))continue;
+        if(roles.includes(id)||monsters.includes(id)||/^fu(?:[0-9]|1[0-9]|2[0-3])$/.test(id))team.push(id);
+        if(team.length===4)break;
+      }
+      const name=String(row.name||'同班同學').slice(0,30);
+      if(name!==previous)return {peer:{name,team}};
+      fallback={name,team};
+    }
+    return {peer:fallback};
+  }
   if(path==='/class/fusion'&&method==='GET'){
     const {results}=await db.prepare(`SELECT f.fusion id,u.display_name name FROM xiyou_fusion_first f
       JOIN users u ON u.id=f.user_id AND u.class_name=f.class_name AND u.role='student'
