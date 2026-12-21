@@ -74,6 +74,18 @@ try{
  fuAnswer(true);fuAttack(c);fuHurt(c,10)
  tested++
  }
+ // 既有收藏不重煉，從 1 星＋2 星直接升到 2 星＋2 星。
+ pickAllies=['fu0','bj','ss'];ptSlot='0';ptTab='mon'
+ save.bond[BOSS.huangfeng.cy]=BOND_PER
+ save.bond[unitOf('fu0').cy]=2*BOND_PER
+ fuSlots=['honghai','huangfeng'];fuHome()
+ check(fuRoot.innerText.includes('紅孩兒 1 星 ＋ 黃風怪 2 星'),'素材星級')
+ for(const [stars,risk] of [[1,15],[2,10]]){
+  save.bond[BOSS.honghai.cy]=(stars-1)*BOND_PER
+  ptDraw();drawTeam()
+  check($('pt-info').textContent.includes('反叛按 '+stars+' 星計算・本隊 '+risk+'%'),'編隊反叛率')
+  check($('tm-note').textContent.includes('焚天風魔（反叛按 '+stars+' 星）'+risk+'%'),'戰前反叛率')
+ }
  const base=progressBase(save),r=copyProgress(save)
  r.fusion.own.fu1=3;d.own.fu1=2
  check(mergeSave(r,save,base).fusion.own.fu1===4,'merge')

@@ -1383,7 +1383,8 @@ const SF_KIN={yin:["taibai","雙叉嶺上，太白金星救出被牠擄走的唐
  jiuling:["taiyi","原是太乙救苦天尊的坐騎九頭獅子"],yutu:["taiyin","原是月宮搗藥的玉兔"],xiniu:["maori","被二十八宿的四木禽星收服"]};
 const KIN_RATE=.05;
 const kinOf=(id,eq)=>!!eq&&!!SF_KIN[id]&&SF_KIN[id][0]===eq;
-const rateOf=(id,n,st,eq)=>{if(fuMap.has(id))return 0;const r=betrayRate(n,st)*(abOn("taibai-2")?.5:1); /* 太白「招安」：反叛率減半（2026-11-28） */return kinOf(id,eq)?Math.min(r,KIN_RATE):r};
+const riskPercent=r=>Math.round(r*1000)/10;
+const rateOf=(id,n,st,eq)=>{if(fuMap.has(id))st=fuRiskStars(id);const r=betrayRate(n,st)*(abOn("taibai-2")?.5:1); /* 太白「招安」：反叛率減半（2026-11-28） */return kinOf(id,eq)?Math.min(r,KIN_RATE):r};
 const SF_LATER=[];
 save.sf=save.sf||{eq:"",dao:{},on:[]};
 const sfOpen=k=>!!SF[k]&&(!!SF[k].start||!!sealOf(SF[k].vol)); /* 2026-12-09 使用者：觀音一開始就能設為加持神佛 */
@@ -3037,7 +3038,7 @@ const TUT={
  dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
  items:{g:"feat",t:"使用道具",d:"輪到你時按「道具・戰術」即可使用。每場共用 2 次，裝備八卦爐可用 3 次。使用道具不用答題，也不花回合，用完還能接著出招。",sel:'[data-cmd="more"]'},
  shiny:{g:"feat",t:"異色魔王",d:`重打已通關的一般關卡，有 ${shinyPercent} 機率遇到：配色不同，多一招原著法寶招。打倒多 3 顆妖丹；收服過一般版也能再收服異色版。`},
- monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"隊上有 1、2、3 隻妖怪時，每隻的基礎反叛率分別是 15%、30%、45%。熟練度升星、覺醒和神佛加持都能降低反叛率。熟練度 3 星且已覺醒的妖怪，反叛率固定為 0%。"}};
+ monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"隊上有 1、2、3 隻妖怪時，每隻的基礎反叛率分別是 15%、30%、45%。熟練度升星、覺醒和神佛加持都能降低反叛率。熟練度 3 星且已覺醒的妖怪，反叛率固定為 0%。融合妖怪按兩位素材較低星計算，含覺醒星。"}};
 let pulseSel="";
 const coach=k=>new Promise(res=>{
   if(!TUT[k]||save.tut[k])return res();
@@ -3528,7 +3529,7 @@ const HELP_PAGES=[
  <li><b>異色魔王</b>：重打已通關的一般關卡，每次開戰有 ${shinyPercent} 機率遇到異色魔王（第一～八卷每隻魔王都有）。卷末試煉與鎮妖塔不會出現。異色版有專屬配色與原著法寶招，打倒多 3 顆妖丹；收服過一般版也能再收服異色版，帶上場時用異色的樣子。</li>
  <li><b>神佛開光</b>：已加入的神佛，又在籤筒抽到祂的神佛卡，就會<b>開光</b>（神佛譜卡片有金光）：請祂加持時打贏一場，道行額外 +2，比較快學會能力。</li>
  <li><b>師徒真身</b>：在籤筒抽到徒弟的仙品卡，這位徒弟就<b>現出真身</b>（戰場上腳下有金光、名字旁有「真」字）：上場時血量、攻擊 +5%；當主角時開戰能量 +1。</li>
- <li><b>窩裡反</b>：隊上帶 1、2、3 隻妖怪時，每隻妖怪的基礎反叛率分別是 15%、30%、45%。從初始 1 星起，每多 1 顆熟練度星或覺醒星，反叛率少 5 個百分點。<b>熟練度 3 星且已覺醒</b>的妖怪，反叛率固定為 0%。</li>
+ <li><b>窩裡反</b>：隊上帶 1、2、3 隻妖怪時，每隻妖怪的基礎反叛率分別是 15%、30%、45%。從初始 1 星起，每多 1 顆熟練度星或覺醒星，反叛率少 5 個百分點。<b>熟練度 3 星且已覺醒</b>的妖怪，反叛率固定為 0%。融合妖怪按素材較低星計算，所有原始素材均滿星覺醒才不反叛。</li>
  <li><b>妖怪被動</b>：收服的妖怪當隊友，符合條件時才發動。首次會看到專屬演出；頻繁生效的被動以短圖像與效果提示呈現。</li>
  </ul>`},
 {t:"神佛加持",art:`<div class="hp-sf"><img src="art/sf-taibai.webp" alt=""><img src="art/sf-guanyin.webp" alt=""></div><figcaption>觀音先在，試煉再添神佛</figcaption>`,
@@ -3569,7 +3570,7 @@ HELP_PAGES.push({t:"新手教學",body:()=>Object.values(TUT)
   .filter(entry=>!entry.staff||cloudReady()&&cloud.user.role==="teacher")
   .map(entry=>`<details><summary>${esc(entry.t)}</summary><p>${esc(entry.d)}</p></details>`).join("")});
 let helpCur=0;
-HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，不反叛，與指定魔王同行觸發共鳴。班級首發依雲端首次存檔順序。</li></ul>`});
+HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，與指定魔王同行觸發共鳴。</li><li>反叛率取兩位素材較低的星級，含覺醒星。二次融合也逐層取低，素材升星後自動更新，不必重煉。融合妖怪自己的熟練度只提升血量和攻擊。班級首發依雲端首次存檔順序。</li></ul>`});
 const showHelp=i=>{helpCur=Math.max(0,Math.min(HELP_PAGES.length-1,i));const p=HELP_PAGES[helpCur],pg=$("hp-page");
   pg.innerHTML=`${p.art?`<figure>${p.art}</figure>`:""}<div class="hp-text"><h3>${p.t}</h3>${typeof p.body==="function"?p.body():p.body}</div>`;pg.scrollTop=0;pg.setAttribute("aria-labelledby","hp-t"+helpCur);
   $("hp-tabs").querySelectorAll("button").forEach((b,j)=>{b.setAttribute("aria-selected",j===helpCur);b.tabIndex=j===helpCur?0:-1;if(j===helpCur&&$("help").classList.contains("on"))b.scrollIntoView({block:"nearest",inline:"center"})});
@@ -3634,7 +3635,7 @@ const ptFill=()=>{pickAllies=fuCleanTeam(pickAllies);
   for(const id of Object.keys(CH))if(pickAllies.length<3&&id!==pickMain&&!pickAllies.includes(id))pickAllies.push(id)};
 const ptSave=()=>{save.lastMain=pickMain;save.lastAllies=pickAllies.slice();persist()};
 const ptEq=()=>save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";
-const ptSlotHtml=(id,lab,key,crown,risk=0)=>{const u=crown?talentUnitOf(id):unitOf(id),rp=Math.round(risk*100);return `<button class="pt-slot${rp?" pt-risk":""}" data-slot="${key}" aria-pressed="${ptSlot===key}"${rp?` aria-label="${lab}：${u.n}，可能窩裡反 ${rp}%"`:""}>${crown?'<span class="pt-crown">由你操作</span>':""}${rp?`<span class="pt-rsk" aria-hidden="true">⚠ 窩裡反 ${rp}%</span>`:""}<span class="lab">${lab}</span><span class="pic"><img src="${u.img}" alt="" class="${u.flip?"flip":""}"></span><span class="nm">${etag(u.e)}${u.n}</span><span class="st">血 ${u.max}・攻 ${u.atk}</span></button>`};
+const ptSlotHtml=(id,lab,key,crown,risk=0)=>{const u=crown?talentUnitOf(id):unitOf(id),rp=riskPercent(risk);return `<button class="pt-slot${rp?" pt-risk":""}" data-slot="${key}" aria-pressed="${ptSlot===key}"${rp?` aria-label="${lab}：${u.n}，可能窩裡反 ${rp}%"`:""}>${crown?'<span class="pt-crown">由你操作</span>':""}${rp?`<span class="pt-rsk" aria-hidden="true">⚠ 窩裡反 ${rp}%</span>`:""}<span class="lab">${lab}</span><span class="pic"><img src="${u.img}" alt="" class="${u.flip?"flip":""}"></span><span class="nm">${etag(u.e)}${u.n}</span><span class="st">血 ${u.max}・攻 ${u.atk}</span></button>`};
 const ptInfo=()=>{let h="";
   if(ptSlot==="sf"){const k=ptEq();
     if(!k)h=`<h3>不加持</h3><div class="sub">選一位神佛，主角會得到加成，還多一個「法術」指令。</div>`;
@@ -3645,7 +3646,7 @@ const ptInfo=()=>{let h="";
       h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>真身</dt><dd>${u.zs?`<b class="awk-on">真 已現真身</b>：血量、攻擊 +5%，當主角開戰能量 +1`:`在籤筒抽到「${u.n}」仙品卡就會現出真身（血量、攻擊 +5%，當主角開戰能量 +1）`}${u.zs?`<br><button type="button" class="dxtalk" data-zs="${id}">▶ 重聽真身台詞</button>`:""}</dd>${asMain?`<dt>主角被動「${PASSIVE[id].n}」</dt><dd>${PASSIVE[id].d}</dd><dt>絕技「${SPC[id].n}」</dt><dd>${SPC[id].d}</dd>`:`<dt>隊友被動「${ALLYPV[id].n}」</dt><dd>${ALLYPV[id].d}</dd><dt>當主角時</dt><dd>被動「${PASSIVE[id].n}」、絕技「${SPC[id].n}」</dd>`}</dl>`}
     else if(fuMap.has(id))h=fuInfo(fuMap.get(id));
     else{const b=BOSS[id],st=u.mst,nm=pickAllies.filter(x=>!CH[x]).length,eq=ptEq();
-      h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>熟練度</dt><dd>${starStr(mstStars(b.cy))}${mstStars(b.cy)<3?`（再同行 ${bondLeft(b.cy)} 場升星）`:"（已滿）"}</dd><dt>覺醒</dt><dd>${u.awk?`<b class="awk-on">✦ 已覺醒</b>：血量、攻擊 +10%，反叛率 −5%`:`在籤筒抽到「${b.n}」卡就會覺醒（血量、攻擊 +10%，反叛率 −5%）`}</dd><dt>妖怪被動「${MPASSIVE[id].n}」</dt><dd>${MPASSIVE[id].d}</dd><dt>窩裡反</dt><dd>${pickAllies.includes(id)?`這隊帶了 ${nm} 隻妖怪，牠的反叛率 <b>${Math.round(rateOf(id,nm,st,eq)*100)}%</b>${kinOf(id,eq)?`（${SF[eq].n}鎮著）`:""}`:"放進隊伍後才會計算"}</dd></dl>`}}
+      h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>熟練度</dt><dd>${starStr(mstStars(b.cy))}${mstStars(b.cy)<3?`（再同行 ${bondLeft(b.cy)} 場升星）`:"（已滿）"}</dd><dt>覺醒</dt><dd>${u.awk?`<b class="awk-on">✦ 已覺醒</b>：血量、攻擊 +10%，反叛率 −5%`:`在籤筒抽到「${b.n}」卡就會覺醒（血量、攻擊 +10%，反叛率 −5%）`}</dd><dt>妖怪被動「${MPASSIVE[id].n}」</dt><dd>${MPASSIVE[id].d}</dd><dt>窩裡反</dt><dd>${pickAllies.includes(id)?`這隊帶了 ${nm} 隻妖怪，牠的反叛率 <b>${riskPercent(rateOf(id,nm,st,eq))}%</b>${kinOf(id,eq)?`（${SF[eq].n}鎮著）`:""}`:"放進隊伍後才會計算"}</dd></dl>`}}
   if(ptSlot==='main'){const tUsed=talentCost(talentBuild(pickMain)),tCap=talentCapacity(),tLeft=Math.max(0,tCap-tUsed);h+=`<button class="pt-back tl-entry${tLeft?" tl-left":""}" data-talents="${pickMain}">✦ 主角天賦 <b>${tUsed} / ${tCap}</b> 點 ▸${tLeft?`<span class="tl-seal">可配 ${tLeft} 點！</span>`:""}</button><p class="tl-entry-note">僅當主角生效；免費重配，各角色分別記住。</p>`;} /* 2026-12-09 使用者選 B：朱漆牌；還有點數沒配時金光呼吸＋「可配 N 點！」 */
   $("pt-info").innerHTML=h};
 const ptDraw=()=>{
@@ -3778,12 +3779,12 @@ const drawTeam=()=>{
   preloadMonsterFeats(mons);
   const mpv=mons.map(id=>`${fuName(id)}「${MPASSIVE[id].n}」：${MPASSIVE[id].d}`).join("；");
   const eqk=save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";
-  const each=mons.map(id=>{const aw=awake(id),st=unitOf(id).mst;return `${fuName(id)}（${"★".repeat(st-(aw?1:0))}${aw?"✦":""}）<b>${Math.round(rateOf(id,nm,st,eqk)*100)}%</b>${kinOf(id,eqk)?`（${SF[eqk].n}鎮著）`:""}`}).join("、");
+  const each=mons.map(id=>{const aw=awake(id),st=unitOf(id).mst;return `${fuName(id)}（${fuMap.has(id)?"反叛按 "+fuRiskStars(id)+" 星":"★".repeat(st-(aw?1:0))+(aw?"✦":"")}）<b>${riskPercent(rateOf(id,nm,st,eqk))}%</b>${kinOf(id,eqk)?`（${SF[eqk].n}鎮著）`:""}`}).join("、");
   const pv=PASSIVE[pickMain];
   const apvs=pickAllies.filter(id=>ALLYPV[id]).map(id=>`${CH[id].s}「<b>${ALLYPV[id].n}</b>」：${ALLYPV[id].d}`).join("；");
   const tws=stage&&stage.tower?`<span class="pvline twline">鎮妖塔規則：${stage.rules.map(r=>`<b>${twRuleInfo(r)[0]}</b>`).join("、")||"雙魔王"}${allyCap()<3?`（隊友最多 ${allyCap()} 位）`:""}${twV("el")||twR("noMon")?"；不符合的隊友不能選":""}</span><br>`:"";
   const ko=kaoOf(stage),kos=ko?`<span class="pvline twline">關卡考驗「<b>${ko.n}</b>」：${ko.d}</span><br>`:"";
-  $("tm-note").innerHTML=tws+kos+(pv?`<span class="pvline">主角被動「<b>${pv.n}</b>」：${pv.d}（只有當主角時發動）</span><br>`:"")+(apvs?`<span class="pvline">隊友被動　${apvs}</span><br>`:"")+`隊友已選 <b>${pickAllies.length} / ${allyCap()}</b>　${hasWk?`救命毫毛 ${hairMax()} 根　`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>　"}${nm?`<br><span class="betray">帶了 ${nm} 隻收服的妖怪，每次輪到牠們行動時窩裡反的機率：${each}。熟練度每多一顆星，反叛率少 5%。</span><br><span class="pvline">妖怪被動　${mpv}</span>`:Object.keys(save.caught).length?"":"收服的魔王會出現在這裡"}`;
+  $("tm-note").innerHTML=tws+kos+(pv?`<span class="pvline">主角被動「<b>${pv.n}</b>」：${pv.d}（只有當主角時發動）</span><br>`:"")+(apvs?`<span class="pvline">隊友被動　${apvs}</span><br>`:"")+`隊友已選 <b>${pickAllies.length} / ${allyCap()}</b>　${hasWk?`救命毫毛 ${hairMax()} 根　`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>　"}${nm?`<br><span class="betray">帶了 ${nm} 隻收服的妖怪，每次輪到牠們行動時窩裡反的機率：${each}。每多 1 星降低 5 個百分點，4 星不反叛。融合妖怪按素材較低星計算。</span><br><span class="pvline">妖怪被動　${mpv}</span>`:Object.keys(save.caught).length?"":"收服的魔王會出現在這裡"}`;
   const se=save.sf.eq&&sfOpen(save.sf.eq)?SF[save.sf.eq]:null;
   $("tm-note").innerHTML+=se?`<br><span class="pvline">神佛加持「<b>${se.n}</b>」：${se.bonus}；法術「${se.sp[0]}」</span>`:"";
   const sk=Object.keys(SF).filter(sfOpen);
@@ -3974,7 +3975,7 @@ const openBuff=()=>{
   const pv=PASSIVE[main.id];
   const mons=party.filter(p=>p.kind==="mon"),nm=mons.length;
   sec.push(`<h3>被動</h3><ul>${pv?buffRow(main.s+"「"+pv.n+"」",pv.d):""}${allies.filter(p=>ALLYPV[p.id]).map(p=>buffRow(p.s+"「"+ALLYPV[p.id].n+"」",ALLYPV[p.id].d+(p.hp<=0?"　<em>（已倒下，沒有效果）</em>":""),p.hp<=0?"dim":"")).join("")}${mons.map(p=>buffRow(p.n+"「"+MPASSIVE[p.mid].n+"」",MPASSIVE[p.mid].d+(p.hp<=0?"　<em>（已倒下，沒有效果）</em>":""),p.hp<=0?"dim":"")).join("")}</ul>`);
-  if(nm)sec.push(`<h3>窩裡反機率</h3><ul>${mons.map(p=>buffRow(p.n,Math.round(rateOf(p.mid,nm,p.mst,sfNow)*100)+"%"+(kinOf(p.mid,sfNow)?`　<em>（${SF[sfNow].n}鎮著）</em>`:""))).join("")}</ul>`);
+  if(nm)sec.push(`<h3>窩裡反機率</h3><ul>${mons.map(p=>buffRow(p.n,riskPercent(rateOf(p.mid,nm,p.mst,sfNow))+"%"+(kinOf(p.mid,sfNow)?`　<em>（${SF[sfNow].n}鎮著）</em>`:""))).join("")}</ul>`);
   const tb=main.talents||{war:0,guard:0,self:0};
   sec.push(`<h3>主角天賦（${talentCost(tb)} 點）</h3><ul>${Object.entries(talentBranches(main.id)).map(([key,b])=>b.nodes.slice(0,tb[key]).map(([n,d])=>buffRow(n,d)).join('')).join('')||buffRow('尚未配點','回到編隊選主角，再按「天賦」免費配點')}</ul>`);
   /* 目前的狀態 */

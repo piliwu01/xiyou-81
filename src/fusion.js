@@ -100,9 +100,22 @@ function fuHurt(p,d){
  if(d>=p.hp&&!p.savedFu&&['替身','星佑'].includes(t.pass)){p.savedFu=true;bubble(p,'幻影替身！');return p.hp-1}
  return d
 }
+// 反叛只看原始素材的即時星級。妖皇沿配方遞迴計算，不讀融合體的戰鬥熟練度。
+function fuRiskStars(id){
+ const t=fuMap.get(id)
+ if(t)return Math.min(fuRiskStars(t.a),fuRiskStars(t.b))
+ return mstStars(BOSS[id].cy)+Number(awake(id))
+}
+function fuRiskText(t){
+ const stars=fuRiskStars(t.id)
+ const n=pickAllies.filter(k=>!CH[k]).length
+ const team=pickAllies.includes(t.id)
+ const risk=riskPercent(rateOf(t.id,team?n:1,stars,ptEq()))
+ return '反叛按 '+stars+' 星計算・'+(team?'本隊':'只帶這隻妖怪時')+' '+risk+'%'
+}
 function fuInfo(t){
  const u=fuUnit(t)
- return `<h3>${u.shiny?'異色・':''}${t.n}　${starStr(u.mst)}</h3>血量 ${u.max} ／ 攻擊 ${u.atk}・不反叛<p>${t.skill}｜${u.role}</p>同隊共鳴（每隊限一隻融合妖怪）${fuLinks(t).map(l=>'<p>'+(pickAllies.includes(l.k)?'✦ ':'')+fuName(l.k)+'・'+l.text+'</p>').join('')}`
+ return `<h3>${u.shiny?'異色・':''}${t.n}　${starStr(u.mst)}</h3>血量 ${u.max} ／ 攻擊 ${u.atk}<p>${fuRiskText(t)}</p><p>${t.skill}｜${u.role}</p>同隊共鳴（每隊限一隻融合妖怪）${fuLinks(t).map(l=>'<p>'+(pickAllies.includes(l.k)?'✦ ':'')+fuName(l.k)+'・'+l.text+'</p>').join('')}`
 }
 function fuData(){
  const d=save.fusion??={}
@@ -177,14 +190,14 @@ function fuHome(note=''){
  fuPage(`<div id="fu-news">${esc(fuMsg)}</div><div class="fu-hall">${slots}</div>
  <div class="fu-note">${note?'<p>'+note+'</p>':''}
  ${!sealOf(1)?'<h2>通過第一卷試煉後開爐</h2>':!t?'<h2>'+(fuSlots.filter(Boolean).length<2?'請選兩位已收服的魔王':d.miss[fuCode(fuSlots)]?'這一對試過了，換一位吧':'靈氣不合，換一位試試')+'</h2>':
- `<h2>${t.rank}・${count?t.n:'爐火相應'}</h2>${t.hint}<p>${t.total} 題答對 ${t.need} 題　／　${d.rare[t.id]?'已得異色':'異色 '+fuRate(t)+'%・第 10 次成功必得（'+count+'/10）'}</p>`}
+ `<h2>${t.rank}・${count?t.n:'爐火相應'}</h2>${t.hint}<p>${fuName(t.a)} ${fuRiskStars(t.a)} 星 ＋ ${fuName(t.b)} ${fuRiskStars(t.b)} 星</p><b>反叛按較低的 ${fuRiskStars(t.id)} 星計算</b><small>含覺醒星，素材升星後自動更新，不必重煉。</small><p>${t.total} 題答對 ${t.need} 題　／　${d.rare[t.id]?'已得異色':'異色 '+fuRate(t)+'%・第 10 次成功必得（'+count+'/10）'}</p>`}
  <button data-f="book">查配方</button> <button class="fu-main" data-f="go" ${ready?'':'disabled'}>開始煉妖</button>
  ${count?'<button data-f="result" data-i="'+t.i+'">去編隊</button>':''}
  <p>融合保留兩位素材。異色只改外觀，素材中有 0、1、2 隻異色時，機率分別為 5%、15%、35%。</p>
  </div>`)
 }
 function fuPick(i){
- fuPage('<button data-f="home">返回煉妖房</button><p>選擇已收服的魔王，剪影下方標示取得關卡。</p><div class="fu-grid">'+fuKeys.map(k=>`<button data-f="select" data-i="${i}" data-k="${k}" ${!fuHave(k)||fuSlots[1-i]===k?'disabled':''}><img class="${fuHave(k)?'':'fu-dark'}" src="${fuImage(k)}" alt="">${fuHave(k)?fuName(k):'未取得'}<small>${fuOrigin(k)}</small></button>`).join('')+'</div>')
+ fuPage('<button data-f="home">返回煉妖房</button><p>選擇已收服的魔王，剪影下方標示取得關卡。</p><div class="fu-grid">'+fuKeys.map(k=>`<button data-f="select" data-i="${i}" data-k="${k}" ${!fuHave(k)||fuSlots[1-i]===k?'disabled':''}><img class="${fuHave(k)?'':'fu-dark'}" src="${fuImage(k)}" alt="">${fuHave(k)?fuName(k):'未取得'}<small>${fuOrigin(k)}${fuHave(k)?'・'+fuRiskStars(k)+' 星':''}</small></button>`).join('')+'</div>')
 }
 function fuBook(){
  const d=fuData()
@@ -192,7 +205,7 @@ function fuBook(){
  const won=fuHave(t.id),known=won||!t.r||d.known[t.id],ready=fuHave(t.a)&&fuHave(t.b)
  return `<article><img class="${won?'':'fu-dark'}" src="${fuPic(t,fuSh(t.id))}" alt=""><div><b>${t.rank}・${won?(fuSh(t.id)?'異色 ':'')+t.n:'第 '+(t.i+1)+' 式'}</b>
  <small>${known?[t.a,t.b].map(k=>(fuHave(k)?'✓ ':'')+fuName(k)+'（'+fuOrigin(k)+'）').join('<br>'):t.hint}</small>
- <small data-first="${t.id}">${esc(fuBy(t.id))}</small>
+ ${won?'<small>反叛按 '+fuRiskStars(t.id)+' 星計算</small>':''}<small data-first="${t.id}">${esc(fuBy(t.id))}</small>
  ${won?'<button data-f="result" data-i="'+t.i+'">查看與編隊</button>':''}
  <button data-f="${known?'use':'hint'}" data-i="${t.i}" ${known&&!ready?'disabled':''}>${known?ready?'套用':'尚缺素材':'提示'}</button></div></article>`
  }).join('')+'</div>')
