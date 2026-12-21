@@ -421,6 +421,21 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
     await c.run('b.hp=0;allyTurn(u)');assert.equal(c.f.hp,1);
     await c.run('allyTurn(u)');assert.equal(c.f.hp,1);assert.equal(c.a.hp,400);
   });
+  await test('相同關卡連敗兩次才提示，勝利或改關重算，提示符合當關角色',()=>{
+    const c=fixture();
+    c.run('stage=STAGES.find(s=>s.id===5);endBattle("lose")');
+    assert.doesNotMatch(c.run('$("end-r").innerHTML'),/唐僧提醒/);
+    c.run('endBattle("lose")');
+    assert.match(c.run('$("end-r").innerHTML'),/唐僧提醒.*山貓醫妖/s);
+    c.run('stage=makeTrial(1);endBattle("lose")');
+    assert.doesNotMatch(c.run('$("end-r").innerHTML'),/唐僧提醒/);
+    c.run('endBattle("lose")');
+    assert.match(c.run('$("end-r").innerHTML'),/唐僧提醒.*一位對手/s);
+    c.run('endBattle("win");endBattle("lose")');
+    assert.doesNotMatch(c.run('$("end-r").innerHTML'),/唐僧提醒/);
+    c.run('stage={tower:true,rules:["noSF"],floor:3,mini:[]};lossAdvice(false)');
+    assert.doesNotMatch(c.run('lossAdvice(false)'),/加持/);
+  });
   await test('悟空接續保留中頭目護主與普通隊友留盾規則',async()=>{
     const c=fixture();c.wk={...pc('wk'),reaction:'pending'};c.f=foe({sh:1,weak:[['木',1]]});
     c.chief=foe({id:'chief',chief:true,partner:true,guard:1,sh:1,weak:[]});

@@ -2607,6 +2607,9 @@ body:has(#fu-room:not([hidden])) #coach.on{z-index:1801;animation:none;mask-imag
  body:has(#fu-room:not([hidden])) #co-skip{margin-top:3px}
 }
 #jr[hidden]{display:none}
+body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:none;-webkit-mask-image:none}
+#end-r .loss-tip{border-left:4px solid #9a4c21;background:#ffdf963b}
+#end-r .loss-tip p{display:block;line-height:1.55;white-space:normal;text-align:left}
 #jr,#jr-help{color:#fff6de;font:600 17px/1.55 "Microsoft JhengHei",sans-serif;position:fixed;z-index:5000;text-align:center}
 #jr{inset:0;background:#091627 center/cover;overflow:auto;touch-action:pan-y;display:flex}
 #jr *{box-sizing:border-box}
@@ -3227,7 +3230,6 @@ const mergeCounts=(remote,local,base=null)=>Object.fromEntries([...new Set([...O
   k,base?combineCount(remote?.[k],local?.[k],base[k]):Math.max(remote?.[k]||0,local?.[k]||0)]));
 const sharedAwards=(remote,local,base)=>Object.keys(remote||{}).filter(k=>remote[k]&&local?.[k]&&!base?.[k]);
 const receipts=state=>Array.isArray(state.syncReceipts)?state.syncReceipts:[];
-/* 只留下需要計算差額的起點，錯題全文和卡片圖片不用再放一份。 */
 /* 取經奇遇。進度每次重新取自 save，雲端衝突合併後不沿用舊物件。 */
 const jrIds=["bj","ss","bl","wk"];
 const jrRoutes=[
@@ -3245,9 +3247,9 @@ const jrAway=k=>!!save.journey?.trip?.ids.includes(k);
 const jrToken=()=>globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random();
 const jrTotal=j=>j.loot.reduce((n,v)=>n+v,0);
 const jrValue=j=>j.loot.reduce((n,v,r)=>n+v*2*jrRoutes[r][3],0);
-function jrAdvance(){
+function jrAdvance(step=jrToken()){
   const t=save.journey?.trip;
-  if(t&&t.steps.length<jrRoutes[t.r][3]){t.steps.push(jrToken());persist()}
+  if(t&&!t.steps.includes(step)&&t.steps.length<jrRoutes[t.r][3]){t.steps.push(step);persist()}
 }
 function jrClaim(){
   const j=jrState(),t=j.trip;
@@ -3264,6 +3266,9 @@ function jrMerge(m,R,base){
   const j=copyProgress(winner);
   if(same){
     if(!a.trip&&b.trip)j.trip=b.trip;
+    if(a.trip&&b.trip&&a.trip.uid!==b.trip.uid){
+      j.notice="另一台裝置已先派隊前往"+jrRoutes[a.trip.r][0]+"，已保留該隊伍和進度。這次的"+jrRoutes[b.trip.r][0]+"派遣未成立。";
+    }
     if(a.trip&&a.trip.uid===b.trip?.uid)
       j.trip.steps=[...new Set([...a.trip.steps,...b.trip.steps])].slice(0,jrRoutes[j.trip.r][3]);
   }
@@ -3279,9 +3284,45 @@ function jrMerge(m,R,base){
   m.journey=j;
   if(j.trip&&m.lastAllies)m.lastAllies=m.lastAllies.filter(k=>!j.trip.ids.includes(k));
 }
+const teamKey=s=>JSON.stringify([s?.lastMain||"wk",...(s?.lastAllies||["bj","ss","bl"])]);
+function saveTeam(){
+  const next={lastMain:pickMain,lastAllies:pickAllies.slice()};
+  if(teamKey(save)!==teamKey(next))save.teamEdited=Math.max(Date.now(),(save.teamEdited||0)+1);
+  Object.assign(save,next);
+  persist();
+}
+function mergeTeam(m,remote,base){
+  const remoteChanged=teamKey(remote)!==teamKey(base);
+  const localChanged=teamKey(m)!==teamKey(base);
+  if(remote.lastMain&&(!m.lastMain||remoteChanged&&(!localChanged||(remote.teamEdited||0)>=(m.teamEdited||0)))){
+    m.lastMain=remote.lastMain;
+    m.lastAllies=(remote.lastAllies||[]).slice();
+    m.teamEdited=remote.teamEdited||0;
+  }
+}
+// 同一輪錯題從相同的上次訂正時間出發。圖片更新後沿用原題代碼。
+function correctionId(key,w){
+  const keys=[...(w.prior||[]),wrongStamp(key)];
+  return "q"+wrongStamp(keys[0]+"|"+Math.max(...keys.map(k=>save.wrongDone[k]||0)));
+}
+function recordBookAward(key){
+  const paid=save.bookPaid||(save.bookPaid={});
+  paid[key]=Date.now();
+  const keys=Object.keys(paid);if(keys.length>512)delete paid[keys.reduce((a,b)=>paid[a]<paid[b]?a:b)];
+}
+function mergeBookAwards(m,remote,base){
+  if(!m.bookPaid&&!remote.bookPaid)return;
+  const a=remote.bookPaid||{},b=m.bookPaid||{};
+  if(base){
+    const repeated=sharedAwards(a,b,base.bookPaid);
+    m.dan=Math.max(0,m.dan-repeated.reduce((n,id)=>n+(id.startsWith("p")?BOOK_PERFECT:BOOK_DAN),0));
+  }
+  m.bookPaid=Object.fromEntries(Object.entries({...a,...b}).sort((x,y)=>y[1]-x[1]).slice(0,512));
+}
+/* 只留下需要計算差額的起點，錯題全文和卡片圖片不用再放一份。 */
 function progressBase(source){
   const {dan,classDan,threeStarClaims,items,bond,sf,stat,sl,wlog,tower,gacha,daily,fusion}=source||{};
-  return copyProgress({journey:source?.journey,dan,classDan,threeStarClaims,items,bond,sf:{dao:sf?.dao},stat,sl,
+  return copyProgress({lastMain:source?.lastMain,lastAllies:source?.lastAllies,bookPaid:source?.bookPaid,journey:source?.journey,dan,classDan,threeStarClaims,items,bond,sf:{dao:sf?.dao},stat,sl,
     wlog:Object.fromEntries(Object.entries(wlog||{}).map(([k,w])=>[k,w.n])),tower,gacha,daily,fusion});
 }
 /* 已知共同版本時，兩邊的新增和消耗都計入。舊草稿沒有起點，沿用原本的保守合併方式。 */
@@ -3312,6 +3353,9 @@ function mergeSave(remote,local,base=null){
     const dailyDan=state=>dyDan(state.daily,daily.m),dailyFix=dailyDan({daily})-dailyDan(R)-dailyDan(local)+dailyDan(base);
     m.dan=Math.max(0,balance(R)+balance(local)-balance(base)+classDan-repeatedStars*FIRST_THREE_STAR_DAN-repeatedTower+dailyFix);
   }
+  if((R.lossRun?.at||0)>(m.lossRun?.at||0))m.lossRun=R.lossRun;
+  mergeTeam(m,R,base);
+  mergeBookAwards(m,R,base);
   jrMerge(m,R,base);
   m.daily=daily;
   m.threeStarClaims=[...claims];
@@ -3355,7 +3399,13 @@ function reconcileProgress(remote){
   const delivered=cloud.attempt&&receipts(data).includes(cloud.attempt.id);
   const base=delivered?progressBase(cloud.attempt.data):cloud.base;
   const unchanged=delivered&&JSON.stringify(save)===JSON.stringify(cloud.attempt.data);
+  const previous=teamKey(save);
   replaceProgress(unchanged?data:mergeSave(data,save,base));
+  if(previous!==teamKey(save)&&!stage?.tower){
+    pickMain=save.lastMain||"wk";pickAllies=(save.lastAllies||["bj","ss","bl"]).slice();
+    if($("team").classList.contains("on"))openTeam();
+    if($("party").classList.contains("on")){ptFill();ptDraw()}
+  }
   cloud.version=remote.version;
   cloud.base=progressBase(data);
   cloud.attempt=null;
@@ -4335,8 +4385,9 @@ function pruneWrong(state){
   }
 }
 function resolveWrong(key,w){
+  const receipt=correctionId(key,w);recordBookAward(receipt);
   for(const id of [wrongStamp(key),...(w.prior||[])])save.wrongDone[id]=Math.max(Date.now(),w.at||0,save.wrongDone[id]||0);
-  delete save.wrong[key];jrAdvance();
+  delete save.wrong[key];jrAdvance(receipt);return receipt;
 }
 const nextWrongTime=(key,w)=>Math.max(Date.now(),(w.at||0)+1,...[wrongStamp(key),...(w.prior||[])].map(id=>(save.wrongDone[id]||0)+1));
 const addWrong=q=>{if(q.noBook)return;{const k=wkey(q),L=save.wlog,o=L[k]||{q:q.q,a:q.a[0],n:0,...(q.img&&q.img[0]!=="#"?{img:q.img}:{})};o.n++;delete L[k];L[k]=o;const ks=Object.keys(L);if(ks.length>300)delete L[ks[0]]}
@@ -4593,7 +4644,7 @@ const pillCost=v=>Math.max(1,v.cost-(abOn("laojun-0")?1:0));
 
 /* ---------- 戰鬥狀態 ---------- */
 let party=[],foes=[],main=null,allies=[],energy=1,boost=0,morale=5,tactic="brk",round=1,target=0,stats,resolveTurn=null,cmdOn=false,cur="",menuMode="main",skipAllies=false,reviveUsed=false;
-let stage=null,pickMain=save.lastMain||"wk",pickAllies=save.lastAllies||["bj","ss","bl"];
+let stage=null,pickMain=save.lastMain||"wk",pickAllies=(save.lastAllies||["bj","ss","bl"]).slice();
 let dyFight=null; /* 今日一難進行中（daily.js）：妖怪、出戰角色、是否可以重選一次 */
 let sfNow="",sfReady=1,inBattle=false,sfGuardTo=0,sfGuardM=1,sfSoak=false; /* 這場加持的神佛、法術可用的回合、是否在戰鬥中 */
 const TAC={atk:"全力進攻",brk:"穩健出擊",pro:"保護我"};
@@ -6173,6 +6224,9 @@ const foeTurn=async f=>{
 /* ---------- 新手教學：依情境出現，每則只提醒一次 ---------- */
 save.tut=save.tut||{};
 const TUT={
+ journeyHeart:{g:"feat",t:"心魔降臨",d:"每訂正 5 道不同的錯題，就能解鎖一套暗黑造型，最多 4 套。以前訂正過的也算。點已解鎖的角色就能穿戴或換回原貌。"},
+ journeyTrip:{g:"feat",t:"妖怪遠征隊",d:"挑一個地點，派 3 隻沒上陣的主線妖怪出發。主線一般戰、訂正和遠征練習答對都能前進。答對 3～6 題後回來領珍寶和妖丹，隊員才會歸隊。"},
+ journeyPeer:{g:"feat",t:"同班偶遇",d:"主線一般戰獲勝後，有 20% 機會遇到同班同學的隊伍。點一位隊員，下一場普通主線開場會助陣一次，也能揮手道別。助陣需要連線，不用同時在線。"},
  lobby:{g:"feat",t:"從大廳出發",d:"「出發」會帶你去下一關，「取經路」可以回頭挑戰，「編隊」換主角和隊友。「怎麼玩？」的「新手教學」分頁可以隨時重看。"},
  start:{t:"歡迎來到戰鬥！",d:"右邊是你的隊伍，你操作的是有★的主角；左邊是魔王、中頭目和小妖。中頭目會幫魔王出招，但不能收服；小妖各有本事：盾兵會替魔王補盾、醫妖會補血。輪到你時，畫面中間會出現指令選單。"},
  /* 2026-12-06 補：第一關考驗小牌 */
@@ -6450,6 +6504,27 @@ const startBattle=async()=>{
   loop();
 };
 let lastResult=null;
+// 只根據已結算的同關連敗提供提示，不參與戰鬥計算。
+function lossAdvice(won){
+  const key=stage.tower?"tower-"+towerMonth()+"-"+stage.floor:String(stage.id);
+  const count=won?0:1+(save.lossRun?.key===key?save.lossRun.count:0);
+  save.lossRun={key,count,at:Math.max(Date.now(),(save.lossRun?.at||0)+1)};
+  if(count<2)return "";
+  const minis=(stage.mini||[]).map(k=>MINI[k]).filter(Boolean);
+  const healer=minis.find(f=>f.ai==="heal"),shield=minis.find(f=>f.ai==="shield");
+  const choices=[];
+  if(healer)choices.push("先點"+healer.n+"，讓全隊一起打牠，魔王就少了幫手補血。");
+  if(shield)choices.push("先集火"+shield.n+"，免得牠一直替魔王補盾。");
+  if(stage.trial||stage.boss2||stage.partner)choices.push("先集中打倒一位對手，減少每回合挨打的次數。看見另一位蓄力時，再轉去破盾。");
+  if(choices.length===0)choices.push("先揭露魔王的弱點，再用對應屬性破盾。破防後用蓄力招式追擊。");
+  if(!sfNow&&!twR("noSF")&&!kao("noSF")){
+    const name=sfOpen("taibai")?"太白金星":"觀音菩薩";
+    choices.push("再戰前先到編隊，請"+name+"加持主角。");
+  }
+  choices.push("魔王預告大招時，先打破牠的盾來中斷蓄力。來不及時，可用防禦蓄氣保護主角。");
+  const i=(count-2)%choices.length;
+  return '<section class="end-exchange loss-tip" aria-label="唐僧的戰術提示"><h3>唐僧提醒・連續 '+count+' 次未通關</h3><p>'+esc(choices[i])+'</p></section>';
+}
 const endBattle=r=>{
   cur="";cmdOn=false;inBattle=false;update();
   const pct=stats.asked?Math.floor(stats.right*1000/stats.asked)/10:0;
@@ -6479,6 +6554,7 @@ const endBattle=r=>{
   save.stat.asked+=stats.asked;save.stat.right+=stats.right;
   if(!stage.tower){const k=String(stage.id),a=Array.isArray(save.sl[k])?save.sl[k]:[0,0,0,0];save.sl[k]=[a[0]+1,a[1]+(r==="win"?1:0),a[2]+stats.asked,a[3]+stats.right]} /* 每關勝敗記錄；中途離開不算 */
   setTimeout(()=>cloudSave(),300);
+  const advice=lossAdvice(won);
   save.dan+=stats.dan;persist();
   lastResult={r,stars,capture};bgm(r==="win"?"win":"lose");
   $("end-h").textContent=r==="win"?"戰鬥勝利":"戰鬥失敗";
@@ -6494,10 +6570,10 @@ const endBattle=r=>{
     ${won?"":"<p>打贏後，其他達成的條件才會計入星等。</p>"}
   </section>`;
   const exchange=stats.exchange?`<section class="end-exchange" aria-label="戰後接話"><h3>戰後接話</h3>${stats.exchange.lines.map(([speaker,line])=>`<p><b>${esc(speaker)}</b><span>${esc(line)}</span></p>`).join("")}</section>`:"";
-  $("end-r").innerHTML=(tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}${tw.tix?"・取經籤 +1":""}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):rating)+exchange+
+  $("end-r").innerHTML=advice+(tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}${tw.tix?"・取經籤 +1":""}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):rating)+exchange+
    `<div><span>回合數</span><b>${round}</b></div><div><span>答對題數</span><b>${stats.right} / ${stats.asked}</b></div>`+
    (tw?`<div><span>全隊復活</span><b>${stats.revives||0} 人次</b></div><div><span>正確率</span><b class="gold">${pct}%</b></div>`:"")+
-   (r==="lose"?`<div><span>提示</span><b style="font-size:15px">先打倒盾兵或醫妖，再揭露魔王弱點</b></div>`:"")+
+   (r==="lose"&&!advice?`<div><span>提示</span><b style="font-size:15px">揭露弱點，打破妖氣盾再追擊</b></div>`:"")+
    `<div><span>妖丹</span><b class="gold">+${stats.dan+starDan}（共 ${save.dan} 顆）</b></div>`+
    (starDan?`<div><span>三星獎勵</span><b class="gold">其中 ${starDan} 顆來自首次三星</b></div>`:"")+
    (journal&&previousStars<3?`<div><span>取經手記</span><b>解鎖〈${esc(journal.title)}〉</b></div>`:"")+
@@ -6509,7 +6585,9 @@ const endBattle=r=>{
   $("end-btns").innerHTML=tw?(r==="win"&&stage.floor<20?`<button class="go" id="e-tnext">挑戰第 ${stage.floor+1} 層</button>`:r==="win"?"":`<button class="go" id="e-retry">再戰一次</button>`)+`<button class="go2" id="e-tower">返回鎮妖塔</button>`
     :r==="win"?`<button class="go" id="e-next">繼　續</button>${journal?'<button class="go2" id="e-journal">閱讀取經手記</button>':""}`:`<button class="go" id="e-retry">再戰一次</button><button class="go2" id="e-map">返回地圖</button>`;
   $("end").classList.add("on");
-  const b1=$("e-next")||$("e-tnext")||$("e-retry")||$("e-tower");b1.focus();
+  $("end").firstElementChild?.scrollTo(0,0);
+  const b1=$("e-next")||$("e-tnext")||$("e-retry")||$("e-tower");
+  if(advice){$("end-h").tabIndex=-1;$("end-h").focus();$("end").firstElementChild?.scrollTo(0,0)}else b1.focus();
   if($("e-tower"))$("e-tower").onclick=()=>{$("end").classList.remove("on");openTower()};
   if($("e-tnext"))$("e-tnext").onclick=()=>{$("end").classList.remove("on");towerGo(stage.floor+1)};
   if($("e-next"))$("e-next").onclick=afterWin;
@@ -6688,8 +6766,8 @@ const HELP_PAGES=[
  <li><b>蓄力</b>：先點選單下方的圓點，再選指令，會用掉那幾格能量（答錯也照扣）。</li>
  <li><b>防禦蓄氣</b>：按蓄力列右側的按鈕，花掉主角這回合的行動。答對後，本回合主角受到的妖怪攻擊傷害減半，能量 +1（最多 3 格），隊友照常行動。已選的蓄力格數會取消，原有能量保留。答錯或超時會觸發一般答錯懲罰。</li>
  <li><b>招式</b>蓄幾格就多打幾下，蓄滿 3 格連打 4 下、改答難題。<b>揭露弱點</b>看穿弱點後，再追擊蓄力的格數下。</li>
- <li><b>破防</b>：妖氣盾歸零，妖怪會暈眩、受到雙倍傷害。一般關卡的隊友普攻通常會留最後一格盾。悟空「找到正主」、白龍馬「掙韁救主」與卷末試煉的隊友攻擊可以削掉最後一格。</li>
- <li><b>士氣</b>：0～10，答對多半 +1、答錯多半 −1。士氣影響隊友的普通攻擊：士氣 5 是原本的 100%，每多 1 點 +8%、每少 1 點 −8%（士氣 10 是 +40%，士氣 0 是 −40%）。士氣條右邊的「隊友攻」就是目前的加成。</li>
+ <li><b>破防</b>：妖氣盾歸零，妖怪會暈眩、受到雙倍傷害。一般關卡的隊友普攻通常會留最後一格盾。悟空準備破盾後的接續攻擊、白龍馬「掙韁救主」與卷末試煉的隊友攻擊可以削掉最後一格。</li>
+ <li><b>士氣</b>：0～10。一般招式答對 +2、答錯 −2，揭露弱點答對 +1、答錯 −1。士氣影響隊友的普通攻擊：士氣 5 是原本的 100%，每多 1 點 +8%、每少 1 點 −8%（士氣 10 是 +40%，士氣 0 是 −40%）。士氣條右邊的「隊友攻」就是目前的加成。</li>
  <li><b>大招預告</b>：魔王要放大招前會顯示「下回合：招式名」。這時打破牠的盾，或用定身符，就能打斷大招。</li>
  </ul>`},
 {t:"小妖魔王",art:`<div class="hp-trio"><figure><img src="art/px-pangolin.webp" alt=""><b>盾兵</b></figure><figure><img src="art/px-fox.webp" alt=""><b>醫妖</b></figure><figure><img src="art/px-wolf.webp" alt=""><b>狼兵</b></figure></div>`,
@@ -6761,6 +6839,10 @@ const HELP_PAGES=[
  <li><b>持續回合</b>：持續效果含施放當回合，標示 2 回合就是當回合加下一回合。</li>
  <li><b>雙魔王試煉</b>：開場看穿弱點及削魔王盾會影響兩隻；單體法術與合擊優先影響選中的魔王。減傷、架開與閃避也適用魔王大招與答錯反擊；八戒鐵壁會把全體攻擊擋成只打中八戒一次。</li>
  </ul>`}];
+HELP_PAGES.push({t:"取經奇遇",art:"",body:`<p>從大廳「奇遇」或地圖「取經奇遇」進入。</p>
+ <ul><li><b>心魔降臨</b>　每訂正 5 道不同錯題，依序解鎖八戒、沙悟淨、白龍馬、悟空。歷史訂正也算，同一題只計一次造型進度。</li>
+ <li><b>妖怪遠征隊</b>　派 3 隻閒置的主線妖怪。普通主線、錯題訂正與遠征練習答對都能前進。火焰山、通天河、廣寒宮、五莊觀各需 3、4、5、6 題。領取珍寶與 6、8、10、12 顆妖丹後歸隊。換裝置前請先確認已同步。</li>
+ <li><b>同班偶遇</b>　學生主線勝利後按「繼續」，有 20% 機會遇到同班同學已存的隊伍。可邀一位隊員在下一場普通主線助陣一次，或揮手道別。需要連線，對方不用在線。試煉與鎮妖塔不消耗助陣。</li></ul>`});
 HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，與指定魔王同行觸發共鳴。</li><li>反叛率取兩位素材較低的星級，含覺醒星。二次融合也逐層取低，素材升星後自動更新，不必重煉。融合妖怪自己的熟練度只提升血量和攻擊。班級首發依雲端首次存檔順序。</li></ul>`});
 HELP_PAGES.push({t:"新手教學",body:()=>Object.values(TUT)
   .filter(entry=>!entry.staff||cloudReady()&&cloud.user.role==="teacher")
@@ -6829,7 +6911,7 @@ $("map-lobby").onclick=()=>{$("map").classList.remove("on");openLobby()};
 let ptSlot="main",ptTab="ch";
 const ptFill=()=>{pickAllies=fuCleanTeam(pickAllies);
   for(const id of Object.keys(CH))if(pickAllies.length<3&&id!==pickMain&&!pickAllies.includes(id))pickAllies.push(id)};
-const ptSave=()=>{save.lastMain=pickMain;save.lastAllies=pickAllies.slice();persist()};
+const ptSave=saveTeam;
 const ptEq=()=>save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";
 const ptSlotHtml=(id,lab,key,crown,risk=0)=>{const u=crown?talentUnitOf(id):unitOf(id),rp=riskPercent(risk);return `<button class="pt-slot${rp?" pt-risk":""}" data-slot="${key}" aria-pressed="${ptSlot===key}"${rp?` aria-label="${lab}：${u.n}，可能窩裡反 ${rp}%"`:""}>${crown?'<span class="pt-crown">由你操作</span>':""}${rp?`<span class="pt-rsk" aria-hidden="true">⚠ 窩裡反 ${rp}%</span>`:""}<span class="lab">${lab}</span><span class="pic"><img src="${u.img}" alt="" class="${u.flip?"flip":""}"></span><span class="nm">${etag(u.e)}${u.n}</span><span class="st">血 ${u.max}・攻 ${u.atk}</span></button>`};
 const ptInfo=()=>{let h="";
@@ -7007,7 +7089,7 @@ $("tm-ally").addEventListener("click",ev=>{const b=ev.target.closest(".pick");if
   if(b.disabled)return;if(fuMap.has(id)&&!pickAllies.includes(id)&&pickAllies.some(k=>fuMap.has(k))){pickAllies[pickAllies.findIndex(k=>fuMap.has(k))]=id;drawTeam();return}if(pickAllies.includes(id))pickAllies=pickAllies.filter(x=>x!==id);else if(pickAllies.length<allyCap())pickAllies.push(id);else{pickAllies.shift();pickAllies.push(id)}drawTeam()});
 $("tm-sf").addEventListener("click",ev=>{const b=ev.target.closest(".sfchip");if(!b)return;save.sf.eq=b.dataset.sf;persist();drawTeam()});
 $("tm-go").onclick=async()=>{if($("tm-go").disabled)return;if(pickAllies.some(jrAway)){openTeam();return}$("team").classList.remove("on");
-  if(!stage.tower){save.lastMain=pickMain;save.lastAllies=pickAllies.slice();persist()} /* 塔裡有隊伍限制，不改大廳記住的隊伍 */ /* 大廳顯示上次的主角 */
+  if(!stage.tower){saveTeam()} /* 塔裡有隊伍限制，不改大廳記住的隊伍 */ /* 大廳顯示上次的主角 */
   if(stage&&stage._needPre){stage._needPre=false;storyMood="story-tense";await story(stPre(stage))} /* 從大廳「編隊」直接進來的，出戰前補看開場劇情 */
   startBattle()};
 $("tm-back").onclick=()=>{$("team").classList.remove("on");if(stage)stage._needPre=false;if(stage&&stage.tower)openTower();else goBack()};
@@ -7245,15 +7327,15 @@ const BOOK_DAN=2,BOOK_PERFECT=3;
 $("book-go").onclick=async()=>{
   $("book").classList.remove("on");stats=null;
   await bankReady;refreshWrongPictures();
-  const list=shuffle(Object.entries(save.wrong).filter(([,w])=>!w.img||imgSrc(w.img))).slice(0,10);let fixed=0; /* 圖片已不在目前題庫裡的題目先不練 */
+  const list=shuffle(Object.entries(save.wrong).filter(([,w])=>!w.img||imgSrc(w.img))).slice(0,10);const paid=[];let fixed=0; /* 圖片已不在目前題庫裡的題目先不練 */
   const bankQuestions=[...EASY,...MED,...HARD,...Object.values(LORE).flat()];
   for(const [k,w] of list){
     const source=!w.o&&!w.img&&bankQuestions.find(q=>q.ord&&wkey(q)===k&&q.a.length===w.a.length&&q.a.every((choice,i)=>choice===w.a[i]));
     const ok=await ask({q:w.q,a:w.a,t:w.t,x:source?.x??w.x,img:w.img||"",ord:w.o||source?.ord,noBook:true},"錯題練習・答對就從錯題本畫掉");
     const latest=save.wrong[k];
     if(!latest)continue; /* 等待作答時可能已合併另一台裝置的訂正。 */
-    if(ok){resolveWrong(k,latest);fixed++;save.dan+=BOOK_DAN}else{latest.miss++;latest.at=nextWrongTime(k,latest)}persist()}
-  const perfect=list.length>0&&fixed===list.length;let tk=false;if(perfect){save.dan+=BOOK_PERFECT;tk=gcTicket("book-"+gcDay());persist()} /* 2026-12-02：一輪全部答對再加獎勵 */
+    if(ok){paid.push(resolveWrong(k,latest));fixed++;save.dan+=BOOK_DAN}else{latest.miss++;latest.at=nextWrongTime(k,latest)}persist()}
+  const perfect=list.length>0&&fixed===list.length;let tk=false;if(perfect){recordBookAward("p"+wrongStamp(paid.sort().join("|")));save.dan+=BOOK_PERFECT;tk=gcTicket("book-"+gcDay());persist()} /* 2026-12-02：一輪全部答對再加獎勵 */
   await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到妖丹 ${fixed*BOOK_DAN} 顆${perfect?`；全部答對，再加 ${BOOK_PERFECT} 顆！${tk?"還送取經籤筒的籤 1 支！":""}`:"。"}${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);
   openBook();
 };
@@ -7321,7 +7403,7 @@ $("lab-list").addEventListener("click",ev=>{ /* 2026-12-02 使用者決定：取
   const nb=$("lab-list").querySelector(`.lbgo[data-k="${k}"]`);(nb&&!nb.disabled?nb:$("lab-close")).focus();
 });
 $("dex-close").onclick=()=>{$("dex").classList.remove("on");goBack()};
-$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;delete save.journey;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
+$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;delete save.journey;delete save.bookPaid;delete save.teamEdited;delete save.lossRun;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
 
 /* ---------- 帳號畫面與老師專區（2026-11-30） ---------- */
 const twTime=ms=>ms?new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—";
@@ -7354,7 +7436,7 @@ const applyCloud=me=>{
     cloud.pending=null;
     replaceProgress(me.save?.data);
   }
-  pickMain=save.lastMain||"wk";pickAllies=save.lastAllies||["bj","ss","bl"];
+  pickMain=save.lastMain||"wk";pickAllies=(save.lastAllies||["bj","ss","bl"]).slice();
   classBank=me.bank?.data&&!checkBank(me.bank.data).length?{mode:"replace",data:me.bank.data,at:me.bank.updatedAt}:null;
   loadBank();
   applyRoleUI();
@@ -8348,6 +8430,8 @@ function jrShow(title,body,bg="huaguo"){
  <h1>${title||"取經奇遇"}</h1>${body}</div>`
  jr.scrollTop=0
  jr.querySelector("button").focus({preventScroll:true})
+ const lesson={"心魔降臨":"journeyHeart","妖怪遠征隊":"journeyTrip","同班偶遇":"journeyPeer"}[title]
+ if(lesson&&!jr.inert)coach(lesson)
 }
 function home(){
  meeting=null
@@ -8355,7 +8439,7 @@ function home(){
  const card=(act,bg,pic,title,line,cta)=>jrBtn(act,`<div class="jscene" style="background-image:url(art/bg-${bg}.webp)">${pic}</div><h2>${title}</h2><p>${line}</p><b>${cta}　›</b>`,false,"jcard")
  jrShow("",`<p>西行路上，今天想去哪裡？</p><div class="jcards">
  ${card("heart","yinwu",jrImg(jrDark(Math.min(3,Math.floor(n/5)))),"心魔降臨",`訂正錯題，解鎖暗黑造型<br>已降伏 ${Math.floor(n/5)} / 4 位心魔`,n>=20?"更換造型":"挑戰心魔")}
- ${card("trip","huoyan",(t?.ids||Object.keys(BOSS).slice(0,3)).map(k=>jrImg(fuImage(k))).join(""),"妖怪遠征隊",t?`${jrRoutes[t.r][0]} · 已答對 ${t.steps.length} / ${jrRoutes[t.r][3]} 題<br>${t.ids.map(k=>BOSS[k].n).join("、")}`:"派出 3 隻閒置妖怪<br>答對題目，帶回各地珍寶",t?"查看遠征":"挑選隊員")}
+ ${card("trip","huoyan",(t?.ids||Object.keys(BOSS).slice(0,3)).map(k=>jrImg(fuImage(k))).join(""),"妖怪遠征隊",t?`${jrRoutes[t.r][0]} · 已答對 ${t.steps.length} / ${jrRoutes[t.r][3]} 題<br>${t.ids.map(k=>BOSS[k].n).join("、")}`:"派出 3 隻閒置妖怪<br>答對題目，帶回各地珍寶",save.journey?.notice?"查看同步通知":t?"查看遠征":"挑選隊員")}
  ${card("peer","liangjie",a?jrImg(portrait(a.id)):["ss","wk","bj"].map(k=>jrImg(CH[k].img)).join(""),"同班偶遇",a?`${esc(a.name)} 的${member(a.id).n}將助陣<br>${skill(a.id)}`:"主線過關有 20% 機會遇見同學<br>邀一位隊員幫忙下一戰",a?"查看助陣":"偶遇規則")}
  </div><footer>${jrBtn("map","前往取經地圖",false,"gold")}</footer>`)
 }
@@ -8401,10 +8485,48 @@ async function question(fix){
  }
 }
 const pool=()=>Object.keys(BOSS).filter(k=>save.caught[k]&&![pickMain,...pickAllies,...(save.lastAllies||[])].includes(k))
+// 登入後先確認雲端空位，再提交隊伍。等候期間不讓第二次點擊建立另一趟。
+async function dispatch(){
+ const generation=cloud.generation,ids=selected.slice(),r=route
+ const valid=()=>ids.length===3&&ids.every(id=>pool().includes(id))
+ if(jrState().trip||!valid()){selected=[];trip();return}
+ const remote=cloud.owner!=null
+ const render=msg=>{if(generation===cloud.generation){selected=[];trip(msg)}}
+ if(remote){
+  jrShow("妖怪遠征隊","<p role='status'>正在確認其他裝置的遠征進度…</p>")
+  jr.inert=true
+ }
+ try{
+  if(remote){
+   if(cloud.saving)await Promise.race([cloud.saving,new Promise(done=>setTimeout(done,4000))])
+   if(generation!==cloud.generation)return
+   if(!cloudReady()||cloud.saving||!await cloudSave(false,limit(5000))){
+    render("無法確認雲端空位，尚未派遣。請連線後再試。");return
+   }
+   if(generation!==cloud.generation)return
+   const active=jrState().trip
+   if(active){render("另一台裝置已派隊前往"+jrRoutes[active.r][0]+"，已載入該隊進度。");return}
+   if(!valid()){render("編隊已更新，請重新選擇閒置妖怪。");return}
+  }
+  const uid=jrToken()
+  jrState().trip={uid,r,ids,steps:[]}
+  persist()
+  if(remote){
+   const ok=await cloudSave(false,limit(5000))
+   if(generation!==cloud.generation)return
+   if(jrState().trip?.uid!==uid){render("");return}
+   if(!ok||cloud.base?.journey?.trip?.uid!==uid){
+    render("隊伍已暫存在這台裝置。同步前請先別換裝置。");return
+   }
+  }
+  render("遠征隊出發了！")
+ }finally{jr.inert=false}
+}
 function trip(msg=""){
  const j=jrState(),t=j.trip,r=t?t.r:route,[place,item,bg,need]=jrRoutes[r]
+ if(j.notice){msg=j.notice;delete j.notice;persist()}
  const hero=k=>jrImg(fuImage(k))+BOSS[k].n
- jrShow("妖怪遠征隊",`<p role="status">${msg||"主線一般戰、錯題訂正或遠征練習，每答對一題前進一步。"}</p>
+ jrShow("妖怪遠征隊",`<p role="status">${esc(msg)||"主線一般戰、錯題訂正或遠征練習，每答對一題前進一步。"}</p>
  <div class="jgrid routes">${jrRoutes.map(([p,it,b,count],i)=>jrBtn("route:"+i,`<b>${p}</b><p>${it} × ${j.loot[i]}｜${count} 題</p>`,!!t,i===r?"chosen":"")).join("")}</div>
  <h2>${place} · ${item} ＋ ${need*2} 顆妖丹</h2>
  ${t?`<div class="jline">${t.ids.map(k=>`<div>${hero(k)}</div>`).join("")}</div>
@@ -8485,11 +8607,7 @@ jr.onclick=e=>{
   selected=selected.includes(k)?selected.filter(id=>id!==k):[...selected,k]
   trip();jr.scrollTop=y;break
  }
- case "send":
-  if(!j.trip&&selected.length===3&&selected.every(id=>pool().includes(id))){
-   j.trip={uid:jrToken(),r:route,ids:selected,steps:[]};selected=[];sync();trip("遠征隊出發了！")
-  }else{selected=[];trip()}
-  break
+ case "send":dispatch();break
  case "claim":{
   if(j.trip?.uid!==k){trip();break}
   const item=jrRoutes[j.trip.r][1],n=jrClaim()
@@ -8505,8 +8623,8 @@ jr.onclick=e=>{
 }
 function status(){
  const t=save.journey?.trip,ready=t&&t.steps.length===jrRoutes[t.r][3],a=pending()
- $("jr-dot").hidden=!ready&&!a
- $("jr-map").textContent=ready?"奇遇・領獎":a?"奇遇・助陣":"取經奇遇"
+ $("jr-dot").hidden=!ready&&!a&&!save.journey?.notice
+ $("jr-map").textContent=save.journey?.notice?"奇遇・通知":ready?"奇遇・領獎":a?"奇遇・助陣":"取經奇遇"
 }
 function teamNote(){
  const a=pending(),t=save.journey?.trip
@@ -8515,7 +8633,6 @@ function teamNote(){
 }
 return {home,meet,assist,status,teamNote}
 })()
-
 
 if(GO_LOBBY)history.replaceState(null,"",location.pathname);
 if(FAST){$("titlescr").classList.remove("on");openMap()}

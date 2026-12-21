@@ -25,6 +25,8 @@ function jrShow(title,body,bg="huaguo"){
  <h1>${title||"取經奇遇"}</h1>${body}</div>`
  jr.scrollTop=0
  jr.querySelector("button").focus({preventScroll:true})
+ const lesson={"心魔降臨":"journeyHeart","妖怪遠征隊":"journeyTrip","同班偶遇":"journeyPeer"}[title]
+ if(lesson&&!jr.inert)coach(lesson)
 }
 function home(){
  meeting=null
@@ -32,7 +34,7 @@ function home(){
  const card=(act,bg,pic,title,line,cta)=>jrBtn(act,`<div class="jscene" style="background-image:url(art/bg-${bg}.webp)">${pic}</div><h2>${title}</h2><p>${line}</p><b>${cta}　›</b>`,false,"jcard")
  jrShow("",`<p>西行路上，今天想去哪裡？</p><div class="jcards">
  ${card("heart","yinwu",jrImg(jrDark(Math.min(3,Math.floor(n/5)))),"心魔降臨",`訂正錯題，解鎖暗黑造型<br>已降伏 ${Math.floor(n/5)} / 4 位心魔`,n>=20?"更換造型":"挑戰心魔")}
- ${card("trip","huoyan",(t?.ids||Object.keys(BOSS).slice(0,3)).map(k=>jrImg(fuImage(k))).join(""),"妖怪遠征隊",t?`${jrRoutes[t.r][0]} · 已答對 ${t.steps.length} / ${jrRoutes[t.r][3]} 題<br>${t.ids.map(k=>BOSS[k].n).join("、")}`:"派出 3 隻閒置妖怪<br>答對題目，帶回各地珍寶",t?"查看遠征":"挑選隊員")}
+ ${card("trip","huoyan",(t?.ids||Object.keys(BOSS).slice(0,3)).map(k=>jrImg(fuImage(k))).join(""),"妖怪遠征隊",t?`${jrRoutes[t.r][0]} · 已答對 ${t.steps.length} / ${jrRoutes[t.r][3]} 題<br>${t.ids.map(k=>BOSS[k].n).join("、")}`:"派出 3 隻閒置妖怪<br>答對題目，帶回各地珍寶",save.journey?.notice?"查看同步通知":t?"查看遠征":"挑選隊員")}
  ${card("peer","liangjie",a?jrImg(portrait(a.id)):["ss","wk","bj"].map(k=>jrImg(CH[k].img)).join(""),"同班偶遇",a?`${esc(a.name)} 的${member(a.id).n}將助陣<br>${skill(a.id)}`:"主線過關有 20% 機會遇見同學<br>邀一位隊員幫忙下一戰",a?"查看助陣":"偶遇規則")}
  </div><footer>${jrBtn("map","前往取經地圖",false,"gold")}</footer>`)
 }
@@ -78,10 +80,48 @@ async function question(fix){
  }
 }
 const pool=()=>Object.keys(BOSS).filter(k=>save.caught[k]&&![pickMain,...pickAllies,...(save.lastAllies||[])].includes(k))
+// 登入後先確認雲端空位，再提交隊伍。等候期間不讓第二次點擊建立另一趟。
+async function dispatch(){
+ const generation=cloud.generation,ids=selected.slice(),r=route
+ const valid=()=>ids.length===3&&ids.every(id=>pool().includes(id))
+ if(jrState().trip||!valid()){selected=[];trip();return}
+ const remote=cloud.owner!=null
+ const render=msg=>{if(generation===cloud.generation){selected=[];trip(msg)}}
+ if(remote){
+  jrShow("妖怪遠征隊","<p role='status'>正在確認其他裝置的遠征進度…</p>")
+  jr.inert=true
+ }
+ try{
+  if(remote){
+   if(cloud.saving)await Promise.race([cloud.saving,new Promise(done=>setTimeout(done,4000))])
+   if(generation!==cloud.generation)return
+   if(!cloudReady()||cloud.saving||!await cloudSave(false,limit(5000))){
+    render("無法確認雲端空位，尚未派遣。請連線後再試。");return
+   }
+   if(generation!==cloud.generation)return
+   const active=jrState().trip
+   if(active){render("另一台裝置已派隊前往"+jrRoutes[active.r][0]+"，已載入該隊進度。");return}
+   if(!valid()){render("編隊已更新，請重新選擇閒置妖怪。");return}
+  }
+  const uid=jrToken()
+  jrState().trip={uid,r,ids,steps:[]}
+  persist()
+  if(remote){
+   const ok=await cloudSave(false,limit(5000))
+   if(generation!==cloud.generation)return
+   if(jrState().trip?.uid!==uid){render("");return}
+   if(!ok||cloud.base?.journey?.trip?.uid!==uid){
+    render("隊伍已暫存在這台裝置。同步前請先別換裝置。");return
+   }
+  }
+  render("遠征隊出發了！")
+ }finally{jr.inert=false}
+}
 function trip(msg=""){
  const j=jrState(),t=j.trip,r=t?t.r:route,[place,item,bg,need]=jrRoutes[r]
+ if(j.notice){msg=j.notice;delete j.notice;persist()}
  const hero=k=>jrImg(fuImage(k))+BOSS[k].n
- jrShow("妖怪遠征隊",`<p role="status">${msg||"主線一般戰、錯題訂正或遠征練習，每答對一題前進一步。"}</p>
+ jrShow("妖怪遠征隊",`<p role="status">${esc(msg)||"主線一般戰、錯題訂正或遠征練習，每答對一題前進一步。"}</p>
  <div class="jgrid routes">${jrRoutes.map(([p,it,b,count],i)=>jrBtn("route:"+i,`<b>${p}</b><p>${it} × ${j.loot[i]}｜${count} 題</p>`,!!t,i===r?"chosen":"")).join("")}</div>
  <h2>${place} · ${item} ＋ ${need*2} 顆妖丹</h2>
  ${t?`<div class="jline">${t.ids.map(k=>`<div>${hero(k)}</div>`).join("")}</div>
@@ -162,11 +202,7 @@ jr.onclick=e=>{
   selected=selected.includes(k)?selected.filter(id=>id!==k):[...selected,k]
   trip();jr.scrollTop=y;break
  }
- case "send":
-  if(!j.trip&&selected.length===3&&selected.every(id=>pool().includes(id))){
-   j.trip={uid:jrToken(),r:route,ids:selected,steps:[]};selected=[];sync();trip("遠征隊出發了！")
-  }else{selected=[];trip()}
-  break
+ case "send":dispatch();break
  case "claim":{
   if(j.trip?.uid!==k){trip();break}
   const item=jrRoutes[j.trip.r][1],n=jrClaim()
@@ -182,8 +218,8 @@ jr.onclick=e=>{
 }
 function status(){
  const t=save.journey?.trip,ready=t&&t.steps.length===jrRoutes[t.r][3],a=pending()
- $("jr-dot").hidden=!ready&&!a
- $("jr-map").textContent=ready?"奇遇・領獎":a?"奇遇・助陣":"取經奇遇"
+ $("jr-dot").hidden=!ready&&!a&&!save.journey?.notice
+ $("jr-map").textContent=save.journey?.notice?"奇遇・通知":ready?"奇遇・領獎":a?"奇遇・助陣":"取經奇遇"
 }
 function teamNote(){
  const a=pending(),t=save.journey?.trip

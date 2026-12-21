@@ -202,5 +202,65 @@ const test=async(name,fn)=>{await fn();passed++;console.log('PASS '+name)};
     assert.equal(c.run('save.stat.asked'),30);
     assert.equal(c.run('save.stat.right'),22);
   });
+  function pair(){
+    const seed=fixture();
+    seed.run('saveDefaults();save.dan=0;save.lastMain="wk";save.lastAllies=["ss","bj","bl"];save.caught={yin:true,xiong:true,te:true};addWrong({q:"題目",a:["甲","乙","丙","丁"]})');
+    let data=JSON.parse(seed.run('JSON.stringify(save)')),version=1;
+    const devices=[fixture(),fixture()];
+    for(const c of devices){
+      open(c,{user:{id:"student",role:"student",className:"A"},save:{data,version}});
+      applyResponse(c,req=>{
+        if(req.version!==version)return json({save:{version,data}},409);
+        data=req.data;return json({version:++version});
+      });
+    }
+    return {devices,read:()=>data};
+  }
+  await test('舊裝置只改妖丹，不會覆蓋另一台的主角和隊友',async()=>{
+    const {devices:[a,b],read}=pair();
+    a.run('pickMain="ss";pickAllies=["wk","bj","bl"];ptSave()');
+    await a.run('cloudSave()');edit(b,1);await b.run('cloudSave()');
+    assert.equal(read().lastMain,'ss');assert.deepEqual(read().lastAllies,['wk','bj','bl']);
+    assert.equal(b.run('pickMain'),'ss');assert.equal(read().dan,1);
+  });
+  await test('同一題兩台訂正，妖丹與遠征步數各算一次，再答錯能重新獎勵',async()=>{
+    const {devices,read}=pair();
+    for(const c of devices){
+      c.run('jrState().trip={r:0,ids:["yin","xiong","te"],uid:"A",steps:[]};resolveWrong(Object.keys(save.wrong)[0],Object.values(save.wrong)[0]);save.dan+=BOOK_DAN;persist()');
+      await c.run('cloudSave()');
+    }
+    assert.equal(read().dan,2);assert.equal(read().journey.trip.steps.length,1);
+    const b=devices[1];
+    b.run('addWrong({q:"題目",a:["甲","乙","丙","丁"]});resolveWrong(Object.keys(save.wrong)[0],Object.values(save.wrong)[0]);save.dan+=BOOK_DAN;persist()');
+    await b.run('cloudSave()');
+    assert.equal(read().dan,4);assert.equal(read().journey.trip.steps.length,2);
+  });
+  await test('兩台各派一隊時保留雲端先存的路線與進度，另一台收到通知',async()=>{
+    const {devices,read}=pair();
+    for(const [r,c] of devices.entries()){
+      c.run('jrState().trip={r:'+r+',ids:["yin","xiong","te"],uid:"u'+r+'",steps:["s'+r+'"]};persist()');
+      await c.run('cloudSave()');
+    }
+    assert.equal(read().journey.trip.r,0);
+    assert.deepEqual(read().journey.trip.steps,['s0']);
+    assert.match(devices[1].run('save.journey.notice'),/火焰山/);
+  });
+  await test('錯題本同一輪全對獎勵不重複，換題仍能得獎',async()=>{
+    const {devices,read}=pair();
+    for(const c of devices){
+      c.run('const receipt=resolveWrong(Object.keys(save.wrong)[0],Object.values(save.wrong)[0]);recordBookAward("p"+wrongStamp(receipt));save.dan+=BOOK_DAN+BOOK_PERFECT;persist()');
+      await c.run('cloudSave()');
+    }
+    assert.equal(read().dan,5);
+    devices[1].run('addWrong({q:"新題",a:["乙","甲"]});const k=Object.keys(save.wrong)[0];const receipt=resolveWrong(k,save.wrong[k]);recordBookAward("p"+wrongStamp(receipt));save.dan+=BOOK_DAN+BOOK_PERFECT;persist()');
+    await devices[1].run('cloudSave()');assert.equal(read().dan,10);
+  });
+  await test('兩台都編隊時採較晚調整的一整隊',async()=>{
+    const {devices:[a,b],read}=pair();
+    a.run('pickMain="bj";pickAllies=["wk","ss","bl"];ptSave();save.teamEdited=100');
+    b.run('pickMain="bl";pickAllies=["ss","bj","wk"];ptSave();save.teamEdited=200');
+    await b.run('cloudSave()');await a.run('cloudSave()');
+    assert.equal(read().lastMain,'bl');assert.deepEqual(read().lastAllies,['ss','bj','wk']);
+  });
   console.log(`${passed} 項雲端進度與班級題庫測試通過`);
 })().catch(e=>{console.error(e);process.exitCode=1});

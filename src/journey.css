@@ -1,4 +1,7 @@
 #jr[hidden]{display:none}
+body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:none;-webkit-mask-image:none}
+#end-r .loss-tip{border-left:4px solid #9a4c21;background:#ffdf963b}
+#end-r .loss-tip p{display:block;line-height:1.55;white-space:normal;text-align:left}
 #jr,#jr-help{color:#fff6de;font:600 17px/1.55 "Microsoft JhengHei",sans-serif;position:fixed;z-index:5000;text-align:center}
 #jr{inset:0;background:#091627 center/cover;overflow:auto;touch-action:pan-y;display:flex}
 #jr *{box-sizing:border-box}
