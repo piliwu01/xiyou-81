@@ -9,8 +9,8 @@ let pass=0;const ok=(n,f)=>{f();pass++;console.log('通過：'+n)};
 const shinyRate=g.match(/const SHINY_P=([^;]+);/)[1];
 const DY_GAIN=new Function('return '+g.match(/const DY_GAIN=([^;]+);/)[1])();
 const TUT=new Function('shinyPercent','DY_GAIN',grab(g,'TUT')+';return TUT')(Math.round(Number(shinyRate)*100)+'%',DY_GAIN);
-const FEAT=['party','talent','gacha','tower','lab','book','dex','items','monmate','daily'];
-ok('10 則畫面說明都屬於 feat 類，標題與內容齊全、內容不超過 125 字（手機一框放得下）',()=>{
+const FEAT=['party','talent','gacha','tower','lab','book','dex','items','monmate','daily','fusion'];
+ok('11 則畫面說明都屬於 feat 類，標題與內容齊全、內容不超過 125 字（手機一框放得下）',()=>{
   for(const k of FEAT){assert.ok(TUT[k],k);assert.equal(TUT[k].g,'feat',k);assert.ok(TUT[k].t&&TUT[k].d,k);assert.ok(TUT[k].d.length<=125,k+' '+TUT[k].d.length)}});
 ok('第一關開場說明改成有中頭目、不再提第一關沒有的狼兵；多一則考驗說明',()=>{
   assert.match(TUT.start.d,/中頭目/);assert.doesNotMatch(TUT.start.d,/狼兵|三隻小妖/);assert.match(TUT.kao.d,/陷坑.*10%/);

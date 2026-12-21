@@ -41,3 +41,11 @@
 .lb-nav .lb-ico{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){#fu-room *{animation:none!important}}
+
+/* 煉妖房高於一般面板，首次引導須在煉妖房上方。 */
+body:has(#fu-room:not([hidden])) #coach.on{z-index:1801;animation:none;mask-image:none;-webkit-mask-image:none}
+@media(max-height:480px){
+ body:has(#fu-room:not([hidden])) #coach .coachp{max-width:620px}
+ body:has(#fu-room:not([hidden])) #co-d{line-height:1.45;margin:6px 0}
+ body:has(#fu-room:not([hidden])) #co-skip{margin-top:3px}
+}

@@ -164,6 +164,9 @@ function fuEnter(){
  const first=fuAll.find(t=>(!t.r||save.fusion?.known?.[t.id])&&fuHave(t.a)&&fuHave(t.b)&&!fuHave(t.id))
  if(first)fuSlots=[first.a,first.b]
  fuHome();fuFetch()
+ if(sealOf(1))coach("fusion").then(()=>{
+  if(!fuRoot.hidden)fuRoot.querySelector('.fu-note [data-f="book"]')?.focus({preventScroll:true})
+ })
 }
 async function fuFetch(){
  if(!cloudReady()||cloud.user.role!=='student'||!cloud.user.className)return

@@ -14,6 +14,7 @@ try{
  const click=s=>p.locator(s).first().click()
  const action=k=>click('[data-f="'+k+'"]')
  await p.goto(pathToFileURL(file).href)
+ await click('#co-ok')
  for(const [width,height] of [[1920,1080],[1366,768],[820,1180],[390,844],[360,740]]){
  await p.setViewportSize({width,height})
  for(const tab of ['home','book','pick']){

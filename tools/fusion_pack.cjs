@@ -4,7 +4,9 @@ const read=f=>fs.readFileSync(f,'utf8')
 const lore=JSON.parse(read('fusion/lore.js').split('=')[1])
 const demo=`
 $("titlescr").classList.remove("on")
-save.tut={skip:true,sfskip:true,featskip:true,prologue:true}
+// 舊試玩版曾強制跳過所有畫面說明，保留已讀的煉妖教學。
+save.tut={skip:true,sfskip:true,prologue:true,fusion:save.tut.fusion}
+for(const [k,t] of Object.entries(TUT))if(t.g==="feat"&&k!=="fusion")save.tut[k]=1
 for(const s of STAGES)save.caught[s.boss]=true
 save.cleared.t1=1
 for(const s of volStages(1))save.cleared[s.id]=1

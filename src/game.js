@@ -3030,6 +3030,7 @@ const TUT={
  /* 畫面與功能說明（2026-12-06 使用者要補齊）：g:"feat"＝第一次打開那個畫面時出現，不限第一關，有自己的「跳過」 */
  party:{g:"feat",t:"編隊怎麼用",d:"上面一排是出戰位置：先點一格（主角、隊友或神佛加持），再從右邊挑人放進去。主角是你操作的人；收服的妖怪也能當隊友。點角色可以看詳細資料。"},
  talent:{g:"feat",t:"主角天賦",d:"第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置，只有當場主角生效。"},
+ fusion:{g:"feat",t:"乾坤煉妖爐",d:"先按「查配方」，照提示選兩隻已收服的魔王。按「開始煉妖」，答對指定題數就能加入隊伍，原本的魔王都會保留。每隊限帶 1 隻融合妖怪。反叛率看較低的星級，含覺醒星。素材升星後自動更新，不必重煉。"},
  gacha:{g:"feat",t:"籤筒抽收集卡",d:"每天免費抽一支（台北時間 0:00 更新），錯題本一輪全對、鎮妖塔守關層、今日一難集章也會送籤。抽到已收服妖怪的魔王卡會讓牠覺醒；重複的卡換成香火，可以換沒收集到的卡。詳細機率看「機率與規則」。"},
  tower:{g:"feat",t:"鎮妖塔",d:"共 20 層，由下往上一層一層闖，每層有自己的規則（看「本層規則」）。第一次通過有妖丹，第 5、10、15、20 層還送籤。每月 1 日（台北時間）重置，敵人和規則會換一組；在「本月排行」可以和同學比。"},
  daily:{g:"feat",t:"今日一難",d:`每天一隻妖怪、一條規則，最多 5 題。穩紮穩打答易題，全力一擊答難題、傷害較高。打完蓋「到」章得 ${DY_GAIN.done} 妖丹，打倒妖怪蓋「勝」章再加 ${DY_GAIN.win} 妖丹。沒打倒當天可以再挑戰，漏一天也不會歸零。`},
@@ -3566,11 +3567,12 @@ const HELP_PAGES=[
  <li><b>持續回合</b>：持續效果含施放當回合，標示 2 回合就是當回合加下一回合。</li>
  <li><b>雙魔王試煉</b>：開場看穿弱點及削魔王盾會影響兩隻；單體法術與合擊優先影響選中的魔王。減傷、架開與閃避也適用魔王大招與答錯反擊；八戒鐵壁會把全體攻擊擋成只打中八戒一次。</li>
  </ul>`}];
+HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，與指定魔王同行觸發共鳴。</li><li>反叛率取兩位素材較低的星級，含覺醒星。二次融合也逐層取低，素材升星後自動更新，不必重煉。融合妖怪自己的熟練度只提升血量和攻擊。班級首發依雲端首次存檔順序。</li></ul>`});
 HELP_PAGES.push({t:"新手教學",body:()=>Object.values(TUT)
   .filter(entry=>!entry.staff||cloudReady()&&cloud.user.role==="teacher")
   .map(entry=>`<details><summary>${esc(entry.t)}</summary><p>${esc(entry.d)}</p></details>`).join("")});
 let helpCur=0;
-HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，與指定魔王同行觸發共鳴。</li><li>反叛率取兩位素材較低的星級，含覺醒星。二次融合也逐層取低，素材升星後自動更新，不必重煉。融合妖怪自己的熟練度只提升血量和攻擊。班級首發依雲端首次存檔順序。</li></ul>`});
+
 const showHelp=i=>{helpCur=Math.max(0,Math.min(HELP_PAGES.length-1,i));const p=HELP_PAGES[helpCur],pg=$("hp-page");
   pg.innerHTML=`${p.art?`<figure>${p.art}</figure>`:""}<div class="hp-text"><h3>${p.t}</h3>${typeof p.body==="function"?p.body():p.body}</div>`;pg.scrollTop=0;pg.setAttribute("aria-labelledby","hp-t"+helpCur);
   $("hp-tabs").querySelectorAll("button").forEach((b,j)=>{b.setAttribute("aria-selected",j===helpCur);b.tabIndex=j===helpCur?0:-1;if(j===helpCur&&$("help").classList.contains("on"))b.scrollIntoView({block:"nearest",inline:"center"})});
@@ -3578,7 +3580,7 @@ const showHelp=i=>{helpCur=Math.max(0,Math.min(HELP_PAGES.length-1,i));const p=H
 const openHelp=()=>{$("help").classList.add("on");showHelp(helpCur)};
 $("hp-tabs").innerHTML=HELP_PAGES.map((p,i)=>`<button type="button" role="tab" id="hp-t${i}" aria-controls="hp-page" data-i="${i}"><span>${i+1}</span>${p.t}</button>`).join("");
 $("hp-tabs").onclick=e=>{const b=e.target.closest("button");if(b)showHelp(+b.dataset.i)};
-$("hp-tutorials").onclick=()=>{showHelp(HELP_PAGES.length-1);$("hp-tabs").lastElementChild.focus({preventScroll:true})};
+$("hp-tutorials").onclick=()=>{showHelp(HELP_PAGES.findIndex(p=>p.t==="新手教學"));$("hp-t"+helpCur).focus({preventScroll:true})};
 $("hp-prev").onclick=()=>showHelp(helpCur-1);$("hp-next").onclick=()=>showHelp(helpCur+1);$("hp-close").onclick=()=>$("help").classList.remove("on");
 $("help").addEventListener("keydown",e=>{if(e.target.closest("summary"))return;if(e.key==="ArrowRight"){showHelp(helpCur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){showHelp(helpCur-1);e.preventDefault()}});
 {let tx=null,ty=0;$("help").addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
