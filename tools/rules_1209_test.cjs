@@ -1,4 +1,4 @@
-// 2026-12-09 使用者六項規則調整：拿掉攻擊、收服易題、道具不花回合、不再叫小妖、觀音一開始就有、火眼金睛只看穿 1 個
+// 2026-12-09 使用者六項規則調整：拿掉攻擊、收服易題、道具不花回合、恢復叫小妖、觀音一開始就有、火眼金睛只看穿 1 個
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const g=fs.readFileSync('src/game.js','utf8'),body=fs.readFileSync('src/body.html','utf8');
 const source=fs.readFileSync('tools/battle_rules_test.cjs','utf8');
@@ -16,11 +16,18 @@ async function test(n,fn){await fn();passed++;console.log('通過：'+n)}
   await test('使用道具不花回合：不呼叫 resolveTurn，用完回到指令選單',async()=>{
     const c=fixture();let ended=0;c.run("save.items={peach:5};cmdOn=true;stats.pills=0;party.forEach(p=>p.hp=Math.round(p.max/2))");c.run('resolveTurn=()=>{globalThis.__end=1}');
     await c.run("usePill('peach')");assert.equal(c.run('globalThis.__end'),undefined);assert.equal(c.run('cmdOn'),true);assert.equal(c.run('stats.pills'),1)});
-  await test('魔王不再叫小妖；第 26 關考驗改成多 1 隻小鑽風，中頭目關有第 4 個站位',async()=>{
-    assert.ok(!/const callMini/.test(g));assert.ok(!/await callMini/.test(g));
-    assert.match(g,/26:\{n:"城中皆妖",d:"[^"]*多 1 隻小鑽風。",extraMini:"xiaozuan"\}/);
-    const c=fixture();assert.equal(c.run('CPOS_D.length'),4);assert.equal(c.run('CPOS_M.length'),4);
-    assert.ok(!/魔王仍能再召喚/.test(g));assert.ok(!g.includes('魔王通常每 <b>2 回合</b>叫回'))});
+  await test('一般關連續兩回合清場後召回，每次擊倒都有妖丹',async()=>{
+    const c=fixture();assert.match(g,/await callMini\(\);\s*round\+\+/);
+    c.run("stage.trial=false;foes=[{boss:true,hp:500,id:'boss',n:'頭目'},{id:'m',mini:true,hp:0,max:5,dead:true,shMax:1,weak:[],n:'狼兵',s:'狼兵',broken:2,dazed:true}]");
+    for(let i=1;i<=3;i++){
+      await c.run('callMini()');assert.equal(c.run('foes[1].hp'),0);
+      await c.run('callMini()');assert(c.run('foes[1].hp===5&&foes[1].sh===1&&!foes[1].dead&&!foes[1].dazed&&!foes[1].broken'));
+      await c.run('strike(main,foes[1])');assert.equal(c.run('stats.dan'),i);
+    }
+    await c.run('stage.id=26;callMini()');assert.equal(c.run('foes[1].hp'),5);
+    await c.run('foes[1].hp=0;stage.trial=true;callMini()');assert.equal(c.run('foes[1].hp'),0);
+    await c.run('stage.trial=false;foes[0].hp=0;callMini()');assert.equal(c.run('foes[1].hp'),0);
+  });
   await test('觀音一開始就能加持，其他神佛仍要打贏卷末試煉',async()=>{
     const c=fixture();c.run("save.cleared={}");assert.equal(c.run("sfOpen('guanyin')"),true);assert.equal(c.run("sfOpen('taibai')"),false);assert.equal(c.run("sfOpen('lingji')"),false)});
   await test('韋陀護法改成第二卷通關加入；第二卷試煉只宣布新加入的靈吉、韋陀，不重複觀音',async()=>{

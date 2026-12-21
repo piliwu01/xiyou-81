@@ -135,9 +135,9 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
   await test('黑熊精存活且掉落有加成時才顯示趁火打劫',async()=>{
     const c=fixture();c.f=foe({});
     c.run(`party.push({id:'m-heixiong',mid:'heixiong',hp:1});globalThis.cues=[];
-      bubble=(u,t)=>cues.push(t);dropDan({...f,called:true});dropDan(f);party[1].hp=0;dropDan(f);`);
-    assert.equal(c.run('stats.dan'),7);
-    assert.deepEqual(Array.from(c.cues),['趁火打劫・妖丹 +1']);
+      bubble=(u,t)=>cues.push(t);dropDan({...f,boss:false,mini:true,called:true});dropDan(f);party[1].hp=0;dropDan(f);`);
+    assert.equal(c.run('stats.dan'),9);
+    assert.deepEqual(Array.from(c.cues),['趁火打劫・妖丹 +1','趁火打劫・妖丹 +1']);
   });
   await test('厚皮、大力王和金蟬脫殼保留原本減傷、四捨五入與留血順序',()=>{
     const c=fixture();
@@ -386,7 +386,7 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
   await test('只打斷未破盾也能回能',async()=>{const c=fixture();c.f=foe({sh:5,charging:true});c.run('foes=[f];cmdOn=true;resolveTurn=()=>{};energy=3');await c.run("act('spc')");assert.equal(c.f.sh,4);assert.equal(c.run('energy'),1)});
   for(const mode of ['minion','ally','spell','combined','otherHero','broken'])await test('白龍回能排除 '+mode,async()=>{const c=fixture();c.f=foe({sh:1,charging:false});c.other=pc();c.run('foes=[f];energy=1');if(mode==='minion'){c.f.boss=false;c.f.mini=true;await c.run('strike(main,f,{chip:true,credit:true})')}if(mode==='ally')await c.run('strike(other,f,{chip:true,credit:true})');if(mode==='spell'){c.run("sfNow='lijing'");await c.run('sfSpell(f)')}if(mode==='combined'){c.run("sfNow='lijing'");await c.run('ultEffect()')}if(mode==='otherHero'){c.run("main.id='wk'");await c.run('strike(main,f,{chip:true,credit:true})')}if(mode==='broken'){c.f.broken=2;await c.run('strike(main,f,{chip:true,credit:true,extraShield:true})')}assert.equal(c.run('energy'),1);assert.equal(c.run('stats.blEnergyRound'),undefined)});
   for(const kind of ['skill','spc'])await test('白龍答錯無回能或額外削盾 '+kind,async()=>{const c=fixture();c.f=foe({sh:2,shMax:2,weak:[],charging:true});c.run('foes=[f];energy=3;boost=0;cmdOn=true;resolveTurn=()=>{};ask=async()=>false');await c.run(`act('${kind}')`);assert.equal(c.run('stats.blEnergyRound'),undefined);assert.equal(c.f.sh,2);assert.equal(c.run('energy'),kind==='spc'?0:3)});
-  await test('悟空只在低於三成血時亂打，追打削最後一盾，每場一組',async()=>{
+  await test('悟空低於三成血仍集火，追打削最後一盾，每場一組',async()=>{
     const c=fixture();c.wk=pc('wk');c.f=foe({sh:1,charging:true,weak:[]});
     c.a=foe({id:'a',boss:false,mini:true,hp:600,weak:[],sh:0});
     c.b=foe({id:'b',boss:false,mini:true,hp:900,weak:[],sh:0});
@@ -403,14 +403,23 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
     await c.run('allyTurn(wk)');
     assert.equal(c.wk.reaction,'pending');
     assert.equal(c.a.hp,600);
-    assert.ok(c.b.hp<900);
-    assert.equal(c.f.hp,10000);
+    assert.equal(c.b.hp,900);
+    assert.ok(c.f.hp<10000);
     await c.run('round++;allyTurn(wk)');
     assert.equal(c.wk.reaction,'used');
     assert.equal(c.f.sh,0);
     assert.equal(c.f.charging,false);
     await c.run('round++;allyTurn(wk)');
     assert.equal(c.wk.reaction,'used');
+  });
+  for(const id of ['wk','yin','fu1'])await test('單體集火、轉移及收服留血 '+id,async()=>{
+    const c=fixture();c.u={...pc(id),...(id==='wk'?{reaction:'pending'}:{mid:id,kind:'mon',ai:'brk',mst:5,fuLinks:[]})};
+    c.f=foe({hp:2});c.a=foe({boss:false,mini:true,id:'a',ai:'shield',hp:400});c.b=foe({boss:false,mini:true,id:'b'});
+    c.run('stage.trial=false;party.push(u);allies=[u];foes=[f,a,b];target=2');
+    await c.run('allyTurn(u)');
+    assert.ok(c.b.hp<10000);assert.equal(c.a.hp,400);assert.equal(c.f.hp,2);
+    await c.run('b.hp=0;allyTurn(u)');assert.equal(c.f.hp,1);
+    await c.run('allyTurn(u)');assert.equal(c.f.hp,1);assert.equal(c.a.hp,400);
   });
   await test('悟空接續保留中頭目護主與普通隊友留盾規則',async()=>{
     const c=fixture();c.wk={...pc('wk'),reaction:'pending'};c.f=foe({sh:1,weak:[['木',1]]});

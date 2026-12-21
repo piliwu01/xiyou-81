@@ -812,7 +812,7 @@ const KAO={
  23:{n:"紫金鈴",d:"搖鈴放火、放煙、放沙：每 3 回合全隊損 8% 血。",burst:[3,.08]},
  24:{n:"千眼金光",d:"金光罩頂：每題限時 25 秒，時間到算答錯。",t:25},
  25:{n:"象鼻捲人",d:"長鼻一捲：每 3 回合捲住一位隊友，下一回合不能出手。",grab:[3,1]},
- 26:{n:"城中皆妖",d:"滿城都是妖怪：開戰時多 1 隻小鑽風。",extraMini:"xiaozuan"}, /* 2026-12-09 魔王不再叫小妖，改成開戰多 1 隻 */
+ 26:{n:"城中皆妖",d:"小妖全滅後，魔王每回合結束時叫回 1 隻。",call:1},
  27:{n:"妖術延壽",d:"國丈的延壽妖術：魔王每回合回 3% 血。",regen:.03},
  28:{n:"無底深洞",d:"老鼠精鑽洞：魔王第一次剩 30% 血以下時，遁入深洞回 20% 血。",rise:[.3,.2,"遁入深洞！"]},
  29:{n:"隱霧濃霧",d:"霧裡看不清：我方攻擊 −15%。",elAtk:["",.85]},
@@ -1273,7 +1273,7 @@ const PILLS={
  needle:{n:"繡花針",cost:6, /* 2026-12-03 平衡：8→6 */icon:5,d:"選取魔王削減 2 格妖氣盾，削至 0 照常破防；選小妖時改對首位存活魔王",lore:"第 73 回：毗藍婆菩薩用寶針破解百眼魔君的金光。"},
  wind:{n:"定風丹",cost:5,icon:6,d:"本回合與下回合士氣不會下降；答錯仍受傷，效果不累積",lore:"第 59 回：靈吉菩薩贈丹，讓悟空不被芭蕉扇搧走。"},
  ginseng:{n:"人參果",cost:12,icon:0,art:"items-rare.webp",cols:2,zoom:1.35,once:true,d:"全體存活隊員回復 30% 最大血量，不會復活；每場限用 1 次",lore:"第 24 回：五莊觀的人參果又名草還丹，是鎮元大仙的仙果。"},
- fan:{n:"芭蕉扇",cost:15,icon:1,art:"items-rare.webp",cols:2,once:true,d:"借用一次，吹離所有小妖，不影響魔王、不掉妖丹。每場限用 1 次",lore:"第 59 回：鐵扇公主的寶扇能將人搧走，悟空為過火焰山前來借扇。"}};
+ fan:{n:"芭蕉扇",cost:15,icon:1,art:"items-rare.webp",cols:2,once:true,d:"借用一次，吹離所有小妖，不影響魔王、不掉妖丹。魔王仍能再召喚。每場限用 1 次",lore:"第 59 回：鐵扇公主的寶扇能將人搧走，悟空為過火焰山前來借扇。"}};
 const PILL_MAX=5,PILL_PER_BATTLE=2;
 const pillIcon=v=>{const cols=v.cols||7,z=v.zoom||1,x=((v.icon+.5)*z-.5)/(cols*z-1)*100;return `<i class="item-icon" style="--item-x:${x}%;${v.art?`--item-sheet:url(art/${v.art});--item-size:${cols*z*100}%;`:''}" aria-hidden="true"></i>`};
 /* 無效道具不能消耗庫存、回合或共用額度；選單與執行入口共用檢查。 */
@@ -1404,7 +1404,7 @@ let party=[],foes=[],main=null,allies=[],energy=1,boost=0,morale=5,tactic="brk",
 let stage=null,pickMain=save.lastMain||"wk",pickAllies=save.lastAllies||["bj","ss","bl"];
 let dyFight=null; /* 今日一難進行中（daily.js）：妖怪、出戰角色、是否可以重選一次 */
 let sfNow="",sfReady=1,inBattle=false,sfGuardTo=0,sfGuardM=1,sfSoak=false; /* 這場加持的神佛、法術可用的回合、是否在戰鬥中 */
-const TAC={atk:"全力進攻",brk:"專心破盾",pro:"保護我"};
+const TAC={atk:"全力進攻",brk:"穩健出擊",pro:"保護我"};
 /* 救命毫毛（2026-12-07 使用者選「方案一：越救越少」）：和原著第 15 回一樣三根，每場 3 次，救回血量逐根遞減；二郎「八九玄功」改成每根多救回 15% */
 const HAIR_PCT=[.5,.25,.1];
 const hairMax=()=>HAIR_PCT.length;
@@ -1442,7 +1442,6 @@ const hpx=u=>{const r=Math.max(0,u.hp/u.max);return `<span class="hpx ${r<.25?"c
 const MOUTH=[.24,.18]; /* 葫蘆口在圖上的位置（左起、上起比例） */
 const eatHeal=()=>{if(abOn("nanji-1"))healPct(.03);if(!isMain("bj")||main.hp<=0)return;const h=Math.round(main.max*.08);main.hp=Math.min(main.max,main.hp+h);battleLater(()=>{floatNum(main,"+"+h,"heal");bubble(main,"吃飽了！")},400);update()};
 const dropDan=(f,extra=0)=>{
-  if(f.called)return;
   const bear=party.find(p=>p.mid==="heixiong"&&p.hp>0);
   const n=(f.boss?3:1)+(f.shinyK?3:0)+extra+(bear?1:0)+(abOn("longwang-2")?1:0);
   stats.dan+=n;
@@ -1546,7 +1545,7 @@ const build=()=>{
   $("tags").innerHTML=all.map(u=>{const p=u.pos,isF=!!u.shMax;return isF?`<div class="badge foe ${u.mini?"mini":u.partner?"partner":""}" id="t-${u.id}" style="left:${p.l}%;top:${100-p.b+1}%"></div>`:`<div class="hpt" id="t-${u.id}" style="left:${p.l}%;bottom:${p.b+p.h}%"></div>`}).join("");
   all.forEach(u=>{const im=elOf(u).querySelector("img");if(im.complete)fitBattleUnit(u,im);else im.addEventListener("load",()=>fitBattleUnit(u,im),{once:true});});
   all.forEach(u=>{const im=elOf(u).querySelector("img");im.addEventListener("error",()=>{const d=document.createElement("div");d.className="sealf";d.textContent=u.s[0];d.style.background=`var(--${u.e})`;im.replaceWith(d)},{once:true})});
-  foes.forEach((f,i)=>{const el=elOf(f);const sel=()=>{if(f.hp>0){target=i;update()}};el.addEventListener("click",sel);el.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();sel()}})});
+  foes.forEach((f,i)=>{const el=elOf(f);const sel=()=>{if(cmdOn&&f.hp>0){target=i;update()}};el.addEventListener("click",sel);el.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();sel()}})});
 };
 /* 唐僧表情：依倒下的隊員數換表情，換表情時從 3 句台詞隨機挑 1 句（2026-12-02） */
 const TS_FACE=["happy","frown","sweat","cry"];
@@ -1567,7 +1566,7 @@ const showVitalsChange=u=>{
 };
 const update=()=>{
   /* 2026-12-03 使用者：戰鬥配樂維持一首，魔王半血不再換成 boss 配樂（music/boss.mp3 暫不使用） */
-  if(foes[target]&&foes[target].hp<=0){const k=foes.findIndex(f=>f.hp>0);if(k>=0)target=k}
+  focusFoe();
   foes.forEach((f,i)=>{
     const el=elOf(f);if(!el)return;
     showVitalsChange(f);
@@ -1637,7 +1636,7 @@ const drawMenu=()=>{
     <button type="button" class="mi" data-cmd="leave" ${cmdOn?"":"disabled"}><span>返回大廳</span></button>
     <div class="boostrow"><span>蓄力</span>${[1,2,3].map(i=>`<button class="dot ${i<=boost?"use":i<=energy?"have":""}" data-b="${i}" aria-label="蓄力 ${i} 格" ${i>energy||!cmdOn?"disabled":""}></button>`).join("")}
     <button type="button" class="defend-btn" data-cmd="defend" aria-label="防禦蓄氣，${defendLevel}" title="答對${defendLevel}：本回合主角受到的攻擊傷害減半，能量 +1" ${cmdOn?"":"disabled"}>防禦蓄氣</button></div>
-    <div class="hint">點妖怪可以換目標</div>`;
+    <div class="hint">點妖怪，全隊集火</div>`;
     if(pulseSel&&cmdOn){const el=m.querySelector(pulseSel);if(el)el.classList.add("pulse")}
     m.dataset.n=m.querySelectorAll(".mi").length; /* 2026-12-09 指令數，給 CSS：雙欄版超過 6 個改三欄，不讓選單超出畫面 */
   }
@@ -2630,13 +2629,14 @@ $("game").addEventListener("animationstart",speedUpBattleAnimation);
 $("game").addEventListener("transitionrun",speedUpBattleAnimation);
 
 /* ---------- 電腦隊友 ---------- */
-const pickFoe=(c,preferWeak)=>{
-  let alive=foes.filter(f=>f.hp>0);if(!alive.length)return null;
-  if(alive.some(f=>!f.boss)&&alive.some(f=>gourdReady(f)))alive=alive.filter(f=>!gourdReady(f));
-  const br=alive.filter(f=>f.broken>0);if(br.length&&tactic!=="brk")return br[0];
-  const wk=alive.filter(f=>f.broken===0&&f.weak.some(w=>w[1]&&w[0]===c.e));
-  const pool=preferWeak&&wk.length?wk:alive;
-  return pool.slice().sort((a,b)=>a.hp-b.hp)[0];
+// 下指令時可換目標，隊友和選取框共用遞補順序。
+const focusFoe=()=>{
+  if(!foes[target]||foes[target].hp<=0){
+    const next=foes.findIndex(f=>f.hp>0);
+    if(next<0)return null;
+    target=next;
+  }
+  return foes[target];
 };
 /* 窩裡反：收服的妖怪不會死心塌地賣命，帶越多隻越容易反叛 */
 /* 窩裡反台詞：每位魔王一句專屬台詞（2026-11-28 使用者：白骨精說「本大王」不搭），沒有的才用通用台詞 */
@@ -2665,22 +2665,14 @@ const allyTurn=async c=>{
   /* 隊伍每次開戰會重建；未觸發 → pending → used 只存在於這一場。 */
   const followUp=c.reaction==="pending";
   if(followUp)c.reaction="used";
-  let f,allyBossChip=false;
-  if(c.id==="wk"&&(followUp||(!c.reaction&&main.hp>0&&main.hp<main.max*.3))){
-    const bosses=liveBosses().filter(x=>!x.chief);
-    if(followUp&&bosses.length){
-      f=bosses.includes(foes[target])?foes[target]:bosses[0];
-      allyBossChip=true;
-      bubble(c,"找到正主！");
-      sayOne("悟空：好，這回找著你了！",1800);
-    }else if(!followUp&&bosses.length){
-      const mini=foes.filter(x=>x.mini&&x.hp>0).sort((a,b)=>b.hp-a.hp)[0];
-      if(mini&&Math.random()<.25){
-        c.reaction="pending";
-        f=mini;
-        bubble(c,"急了就亂打一氣！");
-        sayOne("悟空：急死俺老孫了！小妖，給俺閃開！",1900,"悟空：小妖，給俺閃開！");
-      }
+  const f=focusFoe();
+  const allyBossChip=c.id==="wk"&&followUp&&f?.boss&&!f.chief;
+  if(c.id==="wk"){
+    if(allyBossChip){
+      bubble(c,"跟上了！");sayOne("悟空：俺老孫來破盾！",1800);
+    }else if(!c.reaction&&main.hp>0&&main.hp<main.max*.3&&liveBosses().some(x=>!x.chief)&&foes.some(x=>x.mini&&x.hp>0)&&Math.random()<.25){
+      c.reaction="pending";
+      bubble(c,"俺來助陣！");sayOne("悟空：撐住，俺跟你一起打！",1900);
     }
   }
   if(c.id==="bj"){
@@ -2728,10 +2720,6 @@ const allyTurn=async c=>{
   }
   if(c.ai==="sup"&&main.hp>0&&main!==c&&(main.buff||1)===1&&round%2===0){
     main.buff=1.3;bubble(c,c.skill+"！");bubble(main,"攻擊提升");await sleep(900); /* 2026-12-03 平衡：加完攻擊同回合照常出手（原本直接 return） */
-  }
-  if(!f){
-    if(c.ai==="brk"){f=foes.find(x=>x.hp>0&&x.ai==="shield")||foes.find(x=>x.hp>0&&x.boss&&x.broken===0&&!gourdReady(x))||pickFoe(c,false)}
-    else f=pickFoe(c,tactic==="brk"||c.id==="wk"||c.ai==="atk");
   }
   if(!f)return;
   if(!allyBossChip&&!(c.id==="wk"&&c.reaction==="pending"))bubble(c,c.skill,900);
@@ -3007,7 +2995,7 @@ const TUT={
  gourd:{later:true,t:"收服魔王",d:"可收服的魔王剩 20% 血量或更低時，點牠當目標再按「收服」。答對易題就有機會收服，之後可在「編隊」讓牠上場。",sel:'[data-cmd="gourd"]'},
  map:{t:"打完第一關了！",d:"回到大廳後，可以看「妖怪圖鑑」、練習「錯題本」，也可以用打怪得到的妖丹去「煉丹爐」購買道具。"},
  defend:{later:true,t:"防禦蓄氣",d:"答對易題，本回合主角受到的攻擊傷害減半並回 1 格能量，隊友照常行動。答錯或超時會遭反擊。鎮妖塔只出難題的樓層優先出難題，範圍內沒有難題時會借題。"},
- tactics:{later:true,t:"切換戰術",d:"在「道具・戰術」可調整隊伍打法。專心破盾會優先打妖氣盾，全力進攻提高隊友攻擊也會提高受傷，「保護我」可降低受傷。切換不用答題，也不花回合。"},
+ tactics:{later:true,t:"切換戰術",d:"在「道具・戰術」可調整隊伍打法。三種戰術的隊友單體攻擊都會跟著主角。「穩健出擊」維持一般攻防，全力進攻提高隊友攻擊也會提高受傷，「保護我」可降低受傷。切換不用答題，也不花回合。"},
  duo:{later:true,t:"師徒合體技",d:"主角與搭檔一起上陣、搭檔能行動時，集滿 3 格能量就可從「絕技」選雙人合體技。答對難題才發動，每場成功施放一次，搭檔會用掉自己這回合的行動。"},
  "spc-wk":{later:true,t:"悟空・七十二變",d:"分身同時打擊所有存活敵人，並削掉有盾敵人的一格妖氣盾。適合敵人還很多的時候用。"},
  "spc-bj":{later:true,t:"八戒・鐵壁招架",d:"接下來 2 回合由八戒擋下妖怪攻擊，傷害剩 4 成，挨打後會揮耙反擊。適合保護血量低的隊友。"},
@@ -3034,7 +3022,7 @@ const TUT={
  gacha:{g:"feat",t:"籤筒抽收集卡",d:"每天免費抽一支（台北時間 0:00 更新），錯題本一輪全對、鎮妖塔守關層、今日一難集章也會送籤。抽到已收服妖怪的魔王卡會讓牠覺醒；重複的卡換成香火，可以換沒收集到的卡。詳細機率看「機率與規則」。"},
  tower:{g:"feat",t:"鎮妖塔",d:"共 20 層，由下往上一層一層闖，每層有自己的規則（看「本層規則」）。第一次通過有妖丹，第 5、10、15、20 層還送籤。每月 1 日（台北時間）重置，敵人和規則會換一組；在「本月排行」可以和同學比。"},
  daily:{g:"feat",t:"今日一難",d:`每天一隻妖怪、一條規則，最多 5 題。穩紮穩打答易題，全力一擊答難題、傷害較高。打完蓋「到」章得 ${DY_GAIN.done} 妖丹，打倒妖怪蓋「勝」章再加 ${DY_GAIN.win} 妖丹。沒打倒當天可以再挑戰，漏一天也不會歸零。`},
- lab:{g:"feat",t:"煉丹爐",d:"打倒小妖得 1 顆妖丹、魔王 3 顆，錯題本答對也有。用妖丹買道具，每種最多帶 5 件。從「道具・戰術」使用，每場共用 2 次，裝備八卦爐可用 3 次。"},
+ lab:{g:"feat",t:"煉丹爐",d:"打倒小妖（含召回）得 1 顆妖丹、魔王 3 顆，錯題本答對也有。用妖丹買道具，每種最多帶 5 件。從「道具・戰術」使用，每場共用 2 次，裝備八卦爐可用 3 次。"},
  book:{g:"feat",t:"錯題本",d:"答錯的題目會收進這裡。按「開始練習」一次最多練 10 題，答對就畫掉並得 2 顆妖丹；一輪全部答對再加 3 顆，每天第一次還送一支籤。"},
  dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
  items:{g:"feat",t:"使用道具",d:"輪到你時按「道具・戰術」即可使用。每場共用 2 次，裝備八卦爐可用 3 次。使用道具不用答題，也不花回合，用完還能接著出招。",sel:'[data-cmd="more"]'},
@@ -3074,7 +3062,17 @@ const fitSub=(short="")=>{const s=$("sub"),l=$("sub-line");s.classList.add("one"
   const fit=min=>{l.style.fontSize="";let fs=parseFloat(getComputedStyle(l).fontSize);while(l.getBoundingClientRect().width>room&&fs>min){fs-=.5;l.style.fontSize=fs+"px"}return l.getBoundingClientRect().width<=room};
   if(!fit(13)&&short){l.textContent=short;fit(10)}else fit(10)};
 /* ---------- 戰鬥流程 ---------- */
-/* 2026-12-09 使用者：小妖打完後魔王不再叫小妖（原本每 2 回合叫回 1 隻的 callMini 已刪除） */
+const callMini=async()=>{
+  if(!stage||stage.trial)return;
+  const b=foes.find(f=>f.boss&&!f.partner&&!f.chief&&f.hp>0);
+  if(!b||foes.some(f=>f.mini&&f.hp>0)){stats.noMini=0;return}
+  stats.noMini=(stats.noMini||0)+1;if(stats.noMini<(kao("call")||2))return;
+  const dead=foes.filter(f=>f.mini);if(!dead.length)return;
+  stats.noMini=0;const x=dead[Math.floor(Math.random()*dead.length)];
+  cur=b.id;update();bubble(b,"小的們，給我上！");await sleep(700);
+  Object.assign(x,{hp:x.max,sh:x.shMax,broken:0,dazed:false,dazeMsg:"",dead:false,charging:false,miss:0,heals:0,turns:0,called:true});
+  const el=elOf(x);el.classList.remove("down");sparks(el,"#b070ff",10,60);update();
+  banner(`${b.n}叫來了${x.n}！`,true,1300);say(`場上沒有小妖了，${b.n}又叫來一隻${x.n}！`,"",1800);await sleep(1300)};
 const over=()=>{if(foes.every(f=>f.hp<=0))return "win";if(main.hp<=0||party.every(p=>p.hp<=0))return "lose";return ""};
 const loop=async()=>{
   for(;;){
@@ -3112,6 +3110,7 @@ const loop=async()=>{
     if(abOn("longwang-0"))healPct(.02);
     await kaoEnd();await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r);
     if(twR("regen"))liveBosses().forEach(b=>{if(b.hp<b.max){const h=Math.round(b.max*.05);b.hp=Math.min(b.max,b.hp+h);floatNum(b,"+"+h,"heal")}});
+    await callMini();
     round++;
   }
 };
@@ -3125,7 +3124,7 @@ const startBattle=async()=>{
   /* 攻擊倍率：一般關卡倍率 >1 乘 1.15、<1 乘 0.8；鎮妖塔改成隨倍率平滑變化（0.8～1.3），調難度時才不會跨過 1 就突然變難 */
   const aF=(lo=.8)=>stage.tower?clamp(.8+(sm-.6)*.75,.8,1.3):sm>1?1.15:sm<1?lo:1;
   const bf={id:"f-"+stage.boss,n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,head:b.head,boss:true,...b.foe,max:Math.round(H*sm),atk:Math.round(A*aF()),sp:{...b.foe.sp,dmg:Math.round((b.foe.sp.dmg||0)*A)},pos:duo()?dpos()[0]:fpos()[0]};
-  const mk=[...stage.mini,...(kao("extraMini")?[kao("extraMini")]:[])]; /* 第 26 關考驗多 1 隻小妖 */
+  const mk=stage.mini;
   const dup=k=>mk.filter(x=>x===k).length>1,seen={};
   if(stage.trial){bf.max=Math.round(bf.max*TRIAL.hp);bf.atk=Math.round(bf.atk*TRIAL.atk)}
   const b2=stage.boss2&&BOSS[stage.boss2];
@@ -3502,7 +3501,8 @@ const HELP_PAGES=[
 {t:"小妖魔王",art:`<div class="hp-trio"><figure><img src="art/px-pangolin.webp" alt=""><b>盾兵</b></figure><figure><img src="art/px-fox.webp" alt=""><b>醫妖</b></figure><figure><img src="art/px-wolf.webp" alt=""><b>狼兵</b></figure></div>`,
  body:`<ul>
  <li><b>盾兵</b>替魔王補妖氣盾，<b>醫妖</b>替魔王補血，<b>狼兵</b>會打斷你的蓄力。先打誰，你決定。</li>
- <li><b>小妖打完就清場</b>：小妖被打倒（或收走、吹走）以後，魔王不會再叫小妖回來。第 26 關的「城中皆妖」開戰時多 1 隻小妖。</li>
+ <li><b>全隊集火</b>　點選敵人後，隊友單體攻擊會跟著主角打。目標倒下就一起轉攻下一隻。隊友會替可收服的魔王留下最後 1 點血。</li>
+ <li><b>魔王召喚</b>　連續 2 回合結束時都沒有小妖，魔王會叫回 1 隻滿血滿盾的小妖。第 26 關只需 1 回合。每次擊倒都能得到妖丹，吹走不掉妖丹。卷末試煉不召喚。</li>
  <li>卷末試煉沒有小妖。</li>
  </ul>`},
 {t:"師徒四人",art:`<div class="hp-four"><img src="art/av-wukong.webp" alt=""><img src="art/av-bajie.webp" alt=""><img src="art/av-shaseng.webp" alt=""><img src="art/av-bailongma.webp" alt=""></div><figcaption>主角、隊友各有被動</figcaption>`,
@@ -3515,7 +3515,7 @@ const HELP_PAGES=[
  </div>
  <p><b>隊友接續反應</b>　每位隊友每場各能接續一次，第二段在下次能行動時發動。</p>
  <ul>
- <li><b>悟空</b>　主角低於 30% 血、魔王與小妖都在場時，有 25% 機率先打血最多的小妖。下次優先打魔王，命中時削 1 格盾。</li>
+ <li><b>悟空</b>　主角低於 30% 血、魔王與小妖都在場時，有 25% 機率準備破盾。下次跟著主角命中魔王時削 1 格盾，若選小妖就照常集火並用掉這次機會。</li>
  <li><b>八戒</b>　士氣越低越容易偷懶。第一次偷懶後，下次照常行動，符合保護條件時會護隊。</li>
  <li><b>沙悟淨</b>　魔王蓄力且隊伍無需補血時，有 25% 機率引敵落空。下次照常行動，士氣 +2。</li>
  <li><b>白龍馬</b>　帶盾的魔王把主角從至少 25% 血打到低於 25%、主角仍存活時，白龍馬可掙韁削牠 1 格盾，自己下次休息一次。</li>
@@ -3982,7 +3982,7 @@ const openBuff=()=>{
   sec.push(`<h3>主角天賦（${talentCost(tb)} 點）</h3><ul>${Object.entries(talentBranches(main.id)).map(([key,b])=>b.nodes.slice(0,tb[key]).map(([n,d])=>buffRow(n,d)).join('')).join('')||buffRow('尚未配點','回到編隊選主角，再按「天賦」免費配點')}</ul>`);
   /* 目前的狀態 */
   const st=[buffRow("士氣 "+morale,"隊友攻擊 "+(moralePct()>0?"+":moralePct()<0?"−":"±")+Math.abs(moralePct())+"%（×"+moraleMult().toFixed(2)+"）"+(sfNow==="lingji"||isMain("ss")?"（士氣不會低於 3）":"")),
-    buffRow("戰術・"+TAC[tactic],tactic==="atk"?"隊友攻擊 ×1.3，但我方受傷 ×1.2":tactic==="pro"?"我方受傷 ×0.8":"隊友專打妖氣盾"),
+    buffRow("戰術・"+TAC[tactic],tactic==="atk"?"隊友攻擊 ×1.3，但我方受傷 ×1.2":tactic==="pro"?"我方受傷 ×0.8":"隊友跟隨主角，攻防維持原值"),
     buffRow("能量 "+energy+" / 3","可以蓄力，3 格全滿能用絕技")];
   if((main.buff||1)>1)st.push(buffRow("攻擊提升","主角下一次攻擊 ×"+main.buff));
   if(stats.tlWkReady&&isMain('wk'))st.push(buffRow('棍勢待發','下次答對的招式傷害 +'+(talentOn('self',3)?15:8)+'%（不累積）'));
