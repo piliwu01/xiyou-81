@@ -958,3 +958,7 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
  #stage:has(>#special-fx.spc-active) .u.flash .spr img{filter:brightness(1.18)}
  #stage:has(>#special-fx.spc-active) .u.hit .spr,.spc-bracing.hit .spr{animation:none}
 }
+/* 戰術按鈕：名稱下面帶一行效果說明 */
+#menu .mi[data-tac]{grid-column:1/-1;flex-wrap:nowrap;padding-top:3px;padding-bottom:3px}
+#menu .mi[data-tac]>span{flex:1 1 0%;line-height:1.25;text-align:left}
+#menu .mi[data-tac] small{display:block;font-size:max(11px,.76em);font-weight:500;color:#f0dcae;white-space:nowrap}

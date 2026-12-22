@@ -421,6 +421,42 @@ async function attack(c,f,opts={}){c.f=f;c.opts=opts;await c.run('foes=[f];enemy
     await c.run('b.hp=0;allyTurn(u)');assert.equal(c.f.hp,1);
     await c.run('allyTurn(u)');assert.equal(c.f.hp,1);assert.equal(c.a.hp,400);
   });
+  await test('只有集火跟主角，其他戰術各依順序挑目標且不改主角目標',async()=>{
+    const c=fixture();c.u=pc('bj');
+    const set=(t,list,target=0)=>{c.t=t;c.n=target;c.list=list.map(x=>foe({sh:0,weak:[],...x}));c.run("stage.trial=false;party=[main,u];allies=[u];foes=list;target=n;tactic=t")};
+    const pick=()=>{const before=c.run('target'),id=c.run('allyFoe(u).id');assert.equal(c.run('target'),before);return id};
+    const boss=x=>({id:'f',...x}),mini=(id,x)=>({id,boss:false,mini:true,hp:400,max:400,...x});
+    for(const t of ['atk','pro','brk']){
+      set(t,[boss(),mini('a'),mini('b',{hp:90})]);assert.equal(pick(),'b');               // 血最少
+      set(t,[boss({weak:[['木',1]]}),mini('b',{hp:90})],1);assert.equal(pick(),'f');       // 剋中已揭露弱點
+      set(t,[boss({weak:[['木',0]]}),mini('b',{hp:90})]);assert.equal(pick(),'b');         // 沒揭露不洩漏
+      set(t,[boss({weak:[['木',1]]}),mini('a',{broken:1}),mini('b',{hp:90})]);assert.equal(pick(),'a'); // 破盾中最優先
+    }
+    set('foc',[boss({weak:[['木',1]]}),mini('a',{broken:1}),mini('b',{hp:90})],2);assert.equal(pick(),'b');
+    set('foc',[boss({weak:[['木',1]]}),mini('a'),mini('b',{hp:90})],1);assert.equal(pick(),'a');
+    // 專心破盾
+    set('brk',[boss({sh:3}),mini('a',{sh:2,weak:[['木',1]]}),mini('b',{hp:90})],2);assert.equal(pick(),'a'); // 自己削得動
+    set('brk',[mini('a',{sh:2}),boss({sh:3}),mini('b',{hp:90})],2);assert.equal(pick(),'f');                  // 都削不動先打魔王
+    set('brk',[boss({sh:1,weak:[['木',1]]}),mini('a',{sh:1})]);assert.equal(pick(),'a');                      // 最後一格留給主角
+    c.u.ai='brk';set('brk',[boss({sh:3}),mini('b',{hp:90})],1);await c.run('allyTurn(u)');
+    assert.equal(c.list[0].sh,2);assert.equal(c.list[1].hp,90);
+    // 可收服的魔王：還有小妖就先留著，只剩魔王時照打
+    c.run("save.caught={}");for(const t of ['atk','pro','brk']){
+      set(t,[boss({hp:1500,sh:3,weak:[['木',1]]}),mini('a')]);assert(c.run('gourdReady(list[0])'));assert.equal(pick(),'a');
+      set(t,[boss({hp:1500})]);assert.equal(pick(),'f');
+    }
+    set('atk',[boss({hp:0}),mini('a',{hp:0})]);assert.equal(c.run('allyFoe(u)'),null);
+  });
+  await test('戰術預設集火，選過就沿用到下一場，兩台裝置合併取有改動的',()=>{
+    const c=fixture();
+    assert.equal(c.run('savedTactic()'),'foc');
+    c.run("save.tactic='constructor'");assert.equal(c.run('savedTactic()'),'foc');
+    c.run("save.tactic='pro'");assert.equal(c.run('savedTactic()'),'pro');
+    c.run("globalThis.base=progressBase(save);globalThis.remote=copyProgress(save);remote.tactic='atk'");
+    assert.equal(c.run('mergeSave(remote,save,base).tactic'),'atk');
+    c.run("save.tactic='brk'");assert.equal(c.run('mergeSave(remote,save,base).tactic'),'brk');
+    c.run('delete save.tactic');assert.equal(c.run('mergeSave(remote,save).tactic'),'atk');
+  });
   await test('相同關卡連敗兩次才提示，勝利或改關重算，提示符合當關角色',()=>{
     const c=fixture();
     c.run('stage=STAGES.find(s=>s.id===5);endBattle("lose")');
