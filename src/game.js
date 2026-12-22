@@ -138,8 +138,11 @@ const receipts=state=>Array.isArray(state.syncReceipts)?state.syncReceipts:[];
 const jrIds=["bj","ss","bl","wk"];
 const jrRoutes=[
  ["火焰山","火晶石","huoyan",3],["通天河","龍宮寶物","tongtian",4],
- ["廣寒宮","月華","tianzhu",5],["五莊觀","人參果","chanyuan",6]
+ ["廣寒宮","月華","tianzhu",5],["五莊觀","人參果葉","chanyuan",6]
 ];
+/* 遠征寶物每 3 份換 1 件道具，依路線順序。loot 是累計領到的份數（也是合併序號），換掉的另記在 used，不能直接扣 loot。 */
+const JR_SWAP=3,jrGoods=["fan","wind","peach","ginseng"];
+const jrLeft=(j,r)=>Math.max(0,j.loot[r]-(j.used?.[r]||0));
 let journeyUI=null;
 const jrDark=i=>"art/journey/"+i+".webp";
 const jrNew=()=>({skins:{},loot:[0,0,0,0]});
@@ -161,6 +164,12 @@ function jrClaim(){
   const n=t.steps.length*2;
   j.loot[t.r]++;delete j.trip;save.dan+=n;persist();return n;
 }
+function jrSwap(r){
+  const j=jrState(),k=jrGoods[r];
+  if(!k||jrLeft(j,r)<JR_SWAP||(save.items[k]||0)>=PILL_MAX)return false;
+  j.used=j.used||[0,0,0,0];
+  j.used[r]+=JR_SWAP;save.items[k]=(save.items[k]||0)+1;persist();return true;
+}
 function jrMerge(m,R,base){
   if(!m.journey&&!R.journey)return;
   const a=R.journey||jrNew(),b=m.journey||jrNew(),start=base?.journey||jrNew();
@@ -177,6 +186,13 @@ function jrMerge(m,R,base){
       j.trip.steps=[...new Set([...a.trip.steps,...b.trip.steps])].slice(0,jrRoutes[j.trip.r][3]);
   }
   if(base)m.dan=Math.max(0,m.dan+jrValue(j)+jrValue(start)-jrValue(a)-jrValue(b));
+  // 兩台裝置都換過就相加。同一批寶物被換兩次時，只留換得起的次數，多出的道具收回。
+  if(a.used||b.used)j.used=jrRoutes.map((_,r)=>{
+    const x=a.used?.[r]||0,y=b.used?.[r]||0;
+    const n=base?combineCount(x,y,start.used?.[r]):Math.max(x,y),most=Math.floor(j.loot[r]/JR_SWAP)*JR_SWAP;
+    if(n>most&&m.items){const k=jrGoods[r];m.items[k]=Math.max(0,(m.items[k]||0)-(n-most)/JR_SWAP)}
+    return Math.min(n,most);
+  });
   for(const k of jrIds){
     const value=b.skins[k]!==start.skins[k]?b.skins[k]:a.skins[k];
     if(value!=null)j.skins[k]=value;
@@ -3097,7 +3113,7 @@ const foeTurn=async f=>{
 save.tut=save.tut||{};
 const TUT={
  journeyHeart:{g:"feat",t:"心魔降臨",d:"每訂正 5 道不同的錯題，就能解鎖一套暗黑造型，最多 4 套。以前訂正過的也算。點已解鎖的角色就能穿戴或換回原貌。"},
- journeyTrip:{g:"feat",t:"妖怪遠征隊",d:"挑一個地點，派 3 隻沒上陣的主線妖怪出發。主線一般戰、訂正和遠征練習答對都能前進。答對 3～6 題後回來領珍寶和妖丹，隊員才會歸隊。"},
+ journeyTrip:{g:"feat",t:"妖怪遠征隊",d:"挑一個地點，派 3 隻沒上陣的主線妖怪出發。主線一般戰、訂正和遠征練習答對都能前進。答對 3～6 題後回來領寶物和妖丹，隊員才會歸隊。同一種寶物集滿 3 份，可以在「寶物兌換」換 1 件戰鬥道具。"},
  journeyPeer:{g:"feat",t:"同班偶遇",d:"主線一般戰獲勝後，有 20% 機會遇到同班同學的隊伍。點一位隊員，下一場普通主線開場會助陣一次，也能揮手道別。助陣需要連線，不用同時在線。"},
  lobby:{g:"feat",t:"從大廳出發",d:"「出發」會帶你去下一關，「取經路」可以回頭挑戰，「編隊」換主角和隊友。「怎麼玩？」的「新手教學」分頁可以隨時重看。"},
  start:{t:"歡迎來到戰鬥！",d:"右邊是你的隊伍，你操作的是有★的主角；左邊是魔王、中頭目和小妖。中頭目會幫魔王出招，但不能收服；小妖各有本事：盾兵會替魔王補盾、醫妖會補血。輪到你時，畫面中間會出現指令選單。"},
@@ -3714,7 +3730,7 @@ const HELP_PAGES=[
  </ul>`}];
 HELP_PAGES.push({t:"取經奇遇",art:"",body:`<p>從大廳「奇遇」或地圖「取經奇遇」進入。</p>
  <ul><li><b>心魔降臨</b>　每訂正 5 道不同錯題，依序解鎖八戒、沙悟淨、白龍馬、悟空。歷史訂正也算，同一題只計一次造型進度。</li>
- <li><b>妖怪遠征隊</b>　派 3 隻閒置的主線妖怪。普通主線、錯題訂正與遠征練習答對都能前進。火焰山、通天河、廣寒宮、五莊觀各需 3、4、5、6 題。領取珍寶與 6、8、10、12 顆妖丹後歸隊。換裝置前請先確認已同步。</li>
+ <li><b>妖怪遠征隊</b>　派 3 隻閒置的主線妖怪。普通主線、錯題訂正與遠征練習答對都能前進。火焰山、通天河、廣寒宮、五莊觀各需 3、4、5、6 題。領取寶物 1 份與 6、8、10、12 顆妖丹後歸隊。每 3 份寶物可換 1 件道具：火晶石換芭蕉扇、龍宮寶物換定風丹、月華換蟠桃、人參果葉換人參果。道具每種最多持有 5 件。換裝置前請先確認已同步。</li>
  <li><b>同班偶遇</b>　學生主線勝利後按「繼續」，有 20% 機會遇到同班同學已存的隊伍。可邀一位隊員在下一場普通主線助陣一次，或揮手道別。需要連線，對方不用在線。試煉與鎮妖塔不消耗助陣。</li></ul>`});
 HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，與指定魔王同行觸發共鳴。</li><li>反叛率取兩位素材較低的星級，含覺醒星。二次融合也逐層取低，素材升星後自動更新，不必重煉。融合妖怪自己的熟練度只提升血量和攻擊。班級首發依雲端首次存檔順序。</li></ul>`});
 HELP_PAGES.push({t:"新手教學",body:()=>Object.values(TUT)

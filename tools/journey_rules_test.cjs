@@ -38,4 +38,31 @@ for(const id of ['wk','bj','ss','bl']){
  run('jrState().skins[hero]=true')
  assert(run('unitOf(hero).img.includes("art/journey/")&&unitOf(hero).flip'))
 }
+// 寶物兌換：3 份換 1 件，滿 5 件不能換，累計序號不減少
+for(let r=0;r<4;r++){
+ c.route=r
+ run('save.journey=jrNew();save.items={};jrState().loot[route]=2')
+ assert.equal(run('jrSwap(route)'),false)
+ run('jrState().loot[route]=7')
+ assert(run('jrSwap(route)'))
+ assert.equal(run('save.items[jrGoods[route]]'),1)
+ assert.equal(run('jrLeft(jrState(),route)'),4)
+ assert.equal(run('jrTotal(jrState())'),7)
+ run('save.items[jrGoods[route]]=PILL_MAX')
+ assert.equal(run('jrSwap(route)'),false)
+ assert.equal(run('jrLeft(jrState(),route)'),4)
+}
+const both=(loot,extra='')=>run(`save.journey=jrNew();jrState().loot[0]=${loot};save.items={fan:1};globalThis.o=copyProgress(save);globalThis.bs=progressBase(save);
+ jrSwap(0);globalThis.rm=copyProgress(save);replaceProgress(o);${extra||'jrSwap(0)'};replaceProgress(mergeSave(rm,save,bs))`)
+both(6) // 兩台各換一次，夠換兩件
+assert.equal(run('save.items.fan'),3);assert.equal(run('jrLeft(jrState(),0)'),0)
+both(4) // 同一批寶物在兩台各換一次，只算一件
+assert.equal(run('save.items.fan'),2);assert.equal(run('jrLeft(jrState(),0)'),1)
+both(3,'save.dan++') // 只有另一台換過
+assert.equal(run('save.items.fan'),2);assert.equal(run('jrLeft(jrState(),0)'),0)
+both(3,'save.items.fan--;jrSwap(0)') // 本機用掉一件又重複換
+assert.equal(run('save.items.fan'),1);assert.equal(run('jrLeft(jrState(),0)'),0)
+run('replaceProgress(mergeSave(save,save,progressBase(save)))')
+assert.equal(run('save.items.fan'),1)
+console.log('PASS 寶物兌換、持有上限與兩台裝置重複兌換')
 console.log('PASS 4 條路線、跨裝置進度、重複領獎、助陣衝突與 4 套歷史造型')

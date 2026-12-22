@@ -34,7 +34,7 @@ function home(){
  const card=(act,bg,pic,title,line,cta)=>jrBtn(act,`<div class="jscene" style="background-image:url(art/bg-${bg}.webp)">${pic}</div><h2>${title}</h2><p>${line}</p><b>${cta}　›</b>`,false,"jcard")
  jrShow("",`<p>西行路上，今天想去哪裡？</p><div class="jcards">
  ${card("heart","yinwu",jrImg(jrDark(Math.min(3,Math.floor(n/5)))),"心魔降臨",`訂正錯題，解鎖暗黑造型<br>已降伏 ${Math.floor(n/5)} / 4 位心魔`,n>=20?"更換造型":"挑戰心魔")}
- ${card("trip","huoyan",(t?.ids||Object.keys(BOSS).slice(0,3)).map(k=>jrImg(fuImage(k))).join(""),"妖怪遠征隊",t?`${jrRoutes[t.r][0]} · 已答對 ${t.steps.length} / ${jrRoutes[t.r][3]} 題<br>${t.ids.map(k=>BOSS[k].n).join("、")}`:"派出 3 隻閒置妖怪<br>答對題目，帶回各地珍寶",save.journey?.notice?"查看同步通知":t?"查看遠征":"挑選隊員")}
+ ${card("trip","huoyan",(t?.ids||Object.keys(BOSS).slice(0,3)).map(k=>jrImg(fuImage(k))).join(""),"妖怪遠征隊",t?`${jrRoutes[t.r][0]} · 已答對 ${t.steps.length} / ${jrRoutes[t.r][3]} 題<br>${t.ids.map(k=>BOSS[k].n).join("、")}`:"派出 3 隻閒置妖怪<br>答對題目，帶回寶物換道具",save.journey?.notice?"查看同步通知":t?"查看遠征":"挑選隊員")}
  ${card("peer","liangjie",a?jrImg(portrait(a.id)):["ss","wk","bj"].map(k=>jrImg(CH[k].img)).join(""),"同班偶遇",a?`${esc(a.name)} 的${member(a.id).n}將助陣<br>${skill(a.id)}`:"主線過關有 20% 機會遇見同學<br>邀一位隊員幫忙下一戰",a?"查看助陣":"偶遇規則")}
  </div><footer>${jrBtn("map","前往取經地圖",false,"gold")}</footer>`)
 }
@@ -121,15 +121,25 @@ function trip(msg=""){
  const j=jrState(),t=j.trip,r=t?t.r:route,[place,item,bg,need]=jrRoutes[r]
  if(j.notice){msg=j.notice;delete j.notice;persist()}
  const hero=k=>jrImg(fuImage(k))+BOSS[k].n
+ const shopBtn=jrBtn("shop","寶物兌換"+(jrGoods.some((k,i)=>jrLeft(j,i)>=JR_SWAP&&(save.items[k]||0)<PILL_MAX)?"・可換":""))
  jrShow("妖怪遠征隊",`<p role="status">${esc(msg)||"主線一般戰、錯題訂正或遠征練習，每答對一題前進一步。"}</p>
- <div class="jgrid routes">${jrRoutes.map(([p,it,b,count],i)=>jrBtn("route:"+i,`<b>${p}</b><p>${it} × ${j.loot[i]}｜${count} 題</p>`,!!t,i===r?"chosen":"")).join("")}</div>
+ <div class="jgrid routes">${jrRoutes.map(([p,it,b,count],i)=>jrBtn("route:"+i,`<b>${p}</b><p>${it} × ${jrLeft(j,i)}｜${count} 題</p>`,!!t,i===r?"chosen":"")).join("")}</div>
  <h2>${place} · ${item} ＋ ${need*2} 顆妖丹</h2>
  ${t?`<div class="jline">${t.ids.map(k=>`<div>${hero(k)}</div>`).join("")}</div>
  <p>${t.steps.length===need?"遠征歸來！":"途中"}　${t.steps.length} / ${need}</p>
- <footer>${t.steps.length===need?jrBtn("claim:"+t.uid,"領取珍寶",false,"gold"):jrBtn("practice","遠征練習",false,"gold")+jrBtn("map","主線出戰")+jrBtn("heart","訂正錯題")}</footer>`:
+ <footer>${t.steps.length===need?jrBtn("claim:"+t.uid,"領取寶物",false,"gold"):jrBtn("practice","遠征練習",false,"gold")+jrBtn("map","主線出戰")+jrBtn("heart","訂正錯題")}${shopBtn}</footer>`:
  `<p>${pool().length<3?"還需要 "+(3-pool().length)+" 隻閒置的主線妖怪。可以先調整編隊或去收服。":"選 3 隻未上陣的主線妖怪，歸隊前無法出戰。"}</p>
  <div class="jpool">${pool().map(k=>jrBtn("pick:"+k,hero(k),!selected.includes(k)&&selected.length===3,selected.includes(k)?"chosen":"")).join("")}</div>
- <footer>${jrBtn("send","派遣遠征　"+selected.length+" / 3",selected.length!==3,"gold")}${jrBtn("map","前往取經地圖")}</footer>`}`,bg)
+ <footer>${jrBtn("send","派遣遠征　"+selected.length+" / 3",selected.length!==3,"gold")}${jrBtn("map","前往取經地圖")}${shopBtn}</footer>`}`,bg)
+}
+function shop(msg=""){
+ const j=jrState()
+ jrShow("寶物兌換",`<p role="status">${msg||"同一種寶物集滿 "+JR_SWAP+" 份，可以換 1 件戰鬥道具。"}</p>
+ <div class="jgrid jshop">${jrRoutes.map(([,item],r)=>{
+  const v=PILLS[jrGoods[r]],n=jrLeft(j,r),own=save.items[jrGoods[r]]||0,full=own>=PILL_MAX
+  return `<div>${pillIcon(v)}<b>${v.n}</b><p>${v.d}</p><p class="jhave">${item} ${n} / ${JR_SWAP} 份<br>道具已持有 ${own} / ${PILL_MAX}</p>${jrBtn("swap:"+r,full?"已達上限":n<JR_SWAP?"還差 "+(JR_SWAP-n)+" 份":"兌換 1 件",full||n<JR_SWAP,"gold")}</div>`
+ }).join("")}</div>
+ <footer>${jrBtn("trip","返回遠征隊")}</footer>`,"chanyuan")
 }
 function peer(){
  const a=pending(),ids=meeting?.team||(a?[a.id]:[])
@@ -207,6 +217,12 @@ jr.onclick=e=>{
   if(j.trip?.uid!==k){trip();break}
   const item=jrRoutes[j.trip.r][1],n=jrClaim()
   if(n){sync();trip("帶回"+item+"和 "+n+" 顆妖丹，隊員已歸隊！")}
+  break
+ }
+ case "shop":shop();break
+ case "swap":{
+  const v=PILLS[jrGoods[+k]]
+  if(jrSwap(+k)){sync();shop("用 "+JR_SWAP+" 份"+jrRoutes[+k][1]+"換到 1 件"+v.n+"！戰鬥時從「道具・戰術」使用。")}else shop()
   break
  }
  case "peer":peer();break

@@ -54,3 +54,9 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
  #jr .jpool{grid-template-columns:repeat(3,1fr)}
 }
 #jr-help.jr-mon img{transform:scaleX(-1)}
+#jr .jshop>div{display:flex;flex-direction:column;align-items:center;background:#102337ed;border:1px solid #ac9468;border-radius:12px;padding:14px 12px}
+#jr .jshop b{color:#ffe5a7;font-size:1.1em}
+#jr .jshop p{font-size:15px;margin:6px 0}
+#jr .jshop .jhave{margin-top:auto;color:#ffdf91}
+#jr .jshop button{width:100%}
+@media(max-width:800px){#jr .jshop p{font-size:13px}}
