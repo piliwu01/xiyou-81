@@ -68,7 +68,9 @@ function nextHit(room){
   const base=room.strike%3===0?18:10,wrong=(room.wrongNow||[]).length,players=Math.max(1,room.players||Object.keys(room.members).length);
   return {base,wrong,extra:Math.round(base*Math.min(1,wrong/players))};
 }
+const PAUSE_MAX=3600000; /* 暫停超過 60 分鐘自動結束，免得別的老師無法替這班開房 */
 function advance(room,now){
+  if(room.status==='paused'&&now>=room.pausedAt+PAUSE_MAX){endRoom(room,'cancelled',now);return true;}
   if(room.status==='waiting'&&now>=room.created+1800000){endRoom(room,'cancelled',now);return true;}
   if(room.status!=='active')return false;
   let changed=false;
@@ -199,6 +201,7 @@ export class XiyouRaid {
     const times=[];
     if(room.outbox.length)times.push(room.flushAt||0);
     if(room.status==='waiting')times.push(room.created+1800000);
+    if(room.status==='paused')times.push(room.pausedAt+PAUSE_MAX);
     if(room.status==='active'){
       times.push(room.ends,room.attackAt,room.breakUntil||Infinity,...Object.values(room.members).map(m=>m.question?.deadline||Infinity));
       if(room.strike%3===0&&!room.warning&&!room.interrupted)times.push(room.attackAt-5000);

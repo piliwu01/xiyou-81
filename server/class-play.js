@@ -148,9 +148,12 @@ export async function classPlay(env,user,path,method,body,url,req){
   }
   if(path==='/class/fusion'&&method==='GET'){
     const {results}=await db.prepare(`SELECT f.fusion id,u.display_name name FROM xiyou_fusion_first f
-      JOIN users u ON u.id=f.user_id AND u.class_name=f.class_name AND u.role='student'
+      LEFT JOIN users u ON u.id=f.user_id AND u.class_name=f.class_name AND u.role='student'
       WHERE f.class_name=? ORDER BY f.born DESC,f.fusion`).bind(cls).all();
-    return {first:results};
+    // 首發學生已刪除或轉班：釋出名額，下一位煉成的同學就能取得
+    if(results.some(row=>row.name===null))await db.prepare(`DELETE FROM xiyou_fusion_first WHERE class_name=?
+      AND NOT EXISTS(SELECT 1 FROM users u WHERE u.id=user_id AND u.class_name=xiyou_fusion_first.class_name AND u.role='student')`).bind(cls).run();
+    return {first:results.filter(row=>row.name!==null)};
   }
   if(path==='/class/hero'&&method==='GET')return rankings(db,cls,user,'hero',now);
   if(path==='/class/capture'&&method==='GET')return rankings(db,cls,user,'capture',now);

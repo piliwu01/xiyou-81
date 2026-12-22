@@ -262,5 +262,43 @@ const test=async(name,fn)=>{await fn();passed++;console.log('PASS '+name)};
     await b.run('cloudSave()');await a.run('cloudSave()');
     assert.equal(read().lastMain,'bl');assert.deepEqual(read().lastAllies,['ss','bj','wk']);
   });
+  await test('大存檔離開頁面改用一般請求，小存檔維持 keepalive',async()=>{
+    for(const [chars,keep] of [[1000,true],[24000,false]]){
+      const c=fixture();open(c,user('a'));let sent;
+      c.fetch=async(path,opts)=>{sent=opts;return json({version:4})};
+      c.run(`save.pad='中'.repeat(${chars});persist()`);
+      assert.equal(await c.run('cloudSave(true)'),true);
+      assert.equal(sent.keepalive,keep);assert.equal(c.run('cloud.big'),!keep);
+      if(keep)assert(Buffer.byteLength(sent.body)<65536);
+    }
+  });
+  await test('存檔失敗會自動重試、間隔拉長，成功後恢復',async()=>{
+    const c=fixture();open(c,user('a'));c.console={...console,warn(){}};
+    const waits=[];let retry;c.setTimeout=(fn,ms)=>{waits.push(ms);retry=fn;return 1};
+    edit(c,19);waits.length=0;
+    applyResponse(c,()=>json({error:'x'},500));
+    for(let i=0;i<6;i++)await c.run('cloudSave()');
+    assert.deepEqual(waits,[20000,40000,80000,160000,300000,300000]);
+    assert.equal(c.run('$("lb-acct").textContent'),'進度未同步');
+    applyResponse(c,body=>{assert.equal(body.data.dan,19);return json({version:4})});
+    await retry();
+    await c.run('cloud.saving');
+    assert.equal(c.run('cloud.fails'),0);assert.equal(saved(c,'a'),null);
+    assert.equal(c.run('$("lb-acct").textContent'),'帳號・登出');
+  });
+  await test('登入過期保留題庫與進度，重新登入後補存',async()=>{
+    const c=fixture();open(c,user('a',bank));c.console={...console,warn(){}};
+    edit(c,19);applyResponse(c,()=>json({error:'請先登入。'},401));
+    assert.equal(await c.run('cloudSave()'),false);
+    assert.equal(c.run('cloud.expired'),true);assert.equal(c.run('EASY.length'),1);
+    assert.equal(c.run('draw("e").q'),'甲班測試題');
+    edit(c,23); // 過期後繼續打完這場
+    open(c,user('a',bank));
+    assert.equal(c.run('cloud.expired'),false);assert.equal(c.run('save.dan'),23);
+    // 先補送過期時沒送成的那一份，再送之後的新進度
+    const dans=[];applyResponse(c,body=>{dans.push(body.data.dan);return json({version:3+dans.length})});
+    assert.equal(await c.run('cloudSave()'),true);assert.equal(await c.run('cloudSave()'),true);
+    assert.deepEqual(dans,[19,23]);assert.equal(saved(c,'a'),null);
+  });
   console.log(`${passed} 項雲端進度與班級題庫測試通過`);
 })().catch(e=>{console.error(e);process.exitCode=1});

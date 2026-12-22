@@ -14,8 +14,17 @@ assert(!write('b',{fu9:1},0))
 assert.deepEqual(db.prepare('select class_name,fusion,user_id from xiyou_fusion_first order by 1,2').all().map(x=>Object.values(x)),[['1','fu1','a'],['1','fu2','b'],['1','fu3','a'],['2','fu1','c']])
 ;(async()=>{
 const {classPlay}=await import('../server/class-play.js')
-const env={DB:{prepare:q=>({bind:x=>({all:()=>({results:db.prepare(q).all(x)})})})}}
+const env={DB:{prepare:q=>({bind:x=>({all:()=>({results:db.prepare(q).all(x)}),run:()=>db.prepare(q).run(x)})})}}
 const res=await classPlay(env,{role:'student',class_name:'1'},'/class/fusion','GET',{},new URL('https://local/?class=2'))
 assert.deepEqual(res.first.map(x=>x.name),['a','b','a'])
+// 首發學生轉班或刪除後釋出名額，下一位煉成的同學取得；沒煉成的不受影響
+db.exec("UPDATE users SET class_name='9' WHERE id='a'")
+insert.run('d','d','1','student');write('d',{})
+const get=async()=>(await classPlay(env,{role:'student',class_name:'1'},'/class/fusion','GET',{},new URL('https://local/'))).first.map(x=>x.id+x.name)
+assert.deepEqual(await get(),['fu2b'])
+assert.equal(db.prepare("select count(*) n from xiyou_fusion_first where class_name='1'").get().n,1)
+write('d',{fu1:1},1);assert.deepEqual((await get()).sort(),['fu1d','fu2b'])
+db.exec("DELETE FROM users WHERE id='d'");assert.deepEqual(await get(),['fu2b'])
+assert.equal(db.prepare("select count(*) n from xiyou_fusion_first where class_name='2'").get().n,1)
 console.log('Class first / retry / conflict / privacy OK')
 })()

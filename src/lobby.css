@@ -290,7 +290,8 @@
 /* 名牌旁「帳號・登出」小標（2026-12-02）：讓學生看得到登出入口；點名牌開帳號視窗 */
 .lb-whorow{display:flex;align-items:center;gap:8px;min-width:0}
 .lb-acct{flex:none;font:700 11px/1 "Noto Sans TC",sans-serif;color:#2a1607;background:#e8c46a;border:1px solid #f6dc95;border-radius:3px;padding:3px 6px;letter-spacing:.06em;white-space:nowrap}
-.lb-me.lb-click:hover .lb-acct{background:#f3d58a}
+.lb-acct.off{background:#a3301f;border-color:#e08a6a;color:#fff}
+.lb-me.lb-click:hover .lb-acct:not(.off){background:#f3d58a}
 .lb-me.lb-click:focus-visible{outline:2px solid #fff1a9;outline-offset:2px}
 @media (max-width:760px){.lb-acct{font-size:10px;padding:2px 4px}.lb-whorow{gap:5px}}
 .tc-qimg{display:block;max-width:140px;max-height:90px;margin-bottom:4px;border:1px solid #8a6a40;background:#fff}

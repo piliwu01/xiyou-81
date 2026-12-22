@@ -101,7 +101,7 @@ const persist=()=>{if(cloud.owner!=null)keepPendingProgress();else try{localStor
 /* ---------- 帳號與雲端存檔（2026-11-30 使用者：像題靈一樣用學生帳號；共用題靈帳號） ----------
    cloud.on：這個網址有後端（正式站）；Claude Artifact、本機檔案開啟時沒有後端 → 照舊存在這台電腦。
    進度：persist 後 20 秒內合併成一次上傳；打完一場、離開頁面時立刻上傳（省資料庫寫入次數）。 */
-const cloud={on:false,user:null,owner:null,version:0,base:null,attempt:null,generation:0,timer:0,saving:null,again:false,pending:null};
+const cloud={on:false,user:null,owner:null,version:0,base:null,attempt:null,generation:0,timer:0,saving:null,again:false,pending:null,fails:0,big:false,expired:false};
 const pendingKey=id=>SAVE_KEY+"-pending-"+id;
 function keepPendingProgress(){
   cloud.pending=JSON.stringify({version:cloud.version,base:cloud.base,attempt:cloud.attempt,data:save});
@@ -121,7 +121,12 @@ async function api(path,opt={}){
   if(!r.ok&&r.status!==409)throw Object.assign(Error(d.error||"連線失敗，請稍後再試。"),{status:r.status});
   return Object.assign(d,{_status:r.status})}
 function cloudReady(){return cloud.on&&cloud.user&&!cloud.user.mustChange}
-function cloudDirty(){if(!cloudReady())return;clearTimeout(cloud.timer);cloud.timer=setTimeout(()=>cloudSave(),20000)}
+/* 離開頁面時的 keepalive 請求，瀏覽器只允許約 64 KB。大存檔改用一般請求，平時也提早到 5 秒就存。 */
+const KEEPALIVE_MAX=60000;
+const utf8Max=text=>text.length+2*(text.match(/[^\x00-\x7f]/g)||[]).length;
+/* 存檔失敗會自動重試：20 秒、40 秒……最久 5 分鐘一次 */
+const cloudDelay=()=>cloud.fails?Math.min(300000,20000*2**(cloud.fails-1)):cloud.big?5000:20000;
+function cloudDirty(){if(!cloudReady())return;clearTimeout(cloud.timer);cloud.timer=setTimeout(()=>cloudSave(),cloudDelay())}
 function saveSummary(){return {nan:nanDone(),caught:Object.keys(save.caught).filter(k=>save.caught[k]).length,sf:Object.keys(SF).filter(sfOpen).length,asked:save.stat.asked,right:save.stat.right}}
 const copyProgress=data=>JSON.parse(JSON.stringify(data||{}));
 const combineCount=(remote,local,base)=>Math.max(0,(remote||0)+(local||0)-(base||0));
@@ -332,8 +337,11 @@ async function cloudSave(keepalive=false,signal){
         }
         const sent=cloud.pending,attempt=cloud.attempt;
         const syncReceipts=[...receipts(attempt.data),attempt.id].slice(-32);
-        const r=await api("/save",{method:"PUT",body:{accountId:owner,data:{...attempt.data,syncReceipts},version:cloud.version,summary:attempt.summary},keepalive,signal});
+        const body={accountId:owner,data:{...attempt.data,syncReceipts},version:cloud.version,summary:attempt.summary};
+        cloud.big=utf8Max(JSON.stringify(body))>KEEPALIVE_MAX;
+        const r=await api("/save",{method:"PUT",body,keepalive:keepalive&&!cloud.big,signal});
         if(!current())return false;
+        if(cloud.fails){cloud.fails=0;applyRoleUI()}
         if(r._status===409&&r.save){reconcileProgress(r.save);if(!cloud.pending)return true;continue}
         if(!r.version)return false;
         cloud.version=r.version;
@@ -357,8 +365,14 @@ async function cloudSave(keepalive=false,signal){
       cloud.again=true;
       return false;
     }catch(e){
-      if(current()&&e.status===401){cloud.user=null;classBank=null;loadBank();applyRoleUI()}
       console.warn("雲端存檔失敗",e);
+      if(current()){
+        /* 登入過期：題庫留著讓這場打完，回到大廳或地圖再請學生重新登入 */
+        if(e.status===401){cloud.user=null;cloud.expired=true;cloud.again=false}
+        else{cloud.fails++;cloud.again=true}
+        applyRoleUI();
+        if(e.status===401&&$("lobby").classList.contains("on")&&!document.querySelector(".ov.on,.dyv.on"))relogin();
+      }
       return false;
     }finally{
       if(current()){
@@ -372,6 +386,7 @@ async function cloudSave(keepalive=false,signal){
 }
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"&&cloudReady())cloudSave(true)});
 addEventListener("online",()=>{if(cloud.pending&&cloudReady())cloudSave()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&cloud.fails&&cloudReady())cloudSave()});
 /* 熟練度（2026-11-27 改）：收服的妖怪帶上場、打贏關卡時牠還站著（主角用了救命毫毛也算），就累積 1 場；每 10 場 +1 星，最高 3 星 */
 const BOND_PER=10;
 const bondN=cy=>save.bond[cy]||0;
@@ -3559,6 +3574,7 @@ const nextStage=()=>{
 const LB_AV={wk:"av-wukong",bj:"av-bajie",ss:"av-shaseng",bl:"av-bailongma"};
 let lbLines=[],lbLi=0;
 const openLobby=()=>{
+  if(cloud.expired)setTimeout(relogin,0);
   loadViewImages("lobby");journeyUI?.status();
   setRet("lobby");stage=null;bgm("lobby");$("lb-who").textContent=cloudReady()?cloud.user.displayName:"取經人";applyRoleUI();
   const n=nanDone(),nx=nextStage(),m=CH[pickMain]||CH.wk,mk=CH[pickMain]?pickMain:"wk",eq=save.sf&&save.sf.eq&&sfOpen(save.sf.eq)?save.sf.eq:"";
@@ -3870,7 +3886,7 @@ addEventListener('resize',queueTalentFit);
 if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(queueTalentFit);observer.observe($('tl-body'));observer.observe($('tl-branches'))}
 document.fonts?.ready.then(queueTalentFit);
 document.fonts?.addEventListener('loadingdone',queueTalentFit);
-const openMap=()=>{setRet("map");bgm("map");
+const openMap=()=>{setRet("map");bgm("map");if(cloud.expired)setTimeout(relogin,0);
   $("units").innerHTML="";$("tags").innerHTML="";$("bubs").innerHTML="";["plist","bossbar","order","menu"].forEach(id=>$(id).innerHTML="");$("menu").classList.remove("on");$("stage").style.backgroundImage=`url(${(stage||STAGES.find(s=>s.vol===mapVol)).bg})`;
   $("map-prog").textContent=`八十一難進度：${nanDone()} / 81　｜　妖丹 ${save.dan} 顆`;
   $("map-book").textContent=`錯題本（${Object.keys(save.wrong).length}）`;
@@ -4271,7 +4287,7 @@ const applyRoleUI=()=>{
   $("map-reset").hidden=!!u;                          /* 雲端存檔時不提供「清除這台電腦的紀錄」 */
   $("lb-me").classList.toggle("lb-click",!!u);$("lb-me").title=u?"帳號：修改密碼、登出":"";
   /* 2026-12-02 使用者找不到登出：登入時在名字旁顯示「帳號・登出」小標，名牌可用鍵盤操作 */
-  $("lb-acct").hidden=!u;if(u){$("lb-me").setAttribute("role","button");$("lb-me").tabIndex=0;$("lb-me").setAttribute("aria-label",u.displayName+"，開啟帳號：修改密碼、登出")}else{$("lb-me").removeAttribute("role");$("lb-me").removeAttribute("tabindex");$("lb-me").removeAttribute("aria-label")}
+  $("lb-acct").hidden=!u;$("lb-acct").textContent=cloud.fails?"進度未同步":"帳號・登出";$("lb-acct").classList.toggle("off",!!cloud.fails);if(u){$("lb-me").setAttribute("role","button");$("lb-me").tabIndex=0;$("lb-me").setAttribute("aria-label",u.displayName+"，開啟帳號：修改密碼、登出")}else{$("lb-me").removeAttribute("role");$("lb-me").removeAttribute("tabindex");$("lb-me").removeAttribute("aria-label")}
 };
 const applyCloud=me=>{
   clearTimeout(cloud.timer);
@@ -4281,6 +4297,8 @@ const applyCloud=me=>{
   cloud.version=me.save?.version||0;
   cloud.base=progressBase(me.save?.data);
   cloud.attempt=null;
+  cloud.fails=0;cloud.expired=false;
+  cloud.big=utf8Max(JSON.stringify(me.save?.data||{}))>KEEPALIVE_MAX;
   cloud.pending=readPendingProgress(cloud.owner);
   let pending;
   try{pending=JSON.parse(cloud.pending)}catch(e){}
@@ -4363,9 +4381,20 @@ $("ac-pw").onsubmit=async e=>{e.preventDefault();const m=$("ac-msg"),n1=$("ac-ne
     if(!first)story([["","密碼改好了！下次登入題靈和取經都用新密碼。"]])}
   catch(err){m.textContent=err.message}};
 $("ac-cancel").onclick=()=>acctClose(false);
+/* 登入過期後重新登入。進度已留在這台裝置，登入後接著補存；換成別的帳號就整頁重開。 */
+let reloginOpen=false;
+async function relogin(){
+  if(!cloud.expired||reloginOpen)return;
+  reloginOpen=true;
+  const owner=cloud.owner,opened=openAcct("login");
+  $("ac-sub").textContent="登入時間到了，請重新登入。剛才的進度還在，登入後會接著存。";
+  await opened;reloginOpen=false;
+  if(cloud.owner!==owner){location.replace(location.pathname);return}
+  $("map").classList.contains("on")?openMap():openLobby();
+}
 /* 大廳左上角：帳號資訊 */
 $("lb-me").addEventListener("click",()=>{if(!cloudReady())return;const u=cloud.user;
-  $("ap-rows").innerHTML=[["姓名",u.displayName],["班級",u.className||"（未分班）"],["帳號",u.username],["身分",u.role==="teacher"?"老師":"學生"],["進度","存在雲端，換電腦登入也接得上"]].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join("");
+  $("ap-rows").innerHTML=[["姓名",u.displayName],["班級",u.className||"（未分班）"],["帳號",u.username],["身分",u.role==="teacher"?"老師":"學生"],["進度",cloud.fails?"還沒存上雲端，先留在這台裝置，連線後會自動補存":"存在雲端，換電腦登入也接得上"]].map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join("");
   $("acctp").classList.add("on")});
 $("lb-me").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&$("lb-me").classList.contains("lb-click")){e.preventDefault();$("lb-me").click()}});
 $("ap-close").onclick=()=>$("acctp").classList.remove("on");
@@ -4377,7 +4406,7 @@ $("ap-out").onclick=async()=>{if(!confirm("要登出嗎？"))return;
   location.reload()};
 
 /* 老師專區 */
-let tcTab=1,tcData=null,tcClasses=null,tcCred=[],tcPick=new Set();
+let tcTab=1,tcData=null,tcClasses=null,tcCred=[],tcPick=new Set(),tcRows="";
 const checkImageLink=url=>new Promise(resolve=>{
   const img=new Image(),finish=ok=>{clearTimeout(wait);img.onload=img.onerror=null;if(!ok)img.removeAttribute("src");resolve(ok)};
   const wait=setTimeout(()=>finish(false),5000);
@@ -4391,7 +4420,7 @@ const tcDraw=()=>{
   $("tc-info").textContent=tcData?`共 ${S.length} 人，${S.filter(s=>s.updatedAt).length} 人玩過`:"";
   let h="";
   if(tcTab===1){
-    h=S.length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>帳號</th><th>姓名</th><th>進度</th><th>收服</th><th>神佛</th><th>最近遊玩</th></tr></thead><tbody>${S.map(s=>`<tr><td>${esc(s.username)}</td><td>${esc(s.name)}${s.mustChange?'<small class="tc-tag">還沒改密碼</small>':""}</td><td class="tc-nw"><span class="tc-bar2"><i style="width:${s.nan/81*100}%"></i></span>${s.nan}／81 難</td><td>${s.caught}</td><td>${s.sf}</td><td class="tc-nw">${twTime(s.updatedAt)}</td></tr>`).join("")}</tbody></table></div>`:"<p>這個班級沒有學生帳號。學生帳號請在題靈的老師頁建立。</p>";
+    h=S.length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>帳號</th><th>姓名</th><th>進度</th><th>收服</th><th>神佛</th><th>最近遊玩</th></tr></thead><tbody>${S.map(s=>`<tr><td>${esc(s.username)}</td><td>${esc(s.name)}${s.mustChange?'<small class="tc-tag">還沒改密碼</small>':""}</td><td class="tc-nw"><span class="tc-bar2"><i style="width:${s.nan/81*100}%"></i></span>${s.nan}／81 難</td><td>${s.caught}</td><td>${s.sf}</td><td class="tc-nw">${twTime(s.updatedAt)}</td></tr>`).join("")}</tbody></table></div>`:"<p>這個班級沒有學生帳號。可以到「學生帳號」分頁建立。</p>";
   }else if(tcTab===2){
     const rows=S.filter(s=>s.asked).sort((a,b)=>a.right/a.asked-b.right/b.asked);
     h=`<h3>每位學生（答對率低的排前面）</h3>`+(rows.length?`<div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>姓名</th><th>答題數</th><th>答對</th><th>答對率</th></tr></thead><tbody>${rows.map(s=>{const p=Math.round(s.right/s.asked*100);return `<tr><td>${esc(s.name)}</td><td>${s.asked}</td><td>${s.right}</td><td class="${p<60?"tc-low":""}">${p}%</td></tr>`}).join("")}</tbody></table></div>`:"<p>還沒有學生在戰鬥中答過題。</p>")+
@@ -4400,7 +4429,7 @@ const tcDraw=()=>{
     /* 學生帳號（2026-12-04）：和題靈冒險的老師專區相同功能；帳號兩邊共用，建立、刪除由題靈後端一起處理 */
     tcPick=new Set([...tcPick].filter(id=>S.some(s=>s.id===id)));
     h=`<div class="tc-acc"><section><h3>批次建立學生帳號</h3><p>每行一位：<b>帳號,姓名,班級</b>（帳號用英文小寫、數字，3～32 個字；班級不填就用上面選的「${esc(cls||"未分班")}」）。每次最多 50 位。建好的帳號在題靈冒險也能登入。</p>
-      <textarea id="tc-rows" rows="4" placeholder="s31301,小安,313&#10;s31302,小晴,313" aria-label="學生名單"></textarea>
+      <textarea id="tc-rows" rows="4" placeholder="s31301,小安,313&#10;s31302,小晴,313" aria-label="學生名單">${esc(tcRows)}</textarea>
       <div class="ac-btns"><button class="go" id="tc-mk">建立帳號並產生密碼</button></div></section>
       ${tcCred.length?`<section class="tc-cred"><h3>這次發放的臨時密碼</h3><p>離開老師專區後就看不到了，請抄下來或下載。學生第一次登入要改成自己的密碼。</p><div class="tc-scroll"><table class="tc-tbl"><thead><tr><th>帳號</th><th>姓名</th><th>班級</th><th>臨時密碼</th></tr></thead><tbody>${tcCred.map(c=>`<tr><td>${esc(c.username)}</td><td>${esc(c.displayName)}</td><td>${esc(c.className)}</td><td class="tc-pw">${esc(c.password)}</td></tr>`).join("")}</tbody></table></div><div class="ac-btns"><button class="go2" id="tc-csv">下載帳密表（CSV）</button></div></section>`:""}
       <section><h3>「${esc(cls||"未分班")}」的學生帳號・${S.length} 位</h3>${S.length?`<div class="tc-bulk"><label><input type="checkbox" id="tc-all"${tcPick.size&&tcPick.size===S.length?" checked":""}> 全選</label><button class="go2" id="tc-dels"${tcPick.size?"":" disabled"}>刪除勾選的帳號（${tcPick.size}）</button></div>
@@ -4469,7 +4498,10 @@ const tcDraw=()=>{
   };
   if($("tc-f1"))$("tc-f1").onchange=e=>up(e.target,cls);
   if($("tc-f2"))$("tc-f2").onchange=e=>up(e.target,"");
-  if($("tc-del"))$("tc-del").onclick=async()=>{if(!confirm("刪除後這班會改用全部班級共用的題庫，確定嗎？"))return;await api("/admin/bank-delete",{method:"POST",body:{className:cls}});tcClasses=await api("/admin/classes");tcDraw()};
+  if($("tc-del"))$("tc-del").onclick=async()=>{if(!confirm("刪除後這班會改用全部班級共用的題庫，確定嗎？"))return;
+    $("tc-msg").textContent="刪除中……";
+    try{await api("/admin/bank-delete",{method:"POST",body:{className:cls}});tcClasses=await api("/admin/classes");tcDraw();$("tc-msg").textContent="已刪除這班的專屬題庫。"}
+    catch(e){$("tc-msg").textContent="刪除沒有完成或無法確認："+e.message+" 請重新開啟老師專區核對。"}};
 };
 /* 學生帳號分頁的按鈕 */
 const tcReload=async(keepCls)=>{const cls=keepCls??$("tc-cls").value;tcClasses=await api("/admin/classes");tcFillCls(cls);tcData=await api("/admin/overview?class="+encodeURIComponent($("tc-cls").value));tcDraw()};
@@ -4477,12 +4509,13 @@ const tcFillCls=cls=>{const L=tcClasses.classes;if(cls!=null&&!L.some(c=>c.class
   $("tc-cls").innerHTML=L.map(c=>`<option value="${esc(c.class_name)}">${esc(c.class_name||"（未分班）")}（${c.n} 人）</option>`).join("");if(cls!=null)$("tc-cls").value=cls};
 const tcBusy=on=>$("tc-body").querySelectorAll("button,input,textarea").forEach(e=>e.disabled=on);
 const tcAccBind=(S,cls)=>{
+  $("tc-rows").oninput=e=>{tcRows=e.target.value}; /* 勾選學生、重設密碼會重畫這一頁，打到一半的名單要留著 */
   $("tc-mk").onclick=async()=>{const lines=$("tc-rows").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!lines.length){$("tc-msg").textContent="請先輸入學生名單。";return}
     if(lines.length>50){$("tc-msg").textContent="每次最多 50 位，請分批建立。";return}
     const students=lines.map(l=>{const [username,displayName,className]=l.split(/[,，\t]/).map(x=>(x||"").trim());return {username:(username||"").toLowerCase(),displayName:displayName||username,className:className||cls}});
     const bad=students.filter(x=>!/^[a-z0-9][a-z0-9_-]{2,31}$/.test(x.username));if(bad.length){$("tc-msg").textContent=`帳號格式不對：${bad.slice(0,3).map(x=>x.username||"（空白）").join("、")}。帳號要 3～32 個英文小寫、數字、底線或連字號。`;return}
     tcBusy(true);$("tc-msg").textContent="建立中……";
-    try{const r=await api("/admin/users",{method:"POST",body:{students}});if(r._status===409||!Array.isArray(r.credentials))throw Error(r.error||"建立失敗，請稍後再試。");tcCred=[...r.credentials,...tcCred];const first=students[0].className;await tcReload(students.every(x=>x.className===first)?first:cls);$("tc-msg").textContent=`已建立 ${r.credentials.length} 個帳號，臨時密碼在上方。`}
+    try{const r=await api("/admin/users",{method:"POST",body:{students}});if(r._status===409||!Array.isArray(r.credentials))throw Error(r.error||"建立失敗，請稍後再試。");tcCred=[...r.credentials,...tcCred];tcRows="";const first=students[0].className;await tcReload(students.every(x=>x.className===first)?first:cls);$("tc-msg").textContent=`已建立 ${r.credentials.length} 個帳號，臨時密碼在上方。`}
     catch(e){tcBusy(false);$("tc-msg").textContent=e.message}};
   if($("tc-csv"))$("tc-csv").onclick=()=>{const q=x=>'"'+String(x).replaceAll('"','""')+'"';
     const csv="\ufeff帳號,姓名,班級,臨時密碼\r\n"+tcCred.map(c=>[c.username,c.displayName,c.className,c.password].map(q).join(",")).join("\r\n");
@@ -4504,7 +4537,7 @@ const openTch=async()=>{leaveLobby();bgm("menu");$("tch").classList.add("on");$(
 $("lb-tch").onclick=openTch;
 $("tc-cls").onchange=tcLoad;
 ["teacher","teachStats","teachBank","teachAccounts"].forEach((key,i)=>$("tc-t"+(i+1)).onclick=()=>{tcTab=i+1;tcDraw();coach(key)});
-$("tc-close").onclick=()=>{tcCred=[];tcPick=new Set();$("tch").classList.remove("on");openLobby()};  /* 臨時密碼只留在這次打開的老師專區 */
+$("tc-close").onclick=()=>{tcCred=[];tcRows="";tcPick=new Set();$("tch").classList.remove("on");openLobby()};  /* 臨時密碼只留在這次打開的老師專區 */
 
 /* ---------- 登入（標題）畫面 ---------- */
 /* 序章沿用教學進度同步，僅記錄是否完成，不保存姓名或選項。 */

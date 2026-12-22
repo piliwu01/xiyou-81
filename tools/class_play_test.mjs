@@ -228,6 +228,11 @@ try{
     sent.length=0;await room.perform('pause',T,{code:c});room.pushedAt=0;await new Promise(r=>setTimeout(r,400));
     assert.equal(sent.at(-1)?.type,'state');assert.equal(sent.at(-1).room.status,'paused');
     clearTimeout(room.pushTimer);
+    /* 2026-12-22 暫停超過 60 分鐘自動結束，不發獎 */
+    assert.equal(data.get('alarm'),clock+3600000);const before=data.get('room').outbox.length;
+    clock+=3599999;await room.alarm();assert.equal(data.get('room').status,'paused');
+    clock+=1;await room.alarm();assert.equal(data.get('room').status,'cancelled');assert.equal(data.get('room').outbox.length,before);
+    clearTimeout(room.pushTimer);
   }
   console.log('班級權限、排行榜去重、30 人並發、暫停、重連、結算與獎勵、答錯加重與 5 秒冷卻驗證通過');
 }finally{Date.now=now;}
