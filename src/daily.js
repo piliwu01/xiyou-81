@@ -54,7 +54,7 @@ const dyStart=async()=>{
   $("dyfight").style.backgroundImage=`url(art/bg-${f.bg}.webp)`;$("dy-fn").textContent=BOSS[t.foe].n;$("dy-fr").textContent=`${f.t}：${f.d}`;
   $("dy-foe").className="dy-act idle";$("dy-foe").alt=BOSS[t.foe].n;$("dy-foe").src=dyImg(t.foe);
   $("dy-hero").className="dy-act idle";$("dy-hero").alt=hero.n;$("dy-hero").src=dyImg(hero.fr);
-  pixelLoad([dyUnit(false),dyUnit(true)],"");dyShow("dyfight");bgm("battle");dyHud();dySay(`${BOSS[t.foe].n}：${f.line}`);await sleep(1300);if(g===dyGen)dyReady()};
+  pixelLoad([dyUnit(false),dyUnit(true)],"");quizArt();dyShow("dyfight");bgm("battle");dyHud();dySay(`${BOSS[t.foe].n}：${f.line}`);await sleep(1300);if(g===dyGen)dyReady()};
 const dyAsk=async k=>{
   if(dyBusy||!dyFight)return;dyBusy=true;dyHud();const g=dyGen;
   const ok=await ask(draw(k),k==="e"?"穩紮穩打・易題":"全力一擊・難題");

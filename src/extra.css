@@ -983,3 +983,12 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
 @media(max-width:760px){.panel:has(>.topback:not([hidden]))>#map-h{flex-wrap:wrap;align-content:center;padding-right:0;min-height:62px}.hw{white-space:nowrap}}
 /* 直放平板：右下角音樂圓鈕（52px）不蓋住防禦蓄氣鈕 */
 @media(orientation:portrait) and (min-width:541px) and (max-width:1100px){#game #menu .boostrow{padding-right:72px}}
+/* ===== 2026-12-24 iPad 省資源 ===== */
+/* 答題時戰鬥畫面被蓋住，角色先停住，關掉題目就接著動 */
+#game:has(~#qov.on) .u .spr img,#game:has(~#qov.on) .u.zs::after{animation-play-state:paused}
+/* 觸控裝置：只有輪到的角色呼吸；取消面板模糊與計時條光暈（每格都要重算） */
+@media (hover:none) and (pointer:coarse){
+ .u:not(.now-ring) .spr img{animation:none}
+ .hud{backdrop-filter:none;-webkit-backdrop-filter:none}
+ #qov .timer i{filter:none}#qov .timer.low i{animation:none}
+}

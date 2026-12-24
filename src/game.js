@@ -2153,13 +2153,15 @@ let pixelImgs=new Map();
 const pixelLoad=(units=[...party,...foes],god=sfNow)=>{const old=pixelImgs;pixelImgs=new Map();if(RM)return;
   const rows=units.flatMap(u=>[...pixelRows(u),...(u.boss?pixelRows(u,true):[])]);if(god&&PIXEL_GOD[SF[god].r])rows.push(PIXEL_GOD[SF[god].r]);
   rows.forEach(([k])=>{if(pixelImgs.has(k))return;let i=old.get(k);if(!i||(i.complete&&!i.naturalWidth)){i=new Image();i.src=`art/pixelfx/${k}.webp`}pixelImgs.set(k,i)})};
+/* 觸控裝置（iPad、手機）省記憶體：同時最多播 4 個；戰鬥結束就放掉特效圖（2026-12-24 iPad 又跳出「重複發生問題」） */
+const TOUCH=matchMedia("(hover:none) and (pointer:coarse)").matches;let pixelLive=0;
 const pixelReady=k=>{const i=pixelImgs.get(k);return !!(i&&i.complete&&i.naturalWidth)};
 const pixelPlay=async([k,size,at],el,scale=1,right=false)=>{
-  if(RM||!el||!pixelReady(k)||el.querySelector(`.pixfx[data-k="${k}"]`))return;
+  if(RM||!el||!pixelReady(k)||(TOUCH&&pixelLive>=4)||el.querySelector(`.pixfx[data-k="${k}"]`))return;
   const [ratio,ground,ms]=PIXEL_ART[k],h=size*scale,d=document.createElement("i");d.className="pixfx"+(right?" rt":""); /* rt：由左往右打（敵方出手） */d.dataset.k=k;d.setAttribute("aria-hidden","true");
   d.style.cssText=`height:${h*100}%;aspect-ratio:${ratio};bottom:${(at==="foot"?.03-h*(1-ground):.5-h/2)*100}%;background-image:url(art/pixelfx/${k}.webp)`;
-  el.appendChild(d);
-  try{for(let i=0;i<12;i++){d.style.backgroundPosition=`${i/11*100}% 0`;await sleep(ms/12)}}finally{d.remove()}
+  el.appendChild(d);pixelLive++;
+  try{for(let i=0;i<12;i++){d.style.backgroundPosition=`${i/11*100}% 0`;await sleep(ms/12)}}finally{d.remove();pixelLive--}
 };
 const pixelHit=(c,t,scale=1,big=false)=>{if(c&&t)pixelRows(c,big).forEach(row=>void pixelPlay(row,elOf(t),scale,(c.pos?.l||0)<(t.pos?.l||0)))};
 const swingOut=async a=>{
@@ -2363,6 +2365,8 @@ const ask=async(q,label)=>{
   if(q.img&&imgSrc(q.img))await coach("image");
   return showQuestion(q,label);
 };
+/* 答題捲軸、選項卡的底圖先抓好；網路慢沒抓到時，question.css 有米色底，字一樣看得到 */
+const quizArt=()=>["scroll","card","seal","incense"].forEach(k=>{new Image().src=`art/quiz-${k}.webp`});
 const showQuestion=(q,label)=>new Promise(res=>{
   resetAiTutor();
   const keep=q.img&&Array.isArray(q.ord)&&q.ord.length===q.a.length&&q.ord.includes(q.a[0]);
@@ -2377,8 +2381,8 @@ const showQuestion=(q,label)=>new Promise(res=>{
   $("q-tag").textContent=actualLevel&&!label.includes(actualLevel)?`${label}（實際題目：${actualLevel}）`:label;
   $("q-t").textContent=q.q;$("q-fb").textContent="";
   const src=imgSrc(q.img),fg=$("q-fig"),im=$("q-img"),cap=$("q-figcap"),badImg=()=>{fg.classList.add("bad");cap.textContent="（這題的圖片讀不到，可以先作答，之後再跟老師說）"};
-  fg.hidden=!q.img;fg.classList.remove("bad");cap.textContent="點圖可放大";$("q-main").classList.toggle("has-fig",!!q.img);$("q-zoom").hidden=true;im.onerror=null;
-  if(q.img&&src){im.onerror=badImg;im.src=src}else{im.removeAttribute("src");if(q.img)badImg()}$("q-x").hidden=true;$("q-actions").hidden=true;
+  fg.hidden=!q.img;fg.classList.remove("bad");cap.textContent="圖片載入中……";$("q-main").classList.toggle("has-fig",!!q.img);$("q-zoom").hidden=true;im.onerror=null;
+  if(q.img&&src){im.onload=()=>{cap.textContent="點圖可放大"};im.onerror=()=>{im.onerror=badImg;setTimeout(()=>{if(im.getAttribute("src")===src)im.src=src+(src[0]==="/"?"?r=1":"")},600)};im.src=src}else{im.removeAttribute("src");if(q.img)badImg()}$("q-x").hidden=true;$("q-actions").hidden=true;
   $("q-o").innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="seal" aria-hidden="true">${OPTION_LABELS[i]}</span><span class="txt"></span><span class="ink"></span><span class="stamp" aria-hidden="true">對</span></button>`).join("");
   [...$("q-o").children].forEach((b,i)=>{b.querySelector(".txt").textContent=optionText(opts[i]);b.setAttribute("aria-label",tagged(i))});
   const clock=$("q-clock"),bar=$("q-time"),tm=bar.parentNode,seconds=$("q-seconds"),zoomTime=$("q-zoom-time");
@@ -3349,7 +3353,7 @@ const startBattle=async()=>{
   /* 2026-12-03 平衡：悟空當主角最大血量 +20%、白龍馬 +10%（答對率低時兩位最容易先倒） */
   if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
-  preFrames([...party,...foes]);pixelLoad();
+  preFrames([...party,...foes]);pixelLoad();quizArt();
   preloadMonsterFeats(party.map(p=>p.mid));
   const combos=duoOptions();
   if(isMain("bl")||combos.some(option=>option.key==="wave")){const dragon=new Image();dragon.src="art/spc-bailong.webp"}
@@ -3479,6 +3483,7 @@ function lossAdvice(won){
   return '<section class="end-exchange loss-tip" aria-label="唐僧的戰術提示"><h3>唐僧提醒・連續 '+count+' 次未通關</h3><p>'+esc(choices[i])+'</p></section>';
 }
 const endBattle=r=>{
+  pixelImgs=new Map();
   cur="";cmdOn=false;inBattle=false;update();
   const pct=stats.asked?Math.floor(stats.right*1000/stats.asked)/10:0;
   const won=r==="win",accurate=stats.asked>0&&stats.right*5>=stats.asked*4,noRevival=!reviveUsed;

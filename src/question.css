@@ -137,3 +137,5 @@
 #q-zoom img{max-width:100%;max-height:calc(100vh - 94px);max-height:calc(100dvh - 94px);object-fit:contain;background:#fffdf6;border-radius:6px}
 #q-zoom span{color:#f3e2bd;font-size:18px}
 #q-zoom-time{font-weight:700;font-variant-numeric:tabular-nums}
+/* 2026-12-24 iPad 題目整片空白：底圖沒載到時深色字落在深色背景上。墊一層米色，底圖有載到時會蓋在上面，看不出差別 */
+#qov .qtext,#qov .opt,#qov .opt:hover:not(:disabled),#qov .opt.ok,#qov .opt.no,#qov .qx{background:#fbe6bc padding-box}
