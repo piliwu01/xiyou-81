@@ -796,6 +796,10 @@ button{font:inherit;color:inherit}
 .sfcard b.ln{font-size:12px;letter-spacing:-.03em;white-space:nowrap}
 
 /* 法術特效（2026-11-29）：黑底九格圖用 screen 疊加 */
+/* 像素特效：在角色圖之上、傷害數字（z-index 8）之下 */
+.pixfx{position:absolute;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;background-size:1200% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+.pixfx[data-k="water_wave-crash"],.pixfx[data-k="melee_claw-swipe_jade"]{transform:translateX(-50%) scaleX(-1)}
+.pixfx.rt{transform:translateX(-50%)}
 .vfx{position:absolute;z-index:96;pointer-events:none;background-size:300% 300%;background-repeat:no-repeat;mix-blend-mode:screen;image-rendering:pixelated}
 
 /* 一行字幕（2026-11-29）：開戰被動說明不換行，字太長由程式縮小 */
@@ -5305,6 +5309,35 @@ const impact=(a,t,big=false)=>{
   te.classList.add("flash");battleLater(()=>te.classList.remove("flash"),90);
   if(big){const st=$("stage");st.classList.remove("quake");void st.offsetWidth;st.classList.add("quake")}
 };
+/* 像素特效（2026-12-24，PixelFX，MIT 授權）：art/pixelfx/ 每張 12 格橫排，由 tools/bake_pixelfx.mjs 產生。
+   欄位：寬高比、地面線（圖高的比例）、播放毫秒。掛在被打的角色裡，傷害數字永遠在上面。 */
+const PIXEL_ART={"impacts_ground-slam":[244/181,.768,1100],"impacts_crit-hit":[178/116,0,400],"melee_claw-swipe_jade":[62/56,0,450],"explosions_dirt-explosion":[238/216,.861,1100],"nature_earth-spike":[234/142,.887,1200],"water_wave-crash":[215/78,.808,1200],"fire_flame-pillar":[171/243,.905,1200],"shadow_grasping-hands":[114/86,.826,1200],"explosions_big-explosion":[327/257,.891,1200],"nature_tornado_gold":[157/160,.931,1200],"holy_smite":[182/177,.836,1200],"holy_heal-aoe":[226/104,.712,1200],"holy_divine-shield":[71/73,0,1200],"melee_double-slash_gold":[116/84,0,450],"nature_leaf-storm":[99/92,0.924,1000],"water_splash":[123/100,0.79,1000],"explosions_small-explosion":[188/207,0.787,1000],"holy_sunburst":[106/104,0,1100],"shadow_hex-sigil":[152/124,0,1200]};
+/* 每招：[特效, 高度是角色的幾倍, 對齊 foot 腳底／mid 身體]。師徒用 id，妖怪隊友用 mid */
+const PIXEL_HIT={wk:[["impacts_ground-slam",1.8,"foot"],["impacts_crit-hit",1.4,"mid"]],bj:[["melee_claw-swipe_jade",1.2,"mid"],["explosions_dirt-explosion",1.9,"foot"]],ss:[["nature_earth-spike",1.9,"foot"]],bl:[["water_wave-crash",1.07,"foot"]],
+  honghai:[["fire_flame-pillar",2.2,"foot"]],baigu:[["shadow_grasping-hands",1.4,"foot"]],niumo:[["explosions_big-explosion",2.3,"foot"]],huangfeng:[["nature_tornado_gold",1.9,"foot"]]};
+/* 其他敵我角色依五行共用：n 普通攻擊、s 魔王大招 */
+const PIXEL_ELEM={金:{n:[["melee_double-slash_gold",1.2,"mid"]],s:[["melee_double-slash_gold",1.9,"mid"],["impacts_crit-hit",1.5,"mid"]]},
+  木:{n:[["nature_leaf-storm",1.2,"foot"]],s:[["nature_leaf-storm",2,"foot"]]},
+  水:{n:[["water_splash",1.2,"foot"]],s:[["water_splash",1.6,"foot"],["water_wave-crash",1.3,"foot"]]},
+  火:{n:[["explosions_small-explosion",1.5,"foot"]],s:[["fire_flame-pillar",2.2,"foot"]]},
+  土:{n:[["explosions_dirt-explosion",1.4,"foot"]],s:[["nature_earth-spike",1.9,"foot"],["explosions_dirt-explosion",1.7,"foot"]]}};
+const PIXEL_GOD={atk:["holy_smite",2,"foot"],heal:["holy_heal-aoe",.76,"foot"],def:["holy_divine-shield",1.24,"mid"],sup:["holy_sunburst",1.4,"mid"],dis:["shadow_hex-sigil",1.4,"mid"],brk:["impacts_ground-slam",1.9,"foot"]};
+/* 敵方 id 是 f-<魔王>、f-c-<中頭目>、f-<小妖><序號>；有專屬特效的魔王當敵人時也用自己的 */
+const pixelRows=(u,big=false)=>PIXEL_HIT[u.mid||String(u.id).replace(/^f-(?:c-)?/,"")]||PIXEL_ELEM[u.e]?.[big?"s":"n"]||[];
+let pixelImgs=new Map();
+/* 只留這一場用得到的圖，iPad 記憶體才不會一直累積 */
+const pixelLoad=()=>{const old=pixelImgs;pixelImgs=new Map();if(RM)return;
+  const rows=[...party,...foes].flatMap(u=>pixelRows(u)).concat(foes.filter(f=>f.boss).flatMap(f=>pixelRows(f,true)));if(sfNow&&PIXEL_GOD[SF[sfNow].r])rows.push(PIXEL_GOD[SF[sfNow].r]);
+  rows.forEach(([k])=>{if(pixelImgs.has(k))return;let i=old.get(k);if(!i||(i.complete&&!i.naturalWidth)){i=new Image();i.src=`art/pixelfx/${k}.webp`}pixelImgs.set(k,i)})};
+const pixelReady=k=>{const i=pixelImgs.get(k);return !!(i&&i.complete&&i.naturalWidth)};
+const pixelPlay=async([k,size,at],el,scale=1,right=false)=>{
+  if(RM||!el||!pixelReady(k)||el.querySelector(`.pixfx[data-k="${k}"]`))return;
+  const [ratio,ground,ms]=PIXEL_ART[k],h=size*scale,d=document.createElement("i");d.className="pixfx"+(right?" rt":""); /* rt：由左往右打（敵方出手） */d.dataset.k=k;d.setAttribute("aria-hidden","true");
+  d.style.cssText=`height:${h*100}%;aspect-ratio:${ratio};bottom:${(at==="foot"?.03-h*(1-ground):.5-h/2)*100}%;background-image:url(art/pixelfx/${k}.webp)`;
+  el.appendChild(d);
+  try{for(let i=0;i<12;i++){d.style.backgroundPosition=`${i/11*100}% 0`;await sleep(ms/12)}}finally{d.remove()}
+};
+const pixelHit=(c,t,scale=1,big=false)=>{if(c&&t)pixelRows(c,big).forEach(row=>void pixelPlay(row,elOf(t),scale,(c.pos?.l||0)<(t.pos?.l||0)))};
 const swingOut=async a=>{
   const el=elOf(a);if(!el)return;await sleep(60);
   setFrame(a,"fol");await sleep(200);
@@ -5453,6 +5486,7 @@ const strike=async(c,f,{hits=1,mult=1,chip=false,ally=false,credit=false,extraSh
     f.hp=Math.max(0,f.hp-d);
     if(ally&&canCatch({...f,hp:1})&&f.hp<1)f.hp=1; /* 隊友把收服的機會留給你 */
     if(!wasReady&&gourdReady(f))battleLater(()=>{banner("快按「收服」！",true,1600);say("牠快撐不住了！用紫金葫蘆把牠收進來！","孫悟空",2200)},350);
+    if(h===0)pixelHit(c,f,mult<1?.7:1); /* 連擊只放一次；答錯的半力一擊縮小 */
     impact(c,f,hits>1||!!w||f.broken>0);floatNum(f,d,w?"weak":"",chip||boosted?{heavy:true}:undefined);shake(f);
     talentPrime(c,f,credit);
     const followUpChip=allyBossChip&&f.boss&&!f.chief;
@@ -5991,7 +6025,7 @@ const betray=async c=>{
   const pool=party.filter(p=>p.hp>0&&p!==c);if(!pool.length)return false;
   const t=pool[Math.floor(Math.random()*pool.length)];
   banner("窩裡反！");say(BETRAY_LINE[c.mid]||LINES_BETRAY[Math.floor(Math.random()*LINES_BETRAY.length)],c.n,1800);
-  await swingIn(c,t);impact(c,t,true);
+  await swingIn(c,t);pixelHit(c,t,.8);impact(c,t,true);
   hurt(t,Math.round(c.atk*.8*rnd(.9,1.1)));bubble(t,"被自己人打了！");
   await swingOut(c);setMorale(-1);await sleep(400);return true;
 };
@@ -6134,7 +6168,7 @@ const counterHit=async(g,f)=>{
   bubble(g,"倒打一耙！");
   if(RM){setFrame(g,"atk");await sleep(160)}else await swingIn(g,f);
   const landed=!shinyDodge(g,f);
-  if(landed){f.hp=Math.max(0,f.hp-d);impact(g,f,false);floatNum(f,d);shake(f);update()}
+  if(landed){f.hp=Math.max(0,f.hp-d);pixelHit(g,f,.7);impact(g,f,false);floatNum(f,d);shake(f);update()}
   if(RM){await sleep(230);setFrame(g,"idle")}else await swingOut(g);
   if(!landed)return;
   await shinyAfter(f);
@@ -6221,7 +6255,7 @@ const enemyAttack=async(f,targets,base,{special=false,wrong=false,all=false,foeA
     const penalty=wrong?(isMain("ss")?.7:1)*(isMain('ss')&&talentOn('self',1,p)?.95:1)*(abOn("yudi-1")?.7:1)*(abOn("sitian-1")?.75:1):1;
     const defend=p===main&&stats.defendRound===round?.5:1;
     const before=p.hp;
-    if(!caster)impact(f,p,p!==guard);
+    if(!caster){pixelHit(f,p,special?1:f.mini?1:1.25,special);impact(f,p,p!==guard)} /* 師徒身形小，魔王普攻放大一些才看得清楚；冰封通天河有專屬演出 */
     hurt(p,Math.round(base*scale*penalty*defend*(p.taunt?.7:1)*rnd(.85,1.15)));
     if(protectedMate&&p===interceptor&&p.hp<before){
       rememberExchange(3,[[protectedMate.s,protectedMate.id==="wk"?"這回倒是你救了俺。":"剛才那一下，多虧二師兄替我擋著。"],["八戒","記得請俺吃齋飯！"]]);
@@ -6491,7 +6525,7 @@ const startBattle=async()=>{
   /* 2026-12-03 平衡：悟空當主角最大血量 +20%、白龍馬 +10%（答對率低時兩位最容易先倒） */
   if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
-  preFrames([...party,...foes]);
+  preFrames([...party,...foes]);pixelLoad();
   preloadMonsterFeats(party.map(p=>p.mid));
   const combos=duoOptions();
   if(isMain("bl")||combos.some(option=>option.key==="wave")){const dragon=new Image();dragon.src="art/spc-bailong.webp"}
@@ -7224,7 +7258,8 @@ const faxiang=async(t,desc="")=>{const fx=$("sfx"),cap=$("sfcap");fx.querySelect
   await sleep(desc?2300:1400);fx.classList.remove("on");cap.classList.remove("on");await sleep(250)};
 /* 法術特效（2026-11-29 使用者：讓法術更好看）：art/fx-<種類>.webp 是 3x3 九格黑底連續圖，用 screen 疊加，黑色自動透明 */
 const playFx=async(kind,els,scale=1.5,foot=false)=>{ /* foot：特效底部對齊角色腳底（回血、輔助、防禦） */
-  if(RM)return;const st=$("stage");if(!st)return;const sr=st.getBoundingClientRect();const ds=[];
+  if(RM)return;const px=PIXEL_GOD[kind];if(px&&pixelReady(px[0])){await Promise.all(els.map(el=>pixelPlay(px,el)));return} /* 圖還沒載好就用原本的九格圖 */
+  const st=$("stage");if(!st)return;const sr=st.getBoundingClientRect();const ds=[];
   for(const el of els){if(!el)continue;const r=el.getBoundingClientRect();if(!r.width)continue;
     const s=Math.max(r.width,r.height)*scale,d=document.createElement("div");d.className="vfx";
     d.style.cssText=`width:${s}px;height:${s}px;left:${r.left-sr.left+r.width/2-s/2}px;top:${foot?r.bottom-sr.top-s*.93:r.top-sr.top+r.height/2-s/2}px;background-image:url(art/fx-${kind}.webp)`;

@@ -591,6 +591,10 @@
 .sfcard b.ln{font-size:12px;letter-spacing:-.03em;white-space:nowrap}
 
 /* 法術特效（2026-11-29）：黑底九格圖用 screen 疊加 */
+/* 像素特效：在角色圖之上、傷害數字（z-index 8）之下 */
+.pixfx{position:absolute;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;background-size:1200% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+.pixfx[data-k="water_wave-crash"],.pixfx[data-k="melee_claw-swipe_jade"]{transform:translateX(-50%) scaleX(-1)}
+.pixfx.rt{transform:translateX(-50%)}
 .vfx{position:absolute;z-index:96;pointer-events:none;background-size:300% 300%;background-repeat:no-repeat;mix-blend-mode:screen;image-rendering:pixelated}
 
 /* 一行字幕（2026-11-29）：開戰被動說明不換行，字太長由程式縮小 */
