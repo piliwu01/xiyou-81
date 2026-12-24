@@ -56,5 +56,12 @@ for t in [
     '四個選項不可空白、不可重複；有問題的題目會略過，並寫出是 Excel 第幾列。',
 ]:
     ws3.append([t]); ws3.cell(row=ws3.max_row, column=1).alignment = Alignment(wrap_text=True)
-wb.save('取經題庫範本.xlsx')
+# 內容沒變就保留原檔：xlsx 內含產生時間，每次重存都會讓首頁與範本出現無意義的差異
+import io, os, zipfile
+def content(source):
+    with zipfile.ZipFile(source) as z:
+        return {n: z.read(n) for n in z.namelist() if n != 'docProps/core.xml'}
+new = io.BytesIO(); wb.save(new)
+if not os.path.exists('取經題庫範本.xlsx') or content('取經題庫範本.xlsx') != content(new):
+    open('取經題庫範本.xlsx', 'wb').write(new.getvalue())
 print('範本已產生（範例', len(EX), '題）')

@@ -37,7 +37,7 @@
 .fu-grid{grid-template-columns:repeat(3,1fr);gap:2px;padding:4px}
 .fu-grid img{max-width:20vw}
 .lb-nav .lb-tab{min-width:0;padding-inline:0}
-.lb-nav .lb-tab>span:last-child{white-space:nowrap;font-size:clamp(10px,2.85vw,14px)}
+.lb-nav .lb-tab>span:last-child{white-space:nowrap;font-size:clamp(11px,3.05vw,14px)}
 .lb-nav .lb-ico{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){#fu-room *{animation:none!important}}

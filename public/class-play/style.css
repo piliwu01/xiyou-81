@@ -74,7 +74,7 @@ progress::-webkit-progress-bar{background:rgba(90,55,20,.2)}
 progress::-webkit-progress-value{background:var(--red)}
 progress::-moz-progress-bar{background:var(--red)}
 #raid-clock{font:900 20px "Noto Serif TC",serif;color:var(--red)}
-.arena{position:relative;width:100%;min-height:400px;aspect-ratio:16/9;background:#8a5733 url("../raid-preview/battlefield.png") center bottom/cover;overflow:hidden;border:3px solid #4a2c12;box-shadow:inset 0 0 0 2px rgba(255,220,150,.35)}
+.arena{position:relative;width:100%;min-height:400px;aspect-ratio:16/9;background:#8a5733 url("../art/raid-battlefield.webp") center bottom/cover;overflow:hidden;border:3px solid #4a2c12;box-shadow:inset 0 0 0 2px rgba(255,220,150,.35)}
 .formation{position:absolute;inset:33% 2% 3%;display:grid;grid-template-columns:21% minmax(0,1fr);gap:2%}
 .team{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));grid-template-rows:repeat(var(--rows,4),minmax(0,1fr));gap:2px;min-height:0}
 .figure{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:end;min-height:0;min-width:0}

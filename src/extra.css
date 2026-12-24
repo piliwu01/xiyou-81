@@ -83,6 +83,7 @@
 .dx.no img{filter:brightness(0) opacity(.5)}
 .dx b{font:900 18px "Noto Serif TC",serif}
 .dxs{display:block;color:var(--gold2);font-size:13px}
+.dx p b{font-size:1.05em}
 .dx p{margin:6px 0 0;font-size:14px;color:#ddd5c4}
 .dxm span{color:var(--gold2)}
 @media(max-width:760px){
@@ -518,7 +519,7 @@
  background:linear-gradient(rgba(233,213,170,0),rgba(233,213,170,.97) 28%)}
 .tmbtns .go,.tmbtns .go2{margin:0}
 @media(min-width:761px){#tm-ally{max-height:228px;overflow:auto;padding:2px 4px 2px 2px;scrollbar-color:#8a6a40 transparent;scrollbar-width:thin}}
-@media(max-width:760px){.teamp .pick img{height:48px}.teamp .pick span{font-size:10.5px}.tmbtns{bottom:-8px}}
+@media(max-width:760px){.teamp .pick img{height:48px}.teamp .pick span{font-size:11.5px}.tmbtns{bottom:-8px}}
 #coach{z-index:45}
 @media(min-width:761px){
  .teamp{max-width:1100px}
@@ -526,7 +527,7 @@
  .teamp h3{margin:6px 0 3px;font-size:15px}
  .teamp .picks{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
  .teamp .pick img{height:46px}
- .teamp .pick span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .teamp .pick span{font-size:12px} /* 2026-12-24：說明原本一行放不下會被切成「…」，改成可換行 */
  #tm-ally{max-height:190px}
  .sfchip{min-height:34px;padding:2px 8px 2px 3px;font-size:13px}
  .sfchip img{width:26px;height:26px}
@@ -682,7 +683,8 @@
 /* 2026-12-06 iPad 省資源：觸控裝置的覺醒金光只用一層光暈（三層濾鏡在呼吸動畫時每格都要重算，平板負擔大） */
 @media (hover:none) and (pointer:coarse){.u.awk:not(.flash):not(.swing):not(.broken) .spr img{filter:drop-shadow(0 0 6px rgba(255,206,84,.95))}}
 .awk-on{color:#d79a12}
-#pt-info .awk-on,.dx .awk-on{color:#f0c14b}
+#pt-info .awk-on{color:#f0c14b}
+.dx .awk-on{color:#8a5200}
 /* 師徒真身：腳下淡金光圈、狀態欄「真」字；神佛開光：神佛譜卡片金光、法術鈕「光」字（2026-12-05） */
 .u.zs::after{width:104%;height:15%;bottom:-5%;background:radial-gradient(closest-side,rgba(255,236,150,.95),rgba(255,196,60,.6) 45%,rgba(255,170,40,.18) 75%,transparent);animation:zs-glow 2.4s ease-in-out infinite}
 @keyframes zs-glow{50%{opacity:.6}}
@@ -966,3 +968,14 @@ body #talentov{padding-bottom:58px}body #talentov .talent-panel{max-height:100%}
 #menu .mi[data-tac]{grid-column:1/-1;flex-wrap:nowrap;padding-top:3px;padding-bottom:3px}
 #menu .mi[data-tac]>span{flex:1 1 0%;line-height:1.25;text-align:left}
 #menu .mi[data-tac] small{display:block;font-size:max(11px,.76em);font-weight:500;color:#f0dcae;white-space:nowrap}
+/* ===== 2026-12-24 整體優化 ===== */
+/* 圖鑑 32 張卡：捲到才排版，第一次開啟不再停頓；不支援的舊瀏覽器照原樣顯示 */
+.dx{content-visibility:auto;contain-intrinsic-size:auto 230px}
+/* 標題只在「第幾卷／第幾難」與名稱之間換行，不拆開名稱 */
+.hw{display:inline-block}
+@media(max-width:760px){#map-h,#tm-h{font-size:24px}#map-prog{font-size:14px;letter-spacing:0}}
+@media(max-width:380px){.teamp .pick span{font-size:10.5px}#map-h,#tm-h{font-size:21px}#map-prog{font-size:13px}}
+/* 右上角返回鈕出現時標題是 flex，窄螢幕讓「第幾卷」與名稱上下排，不擠成直書 */
+@media(max-width:760px){.panel:has(>.topback:not([hidden]))>#map-h{flex-wrap:wrap;align-content:center;padding-right:0;min-height:62px}.hw{white-space:nowrap}}
+/* 直放平板：右下角音樂圓鈕（52px）不蓋住防禦蓄氣鈕 */
+@media(orientation:portrait) and (min-width:541px) and (max-width:1100px){#game #menu .boostrow{padding-right:72px}}

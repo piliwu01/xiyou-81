@@ -71,7 +71,8 @@
 .lb-ico img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
 .lb-tab>span:last-child{font:900 14px "Noto Serif TC",serif;color:#cdbf9f;letter-spacing:.08em;white-space:nowrap;line-height:1.2}
 .lb-tab[aria-current="page"]>span:last-child{color:#f3d58a}
-.lb-tab .lb-dot{top:-6px;right:-2px}
+.lb-tab .lb-dot{top:-6px;right:-2px;z-index:1;white-space:nowrap}
+@media(max-width:380px){.pt-slot .lab{font-size:10px!important}}
 
 /* 大螢幕：介面跟著放大 */
 @media (min-width:1600px){.lb-top,.lb-side,.lb-right,.lb-nav{zoom:1.38}.lb-stage{width:min(46vw,780px);height:min(66vh,780px);bottom:196px}}
@@ -155,7 +156,7 @@
 .pt-card img.flip{transform:scaleX(-1)}
 .pt-card.sf img{height:64px;width:56px;object-fit:cover;object-position:50% 0}
 .pt-card b{font:900 13px "Noto Serif TC",serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.pt-card small{font-size:11px;color:#e9dcc0;white-space:nowrap}
+.pt-card small{font-size:12px;color:#e9dcc0;white-space:nowrap}
 .pt-card:disabled{filter:grayscale(.8) brightness(.7);cursor:not-allowed}
 .pt-in{position:absolute;top:-6px;right:-6px;padding:0 6px;background:#2f6b2a;border:1.5px solid #f3d58a;font:700 11px/16px "Noto Sans TC";color:#fff}
 .pt-info h3{margin:0 0 4px;font:900 20px "Noto Serif TC",serif;color:#f3d58a;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -176,7 +177,7 @@
   .pt-slot{border-width:6px 5px;border-image-width:6px 5px;padding:2px 0 4px}
   .pt-slot[aria-pressed=true]{border-image-width:6px 5px}
   .pt-slot .pic{height:58px}.pt-slot .pic img{max-height:58px}
-  .pt-slot .nm{font-size:11px}.pt-slot .nm .etag{display:none}.pt-slot .st{display:none}.pt-slot .lab{font-size:10px;letter-spacing:0}
+  .pt-slot .nm{font-size:11.5px}.pt-slot .nm .etag{display:none}.pt-slot .st{display:none}.pt-slot .lab{font-size:11px;letter-spacing:0}
   .pt-crown{font-size:10px;line-height:16px;top:-10px;padding:0 4px}
   .pt-mid{grid-template-columns:1fr}
   .pt-info{order:-1}
@@ -222,7 +223,7 @@
 .lb-ev b{font:900 22px/1.2 "Noto Serif TC",serif;color:#fff6dc;letter-spacing:.06em;margin:0;text-shadow:0 2px 0 #1a0c04}
 .lb-ev p{font-size:13px;color:#efe3c6;line-height:1.4}
 .lb-ev small::before,.lb-ev small::after{content:"";display:inline-block;width:14px;height:1px;background:rgba(232,196,106,.6);vertical-align:middle;margin:0 6px}
-@media (max-width:760px){.lb-ev{padding:3px 8px 5px;gap:1px}.lb-ev b{font-size:14px}.lb-ev small{font-size:10px;letter-spacing:.1em;padding-left:.1em}.lb-ev small::before,.lb-ev small::after{width:6px;margin:0 3px}}
+@media (max-width:760px){.lb-ev{padding:3px 8px 5px;gap:1px}.lb-ev b{font-size:14px}.lb-ev small{font-size:12px;letter-spacing:.04em;padding-left:.04em}.lb-ev small::before,.lb-ev small::after{width:6px;margin:0 3px}}
 @media (max-width:760px){.lb-ev .lb-dot{top:-13px;right:-14px}}
 
 /* 音樂開關（2026-11-30） */
