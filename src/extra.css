@@ -697,7 +697,11 @@
 .u.foe{--bt:3.4s}.u.foe.mini{--bt:3s}
 .u:nth-child(8n+2){--bd:-1.1s}.u:nth-child(8n+3){--bd:-.5s}.u:nth-child(8n+4){--bd:-2s}.u:nth-child(8n+5){--bd:-1.6s}.u:nth-child(8n+6){--bd:-.8s}.u:nth-child(8n+7){--bd:-2.4s}.u:nth-child(8n){--bd:-1.3s}
 .u.windup .spr img,.u.posing .spr img,.u.swing .spr img,.u.flash .spr img,.u.ko .spr img,.u.down .spr img,.u.broken .spr img{animation:none}
-@keyframes breathe{50%{transform:scale(1.018)}}
+/* 2026-12-24 使用者選乙：輪到的角色（腳下金圈）呼吸加大到 4.5%，一樣等比例、腳底不動；換人時 0.4 秒漸變，不會跳一下 */
+@property --ba{syntax:"<number>";inherits:true;initial-value:1.018}
+.u .spr img{--ba:1.018;transition:--ba .4s}.u.now-ring .spr img{--ba:1.045}
+@keyframes breathe{50%{transform:scale(var(--ba,1.018))}}
+@media(prefers-reduced-motion:reduce){.u .spr img{animation:none;transition:none}} /* 原本寫在 base-battle，被上面的規則蓋掉，要放在後面才有效 */
 
 /* 圖鑑「重看收服對話」木牌（2026-12-05） */
 .dxtalk{margin-top:8px;min-height:38px;padding:0 6px;border-style:solid;border-color:transparent;border-width:7px 12px;border-image:url(art/btn-wood.webp) 42 75 fill/7px 12px;background:none;color:#fff3d6;font:700 14px "Noto Sans TC",sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.6)}
