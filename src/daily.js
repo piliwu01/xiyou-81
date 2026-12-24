@@ -54,7 +54,7 @@ const dyStart=async()=>{
   $("dyfight").style.backgroundImage=`url(art/bg-${f.bg}.webp)`;$("dy-fn").textContent=BOSS[t.foe].n;$("dy-fr").textContent=`${f.t}：${f.d}`;
   $("dy-foe").className="dy-act idle";$("dy-foe").alt=BOSS[t.foe].n;$("dy-foe").src=dyImg(t.foe);
   $("dy-hero").className="dy-act idle";$("dy-hero").alt=hero.n;$("dy-hero").src=dyImg(hero.fr);
-  dyShow("dyfight");bgm("battle");dyHud();dySay(`${BOSS[t.foe].n}：${f.line}`);await sleep(1300);if(g===dyGen)dyReady()};
+  pixelLoad([dyUnit(false),dyUnit(true)],"");dyShow("dyfight");bgm("battle");dyHud();dySay(`${BOSS[t.foe].n}：${f.line}`);await sleep(1300);if(g===dyGen)dyReady()};
 const dyAsk=async k=>{
   if(dyBusy||!dyFight)return;dyBusy=true;dyHud();const g=dyGen;
   const ok=await ask(draw(k),k==="e"?"穩紮穩打・易題":"全力一擊・難題");
@@ -62,12 +62,20 @@ const dyAsk=async k=>{
   dyLog.push(ok);save.stat.asked++;if(ok)save.stat.right++;persist();await dyHit(k,ok,g)};
 const dyNum=(t,cls,side)=>{const e=document.createElement("div");e.className="dy-num "+cls;e.style[side]="16%";e.textContent=t;$("dy-field").appendChild(e);setTimeout(()=>e.remove(),1150)};
 const dyBoom=async n=>{const b=$("dy-boom");b.style.backgroundImage=`url(art/${n}.webp)`;b.style.display="block";for(let i=0;i<9;i++){b.style.backgroundPosition=`${i%3*50}% ${Math.floor(i/3)*50}%`;await sleep(50)}b.style.display="none"};
+/* 像素特效（2026-12-24）：與主線同一套；圖沒載好或減少動態時照舊播九格特效 */
+const dyUnit=foe=>foe?{id:"f-"+dyFight.foe,e:BOSS[dyFight.foe].e}:{id:dyFight.hero.id,e:dyFight.hero.e};
+const dyPixel=(foe,img,scale)=>{
+  const rows=pixelRows(dyUnit(foe));if(RM||!rows.length||!rows.every(r=>pixelReady(r[0]))||!img.naturalWidth)return false;
+  const F=$("dy-field"),f=F.getBoundingClientRect(),r=img.getBoundingClientRect(),h=Math.min(r.height,r.width*img.naturalHeight/img.naturalWidth),b=document.createElement("div");
+  b.className="dy-pix";b.style.cssText=`left:${r.left-f.left}px;top:${r.bottom-f.top-h}px;width:${r.width}px;height:${h}px`;F.appendChild(b);
+  /* 最高不超過戰場，才不會蓋到上方的妖怪血量 */
+  Promise.all(rows.map(row=>pixelPlay(row,b,Math.min(scale,f.height/(h*row[1])),foe))).finally(()=>b.remove());return true};
 const dyHit=async(k,ok,g)=>{
   const id=dyFight.foe,f=DY_FOES[id],H=dyFight.hero,h=$("dy-hero"),e=$("dy-foe"),was=dyS,next=dyStep(id,dyS,k,ok),gone=()=>g!==dyGen;
   if(ok){
     dySay(`${H.s}：${k==="h"?H.line:"看招！"}`);h.className="dy-act";h.src=dyImg(H.fr,"wind");await sleep(260);if(gone())return;
     h.classList.add("rush");await sleep(200);if(gone())return;
-    h.src=dyImg(H.fr,"atk");e.className="dy-act hit";dyNum(f.dmg(k,was),"","left");dyS=next;dyHud();await dyBoom(k==="h"?"fx-ult":"fx-atk");if(gone())return;
+    h.src=dyImg(H.fr,"atk");e.className="dy-act hit";dyNum(f.dmg(k,was),"","left");dyS=next;dyHud();if(dyPixel(false,e,k==="h"?1.2:.8))await sleep(450);else await dyBoom(k==="h"?"fx-ult":"fx-atk");if(gone())return;
     h.className="dy-act idle";h.src=dyImg(H.fr);e.className="dy-act idle";
     if(dyS.hp>0&&dyS.n<DY_TURNS){
       if(dyS.brk)dySay("破甲了！下一次答對，傷害加倍。");
@@ -75,7 +83,7 @@ const dyHit=async(k,ok,g)=>{
       else if(id==="baigu"&&was.n===1)dySay("看穿假身了！接下來傷害 ×1.5。")}
   }else{
     dySay(`${BOSS[id].n}：${f.line}`);e.className="dy-act rush";e.src=dyImg(id,"atk");await sleep(260);if(gone())return;
-    h.className="dy-act hit";dyNum("沒打中","miss","right");dyS=next;if(dyS.hp>was.hp)dyNum("+"+(dyS.hp-was.hp),"heal","left");dyHud();await sleep(520);if(gone())return;
+    h.className="dy-act hit";dyPixel(true,h,.8);dyNum("沒打中","miss","right");dyS=next;if(dyS.hp>was.hp)dyNum("+"+(dyS.hp-was.hp),"heal","left");dyHud();await sleep(520);if(gone())return;
     e.className="dy-act idle";e.src=dyImg(id);h.className="dy-act idle"}
   await sleep(900);if(gone())return;
   if(dyS.hp<=0||dyS.n>=DY_TURNS)return dyOver(g);

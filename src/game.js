@@ -2150,8 +2150,8 @@ const PIXEL_GOD={atk:["holy_smite",2,"foot"],heal:["holy_heal-aoe",.76,"foot"],d
 const pixelRows=(u,big=false)=>PIXEL_HIT[u.mid||String(u.id).replace(/^f-(?:c-)?/,"")]||PIXEL_ELEM[u.e]?.[big?"s":"n"]||[];
 let pixelImgs=new Map();
 /* 只留這一場用得到的圖，iPad 記憶體才不會一直累積 */
-const pixelLoad=()=>{const old=pixelImgs;pixelImgs=new Map();if(RM)return;
-  const rows=[...party,...foes].flatMap(u=>pixelRows(u)).concat(foes.filter(f=>f.boss).flatMap(f=>pixelRows(f,true)));if(sfNow&&PIXEL_GOD[SF[sfNow].r])rows.push(PIXEL_GOD[SF[sfNow].r]);
+const pixelLoad=(units=[...party,...foes],god=sfNow)=>{const old=pixelImgs;pixelImgs=new Map();if(RM)return;
+  const rows=units.flatMap(u=>[...pixelRows(u),...(u.boss?pixelRows(u,true):[])]);if(god&&PIXEL_GOD[SF[god].r])rows.push(PIXEL_GOD[SF[god].r]);
   rows.forEach(([k])=>{if(pixelImgs.has(k))return;let i=old.get(k);if(!i||(i.complete&&!i.naturalWidth)){i=new Image();i.src=`art/pixelfx/${k}.webp`}pixelImgs.set(k,i)})};
 const pixelReady=k=>{const i=pixelImgs.get(k);return !!(i&&i.complete&&i.naturalWidth)};
 const pixelPlay=async([k,size,at],el,scale=1,right=false)=>{

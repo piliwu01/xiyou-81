@@ -200,3 +200,7 @@ button.skill small{font:700 13px/1.3 "Noto Sans TC",sans-serif;letter-spacing:0;
 #class-guide summary{cursor:pointer;font-weight:700}
 #class-guide ol{margin:6px 0 0;padding-inline-start:1.5em}
 #class-guide li+li{margin-top:4px}
+/* 像素特效 */
+.arena-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pixfx{position:absolute;pointer-events:none;background-size:1200% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+.hitfx .dmg,.hitfx .ts,.hitfx .move,.pjh .dmg,.pjh .ts,.pjh .seal{z-index:2}/* 傷害數字與台詞在特效上面 */

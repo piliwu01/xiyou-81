@@ -1,4 +1,5 @@
-import {projCharge,projHit,continueFig,sfxOn,setSfx,raidBgm,bgmOn,setBgm} from './projfx.js?v=20261209impact';
+import {projCharge,projHit,continueFig,sfxOn,setSfx,raidBgm,bgmOn,setBgm} from './projfx.js?v=20261224pixel';
+import {SKILL,roleRows,bossRows,pixelLoad,pixelPlay,spriteBox} from './pixelfx.js?v=20261224pixel';
 const element=id=>document.getElementById(id);
 const root=element('content');
 const roles={
@@ -252,7 +253,18 @@ function paint(){
 }
 root.addEventListener('pointerdown',()=>{pressedAt=Date.now();});
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{setTimeout(()=>{pressedAt=0;},60);});
-let seenRaidEffect=null,raidEffectLayer=null;
+let seenRaidEffect=null,raidEffectLayer=null,arenaFx=null,pixelNeed='';
+/* 像素特效：投影打在魔王身上；學生手機沒有魔王圖，縮小放在血量欄 */
+function raidPixel(kind,event){
+  const role=teacher()?room.members.find(x=>x.id===event.actor)?.role:room.me?.role,rows=kind==='hit'?roleRows(role):SKILL[kind];
+  if(!rows?.length)return;
+  const boss=root.querySelector('.formation .boss img'),onBoss=['hit','shield','break','interrupt'].includes(kind);
+  if(teacher()&&onBoss){if(boss&&arenaFx)pixelPlay(rows,arenaFx,spriteBox(boss,arenaFx),{max:4});return;}
+  const target=root.querySelector(`[data-raid-meter="${onBoss?'hp':kind==='boost'?'skill':'guard'}"]`);
+  if(!target)return;
+  const host=raidEffectLayer,r=target.getBoundingClientRect(),h=Math.min(64,Math.max(44,r.height));
+  pixelPlay(rows,host,{x:r.left+r.width/2,foot:r.top+r.height/2+h/2,h},{max:3,group:'meter',cap:110});
+}
 function accept(next){
   if(next?.code===dismissed)next=null;
   if(room&&next&&(next.created<room.created||next.code===room.code&&next.revision<room.revision))return;
@@ -279,18 +291,20 @@ function watchRaidEffects(){
   const latest=room.events.at(-1)?.id||0,previous=seenRaidEffect;
   seenRaidEffect=Math.max(previous??0,latest);
   if(previous===null||latest<=previous)return;
-  const effects=new Map();
+  const effects=new Map(),played=new Map();
   for(const event of room.events){
     const effect=event.effect;
     if(event.id<=previous||!effect||!Object.hasOwn(raidEffects,effect.kind)||(!teacher()&&event.actor&&event.actor!==user?.id))continue;
     if((effect.kind==='heal'||effect.kind==='shield')&&!effect.amount)continue;
     effects.set(effect.kind,(effects.get(effect.kind)||0)+(effect.amount||0));
+    const role=effect.kind==='hit'?room.members.find(x=>x.id===event.actor)?.role||'':'';played.set(effect.kind+role,[effect.kind,event]);
     if(effect.kind==='hit'&&effect.shield>0)effects.set('shield',(effects.get('shield')||0)+effect.shield);
   }
   if(!effects.size)return;
   raidEffectLayer??=node('div',undefined,'raid-effect-layer');
   const host=document.fullscreenElement||document.body;
   if(raidEffectLayer.parentElement!==host)host.append(raidEffectLayer);
+  for(const [kind,event] of played.values())raidPixel(kind,event);
   const rows=new Map();
   for(const [kind,amount] of effects){
     const [key,label]=raidEffects[kind];
@@ -358,6 +372,7 @@ function playHit(event){
   (document.fullscreenElement||document.body).append(layer);
   if(!calm())setTimeout(()=>{
     if(!layer.isConnected)return;
+    pixelPlay(bossRows(room.boss,big),layer,{x:innerWidth/2,foot:innerHeight*.72,h:Math.min(innerHeight*.26,innerWidth*.45)},{scale:big?1:.85,right:true,max:9,group:'boss',cap:innerHeight*.6});
     const main=document.querySelector('main');main?.classList.remove('quake');void main?.offsetWidth;main?.classList.add('quake');
     try{navigator.vibrate?.(big?[75,45,85]:65);}catch{}
     document.querySelectorAll('.team .figure').forEach((f,i)=>{
@@ -374,7 +389,10 @@ function playHitProj(event){
     face:tangFace(room.guard),line:lines[event.id%lines.length],host:document.fullscreenElement||document.body,figures:[...document.querySelectorAll('.team .figure')]});
 }
 function watchHits(){
-  if(preloaded!==room.boss){preloaded=room.boss;for(const f of ['raid-fx-'+room.boss,'raid-fu','raid-fuburn','raid-crack','raid-front-'+room.boss+'-raise','raid-front-'+room.boss+'-strike',...(teacher()?['raid-cloud','raid-speed','raid-seal','px-'+room.boss,...(ult[room.boss]&&ult[room.boss]!=='mirror'?['raid-ult-'+ult[room.boss]]:[])]:[])])new Image().src='../art/'+f+'.webp';}
+  const need=room.boss+(room.me?.role||'');
+  if(pixelNeed!==need){pixelNeed=need;pixelLoad([...(teacher()?['wk','bj','ss','bl']:[room.me?.role]).flatMap(roleRows),...bossRows(room.boss),...bossRows(room.boss,true),...(teacher()?Object.values(SKILL).flat():{bj:SKILL.protect,ss:SKILL.heal,bl:SKILL.shield,wk:SKILL.boost}[room.me?.role]||[])]);}
+  if(preloaded!==room.boss){preloaded=room.boss;
+    for(const f of ['raid-fx-'+room.boss,'raid-fu','raid-fuburn','raid-crack','raid-front-'+room.boss+'-raise','raid-front-'+room.boss+'-strike',...(teacher()?['raid-cloud','raid-speed','raid-seal','px-'+room.boss,...(ult[room.boss]&&ult[room.boss]!=='mirror'?['raid-ult-'+ult[room.boss]]:[])]:[])])new Image().src='../art/'+f+'.webp';}
   const latest=room?.events?.findLast(x=>x.hit);
   if(!latest){seenHit??=0;return;}
   const first=seenHit===null;
@@ -403,7 +421,8 @@ function showFormation(parent){
     team.append(card);
   });
   formation.append(figure(bosses[room.boss],room.boss,true),team);
-  arena.replaceChildren(formation);
+  arenaFx??=node('div',undefined,'arena-fx');
+  if(arenaFx.parentElement===arena){for(const x of [...arena.children])if(x!==arenaFx)x.remove();arena.prepend(formation);}else arena.replaceChildren(formation,arenaFx);
   lastEvent=room.events.at(-1)?.id||0;
   return arena;
 }

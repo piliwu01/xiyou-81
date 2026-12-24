@@ -4,6 +4,7 @@
    學生手機照舊用 main.js 的 playHit（短版、無聲）。 */
 const ART='../art/';
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+import {bossRows,pixelPlay} from './pixelfx.js?v=20261224pixel';
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 const img=(src,cls)=>{const e=el('img',cls);e.src=src;e.alt='';return e};
 
@@ -234,6 +235,7 @@ export function projHit({boss,bossName,move,big,damage,note,face,line,host=docum
   sfxWhoosh();duckBgm(life-400);
   setTimeout(()=>sfxGong(big),RM()?0:550);
   setTimeout(()=>{if(!L.isConnected)return;sfxBoom(big);if(ult)sfxUlt(ult);
+    if(!ult)pixelPlay(bossRows(boss,big),L,{x:innerWidth/2,foot:innerHeight*.76,h:innerHeight*.3},{right:true,max:9,group:'boss',cap:innerHeight*.66});/* 專屬大招已有整個畫面的演出，不再疊加 */
     if(!RM()){const m=document.querySelector('main');m?.classList.remove('pjquake');void m?.offsetWidth;m?.classList.add('pjquake');
       const current=document.querySelectorAll('.formation .team .figure');
       (current.length?current:figures).forEach((f,i)=>applyFig(f,i,colsOf(f),Math.max(0,performance.now()-fig.at)))}
