@@ -6,8 +6,8 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs'),assert=requi
  const html=fs.readFileSync('public/index.html','utf8').replace('if(FAST){pick(picks[0]);return}','if(FAST&&!window.manualPick){pick(picks[0]);return}').replace('<head>','<head><base href="../public/">').replace('if(FAST){$("titlescr").classList.remove("on");openMap()}',`if(FAST){
  window.check=code=>eval(code)
  $("titlescr").classList.remove("on")
- save.tut={skip:true,featskip:true,sfskip:true,prologue:true}
- for(const k of Object.keys(TUT))save.tut[k]=1
+ save.tut={...save.tut,skip:true,sfskip:true,prologue:true}
+ for(const k of Object.keys(TUT))if(!k.startsWith("relic"))save.tut[k]=1
  EASY=MED=HARD=[{q:"教師題庫測試",a:["甲","乙","丙","丁"]}]
  openLobby()
  }`)
@@ -21,9 +21,15 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs'),assert=requi
  const run=t=>p.evaluate(t=>window.check(t),t),shot=async n=>{await p.waitForTimeout(280);await sharp(await p.screenshot()).resize({width:780,withoutEnlargement:true}).png().toFile('outputs/relic-'+n+'.png')}
  const op=k=>p.locator('[data-op="'+k+'"]').first().click()
  await shot('lobby')
+ await p.click('#lb-help');await p.click('#hp-tutorials')
+ const titles=await p.locator('#hp-page summary').allTextContents()
+ assert.ok(await run("Object.keys(TUT).filter(k=>k.startsWith('relic')).map(k=>TUT[k].t)").then(a=>a.length===7&&a.every(t=>titles.includes(t))))
+ await p.click('#hp-close')
  assert.equal(await run('relic.canEnter()'),false)
  await p.click('#lb-temple')
  assert.ok((await p.locator('#relic-host dialog').innerText()).includes('天竺國'))
+ await op('guide:temple');await op('finish:temple')
+ assert.ok(await run('!save.tut.relicTemple'))
  await op('close')
  await run(`(()=>{
  const base={...copyProgress(save),relic:relic.data(),bookPaid:{}}
@@ -43,7 +49,21 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs'),assert=requi
  assert.ok(await p.locator('#relic-host dialog').innerText().then(t=>t.includes('第一卷')))
  await op('close')
  await run('save.cleared.t1=3;save.cleared[32]=3;relic.data().total=[160,120,60]')
- await p.click('#lb-relic');await shot('forge')
+ await p.click('#lb-relic')
+ const next=()=>p.locator('.lesson .gold').click()
+ const lesson=()=>p.locator('#relic-host dialog .lesson').innerText()
+ assert.match(await lesson(),/2 玄鐵/)
+ await shot('guide-forge')
+ await next();assert.match(await lesson(),/流派/);await op('guide:forge:0')
+ await next();await next();assert.match(await lesson(),/符文/);await next()
+ await shot('forge')
+ await op('help');await op('guide:forge')
+ await p.setViewportSize({width:390,height:844});await shot('guide-phone')
+ await next();assert.ok(await p.locator('.lesson').evaluate(el=>el.scrollWidth<=el.clientWidth))
+ await next();assert.ok(await p.locator('.lesson').evaluate(el=>el.scrollWidth<=el.clientWidth))
+ await next()
+ await op('help');await op('guide:forge');await op('finish:forge');await p.setViewportSize({width:1366,height:768})
+ assert.ok(await run('save.tut.relicForge&&save.tut.relicPower'))
  for(let i=0;i<4;i++){await op('upgrade');await op('close')}
  await op('path:1')
  assert.equal(await run('save.relic.lv[0]'),4)
@@ -58,7 +78,9 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs'),assert=requi
  assert.ok(box&&box.y>=0&&box.x>=0&&box.x+box.width<=width&&box.y+box.height<=height,sel+JSON.stringify(box))
  }
  }
- await p.click('#lb-temple');await op('go')
+ await p.click('#lb-temple');assert.match(await lesson(),/第 5 層/)
+ await next();assert.match(await lesson(),/1,000/);await shot('guide-rank');await next()
+ await op('go')
  await p.click('#tm-go')
  await p.waitForFunction(()=>check('inBattle&&!!stats.relic&&cmdOn'),null,{timeout:12000})
  await shot('temple')
@@ -83,12 +105,23 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs'),assert=requi
  const art=await p.locator('[data-op^="card:"] img').evaluateAll(async imgs=>Promise.all(imgs.map(async img=>{await img.decode();return img.getAttribute('src')})))
  assert.equal(new Set(art).size,3)
  assert.ok(art.every(url=>url.startsWith('art/relic/cards/')))
+ assert.match(await p.locator('.first-choice').innerText(),/連對 3/)
  await shot('cards-live')
  await p.locator('[data-op^="card:"]').first().click()
  await run('window.skillTest')
  assert.equal(await run('stats.relic.c.length'),1)
+ assert.ok(await run('save.tut.relicChoice'))
  await run('window.manualPick=false')
  await p.waitForFunction(()=>check('cmdOn'),null,{timeout:12000})
+ for(const n of [6,2,6]){
+ await run('window.manualPick=true;stats.relic.chain='+n+';window.choiceTest=relic.answer(true,{});void 0')
+ await p.waitForSelector('[data-op^="card:"]')
+ if(n===6&&!await run('save.tut.relicGold'))assert.match(await p.locator('.first-choice').innerText(),/連對 7/)
+ else assert.equal(await p.locator('.first-choice').count(),0)
+ await p.locator('[data-op^="card:"]').first().click()
+ await run('window.choiceTest')
+ }
+ await run('window.manualPick=false')
  const scenarios=await run(`(async()=>{
  let checks=0;save.relic.lv=[4,4,4,4];save.relic.total=[999,999,999];save.relic.runes=[]
  for(let i=0;i<12;i++){
@@ -122,9 +155,13 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs'),assert=requi
  await p.click('#lb-temple')
  await op('close')
  // 額外確認重新開啟會取得存檔
- await p.reload();assert.ok(await run('save.relic.lv[0]===4'))
+ await p.reload();assert.ok(await run('save.relic.lv[0]===4&&save.tut.relicGold&&save.tut.relicTemple&&save.tut.relicForge'))
  await run('openLobby()')
  await p.click('#lb-relic');await op('exit')
+ await run("save.tut={featskip:1};void 0")
+ await p.click('#lb-relic');await op('exit')
+ await p.click('#lb-temple');await op('close')
+ assert.ok(await run('!save.tut.relicForge&&!save.tut.relicTemple'))
  assert.deepEqual(errors,[])
  console.log('PASS')
  }finally{await b.close()}

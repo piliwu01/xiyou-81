@@ -6406,7 +6406,7 @@ const TUT={
  journeyHeart:{g:"feat",t:"心魔降臨",d:"每訂正 5 道不同的錯題，就能解鎖一套暗黑造型，最多 4 套。以前訂正過的也算。點已解鎖的角色就能穿戴或換回原貌。"},
  journeyTrip:{g:"feat",t:"妖怪遠征隊",d:"挑一個地點，派 3 隻沒上陣的主線妖怪出發。主線一般戰、訂正和遠征練習答對都能前進。答對 3～6 題後回來領寶物和妖丹，隊員才會歸隊。同一種寶物集滿 3 份，可以在「寶物兌換」換 1 件戰鬥道具。"},
  journeyPeer:{g:"feat",t:"同班偶遇",d:"主線一般戰獲勝後，有 20% 機會遇到同班同學的隊伍。點一位隊員，下一場普通主線開場會助陣一次，也能揮手道別。助陣需要連線，不用同時在線。"},
- lobby:{g:"feat",t:"從大廳出發",d:"「出發」會帶你去下一關，「取經路」可以回頭挑戰，「編隊」換主角和隊友。「怎麼玩？」的「新手教學」分頁可以隨時重看。"},
+ lobby:{g:"feat",t:"從大廳出發",d:"「出發」會帶你去下一關，「取經路」可以回頭挑戰，「編隊」換主角和隊友。答對就能存玄鐵，第一卷試煉通過後去「兜率宮」鍛造，主線通關後挑戰「大雷音寺」。「怎麼玩？」的「新手教學」分頁可以隨時重看。"},
  start:{t:"歡迎來到戰鬥！",d:"右邊是你的隊伍，你操作的是有★的主角；左邊是魔王、中頭目和小妖。中頭目會幫魔王出招，但不能收服；小妖各有本事：盾兵會替魔王補盾、醫妖會補血。輪到你時，畫面中間會出現指令選單。"},
  /* 2026-12-06 補：第一關考驗小牌 */
  kao:{t:"這一關的考驗",d:"每一關都有一條照原著設計的「考驗」，寫在戰場上的「考驗」小牌（滑鼠移上去或長按看說明）。這關是跌進雙叉嶺陷坑：開戰時全隊先損 10% 血。"},
@@ -6441,7 +6441,14 @@ const TUT={
  sfult:{any:1,t:"全隊合擊",d:"士氣滿 10、能量滿 3 格時可合擊，答錯仍有一半威力。合擊用掉全部能量，士氣通常回到 5；太白或太乙加持時回到 8，定風丹生效時保留士氣。",sel:'[data-cmd="ult"]'},
  sfpu:{any:1,t:"神佛譜怎麼看",d:"道行按實際題目難度計算，答對中題 +1、難題 +2（打贏才算數）。道行到 10、30、60 會學會能力；在「靈台方寸」勾起來才有效，換神佛也能帶。每拿到一張通關之證，慧根 +2。"},
  /* 畫面與功能說明（2026-12-06 使用者要補齊）：g:"feat"＝第一次打開那個畫面時出現，不限第一關，有自己的「跳過」 */
- party:{g:"feat",t:"編隊怎麼用",d:"上面一排是出戰位置：先點一格（主角、隊友或神佛加持），再從右邊挑人放進去。主角是你操作的人；收服的妖怪也能當隊友。點角色可以看詳細資料。"},
+ relicForge:{g:"feat",t:"兜率宮・鍛造第一把神兵",d:"通過第一卷試煉後，在大廳點「兜率宮」。選好主角，花 2 玄鐵點「鍛至靈品」，攻擊就會增加 4 點。主線答對得 1 玄鐵，難題得 2。訂正錯題得靈火，主線獲勝再得靈火和五彩神石各 1。"},
+ relicPaths:{g:"feat",t:"編隊・選擇神兵流派",d:"每位主角會自動裝備自己的神兵。鍛至仙品後，選一條流派再按「預覽」看招式。換流派免費，也能從「編隊」點主角格的「神兵」來換。"},
+ relicPower:{g:"feat",t:"神兵・符文與覺醒",d:"連對 5 題得符文。鍛至神品後按「鑲嵌符文」，所有神品以上的神兵共用你的選擇。鍛至混沌後，連對 10 題或累積答對 12 題就會自動覺醒。"},
+ relicChoice:{g:"feat",t:"神兵造化・三選一",d:"連對 3 題！點一張卡，效果會保留到這場戰鬥結束。答錯只會中斷連對，已選的卡仍然有效。"},
+ relicGold:{g:"feat",t:"金色造化・合技",d:"連對 7 題！選一張獲得雙倍效果或額外護盾。看到「合技」時，選它就能和手上的卡一起發動特殊效果。"},
+ relicTemple:{g:"feat",t:"大雷音寺・無盡試煉",d:"通過第 32 關「天竺國」後，從大廳進入大雷音寺。每層過關會暫存，保留造化和連對，主角回復 10% 生命。第 5 層可拿限定外觀，每 10 層迎戰雙魔王。戰敗或週一換週就從第 1 層重來。"},
+ relicRank:{g:"feat",t:"班級風雲榜・共修寶箱",d:"登入學校帳號，點「班級風雲榜」查看同班成績。本週試煉答滿 10 題可比正確率。全班本週合計答對 1,000 題，每位同學都能到榜單領取 3 顆五彩神石。"},
+ party:{g:"feat",t:"編隊怎麼用",d:"上面一排是出戰位置：先點一格（主角、隊友或神佛加持），再從右邊挑人放進去。主角是你操作的人；收服的妖怪也能當隊友。點角色可以看詳細資料。選主角格，再按「神兵」就能鍛造或換流派。"},
  talent:{g:"feat",t:"主角天賦",d:"第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置，只有當場主角生效。"},
  fusion:{g:"feat",t:"乾坤煉妖爐",d:"先按「查配方」，照提示選兩隻已收服的魔王。按「開始煉妖」，答對指定題數就能加入隊伍，原本的魔王都會保留。每隊限帶 1 隻融合妖怪。反叛率看較低的星級，含覺醒星。素材升星後自動更新，不必重煉。"},
  gacha:{g:"feat",t:"籤筒抽收集卡",d:"每天免費抽一支（台北時間 0:00 更新），錯題本一輪全對、鎮妖塔守關層、今日一難集章也會送籤。抽到已收服妖怪的魔王卡會讓牠覺醒；重複的卡換成香火，可以換沒收集到的卡。詳細機率看「機率與規則」。"},
@@ -8181,7 +8188,15 @@ root.innerHTML=`<style>${"*{box-sizing:border-box}:host{margin:0;background:#180
 #forge .panel{background:#171223f5}
 @media(max-width:740px){#forge .stage{position:relative;height:245px}#forge{background-position:center top;background-size:auto 470px;background-repeat:no-repeat}}
 @media(min-width:741px) and (max-width:1000px) and (orientation:portrait){#forge .stage{position:relative;height:100%}}
-dialog{pointer-events:auto}dialog .track .arm{width:60px}dialog p{text-align:center}
+dialog{pointer-events:auto}
+.lesson{max-width:480px;margin:auto}
+.lesson img{width:clamp(64px,13vh,114px);aspect-ratio:2/3;border:1px solid #d6a957;border-radius:8px;box-shadow:0 3px 18px #0007}
+dialog .lesson p{text-align:left;font-size:17px;line-height:1.7;margin:12px 0 18px}
+.lesson footer{gap:6px;padding-inline:0;flex-wrap:wrap}
+.lesson footer button{white-space:nowrap}
+.lesson small,.first-choice{color:#ffe2a5}
+dialog .first-choice{margin:0 auto 12px;max-width:32em;font-size:15px;line-height:1.55}
+@media(max-height:520px){.lesson img{float:left;margin:0 14px 6px 0}.lesson footer{clear:both}}dialog .track .arm{width:60px}dialog p{text-align:center}
 dialog .rankline{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #554553}
 #flash{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#1b1025ed;padding:8px 18px;border:1px solid #daa343;z-index:10;text-align:center}
 #flash:empty{display:none}
@@ -8401,11 +8416,22 @@ function entry(id){
  const h=keys.indexOf(id),s=data(),lv=s.lv[h]
  return `<button type="button" class="pt-back relic-equip" data-relic="${h}">神兵　${tiers[lv]}・${lv<2?base[h]:paths[h*3+s.p[h]][1]} ▸</button>`
 }
+const lessons={forge:['relicForge','relicPaths','relicPower'],temple:['relicTemple','relicRank']}
+const lessonArt={relicForge:'tempest',relicPaths:'clone',relicPower:'thunder',relicTemple:'guardians',relicRank:'lotus'}
+const needsGuide=k=>!save.tut.featskip&&!save.tut[k]
+function guide(group,index=0){
+ const pages=lessons[group],k=pages[index],entry=TUT[k],last=index===pages.length-1
+ modal(entry.t,`<div class="lesson">${img('relic/cards/'+lessonArt[k])}
+ <p>${esc(entry.d)}</p><small>新手教學　${index+1} / ${pages.length}</small>
+ <footer>${last?'':btn('跳過教學','finish:'+group)}${index?btn('上一步','guide:'+group+':'+(index-1)):''}${btn(last?(group==='forge'?'進入兜率宮':'查看試煉'):'下一步',last?'finish:'+group:'guide:'+group+':'+(index+1),'gold')}</footer></div>`,true)
+ $('.lesson .gold').focus({preventScroll:true})
+}
 function forge(h=0,team=false){
  if(inBattle)return
  if(!canForge())return modal('兜率宮','<p>第一卷試煉通過後，太上老君就會為你開爐。闖關答對的玄鐵與訂正取得的靈火會先保留。</p>')
  selected=h;fromTeam=team;loadSound().then(ok=>{if(ok&&!pane.hidden)gains()});pane.hidden=false
  close();drawForge();samplePace()
+ if(needsGuide('relicForge'))guide('forge')
 }
 function drawForge(){
  const s=data(),h=selected,i=h*3+s.p[h],lv=s.lv[h],p=paths[i],bill=cost[lv],m=balance(s)
@@ -8442,9 +8468,10 @@ function book(){
 
 function temple(){
  const s=data(),w=week(),run=s.run,f=run.floor,[n,d]=weeks[w%5],open=canEnter()
+ if(open&&needsGuide('relicTemple'))return guide('temple')
  modal('大雷音寺・無盡試煉',`<div class="banner" style="background-image:linear-gradient(#14102b33,#110c20ef),url(art/bg-lingshan.webp)"><h2>${n}</h2>${d}</div><p>每週一換局・本週最高 ${s.weeks[w].best} 層</p>
  <p>${open?`第 ${f} 層　主角生命 ${run.hp}%　造化 ${run.c.length} 項<br>每 5 層守關、每 10 層雙魔王。過第 5 層收藏外觀。<br>通關自動暫存，戰敗從第一層重來。`:'通過第 32 關「天竺國」完成八十一難後開放。'}</p>
- ${btn('班級風雲榜','rank')+btn('挑戰第 '+f+' 層','go','gold',!open)}`)
+ ${btn('新手教學','guide:temple')+btn('班級風雲榜','rank')+btn('挑戰第 '+f+' 層','go','gold',!open)}`)
 }
 async function go(){
  if(!canEnter()||inBattle)return
@@ -8509,10 +8536,11 @@ function choose(b,gold){
  let pair=options.find(j=>j<10&&b.c.includes(j^1))
  if(pair!=null)options.splice(options.indexOf(pair),1),options.unshift(pair)
  if(options.length<3)options.push(...shuffle([1,2,3,5,7]).filter(j=>!options.includes(j)))
- const picks=options.slice(0,3)
+ const picks=options.slice(0,3),hint=gold?'relicGold':'relicChoice'
  return new Promise(resolve=>{
  const pick=j=>{
  if(!picks.includes(j)||!cardResolve)return
+ if(needsGuide(hint))save.tut[hint]=1
  cardResolve=null;close();sound('rune')
  const gain=gold&&j!==4&&j!==6?2:1
  for(let k=0;k<gain;k++){if(b.c.length>=32)b.c.shift();b.c.push(j)}
@@ -8525,7 +8553,7 @@ function choose(b,gold){
  cardResolve=pick
  if(FAST){pick(picks[0]);return}
  sound('flip');if(gold)sound('rare')
- modal(gold?'金色造化・三選一':'神兵造化・三選一',`<div class="grid choices">${picks.map(j=>btn(img('relic/cards/'+cards[j][2])+`<h3>${cards[j][0]}</h3>${cards[j][1]}${gold?([4,6].includes(j)?' ＋盾 30':' ×2'):''}<small>${j<10&&b.c.includes(j^1)?'合技・'+combos[j>>1][0]:'選擇造化'}</small>`,'card:'+j)).join('')}</div>`,true)
+ modal(gold?'金色造化・三選一':'神兵造化・三選一',`${needsGuide(hint)?`<p class="first-choice">${esc(TUT[hint].d)}</p>`:''}<div class="grid choices">${picks.map(j=>btn(img('relic/cards/'+cards[j][2])+`<h3>${cards[j][0]}</h3>${cards[j][1]}${gold?([4,6].includes(j)?' ＋盾 30':' ×2'):''}<small>${j<10&&b.c.includes(j^1)?'合技・'+combos[j>>1][0]:'選擇造化'}</small>`,'card:'+j)).join('')}</div>`,true)
  })
 }
 const count=(b,j)=>b.c.filter(x=>x===j).length
@@ -8649,6 +8677,15 @@ root.addEventListener('click',async e=>{
  const [op,arg]=button.dataset.op.split(':'),j=Number(arg)
  if(op==='card'){cardResolve?.(j);return}
  if(op==='close'){request++;silence();close();return}
+ if(op==='guide')return guide(arg,Number(button.dataset.op.split(':')[2]||0))
+ if(op==='finish'){
+ if(arg==='forge'||canEnter()){
+ for(const k of lessons[arg])save.tut[k]=1
+ persist()
+ }
+ if(arg==='temple')return temple()
+ close();return
+ }
  if(op==='go')return go()
  if(op==='rank')return rank()
  if(op==='class')return fetchRanks(ranking.classes[j].class_name,++request)
@@ -8679,7 +8716,7 @@ root.addEventListener('click',async e=>{
  if(op==='show')return cinema(selected*3+s.p[selected],s.skin)
  return mix(score(j,op==='listen'))
  }
- if(op==='help')return modal('老君授訣',`<p>主線答對得 1 玄鐵，難題得 2。完成訂正可得靈火。打贏主線或守關層得 1 神石和 1 靈火。</p><p>連對 3 題選造化、5 題得符文、7 題選金色造化。混沌神兵連對 10 題或累積答對 12 題覺醒。答錯保留已選的造化。</p><p>戰鬥中神兵追擊會留最後 1 點生命。大雷音寺保留造化、連對與主角生命比例，過層回復 10%。</p><small>自動效能調節・${paceLabel()}</small>`)
+ if(op==='help')return modal('老君授訣',`${btn('重看新手教學','guide:forge','gold')}<p>主線答對得 1 玄鐵，難題得 2。完成訂正可得靈火。打贏主線或守關層得 1 神石和 1 靈火。</p><p>連對 3 題選造化、5 題得符文、7 題選金色造化。混沌神兵連對 10 題或累積答對 12 題覺醒。答錯保留已選的造化。</p><p>戰鬥中神兵追擊會留最後 1 點生命。大雷音寺保留造化、連對與主角生命比例，過層回復 10%。</p><small>自動效能調節・${paceLabel()}</small>`)
  if(op==='book')return book()
  if(op==='socket')return modal('神品・鑲嵌符文','<p>連對 5 題可收藏。選擇的符文套用至所有神品以上武器。</p>'+runes.map(([n,d],k)=>btn(n+'・'+d,'rune:'+k,'wide',s.lv[selected]<3||!s.runes.includes(k))).join('')+btn('卸下','rune:-1'))
  if(op==='rune'||op==='skin'){s[op]=j;s.gear=Math.max(Date.now(),s.gear+1);sound('rune');close()}

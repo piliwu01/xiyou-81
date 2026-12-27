@@ -67,7 +67,15 @@ root.innerHTML=`<style>${/*STYLE*/}</style><style>
 #forge .panel{background:#171223f5}
 @media(max-width:740px){#forge .stage{position:relative;height:245px}#forge{background-position:center top;background-size:auto 470px;background-repeat:no-repeat}}
 @media(min-width:741px) and (max-width:1000px) and (orientation:portrait){#forge .stage{position:relative;height:100%}}
-dialog{pointer-events:auto}dialog .track .arm{width:60px}dialog p{text-align:center}
+dialog{pointer-events:auto}
+.lesson{max-width:480px;margin:auto}
+.lesson img{width:clamp(64px,13vh,114px);aspect-ratio:2/3;border:1px solid #d6a957;border-radius:8px;box-shadow:0 3px 18px #0007}
+dialog .lesson p{text-align:left;font-size:17px;line-height:1.7;margin:12px 0 18px}
+.lesson footer{gap:6px;padding-inline:0;flex-wrap:wrap}
+.lesson footer button{white-space:nowrap}
+.lesson small,.first-choice{color:#ffe2a5}
+dialog .first-choice{margin:0 auto 12px;max-width:32em;font-size:15px;line-height:1.55}
+@media(max-height:520px){.lesson img{float:left;margin:0 14px 6px 0}.lesson footer{clear:both}}dialog .track .arm{width:60px}dialog p{text-align:center}
 dialog .rankline{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #554553}
 #flash{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#1b1025ed;padding:8px 18px;border:1px solid #daa343;z-index:10;text-align:center}
 #flash:empty{display:none}
@@ -110,11 +118,22 @@ function entry(id){
  const h=keys.indexOf(id),s=data(),lv=s.lv[h]
  return `<button type="button" class="pt-back relic-equip" data-relic="${h}">神兵　${tiers[lv]}・${lv<2?base[h]:paths[h*3+s.p[h]][1]} ▸</button>`
 }
+const lessons={forge:['relicForge','relicPaths','relicPower'],temple:['relicTemple','relicRank']}
+const lessonArt={relicForge:'tempest',relicPaths:'clone',relicPower:'thunder',relicTemple:'guardians',relicRank:'lotus'}
+const needsGuide=k=>!save.tut.featskip&&!save.tut[k]
+function guide(group,index=0){
+ const pages=lessons[group],k=pages[index],entry=TUT[k],last=index===pages.length-1
+ modal(entry.t,`<div class="lesson">${img('relic/cards/'+lessonArt[k])}
+ <p>${esc(entry.d)}</p><small>新手教學　${index+1} / ${pages.length}</small>
+ <footer>${last?'':btn('跳過教學','finish:'+group)}${index?btn('上一步','guide:'+group+':'+(index-1)):''}${btn(last?(group==='forge'?'進入兜率宮':'查看試煉'):'下一步',last?'finish:'+group:'guide:'+group+':'+(index+1),'gold')}</footer></div>`,true)
+ $('.lesson .gold').focus({preventScroll:true})
+}
 function forge(h=0,team=false){
  if(inBattle)return
  if(!canForge())return modal('兜率宮','<p>第一卷試煉通過後，太上老君就會為你開爐。闖關答對的玄鐵與訂正取得的靈火會先保留。</p>')
  selected=h;fromTeam=team;loadSound().then(ok=>{if(ok&&!pane.hidden)gains()});pane.hidden=false
  close();drawForge();samplePace()
+ if(needsGuide('relicForge'))guide('forge')
 }
 function drawForge(){
  const s=data(),h=selected,i=h*3+s.p[h],lv=s.lv[h],p=paths[i],bill=cost[lv],m=balance(s)
@@ -151,9 +170,10 @@ function book(){
 
 function temple(){
  const s=data(),w=week(),run=s.run,f=run.floor,[n,d]=weeks[w%5],open=canEnter()
+ if(open&&needsGuide('relicTemple'))return guide('temple')
  modal('大雷音寺・無盡試煉',`<div class="banner" style="background-image:linear-gradient(#14102b33,#110c20ef),url(art/bg-lingshan.webp)"><h2>${n}</h2>${d}</div><p>每週一換局・本週最高 ${s.weeks[w].best} 層</p>
  <p>${open?`第 ${f} 層　主角生命 ${run.hp}%　造化 ${run.c.length} 項<br>每 5 層守關、每 10 層雙魔王。過第 5 層收藏外觀。<br>通關自動暫存，戰敗從第一層重來。`:'通過第 32 關「天竺國」完成八十一難後開放。'}</p>
- ${btn('班級風雲榜','rank')+btn('挑戰第 '+f+' 層','go','gold',!open)}`)
+ ${btn('新手教學','guide:temple')+btn('班級風雲榜','rank')+btn('挑戰第 '+f+' 層','go','gold',!open)}`)
 }
 async function go(){
  if(!canEnter()||inBattle)return
@@ -218,10 +238,11 @@ function choose(b,gold){
  let pair=options.find(j=>j<10&&b.c.includes(j^1))
  if(pair!=null)options.splice(options.indexOf(pair),1),options.unshift(pair)
  if(options.length<3)options.push(...shuffle([1,2,3,5,7]).filter(j=>!options.includes(j)))
- const picks=options.slice(0,3)
+ const picks=options.slice(0,3),hint=gold?'relicGold':'relicChoice'
  return new Promise(resolve=>{
  const pick=j=>{
  if(!picks.includes(j)||!cardResolve)return
+ if(needsGuide(hint))save.tut[hint]=1
  cardResolve=null;close();sound('rune')
  const gain=gold&&j!==4&&j!==6?2:1
  for(let k=0;k<gain;k++){if(b.c.length>=32)b.c.shift();b.c.push(j)}
@@ -234,7 +255,7 @@ function choose(b,gold){
  cardResolve=pick
  if(FAST){pick(picks[0]);return}
  sound('flip');if(gold)sound('rare')
- modal(gold?'金色造化・三選一':'神兵造化・三選一',`<div class="grid choices">${picks.map(j=>btn(img('relic/cards/'+cards[j][2])+`<h3>${cards[j][0]}</h3>${cards[j][1]}${gold?([4,6].includes(j)?' ＋盾 30':' ×2'):''}<small>${j<10&&b.c.includes(j^1)?'合技・'+combos[j>>1][0]:'選擇造化'}</small>`,'card:'+j)).join('')}</div>`,true)
+ modal(gold?'金色造化・三選一':'神兵造化・三選一',`${needsGuide(hint)?`<p class="first-choice">${esc(TUT[hint].d)}</p>`:''}<div class="grid choices">${picks.map(j=>btn(img('relic/cards/'+cards[j][2])+`<h3>${cards[j][0]}</h3>${cards[j][1]}${gold?([4,6].includes(j)?' ＋盾 30':' ×2'):''}<small>${j<10&&b.c.includes(j^1)?'合技・'+combos[j>>1][0]:'選擇造化'}</small>`,'card:'+j)).join('')}</div>`,true)
  })
 }
 const count=(b,j)=>b.c.filter(x=>x===j).length
@@ -358,6 +379,15 @@ root.addEventListener('click',async e=>{
  const [op,arg]=button.dataset.op.split(':'),j=Number(arg)
  if(op==='card'){cardResolve?.(j);return}
  if(op==='close'){request++;silence();close();return}
+ if(op==='guide')return guide(arg,Number(button.dataset.op.split(':')[2]||0))
+ if(op==='finish'){
+ if(arg==='forge'||canEnter()){
+ for(const k of lessons[arg])save.tut[k]=1
+ persist()
+ }
+ if(arg==='temple')return temple()
+ close();return
+ }
  if(op==='go')return go()
  if(op==='rank')return rank()
  if(op==='class')return fetchRanks(ranking.classes[j].class_name,++request)
@@ -388,7 +418,7 @@ root.addEventListener('click',async e=>{
  if(op==='show')return cinema(selected*3+s.p[selected],s.skin)
  return mix(score(j,op==='listen'))
  }
- if(op==='help')return modal('老君授訣',`<p>主線答對得 1 玄鐵，難題得 2。完成訂正可得靈火。打贏主線或守關層得 1 神石和 1 靈火。</p><p>連對 3 題選造化、5 題得符文、7 題選金色造化。混沌神兵連對 10 題或累積答對 12 題覺醒。答錯保留已選的造化。</p><p>戰鬥中神兵追擊會留最後 1 點生命。大雷音寺保留造化、連對與主角生命比例，過層回復 10%。</p><small>自動效能調節・${paceLabel()}</small>`)
+ if(op==='help')return modal('老君授訣',`${btn('重看新手教學','guide:forge','gold')}<p>主線答對得 1 玄鐵，難題得 2。完成訂正可得靈火。打贏主線或守關層得 1 神石和 1 靈火。</p><p>連對 3 題選造化、5 題得符文、7 題選金色造化。混沌神兵連對 10 題或累積答對 12 題覺醒。答錯保留已選的造化。</p><p>戰鬥中神兵追擊會留最後 1 點生命。大雷音寺保留造化、連對與主角生命比例，過層回復 10%。</p><small>自動效能調節・${paceLabel()}</small>`)
  if(op==='book')return book()
  if(op==='socket')return modal('神品・鑲嵌符文','<p>連對 5 題可收藏。選擇的符文套用至所有神品以上武器。</p>'+runes.map(([n,d],k)=>btn(n+'・'+d,'rune:'+k,'wide',s.lv[selected]<3||!s.runes.includes(k))).join('')+btn('卸下','rune:-1'))
  if(op==='rune'||op==='skin'){s[op]=j;s.gear=Math.max(Date.now(),s.gear+1);sound('rune');close()}

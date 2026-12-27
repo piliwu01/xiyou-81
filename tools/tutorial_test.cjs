@@ -48,11 +48,11 @@ ok('說明裡的數字和規則一致',()=>{
   const BD=+g.match(/BOOK_DAN=(\d+)/)[1],BP=+g.match(/BOOK_PERFECT=(\d+)/)[1];assert.match(TUT.book.d,new RegExp(`得 ${BD} 顆妖丹`));assert.match(TUT.book.d,new RegExp(`再加 ${BP} 顆`));
   assert.match(gc,/每天免費抽一支<\/b>（台北時間每天 0:00 更新）/);assert.match(TUT.dex.d,/32 位/)});
 ok('新增教學文案齊全，前三類仍能各自跳過',()=>{
-  for(const key of ['lobby','journal','stars','mates','image','ai','defend','tactics','teacher','teachStats','teachBank','teachAccounts','spc-wk','spc-bj','spc-ss','spc-bl']){
+  for(const key of ['relicForge','relicPaths','relicPower','relicChoice','relicGold','relicTemple','relicRank','lobby','journal','stars','mates','image','ai','defend','tactics','teacher','teachStats','teachBank','teachAccounts','spc-wk','spc-bj','spc-ss','spc-bl']){
     assert.ok(TUT[key]?.d,key);
     assert.ok(TUT[key].d.length<=125,key);
   }
-  assert.match(g,/if\(q\.img&&imgSrc\(q\.img\)\)await coach\("image"\);\s*return showQuestion/);
+  assert.match(g,/if\(q\.img&&imgSrc\(q\.img\)\)await coach\("image"\);\s*const ok=await showQuestion\(q,label\);\s*if\(inBattle&&!fuBusy\)await relic\?\.answer\(ok,q\);\s*return ok;/);
   assert.match(g,/if\(foes\.some\(gourdReady\)&&!save\.tut\.gourd\)/);
   assert.match(g,/if\(energy>=3&&!save\.tut\.full\)/);
   assert.match(g,/if\(r==="win"&&!stage\.tower\)coach\("stars"\)/);
