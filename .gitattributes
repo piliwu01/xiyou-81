@@ -1,0 +1,3 @@
+# Preserve the exact bytes of the two generated game bundles.
+/public/relic-preview/index.html binary
+/relic-preview/*.html binary
