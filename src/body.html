@@ -1,7 +1,7 @@
 <div id="game">
   <div id="stage" aria-label="戰場" style="background-image:url(art/bg-shuangcha.webp)">
     <div class="order" id="order" aria-label="行動順序"></div>
-    <div id="units"></div>
+    <div id="units"></div><div id="relic-bar" hidden></div>
     <div id="special-fx" aria-hidden="true"></div>
     <div id="tags" aria-hidden="false"></div>
     <div id="bubs" aria-hidden="true"></div>
@@ -320,7 +320,7 @@
     <div class="lb-bub" id="lb-bub" aria-live="polite"></div>
     <div class="lb-name" id="lb-name"></div>
   </section>
-  <div class="lb-right"><button class="dy-entry" id="dy-entry" type="button"><img id="dy-ei" alt=""><span><small id="dy-es1"></small><b>今日一難</b><em id="dy-ep"></em></span><span class="lb-dot" id="dy-edot">1</span></button><button class="lb-go" id="lb-go"><small id="lb-go-s"></small><b>出　發</b><p id="lb-go-p"></p></button></div>
+  <div class="lb-right"><div class="rl-doors"><button id="lb-relic">兜率宮</button><button id="lb-temple">大雷音寺</button></div><button class="dy-entry" id="dy-entry" type="button"><img id="dy-ei" alt=""><span><small id="dy-es1"></small><b>今日一難</b><em id="dy-ep"></em></span><span class="lb-dot" id="dy-edot">1</span></button><button class="lb-go" id="lb-go"><small id="lb-go-s"></small><b>出　發</b><p id="lb-go-p"></p></button></div>
   <nav class="lb-nav" aria-label="主選單">
     <button class="lb-tab" aria-current="page" data-go="lobby"><span class="lb-ico"><img id="lb-tab-av" alt=""></span><span>大廳</span></button>
     <button class="lb-tab" data-go="map"><span class="lb-ico"><img id="lb-tab-map" alt=""></span><span>取經路</span></button>

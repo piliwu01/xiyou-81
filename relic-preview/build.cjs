@@ -5,7 +5,7 @@ function add(k,b,type='webp'){imgs[k]='data:image/'+type+';base64,'+b.toString('
 ;(async()=>{
 for(let k of ['hall','arms'])add(k,await sharp(k+'.png').webp({quality:94}).toBuffer())
 for(let h of ['wukong','bajie','shaseng','bailongma'])for(let p of ['av','atk','px','wind'])add(p+h,fs.readFileSync(art+p+'-'+h+'.webp'))
-for(let k of 'erlang nezha weituo juling longwang yudi mile guanyin dizang lijing taibai wenshu'.split(' '))add('card'+k,fs.readFileSync(art+'gc-s-'+k+'.webp'))
+for(let k of 'clone tempest vajra rebound frost thunder devour lotus quicksand rupture command guardians'.split(' '))add('card'+k,fs.readFileSync(art+'relic/cards/'+k+'.webp'))
 for(let e of ['niumo','linggan','baigu','honghai','huangfeng','dapeng','liuer','yutu','jinjiao','xiezi','heixiong','qingshi','wolf','kulou','zhizhu','niutou'])for(let p of ['px','atk'])add(p+e,fs.readFileSync(art+p+'-'+e+'.webp'))
 for(let k of ['sf-laojun',...'huoyan tongtian baihu haoshan huangfeng shituo huaguo tianzhu pingding pipa lingshan'.split(' ').map(x=>'bg-'+x)])add(k,fs.readFileSync(art+k+'.webp'))
 const src=read('../src/game.js').split('const PIXEL_ART=')[1].split(';')[0]

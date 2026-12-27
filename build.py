@@ -8,11 +8,29 @@ css=css.replace('/* VOICE game:','/* 第一卷試玩　VOICE game:')
 import base64,subprocess,sys,os
 builtin=base64.b64encode(open('內建題庫.xlsx','rb').read()).decode() if os.path.exists('內建題庫.xlsx') else ''
 print('內建題庫：', '內建題庫.xlsx' if builtin else '（沒有，遊戲會提示老師匯入）')
-subprocess.run([sys.executable,'make_xlsx.py'],check=True)
+if '--keep-template' not in sys.argv:
+    subprocess.run([sys.executable,'make_xlsx.py'],check=True)
 xlsx=base64.b64encode(open('取經題庫範本.xlsx','rb').read()).decode()
 js=open('src/game.js',encoding='utf-8').read().replace('__BUILTIN_XLSX__',builtin).replace('__XLSX__',xlsx)
 js=js.replace('/*__QUESTION_ORDER__*/',open('src/question-order.mjs',encoding='utf-8').read().rsplit('\nexport ',1)[0])
 js=js.replace('/*__TOWER_JS__*/',open('src/tower.js',encoding='utf-8').read()) # 鎮妖塔畫面（2026-12-04）
+# 神兵沿用試玩版的圖鑑資料、特效、音軌和調節規則。正式遊戲使用自己的答題、編隊與存檔。
+import json
+def source(path):
+    with open(path,encoding='utf-8') as f: return f.read()
+def section(text,start,end):
+    i=text.index(start)
+    return text[i:text.index(end,i)]
+rp=source('relic-preview/game.js')
+ra=source('relic-preview/adaptive.js')
+rs=source('relic-preview/sound.js')
+rc=source('relic-preview/style.css').replace('body:before','.home:before').replace('body{',':host{')
+relic=source('src/relic.js').replace('/*CATALOG*/',section(rp,'const heroes=', 'const foes=')+section(rp,'const weeks=', 'function fresh()'))
+relic=relic.replace('/*ART*/',section(rp,'function arm(', 'const route=')+section(rp,'function burst(', 'function animate(')+section(rp,'function cinema(', 'function next()'))
+relic=relic.replace('/*PACE*/',section(ra,'function unpack64','const pictures=')+section(ra,'const touchStart=',"document.addEventListener('visibilitychange'"))
+relic=relic.replace('/*SOUND*/',section(rs,'const strikes=', 'function listen(').replace('if(db.mute||away','if(!SAMPLES.fire||db.mute||away'))
+relic=relic.replace('/*STYLE*/',json.dumps(rc,ensure_ascii=False))
+js=js.replace('/*__RELIC_JS__*/',relic)
 js=js.replace('/*__GACHA_JS__*/',open('src/gacha.js',encoding='utf-8').read()) # 取經籤筒（2026-12-04）
 js=js.replace('/*__DAILY_JS__*/',open('src/daily.js',encoding='utf-8').read()) # 今日一難（2026-12-16）
 fusion=open('src/fusion.js',encoding='utf-8').read()
@@ -51,7 +69,7 @@ html=f'''<!DOCTYPE html>
 {open('src/tower.css',encoding='utf-8').read()}
 {open('src/gacha.css',encoding='utf-8').read()}
 {open('src/daily.css',encoding='utf-8').read()}
-{open('src/battle-tablet.css',encoding='utf-8').read()}{open('src/fusion.css',encoding='utf-8').read()}{open('src/journey.css',encoding='utf-8').read()}</style>
+{open('src/battle-tablet.css',encoding='utf-8').read()}{open('src/fusion.css',encoding='utf-8').read()}{open('src/journey.css',encoding='utf-8').read()}{source('src/relic.css')}</style>
 </head>
 <body>
 {open('src/body.html',encoding='utf-8').read()}

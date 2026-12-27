@@ -157,6 +157,22 @@ export async function classPlay(env,user,path,method,body,url,req){
   }
   if(path==='/class/hero'&&method==='GET')return rankings(db,cls,user,'hero',now);
   if(path==='/class/capture'&&method==='GET')return rankings(db,cls,user,'capture',now);
+  if(path==='/class/relic'&&method==='GET'){
+    const week=Math.floor((now+28800000-345600000)/604800000)
+    const {results}=await db.prepare("SELECT u.id,u.display_name name,p.data FROM users u JOIN xiyou_progress p ON p.user_id=u.id WHERE u.role='student' AND u.class_name=? ORDER BY u.id").bind(cls).all()
+    const list=[],n=v=>Number.isSafeInteger(v)&&v>0?Math.min(v,1e7):0
+    let sum=0
+    for(const {id,name,data} of results){
+      let s
+      try{s=JSON.parse(data)?.relic}catch{continue}
+      if(!s)continue
+      const a=s.weeks?.[week],asked=n(a?.asked),right=Math.min(n(a?.right),asked),best=n(a?.best)
+      const seen=new Set(Array.isArray(s.seen)?s.seen.filter(v=>Number.isInteger(v)&&v>=0&&v<12):[])
+      sum+=right
+      list.push({name:String(name||'取經人').slice(0,30),me:id===user.id,values:[best||null,asked>=10?Math.round(100*right/asked):null,asked?best-n(s.weeks?.[week-1]?.best):null,seen.size||null,n(s.fixed)||null]})
+    }
+    return {week,list,sum}
+  }
   if(path==='/class/tower'&&method==='GET'){
     const m=String(url.searchParams.get('m')||''),month=/^\d{4}-\d{2}$/.test(m)?m:monthOf(now);
     return towerInfo(db,cls,user,month);

@@ -63,6 +63,25 @@ async function api(path,id,input,expected=200,method=input===undefined?'GET':'PO
 }
 const raid=(action,id,input,expected)=>api('class/raid/'+action+(id==='teacher'||id==='other'?'?class=318':''),id,input,expected);
 try{
+  // 大雷音寺使用真實 /save、/me 與同班授權。撤回測試資料後再測其他活動。
+  {
+    sqlite.exec('SAVEPOINT relic');
+    const w=Math.floor((clock+28800000-345600000)/604800000);
+    const data={cleared:{32:3},wrong:{private:true},relic:{total:[30,4,2],lv:[2,0,0,0],p:[1,0,0,0],rune:1,runes:[1],seen:[1,1,10],fixed:7,weeks:{[w]:{best:6,asked:20,right:15},[w-1]:{best:4}}}};
+    const put=id=>api('save',id,{accountId:id,data,version:0},200,'PUT');
+    await Promise.all([...Array.from({length:30},(_,i)=>put('student'+i)),put('outsider')]);
+    assert.deepEqual((await api('me','student0')).save.data.relic,data.relic);
+    await api('save','student0',{accountId:'student0',data,version:0},409,'PUT');
+    const report=await api('class/relic?class=999','student0');
+    assert.equal(report.sum,450);assert.equal(report.list.length,30);
+    assert.deepEqual(report.list.find(x=>x.me),{name:'student0',me:true,values:[6,75,2,2,7]});
+    assert.ok(!JSON.stringify(report).includes('outsider'));
+    assert.equal((await api('class/relic?class=318','outsider')).list.length,1);
+    assert.equal((await api('class/relic?class=318','teacher')).list.length,30);
+    await api('class/relic','teacher',undefined,403);
+    sqlite.exec('ROLLBACK TO relic; RELEASE relic');
+    console.log('神兵雲端存讀、版本衝突、30 人風雲榜、跨班隔離通過');
+  }
   // 在記憶體資料庫測試真正的登入、班級隔離與輸出欄位。
   {
     const meet='class/encounter?class=999';

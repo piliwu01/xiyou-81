@@ -2707,13 +2707,40 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
 #jr .jshop .jhave{margin-top:auto;color:#ffdf91}
 #jr .jshop button{width:100%}
 @media(max-width:800px){#jr .jshop p{font-size:13px}}
+#lobby .rl-doors{display:flex;gap:6px;width:280px;margin-bottom:9px}
+#lobby .rl-doors button{flex:1;min-height:46px;border:2px solid #ffda83;box-shadow:inset 0 0 0 2px #572e22,0 3px #3e151a;border-radius:9px;color:#fff1b5;background:linear-gradient(#a64526,#571b24);font:bold 19px "Noto Serif TC",serif;cursor:pointer}
+#lobby #lb-temple{background:linear-gradient(#376378,#122836)}
+#relic-bar{position:absolute;z-index:6;pointer-events:none;bottom:1%;left:1%;font:bold clamp(11px,1vw,15px) "Microsoft JhengHei",sans-serif;background:#190e26db;color:#ffe69b;border:1px solid #c6914b;border-radius:9px;padding:3px 7px}
+#relic-bar[hidden],.introing #relic-bar{display:none}
+#pt-info .relic-equip{display:block;width:100%;background:#452037;color:#ffdf89;border:1px solid #dc9639;margin:5px auto;padding:8px 2px;min-height:40px;font-size:15px}
+.rl-copy{position:absolute;width:10%;max-height:32%;object-fit:contain;opacity:0;z-index:9;pointer-events:none}
+@media(max-width:760px){#lobby .rl-doors{width:100%;margin-bottom:6px}#lobby .rl-doors button{min-height:37px;font-size:16px}}
+@media(max-height:520px) and (min-width:761px){#lobby .rl-doors{width:220px}#lobby .rl-doors button{min-height:35px;font-size:15px}}
+@media(prefers-reduced-motion:no-preference){html[data-pace="2"] #lobby .lb-motes,html[data-pace="2"] #lobby .lb-halo{animation-play-state:paused}}
+
+@media(max-width:760px){
+ #lobby .lb-stage{bottom:404px}
+ #lobby .lb-hero{height:clamp(114px,calc(100vh - 695px),72%)}
+ #lobby .lb-bub{top:max(7%,calc(660px - 54vh))}
+}
+@media(max-width:760px) and (max-height:760px){
+ #lobby .lb-bub{display:none}
+ #lobby .lb-right{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #lobby .rl-doors{grid-column:1/-1}
+ #lobby .lb-stage{bottom:302px}
+ #lobby .lb-go,#lobby .dy-entry{width:100%;min-width:0;margin:0;padding:3px}
+ #lobby .dy-entry img,#lobby .dy-entry em,#lobby .lb-go p{display:none}
+ #lobby .lb-go b{font-size:19px}
+}
+@media(min-width:761px) and (max-height:520px){#lobby .lb-bub{display:none}}
+
 </style>
 </head>
 <body>
 <div id="game">
   <div id="stage" aria-label="戰場" style="background-image:url(art/bg-shuangcha.webp)">
     <div class="order" id="order" aria-label="行動順序"></div>
-    <div id="units"></div>
+    <div id="units"></div><div id="relic-bar" hidden></div>
     <div id="special-fx" aria-hidden="true"></div>
     <div id="tags" aria-hidden="false"></div>
     <div id="bubs" aria-hidden="true"></div>
@@ -3032,7 +3059,7 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
     <div class="lb-bub" id="lb-bub" aria-live="polite"></div>
     <div class="lb-name" id="lb-name"></div>
   </section>
-  <div class="lb-right"><button class="dy-entry" id="dy-entry" type="button"><img id="dy-ei" alt=""><span><small id="dy-es1"></small><b>今日一難</b><em id="dy-ep"></em></span><span class="lb-dot" id="dy-edot">1</span></button><button class="lb-go" id="lb-go"><small id="lb-go-s"></small><b>出　發</b><p id="lb-go-p"></p></button></div>
+  <div class="lb-right"><div class="rl-doors"><button id="lb-relic">兜率宮</button><button id="lb-temple">大雷音寺</button></div><button class="dy-entry" id="dy-entry" type="button"><img id="dy-ei" alt=""><span><small id="dy-es1"></small><b>今日一難</b><em id="dy-ep"></em></span><span class="lb-dot" id="dy-edot">1</span></button><button class="lb-go" id="lb-go"><small id="lb-go-s"></small><b>出　發</b><p id="lb-go-p"></p></button></div>
   <nav class="lb-nav" aria-label="主選單">
     <button class="lb-tab" aria-current="page" data-go="lobby"><span class="lb-ico"><img id="lb-tab-av" alt=""></span><span>大廳</span></button>
     <button class="lb-tab" data-go="map"><span class="lb-ico"><img id="lb-tab-map" alt=""></span><span>取經路</span></button>
@@ -3145,6 +3172,7 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
 
 <script>
 {
+let relic=null;
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAST=/[?&]fast/.test(location.search);/* 只供自動測試 */
 const BATTLE_SPEED_KEY="xiyou-battle-speed";
@@ -3388,7 +3416,7 @@ function mergeBookAwards(m,remote,base){
 /* 只留下需要計算差額的起點，錯題全文和卡片圖片不用再放一份。 */
 function progressBase(source){
   const {dan,classDan,threeStarClaims,items,bond,sf,stat,sl,wlog,tower,gacha,daily,fusion}=source||{};
-  return copyProgress({tactic:source?.tactic,lastMain:source?.lastMain,lastAllies:source?.lastAllies,bookPaid:source?.bookPaid,journey:source?.journey,dan,classDan,threeStarClaims,items,bond,sf:{dao:sf?.dao},stat,sl,
+  return copyProgress({relic:source?.relic,tactic:source?.tactic,lastMain:source?.lastMain,lastAllies:source?.lastAllies,bookPaid:source?.bookPaid,journey:source?.journey,dan,classDan,threeStarClaims,items,bond,sf:{dao:sf?.dao},stat,sl,
     wlog:Object.fromEntries(Object.entries(wlog||{}).map(([k,w])=>[k,w.n])),tower,gacha,daily,fusion});
 }
 /* 已知共同版本時，兩邊的新增和消耗都計入。舊草稿沒有起點，沿用原本的保守合併方式。 */
@@ -3422,6 +3450,7 @@ function mergeSave(remote,local,base=null){
   if((R.lossRun?.at||0)>(m.lossRun?.at||0))m.lossRun=R.lossRun;
   mergeTeam(m,R,base);
   if(R.tactic&&(!m.tactic||base&&m.tactic===base.tactic))m.tactic=R.tactic;
+  const duplicateFire=base?sharedAwards(R.bookPaid,m.bookPaid,base.bookPaid).filter(k=>k.startsWith('q')).length:0;
   mergeBookAwards(m,R,base);
   jrMerge(m,R,base);
   m.daily=daily;
@@ -3455,6 +3484,7 @@ function mergeSave(remote,local,base=null){
     m.talents[id]=R.talents?.[id]||{};m.talentEdited[id]=R.talentEdited[id];
   }
   m.gacha=gcMerge(R.gacha,m.gacha,base&&(base.gacha||{}));
+  if(relic&&(R.relic||m.relic))m.relic=relic.merge(R.relic,m.relic,base?(base.relic||{}):null,duplicateFire);
   m.tower=twMerge(R.tower,m.tower,base&&(base.tower||{}));
   m.syncReceipts=[...new Set([...receipts(local),...receipts(R)])].slice(-32);
   m.questionRounds=mergeQuestionRounds(R.questionRounds,m.questionRounds);
@@ -4428,7 +4458,7 @@ const emptyQuestion=()=>({q:"（還沒有可用題目，請老師檢查題庫設
 const draw=k=>{
   const hard=inBattle&&twR("hard");
   if(hard)k="h";
-  if(stage?.tower&&inBattle){
+  if(stage?.tower&&!stage.temple&&inBattle){
     const q=twDraw?.(k,hard);
     if(q!==undefined)return q||emptyQuestion();
   }
@@ -4439,7 +4469,7 @@ const draw=k=>{
   return drawFromPool(hard&&HARD.length?pools.onlyHard:pools.all,k)||emptyQuestion();
 };
 function drawLore(f){
-  if(!f.boss||(inBattle&&stage?.tower&&(twR("hard")||twDraw?.hasScope?.())))return null;
+  if(!f.boss||(inBattle&&stage?.tower&&!stage.temple&&(twR("hard")||twDraw?.hasScope?.())))return null;
   const questions=LORE[f.n];
   const drawn=f.loreCount||0;
   if(!questions?.length||drawn>=questions.length)return null;
@@ -4462,7 +4492,7 @@ function pruneWrong(state){
   }
 }
 function resolveWrong(key,w){
-  const receipt=correctionId(key,w);recordBookAward(receipt);
+  const receipt=correctionId(key,w);if(!save.bookPaid?.[receipt])relic?.correct();recordBookAward(receipt);
   for(const id of [wrongStamp(key),...(w.prior||[])])save.wrongDone[id]=Math.max(Date.now(),w.at||0,save.wrongDone[id]||0);
   delete save.wrong[key];jrAdvance(receipt);return receipt;
 }
@@ -5345,7 +5375,7 @@ const pixelLoad=(units=[...party,...foes],god=sfNow)=>{const old=pixelImgs;pixel
 const TOUCH=matchMedia("(hover:none) and (pointer:coarse)").matches;let pixelLive=0;
 const pixelReady=k=>{const i=pixelImgs.get(k);return !!(i&&i.complete&&i.naturalWidth)};
 const pixelPlay=async([k,size,at],el,scale=1,right=false)=>{
-  if(RM||!el||!pixelReady(k)||(TOUCH&&pixelLive>=4)||el.querySelector(`.pixfx[data-k="${k}"]`))return;
+  if(RM||!el||!pixelReady(k)||((TOUCH||relic?.pace.level===2)&&pixelLive>=4)||el.querySelector(`.pixfx[data-k="${k}"]`))return;
   const [ratio,ground,ms]=PIXEL_ART[k],h=size*scale,d=document.createElement("i");d.className="pixfx"+(right?" rt":""); /* rt：由左往右打（敵方出手） */d.dataset.k=k;d.setAttribute("aria-hidden","true");
   d.style.cssText=`height:${h*100}%;aspect-ratio:${ratio};bottom:${(at==="foot"?.03-h*(1-ground):.5-h/2)*100}%;background-image:url(art/pixelfx/${k}.webp)`;
   el.appendChild(d);pixelLive++;
@@ -5411,6 +5441,7 @@ const blRecover=c=>{
   stats.blEnergyRound=round;energy=Math.min(3,energy+1);bubble(main,"乘風破陣：能量 +1");update();
 };
 const breakFoe=async(f,source=null)=>{
+  relic?.broken();
   if(f.boss)blRecover(source);
   if(abOn("juling-2"))setMorale(1);
   if(abOn("puxian-0")&&main&&main.hp>0&&main.hp<main.max){const h=Math.round(main.max*.05);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
@@ -5424,6 +5455,7 @@ const breakFoe=async(f,source=null)=>{
   if(f.shinyK==="te"&&!f.rage&&main.hp>0){f.rage=1;banner("野牛蠻衝！",true,1400);sayOne("特處士被破盾，暴怒衝撞全隊！",1600,"特處士暴怒衝撞！");await sleep(500);await enemyAttack(f,party.filter(p=>p.hp>0),f.atk*.5,{all:true})}
 };
 const monsterDefeatSupport=()=>{
+  relic?.defeat();
   if(hasMon("qingshi")){
     const before=morale;setMorale(1);
     if(morale>before)showMonsterFeat("qingshi",[main],"・士氣 +1");
@@ -5551,7 +5583,9 @@ const showAiTutor=q=>{
 };
 const ask=async(q,label)=>{
   if(q.img&&imgSrc(q.img))await coach("image");
-  return showQuestion(q,label);
+  const ok=await showQuestion(q,label);
+  if(inBattle&&!fuBusy)await relic?.answer(ok,q);
+  return ok;
 };
 /* 答題捲軸、選項卡的底圖先抓好；網路慢沒抓到時，question.css 有米色底，字一樣看得到 */
 const quizArt=()=>["scroll","card","seal","incense"].forEach(k=>{new Image().src=`art/quiz-${k}.webp`});
@@ -6156,7 +6190,7 @@ const hurt=(p,d)=>{
     else if(p===main&&round<=(stats.wtTo||0)){d=p.hp-1;battleLater(()=>bubble(p,"金剛護法！"),200)}
     else if(p===main&&abOn("yudi-2")&&!stats.ySave){stats.ySave=1;d=p.hp-1;battleLater(()=>bubble(p,"凌霄寶殿護住了！"),200)}
   }
-  d=fuHurt(p,d);p.hp=Math.max(0,p.hp-d);floatNum(p,d);shake(p);
+  d=relic?.protect(p,d)??d;d=fuHurt(p,d);p.hp=Math.max(0,p.hp-d);floatNum(p,d);shake(p);
   if(p.hp<=0&&p!==main&&abOn("taiyi-2")&&!stats.tyRev&&reviveUnit(p,.3,'太乙慈航')){stats.tyRev=1;battleLater(()=>{bubble(p,"慈航！站起來了");floatNum(p,"+"+p.hp,"heal")},250)}
   if(p.hp<=0&&p!==main&&!p.saved&&abOn("guanyin-1")&&Math.random()<.3&&reviveUnit(p,.25,'觀音救苦')){p.saved=true;battleLater(()=>{bubble(p,"救苦！站起來了");floatNum(p,"+"+p.hp,"heal")},250);update();return}
   if(p.hp<=0&&p===main&&hairLeft()>0){lifeHair();return}
@@ -6481,7 +6515,7 @@ const loop=async()=>{
     const skip=skipAllies,duoAlly=stats.duoAlly;skipAllies=false;stats.duoAlly="";
     if(skip&&allies.some(c=>c.hp>0)){banner("隊友亂了陣腳！",true,1200);say("剛才答錯，隊友這回合無法行動。","",1600);await sleep(1300)}
     else for(const c of allies){if(c.hp<=0||c.id===duoAlly)continue;if(allyBlocked(c)){bubble(c,round<=(kao("lone")||0)?"師徒分散，趕不過來！":"動彈不得！");await sleep(450);continue}cur=c.id;update();await sleep(550);await allyTurn(c);await kaoRise();await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r)}
-    for(const f of foes){if(f.hp<=0||f.iceRound===round)continue;cur=f.id;update();await sleep(550);await foeTurn(f);await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r)}
+    for(const f of foes){if(f.hp<=0||f.iceRound===round||f.relicIce>=round)continue;cur=f.id;update();await sleep(550);await foeTurn(f);relic?.reflect(f);await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r)}
     if(hasMon("jiuling")&&Math.random()<.2){const x=foes.find(f=>f.mini&&f.hp>0);if(x){showMonsterFeat("jiuling",[x]);await bagFoe(x,"被九頭獅子叼走了！")}}
     if(hasMon("yutu")&&main.hp>0&&main.hp<main.max){const h=Math.min(main.max-main.hp,Math.round(main.max*.04));main.hp+=h;if(h>0){showMonsterFeat("yutu",[main]);floatNum(main,"+"+h,"heal")}}
     if(abOn("taiyin-0"))healPct(.02);
@@ -6499,7 +6533,7 @@ const loop=async()=>{
     if(abOn("weituo-1")&&main.hp>0&&main.hp<main.max){const h=Math.round(main.max*.03);main.hp=Math.min(main.max,main.hp+h);floatNum(main,"+"+h,"heal")}
     if(sfNow==="longwang")healPct(.03);
     if(abOn("longwang-0"))healPct(.02);
-    await kaoEnd();await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r);
+    relic?.endRound();await kaoEnd();await showQueuedMonsterFeatSpotlights();r=over();if(r)return endBattle(r);
     if(twR("regen"))liveBosses().forEach(b=>{if(b.hp<b.max){const h=Math.round(b.max*.05);b.hp=Math.min(b.max,b.hp+h);floatNum(b,"+"+h,"heal")}});
     await callMini();
     round++;
@@ -6540,6 +6574,7 @@ const startBattle=async()=>{
   if(main&&main.zs)energy=Math.min(3,energy+1); /* 師徒真身：當主角開戰能量 +1 */
   /* 2026-12-03 平衡：悟空當主角最大血量 +20%、白龍馬 +10%（答對率低時兩位最容易先倒） */
   if(isMain("wk")||isMain("bl")){main.max=Math.round(main.max*(isMain("wk")?1.2:1.1));main.hp=main.max}
+
   party.forEach(p=>{if(p.eye){const i=new Image();i.src=p.eye;i.decode&&i.decode().catch(()=>{})}});
   preFrames([...party,...foes]);pixelLoad();quizArt();
   preloadMonsterFeats(party.map(p=>p.mid));
@@ -6547,7 +6582,7 @@ const startBattle=async()=>{
   if(isMain("bl")||combos.some(option=>option.key==="wave")){const dragon=new Image();dragon.src="art/spc-bailong.webp"}
   if(isMain("ss")||combos.some(option=>option.key==="guard")){const curtain=new Image();curtain.src=sandCurtainArt}
   const pn=pfs.map(f=>f.n).join("、");
-  $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`${stage.tower?"鎮妖塔守關":"卷末試煉"}　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
+  $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`${stage.temple?"大雷音寺守關":stage.tower?"鎮妖塔守關":"卷末試煉"}　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
   /* 開場介紹放在戰場上方的空白處，台詞與小妖說明一起放進去，不用字幕（字幕會壓到角色） */
   $("intro-q").textContent=shinyNow?SHINY[shinyNow].line:bf.line;
   if(shinyNow)$("intro-n").textContent="✦ "+$("intro-n").textContent.replace(BOSS[shinyNow].n,SHINY[shinyNow].t); /* 手機一行放得下：「✦ 大白牛魔王・鐵扇公主」 */
@@ -6603,6 +6638,7 @@ const startBattle=async()=>{
   const huangfeng=mons.find(p=>p.mid==="huangfeng");
   if(huangfeng)await monsterOpeningShield(huangfeng,foes);
   await showQueuedMonsterFeatSpotlights();
+  relic?.start();
   /* 2026-12-04 關卡考驗：開戰宣告＋戰場角落常駐小牌 */
   {const o=kaoOf(stage),tg=$("kaotag");tg.hidden=!o;if(o){tg.innerHTML=`<b>考驗</b>${o.n}`;tg.title=o.d;kaoPlace();
     if(o.elAtk)party.forEach(p=>{const k=o.elAtk[0],neg=k[0]==="!";if(!k||(neg?!k.includes(p.e):k.includes(p.e)))p.atk=Math.round(p.atk*o.elAtk[1])});
@@ -6651,7 +6687,7 @@ const startBattle=async()=>{
 let lastResult=null;
 // 只根據已結算的同關連敗提供提示，不參與戰鬥計算。
 function lossAdvice(won){
-  const key=stage.tower?"tower-"+towerMonth()+"-"+stage.floor:String(stage.id);
+  const key=stage.temple?stage.id:stage.tower?"tower-"+towerMonth()+"-"+stage.floor:String(stage.id);
   const count=won?0:1+(save.lossRun?.key===key?save.lossRun.count:0);
   save.lossRun={key,count,at:Math.max(Date.now(),(save.lossRun?.at||0)+1)};
   if(count<2)return "";
@@ -6691,7 +6727,8 @@ const endBattle=r=>{
     if(!claims.includes(key)){save.threeStarClaims=[...claims,key];starDan=FIRST_THREE_STAR_DAN;save.dan+=starDan}
   }
   const journal=!stage.tower&&stars===3?JOURNAL[stage.id]:null;
-  const tw=stage.tower?twRecord(r):null; /* 鎮妖塔：本月進度、第一次通過的妖丹、稱號 */
+  relic?.leave();const relicResult=relic?.settle(won)||'';
+  const tw=stage.temple?{temple:true}:stage.tower?twRecord(r):null; /* 鎮妖塔：本月進度、第一次通過的妖丹、稱號 */
   stats.talentNew=talentCapacity()-oldTalentCap;
   const bondUp=[];
   if(r==="win")party.filter(p=>p.kind==="mon"&&p.hp>0).forEach(p=>{const before=mstStars(p.cy);save.bond[p.cy]=bondN(p.cy)+1;bondUp.push({n:p.n,cy:p.cy,up:mstStars(p.cy)>before})});
@@ -6716,7 +6753,7 @@ const endBattle=r=>{
     ${won?"":"<p>打贏後，其他達成的條件才會計入星等。</p>"}
   </section>`;
   const exchange=stats.exchange?`<section class="end-exchange" aria-label="戰後接話"><h3>戰後接話</h3>${stats.exchange.lines.map(([speaker,line])=>`<p><b>${esc(speaker)}</b><span>${esc(line)}</span></p>`).join("")}</section>`:"";
-  $("end-r").innerHTML=advice+(tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}${tw.tix?"・取經籤 +1":""}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):rating)+exchange+
+  $("end-r").innerHTML=advice+relicResult+(stage.temple?`<div><span>大雷音寺</span><b>第 ${stage.floor} 層・${won?'通過，已暫存':'挑戰結束'}</b></div>`:tw?`<div><span>鎮妖塔</span><b class="gold">${r==="win"?`第 ${stage.floor} 層通過！`:`第 ${stage.floor} 層沒有過`}　本月最高第 ${save.tower.best} 層</b></div>`+(tw.dan?`<div><span>第一次通過</span><b class="gold">妖丹 +${tw.dan}${tw.tix?"・取經籤 +1":""}</b></div>`:"")+(tw.title?`<div><span>獲得稱號</span><b class="gold">「${tw.title}」${tw.frame?"＋塔頂頭像框（大廳頭像會換上）":""}</b></div>`:""):rating)+exchange+
    `<div><span>回合數</span><b>${round}</b></div><div><span>答對題數</span><b>${stats.right} / ${stats.asked}</b></div>`+
    (tw?`<div><span>全隊復活</span><b>${stats.revives||0} 人次</b></div><div><span>正確率</span><b class="gold">${pct}%</b></div>`:"")+
    (r==="lose"&&!advice?`<div><span>提示</span><b style="font-size:15px">揭露弱點，打破妖氣盾再追擊</b></div>`:"")+
@@ -6728,14 +6765,14 @@ const endBattle=r=>{
    (sfNow&&stats.dao?`<div><span>神佛道行</span><b style="font-size:15px">${SF[sfNow].n} +${stats.dao}${stats.daoLit&&stats.dao?`（含開光 +${Math.min(stats.dao,stats.daoLit)}）`:""}（${sfDao(sfNow)} / ${SF_MAX}）${stats.sfNew?`　<span class="gold">學會：${stats.sfNew.join("、")}！到神佛譜放進靈台方寸</span>`:""}</b></div>`:"")+
    (bondUp.length||bondLost.length?`<div style="display:grid;gap:4px"><span>妖怪同行</span>${bondUp.map(x=>`<b style="font-size:15px">${x.n}　同行 ${bondN(x.cy)} 場　${"★".repeat(mstStars(x.cy))}${"☆".repeat(3-mstStars(x.cy))}${x.up?'　<span class="gold">熟練度升星！</span>':bondLeft(x.cy)?`　再 ${bondLeft(x.cy)} 場升星`:""}</b>`).join("")}${bondLost.map(n=>`<b style="font-size:15px;color:#ff8f82">${n}　這場倒下了，不算同行</b>`).join("")}</div>`:"")+
    (stats.wrongs.length?`<div class="review"><span>答錯的題目（已收進錯題本）</span>${stats.wrongs.slice(0,5).map(q=>`<p><b>${q.img?"（圖片題）":""}${esc(q.q)}</b><br>正解：<em>${esc(q.shownAnswer||q.a[0])}</em>${explain(q)&&!explain(q).includes(q.a[0])?`<br><small>${esc(explain(q))}</small>`:""}</p>`).join("")}</div>`:"");
-  $("end-btns").innerHTML=tw?(r==="win"&&stage.floor<20?`<button class="go" id="e-tnext">挑戰第 ${stage.floor+1} 層</button>`:r==="win"?"":`<button class="go" id="e-retry">再戰一次</button>`)+`<button class="go2" id="e-tower">返回鎮妖塔</button>`
+  $("end-btns").innerHTML=stage.temple?`<button class="go" id="e-tnext">${won?'繼續試煉':'重新挑戰'}</button><button class="go2" id="e-tower">返回大廳</button>`:tw?(r==="win"&&stage.floor<20?`<button class="go" id="e-tnext">挑戰第 ${stage.floor+1} 層</button>`:r==="win"?"":`<button class="go" id="e-retry">再戰一次</button>`)+`<button class="go2" id="e-tower">返回鎮妖塔</button>`
     :r==="win"?`<button class="go" id="e-next">繼　續</button>${journal?'<button class="go2" id="e-journal">閱讀取經手記</button>':""}`:`<button class="go" id="e-retry">再戰一次</button><button class="go2" id="e-map">返回地圖</button>`;
   $("end").classList.add("on");
   $("end").firstElementChild?.scrollTo(0,0);
   const b1=$("e-next")||$("e-tnext")||$("e-retry")||$("e-tower");
   if(advice){$("end-h").tabIndex=-1;$("end-h").focus();$("end").firstElementChild?.scrollTo(0,0)}else b1.focus();
-  if($("e-tower"))$("e-tower").onclick=()=>{$("end").classList.remove("on");openTower()};
-  if($("e-tnext"))$("e-tnext").onclick=()=>{$("end").classList.remove("on");towerGo(stage.floor+1)};
+  if($("e-tower"))$("e-tower").onclick=()=>{$("end").classList.remove("on");if(stage.temple)openLobby();else openTower()};
+  if($("e-tnext"))$("e-tnext").onclick=()=>{$("end").classList.remove("on");if(stage.temple){openLobby();void relic.go()}else towerGo(stage.floor+1)};
   if($("e-next"))$("e-next").onclick=afterWin;
   if(journal)$("e-journal").onclick=()=>openJournal("end",stage.id);
   if($("e-retry"))$("e-retry").onclick=()=>{$("end").classList.remove("on");openTeam()};
@@ -6848,6 +6885,7 @@ const nextStage=()=>{
 const LB_AV={wk:"av-wukong",bj:"av-bajie",ss:"av-shaseng",bl:"av-bailongma"};
 let lbLines=[],lbLi=0;
 const openLobby=()=>{
+  relic?.leave();
   if(cloud.expired)setTimeout(relogin,0);
   loadViewImages("lobby");journeyUI?.status();
   setRet("lobby");stage=null;bgm("lobby");$("lb-who").textContent=cloudReady()?cloud.user.displayName:"取經人";applyRoleUI();
@@ -7073,7 +7111,7 @@ const ptInfo=()=>{let h="";
     else if(fuMap.has(id))h=fuInfo(fuMap.get(id));
     else{const b=BOSS[id],st=u.mst,nm=pickAllies.filter(x=>!CH[x]).length,eq=ptEq();
       h=`<h3>${etag(u.e)}${u.n}</h3><div class="sub">${u.role}</div><dl><dt>血量／攻擊</dt><dd>${u.max}／${u.atk}</dd><dt>熟練度</dt><dd>${starStr(mstStars(b.cy))}${mstStars(b.cy)<3?`（再同行 ${bondLeft(b.cy)} 場升星）`:"（已滿）"}</dd><dt>覺醒</dt><dd>${u.awk?`<b class="awk-on">✦ 已覺醒</b>：血量、攻擊 +10%，反叛率 −5%`:`在籤筒抽到「${b.n}」卡就會覺醒（血量、攻擊 +10%，反叛率 −5%）`}</dd><dt>妖怪被動「${MPASSIVE[id].n}」</dt><dd>${MPASSIVE[id].d}</dd><dt>窩裡反</dt><dd>${pickAllies.includes(id)?`這隊帶了 ${nm} 隻妖怪，牠的反叛率 <b>${riskPercent(rateOf(id,nm,st,eq))}%</b>${kinOf(id,eq)?`（${SF[eq].n}鎮著）`:""}`:"放進隊伍後才會計算"}</dd></dl>`}}
-  if(ptSlot==='main'){const tUsed=talentCost(talentBuild(pickMain)),tCap=talentCapacity(),tLeft=Math.max(0,tCap-tUsed);h+=`<button class="pt-back tl-entry${tLeft?" tl-left":""}" data-talents="${pickMain}">✦ 主角天賦 <b>${tUsed} / ${tCap}</b> 點 ▸${tLeft?`<span class="tl-seal">可配 ${tLeft} 點！</span>`:""}</button><p class="tl-entry-note">僅當主角生效；免費重配，各角色分別記住。</p>`;} /* 2026-12-09 使用者選 B：朱漆牌；還有點數沒配時金光呼吸＋「可配 N 點！」 */
+  if(ptSlot==='main'){const tUsed=talentCost(talentBuild(pickMain)),tCap=talentCapacity(),tLeft=Math.max(0,tCap-tUsed);h+=relic?.entry(pickMain)||'';h+=`<button class="pt-back tl-entry${tLeft?" tl-left":""}" data-talents="${pickMain}">✦ 主角天賦 <b>${tUsed} / ${tCap}</b> 點 ▸${tLeft?`<span class="tl-seal">可配 ${tLeft} 點！</span>`:""}</button><p class="tl-entry-note">僅當主角生效；免費重配，各角色分別記住。</p>`;} /* 2026-12-09 使用者選 B：朱漆牌；還有點數沒配時金光呼吸＋「可配 N 點！」 */
   $("pt-info").innerHTML=h};
 const ptDraw=()=>{
   const eq=ptEq();
@@ -7209,7 +7247,7 @@ const drawTeam=()=>{
   const each=mons.map(id=>{const aw=awake(id),st=unitOf(id).mst;return `${fuName(id)}（${fuMap.has(id)?"反叛按 "+fuRiskStars(id)+" 星":"★".repeat(st-(aw?1:0))+(aw?"✦":"")}）<b>${riskPercent(rateOf(id,nm,st,eqk))}%</b>${kinOf(id,eqk)?`（${SF[eqk].n}鎮著）`:""}`}).join("、");
   const pv=PASSIVE[pickMain];
   const apvs=pickAllies.filter(id=>ALLYPV[id]).map(id=>`${CH[id].s}「<b>${ALLYPV[id].n}</b>」：${ALLYPV[id].d}`).join("；");
-  const tws=stage&&stage.tower?`<span class="pvline twline">鎮妖塔規則：${stage.rules.map(r=>`<b>${twRuleInfo(r)[0]}</b>`).join("、")||"雙魔王"}${allyCap()<3?`（隊友最多 ${allyCap()} 位）`:""}${twV("el")||twR("noMon")?"；不符合的隊友不能選":""}</span><br>`:"";
+  const tws=stage?.temple?`<span class="pvline twline">大雷音寺・第 ${stage.floor} 層</span><br>`:stage&&stage.tower?`<span class="pvline twline">鎮妖塔規則：${stage.rules.map(r=>`<b>${twRuleInfo(r)[0]}</b>`).join("、")||"雙魔王"}${allyCap()<3?`（隊友最多 ${allyCap()} 位）`:""}${twV("el")||twR("noMon")?"；不符合的隊友不能選":""}</span><br>`:"";
   const ko=kaoOf(stage),kos=ko?`<span class="pvline twline">關卡考驗「<b>${ko.n}</b>」：${ko.d}</span><br>`:"";
   $("tm-note").innerHTML=tws+kos+(pv?`<span class="pvline">主角被動「<b>${pv.n}</b>」：${pv.d}（只有當主角時發動）</span><br>`:"")+(apvs?`<span class="pvline">隊友被動　${apvs}</span><br>`:"")+`隊友已選 <b>${pickAllies.length} / ${allyCap()}</b>　${hasWk?`救命毫毛 ${hairMax()} 根　`:"<span class='warn'>沒帶悟空，就沒有救命毫毛</span>　"}${nm?`<br><span class="betray">帶了 ${nm} 隻收服的妖怪，每次輪到牠們行動時窩裡反的機率：${each}。每多 1 星降低 5 個百分點，4 星不反叛。融合妖怪按素材較低星計算。</span><br><span class="pvline">妖怪被動　${mpv}</span>`:Object.keys(save.caught).length?"":"收服的魔王會出現在這裡"}`;
   const se=save.sf.eq&&sfOpen(save.sf.eq)?SF[save.sf.eq]:null;
@@ -7225,9 +7263,9 @@ const openTeam=()=>{
   if(!twMainOk(pickMain))pickMain=twV("main");
   pickAllies=fuCleanTeam(pickAllies).filter(ok).slice(0,allyCap());
   for(const id of Object.keys(CH))if(pickAllies.length<allyCap()&&id!==pickMain&&!pickAllies.includes(id)&&ok(id))pickAllies.push(id);
-  $("tm-back").textContent=stage.tower?"返回鎮妖塔":retHub==="lobby"?"返回大廳":"返回地圖";
+  $("tm-back").textContent=stage.temple?"返回大廳":stage.tower?"返回鎮妖塔":retHub==="lobby"?"返回大廳":"返回地圖";
   $("tm-h").innerHTML=stage.trial||stage.tower?esc(stage.name):`<span class="hw">第 ${stage.nan[0]===stage.nan[1]?stage.nan[0]:stage.nan[0]+"～"+stage.nan[1]} 難・</span><span class="hw">${esc(stage.name)}</span>`;
-  $("tm-foe").textContent=stage.tower?`對手：${[stage.boss,...(stage.boss2?[stage.boss2]:[])].map(k=>BOSS[k].n).concat([].concat(stage.partner||[]).map(k=>PARTNER[k].n)).join("、")}${stage.mini.length?"＋"+stage.mini.map(k=>MINI[k].n).join("、"):""}（塔裡不能收服）`:stage.trial?`對手：${BOSS[stage.boss].n}、${BOSS[stage.boss2].n}（兩隻魔王，不能收服）`:`對手：${BOSS[stage.boss].n}${stage.partner?"、"+[].concat(stage.partner).map(k=>PARTNER[k].n).join("、")+"（搭檔，不能收服）":""}${stage.chief?"、中頭目"+chiefOf(stage.chief).n+"（不能收服）":""}＋${stage.mini.map(k=>MINI[k].n).join("、")}`;
+  $("tm-foe").textContent=stage.tower?`對手：${[stage.boss,...(stage.boss2?[stage.boss2]:[])].map(k=>BOSS[k].n).concat([].concat(stage.partner||[]).map(k=>PARTNER[k].n)).join("、")}${stage.mini.length?"＋"+stage.mini.map(k=>MINI[k].n).join("、"):""}（${stage.temple?"試煉":"塔裡"}不能收服）`:stage.trial?`對手：${BOSS[stage.boss].n}、${BOSS[stage.boss2].n}（兩隻魔王，不能收服）`:`對手：${BOSS[stage.boss].n}${stage.partner?"、"+[].concat(stage.partner).map(k=>PARTNER[k].n).join("、")+"（搭檔，不能收服）":""}${stage.chief?"、中頭目"+chiefOf(stage.chief).n+"（不能收服）":""}＋${stage.mini.map(k=>MINI[k].n).join("、")}`;
   drawTeam();$("team").classList.add("on");$("tm-go").focus({preventScroll:true});
   if(Object.keys(SF).some(sfOpen))coach("sfteam");
 };
@@ -7240,7 +7278,7 @@ $("tm-go").onclick=async()=>{if($("tm-go").disabled)return;if(pickAllies.some(jr
   if(!stage.tower){saveTeam()} /* 塔裡有隊伍限制，不改大廳記住的隊伍 */ /* 大廳顯示上次的主角 */
   if(stage&&stage._needPre){stage._needPre=false;storyMood="story-tense";await story(stPre(stage))} /* 從大廳「編隊」直接進來的，出戰前補看開場劇情 */
   startBattle().catch(battleFail)};
-$("tm-back").onclick=()=>{$("team").classList.remove("on");if(stage)stage._needPre=false;if(stage&&stage.tower)openTower();else goBack()};
+$("tm-back").onclick=()=>{$("team").classList.remove("on");if(stage)stage._needPre=false;if(stage?.temple)openLobby();else if(stage&&stage.tower)openTower();else goBack()};
 
 /* ---------- 神佛加持：道行、法相演出、法術、合擊 ---------- */
 /* 答對時：中題 +1、難題 +2 先記在這場，打贏才寫進道行（sfSettle） */
@@ -7485,7 +7523,7 @@ $("book-go").onclick=async()=>{
     if(!latest)continue; /* 等待作答時可能已合併另一台裝置的訂正。 */
     if(ok){paid.push(resolveWrong(k,latest));fixed++;save.dan+=BOOK_DAN}else{latest.miss++;latest.at=nextWrongTime(k,latest)}persist()}
   const perfect=list.length>0&&fixed===list.length;let tk=false;if(perfect){recordBookAward("p"+wrongStamp(paid.sort().join("|")));save.dan+=BOOK_PERFECT;tk=gcTicket("book-"+gcDay());persist()} /* 2026-12-02：一輪全部答對再加獎勵 */
-  await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到妖丹 ${fixed*BOOK_DAN} 顆${perfect?`；全部答對，再加 ${BOOK_PERFECT} 顆！${tk?"還送取經籤筒的籤 1 支！":""}`:"。"}${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);
+  await story([["",`練習結束：畫掉 ${fixed} 題錯題，得到靈火 ${fixed} 份、妖丹 ${fixed*BOOK_DAN} 顆${perfect?`；全部答對，再加 ${BOOK_PERFECT} 顆！${tk?"還送取經籤筒的籤 1 支！":""}`:"。"}${Object.keys(save.wrong).length?"還剩 "+Object.keys(save.wrong).length+" 題，下次再來！":"錯題本清空了！"}`]]);
   openBook();
 };
 /* 題庫設定（老師用） */
@@ -8048,6 +8086,637 @@ $("lb-tower").onclick=openTower;
 /* 大廳：入口按鈕顯示本月進度；有稱號時名字旁加稱號，登上塔頂後頭像換上頭像框 */
 const twLobby=()=>{const t=twNow();$("lb-tower-p").textContent=towerOpen()?(t.best?`本月爬到第 ${t.best} 層`:"每月 20 層挑戰"):"第一卷通關後開放";
   gcLobby()}; /* 稱號與頭像框改由取經籤筒的 gcWear 決定（可在收藏冊選） */
+
+/* 神兵進度只存數字、索引與週紀錄。獎勵累計，鍛造支出依實際階級推算。 */
+relic=(()=>{
+const heroes=['孫悟空','豬八戒','沙悟淨','白龍馬'],ids=['wukong','bajie','shaseng','bailongma'],base=['如意金箍棒','九齒釘耙','降妖寶杖','龍王寶珠'],tiers=['凡品','靈品','仙品','神品','混沌']
+const paths=[
+['暴擊','破天金箍棒','一棒擎天','破盾重擊追加 38 點，無盾時每兩擊暴擊。','impacts_ground-slam'],
+['分身','萬象金箍棒','千萬化身','每答對 2 題召喚一隻分身，最多 3 隻，每隻追擊 7 點。','melee_double-slash_gold'],
+['連擊','風雷金箍棒','大鬧天宮','連對每題多追擊 5 點，最多追加 4 段。','nature_tornado_gold'],
+['反傷','玄鐵九齒耙','天蓬震怒','受擊反彈等量傷害，護盾吸收也能反擊。','explosions_dirt-explosion'],
+['護盾','金剛九齒耙','天河壁壘','每答對獲得 9 點盾，另以護盾一半的力量撞擊。','holy_divine-shield'],
+['吸血','饕餮九齒耙','吞天食地','攻擊吸取 25% 生命，滿血時追加 12 點。','shadow_grasping-hands'],
+['控制','流沙降妖杖','流沙囚牢','每答對 2 題封住敵人一回合，流沙額外造成 18 點。','nature_earth-spike'],
+['破甲','裂地降妖杖','山河崩裂','命中拆除 25 點護盾，無盾時追加 16 點。','explosions_big-explosion'],
+['守護','羅漢降妖杖','金身羅漢','替隊友擋下半數傷害，首次倒下時回復 60 點。','holy_sunburst'],
+['冰凍','寒淵龍珠','冰封四海','每答對 3 題冰封兩回合，擊中凍結敵人追加 20 點。','water_wave-crash'],
+['雷電','九霄龍珠','萬雷天引','落雷追加 12 點，連鎖擊倒一隻小妖，再追加 12 點。','holy_smite'],
+['治療','碧海龍珠','甘霖普降','每答對回復全隊 12 點生命，溢出的治療轉為護盾。','holy_heal-aoe']]
+const cards=[
+['身外化身','多一隻分身追擊 7 點','clone'],['風雷連擊','每次命中追加 8 點','tempest'],
+['金剛不壞','立即得盾 24，答對再加 4','vajra'],['反震','每次受擊反彈 10 點','rebound'],
+['冰霜龍息','每 4 次命中冰封一回合','frost'],['九霄雷擊','答對時落雷追加 10 點','thunder'],
+['吞噬','擊倒敵人回復 22 點','devour'],['生命恢復','答對回復 6 點','lotus'],
+['流沙囚牢','每 3 次命中追加 28 點','quicksand'],['裂地重擊','額外拆除 20 點盾','rupture'],
+['猴王號令','每隻分身再追加 6 點','command'],['分身護主','每隻分身減傷 3 點','guardians']]
+const combos=[['猴王亂舞','分身追擊再翻倍'],['不動明王','反震另加 15 點並減傷 4'],['冰雷天劫','落雷再加 25 點'],['無底神胃','回復時再吸取 12 點'],['地獄流沙','流沙爆發時封敵一回合']]
+const weeks=[['火焰山再臨','出手後雙方各受 4 點灼傷'],['冰封通天河','每 4 次命中凍結敵方一回合'],['大鬧天宮','開場多一隻分身'],['群妖亂舞','每層增援一隻小妖，勝利多得 3 玄鐵'],['九重天劫','每 3 回合天雷擊敵 30 點，我方受 6 點']]
+const runes=[['赤焰','每擊 +6'],['紫電','每 2 擊 +16'],['碧玉','答對得盾 5']],mats=['玄鐵','靈火','五彩神石'],cost=[[2,0,0],[4,1,0],[7,2,1],[12,3,2]]
+const week=()=>Math.floor((Date.now()+28800000-345600000)/604800000)
+
+paths[0][3]='剩 1 面盾時重擊追加 38 點，無盾時每兩次答對再暴擊。'
+paths[5][3]='答對回復主角攻擊力的 25%，滿血時追加 12 點。'
+paths[7][3]='每次答對削盾 1 面，無盾時追加 16 點。'
+paths[10][3]='答對落雷追加 12 點，連鎖擊倒另一隻小妖時再追加 12 點。'
+cards[9][1]='每次答對額外拆除 1 面盾'
+cards[6][1]='擊倒敵人回復主角 22 點生命'
+weeks[0][1]='回合結束時雙方各受 4 點灼傷，保留最後 1 點生命'
+weeks[3][1]='有空位時增援一隻小妖，勝利多得 3 玄鐵'
+const keys=['wk','bj','ss','bl'],num=v=>Number.isSafeInteger(v)&&v>=0?v:0
+const list=(a,n)=>Array.from({length:n},(_,i)=>num(a?.[i]))
+const valid=(a,n)=>Array.isArray(a)?a.filter(j=>Number.isInteger(j)&&j>=0&&j<n):[]
+const union=(a,b)=>[...new Set([...a,...b])]
+const levelCost=lv=>cost.slice(0,lv).reduce((a,c)=>a.map((v,i)=>v+c[i]),[0,0,0])
+function balance(s){return s.lv.reduce((a,l)=>a.map((n,j)=>n-levelCost(l)[j]),s.total.slice())}
+function clean(t={}){
+ t=t||{}
+ const w=week(),weeks={},record=t.run||{}
+ for(const k of [w,w-1]){
+ const a=t.weeks?.[k]||{}
+ weeks[k]={best:num(a.best),right:num(a.right),asked:num(a.asked)}
+ }
+ const s={total:list(t.total,3),lv:list(t.lv,4).map(x=>Math.min(x,4)),p:list(t.p,4).map(x=>x%3),edit:list(t.edit,4),
+ energy:num(t.energy)%12,at:num(t.at),gear:num(t.gear),runes:valid(t.runes,3),skins:valid(t.skins,5),book:valid(t.book,5),seen:valid(t.seen,12),fixed:num(t.fixed),claimed:num(t.claimed),weeks,
+ run:{week:w,at:num(record.at),floor:1,hp:100,chain:0,hits:0,c:[],shield:0}}
+ s.rune=s.runes.includes(t.rune)?t.rune:-1;s.skin=s.skins.includes(t.skin)?t.skin:-1
+ if(record.week===w)Object.assign(s.run,{floor:Math.max(1,num(record.floor)),hp:Math.min(100,num(record.hp)||100),chain:num(record.chain),hits:num(record.hits),shield:Math.min(300,num(record.shield)),c:valid(record.c,12).slice(0,32),blessing:num(record.blessing)})
+ return s
+}
+function data(){return save.relic=clean(save.relic)}
+const addDelta=(a,b,o)=>o==null?Math.max(a,b):Math.max(a,b,a+b-o)
+function merge(remote,local,base,repeated=0){
+ if(!remote||!local)return clean(local||remote)
+ const a=clean(remote),b=clean(local),o=base?clean(base):null,t=clean(a)
+ t.total=a.total.map((v,j)=>Math.max(v,b.total[j],addDelta(v,b.total[j],o?.total[j])-(j===1?repeated:0)))
+ t.claimed=Math.max(a.claimed,b.claimed)
+ if(a.claimed&&a.claimed===b.claimed&&o&&o.claimed!==a.claimed)t.total[2]=Math.max(a.total[2],b.total[2],t.total[2]-3)
+ t.fixed=Math.max(a.fixed,b.fixed,addDelta(a.fixed,b.fixed,o?.fixed)-repeated)
+ for(const k of ['book','seen','skins','runes'])t[k]=union(a[k],b[k])
+ for(let h=0;h<4;h++){
+ if(b.edit[h]>a.edit[h]){t.edit[h]=b.edit[h];t.p[h]=b.p[h]}
+ while(t.lv[h]<b.lv[h]&&balance(t).every((v,i)=>v>=cost[t.lv[h]][i]))t.lv[h]++
+ }
+ if(b.at>a.at){t.at=b.at;t.energy=b.energy}
+ if(b.gear>a.gear){t.gear=b.gear;t.skin=b.skin;t.rune=b.rune}
+ if(b.run.at>a.run.at)t.run=b.run
+ for(const k in t.weeks){
+ t.weeks[k].best=Math.max(a.weeks[k].best,b.weeks[k].best)
+ for(const f of ['right','asked'])t.weeks[k][f]=addDelta(a.weeks[k][f],b.weeks[k][f],o?.weeks[k][f])
+ }
+ return t
+}
+function correct(){let s=data();s.fixed++;s.total[1]++}
+const canForge=()=>!!sealOf(1),canEnter=()=>!!save.cleared[32]
+const el=id=>document.getElementById(id),host=document.createElement('div')
+host.id='relic-host';document.body.append(host)
+const root=host.attachShadow({mode:'open'})
+root.innerHTML=`<style>${"*{box-sizing:border-box}:host{margin:0;background:#180f21 center/cover fixed;color:#fff3d7;font:17px/1.55 \"Microsoft JhengHei\",sans-serif;--line:#986435;--gold:#ffda84;--deep:#171323f5;--edge:inset 0 0 0 3px #281621,inset 0 0 0 4px #805331,0 7px 20px #10051780}.home:before{content:\"\";position:fixed;inset:0;pointer-events:none;background:linear-gradient(#08062188,transparent 27%,transparent 65%,#12091caa);z-index:-1}button{font:inherit;font-weight:bold;color:inherit;border:1px solid var(--line);border-radius:7px;background:linear-gradient(#443045,#231929);box-shadow:inset 0 1px #ffffff20,0 3px 0 #100919;min-height:43px;padding:7px 14px;cursor:pointer;touch-action:manipulation;transition:.16s}button:hover:not(:disabled),button:focus-visible,.on{color:#ffebaf;border-color:#ffcb65;background:linear-gradient(#85422c,#4f2226);box-shadow:inset 0 0 10px #ffb33e42,0 0 9px #ffc34c52}button:active{translate:0 2px}button:disabled{cursor:default;opacity:.55}button.gold,button.jade{background:linear-gradient(#ffcf72,#e88d33);color:#401607;border:2px solid #fff0a2;box-shadow:inset 0 0 0 2px #ad591a,0 4px #853818;padding:9px 24px;font-size:19px}button.jade{background:linear-gradient(#267b7c,#103c4d);color:#fff8d7;box-shadow:inset 0 0 0 2px #195450,0 4px #102437}button.gold:hover:not(:disabled){background:#ffe593;color:#572811}h1,h2,h3,.brand{font-family:\"DFKai-SB\",KaiTi,serif;color:var(--gold);margin:0;line-height:1.3;letter-spacing:.06em}h3{font-size:22px}h2{font-size:27px}em,b{font-style:normal;color:var(--gold)}em,small{font-size:15px}small{display:block;color:#e9d2bd;font-weight:400}.home,.fight{min-height:100svh;display:flex;flex-direction:column}header,footer,.row,.wallet,.hud,.bottom,.item,.forge,nav{display:flex;align-items:center;justify-content:space-between;gap:9px}header,footer,.status{background:linear-gradient(90deg,#100d22fa,#2a1926ee,#110d20fa);border-bottom:2px solid #ab723c;padding:9px 4vw;box-shadow:0 5px 20px #10051669}.brand{font-size:31px;font-weight:bold}.brand em{margin-right:18px;letter-spacing:.2em}nav button{font-size:16px;background:#1a132385}.forge{flex:1;padding:18px 3vw;position:relative;isolation:isolate}.panel,aside,.quiz,dialog,.hud>div{background:linear-gradient(135deg,#32202aef,var(--deep) 55%);border:2px solid #daa862;box-shadow:var(--edge);border-radius:13px;padding:20px}aside{width:215px;text-align:center;padding:15px}aside button{margin-top:12px;display:flex;align-items:center;text-align:left;width:100%;font-size:20px;gap:10px;padding:7px}aside img{width:60px;border-radius:6px}.panel{width:375px}.panel p{min-height:53px;margin:9px 0}.row button{flex:1;padding:6px;font-size:16px}.item{justify-content:start;margin:12px 0;gap:15px}.arm{display:inline-block;width:86px;aspect-ratio:1;background-size:400% 300%;mix-blend-mode:screen;vertical-align:middle;flex-shrink:0}.wide{display:block;width:100%;margin-top:10px}.line{padding-top:8px;border-top:1px solid #92674780}.wallet{margin:16px 0 10px;font-size:15px}.mat{display:inline-block;white-space:nowrap;margin:0 2px}.mat:before{content:'◆';color:#9fcbf1;margin-right:3px}.m1:before{color:#ff8354}.m2:before{color:#c490ff}.stage{position:absolute;inset:0;z-index:-1;text-align:center;pointer-events:none;overflow:hidden}.stage h1{font-size:clamp(40px,6vh,74px);color:#fff1ae;text-shadow:0 3px #811c08,0 0 10px #230e09,0 0 30px #380c08;margin:2vh 0 0;letter-spacing:.16em}.stage em{background:#1e0a17d9;border-block:1px solid #e2aa50;padding:4px 18px;letter-spacing:.18em}.hero{position:absolute;bottom:2%;right:50%;height:46%;max-width:29vw;object-fit:contain;object-position:bottom;filter:drop-shadow(0 14px 7px #1d0a18b0);transform-origin:bottom;animation:breathe 2s infinite alternate}.float{position:absolute;bottom:13%;left:49%;width:min(20vw,35vh);animation:float 2.5s ease-in-out infinite alternate}.sparks{position:absolute;inset:20% 36% 25%;background:radial-gradient(ellipse,#ffb91d52,transparent 68%);animation:glow 1.2s infinite alternate}.sparks:after{content:'';position:absolute;inset:0;background:radial-gradient(#fff38f 1px,transparent 3px) 0 0/47px 83px,radial-gradient(#ffae18 1px,transparent 2px) 0 0/71px 53px;animation:drift 5s infinite linear;mask-image:radial-gradient(ellipse,black,transparent 72%)}footer{position:relative;justify-content:center;gap:19px;border-top:2px solid #ce8d45;padding:16px 3vw}footer img{height:125px;align-self:flex-end;margin-top:-65px;margin-bottom:-16px}.talk{min-width:35vw}dialog{color:inherit;width:min(705px,95vw);text-align:center;max-height:92svh;background:linear-gradient(140deg,#412433,#171427 55%);padding:28px}dialog::backdrop{background:#0c071bc4}dialog h2{margin:0 18px 18px}dialog button{margin:4px}dialog p{text-align:left}dialog .wide{margin:10px 0}.x{position:absolute;right:9px;top:9px;padding:5px 12px}.grid,.answers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid button{padding:8px;margin:0}.grid .arm{display:block;margin:auto}.choices img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:5px}.choices button{animation:rise .45s both}.choices button:nth-child(2){animation-delay:.1s}.choices button:nth-child(3){animation-delay:.2s}.choices h3{margin:9px 0}.choices small{margin:8px 0;color:#92eed5}.prize{width:120px}.reveal{width:200px;animation:rise .6s both}.banner{padding:62px 0 16px;background:center/cover;text-shadow:0 2px 5px black}.banner h2{margin:6px}#toast:not(:empty){position:fixed;bottom:16%;left:50%;transform:translateX(-50%);padding:12px 25px;background:#120d21f5;color:var(--gold);border:1px solid;border-radius:7px;width:max-content;max-width:95vw;z-index:20}\n.arena{flex:1;position:relative;min-height:290px;overflow:hidden}.hud{width:min(95%,1160px);margin:12px auto}.hud>div{width:41%;padding:11px 16px;font-weight:bold}.hud,.actors{flex-direction:row-reverse}.hud>div:first-child{text-align:right}.bar{height:13px;border-radius:5px;overflow:hidden;background:#0b0812;border:1px solid #a67f51;margin:4px 0}.bar i{display:block;height:100%;background:linear-gradient(#98ffce,#17ab87)}.red i{background:linear-gradient(#ffa350,#df3937)}.actors{position:absolute;bottom:4%;height:calc(100% - 134px);width:min(96%,1140px);left:50%;translate:-50%;display:flex;justify-content:space-between}.actors>div{width:43%;position:relative;filter:drop-shadow(0 9px 4px #260f1ca1)}.actors img{position:absolute;max-width:80%;height:100%;object-fit:contain;object-position:bottom;transform-origin:bottom;animation:breathe 1.4s infinite alternate}.player{left:0}.foe{right:0}.actors .ally{height:63%;right:0}.actors .clone,.actors .minion{height:43%;opacity:.94}.actors .clone{filter:hue-rotate(30deg) brightness(1.25)}.actors .minion{bottom:0;z-index:1}.seal{position:absolute;bottom:0;right:12%;width:22%}.ice{filter:sepia(1) hue-rotate(155deg) saturate(4)!important}.fx{position:absolute;left:50%;top:50%;translate:-50% -50%;width:90%;max-height:110%;z-index:3;pointer-events:none}.actors strong{position:absolute;left:40%;top:32%;font-size:44px;color:#fff2a8;text-shadow:3px 4px #922215,0 0 5px black;opacity:0;z-index:4}.status{text-align:center;padding:8px;font-size:18px}.status span{color:#96efdc}.quiz{width:min(96%,1120px);margin:12px auto;padding:15px 22px;min-height:254px;background:linear-gradient(#291c2afa,#100e20fc)}.stem{font-size:21px;font-weight:bold;margin-bottom:12px}.answers{grid-template-columns:1fr 1fr}.answers button{text-align:left;font-size:18px;min-height:50px}.answers b{margin-right:10px}.bottom{margin-top:10px}.bottom button{flex-shrink:0}.correct:disabled,.bad:disabled{opacity:1;background:#126357;border-color:#7cfcd1}.bad:disabled{background:#902f35;border-color:#ff8761}.awake{position:fixed;inset:0;background:radial-gradient(circle,#9a3f12ed,#12091efa 70%);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:9}.awake h1{font-size:9vw;text-shadow:0 0 20px #ff7524;z-index:4;animation:rise .5s}.awake img{max-width:32%;max-height:60%}.awake .arm{width:24vw}.awake .fx{width:55vw;opacity:.67}\n@keyframes glow{to{opacity:.46}}@keyframes drift{to{background-position:47px -166px,-71px -159px}}@keyframes float{to{translate:0 -18px;rotate:5deg}}@keyframes breathe{to{transform:scaleY(1.035)}}@keyframes rise{from{opacity:0;transform:translateY(25px) scale(.84)}}\n@media(max-width:1120px){.forge{padding:12px}aside{width:122px;padding:10px}aside button{justify-content:center;flex-direction:column;gap:0;font-size:16px;padding:4px}aside small{display:none}aside h3{font-size:18px}aside img{width:49px}.panel{width:330px;padding:14px}.stage{right:15%}.float{width:17vw}.panel h2{font-size:23px}.talk{min-width:0}header,footer{padding-inline:12px}.brand em{display:none}footer{gap:11px}footer button.gold,footer button.jade{padding-inline:13px}.hero{max-width:26vw}}\n@media(max-width:900px){.brand{font-size:24px}nav{gap:4px}nav button{padding-inline:8px}.stage{right:23%}.talk{font-size:15px;flex:1}footer button{font-size:17px!important}.float{left:46%}.hero{right:53%;bottom:19%}.hud>div{width:49%}.panel{width:310px}aside{width:100px}.stage h1{font-size:37px}.panel p{font-size:16px}}\n@media(max-width:740px){:host{background-position:center top;background-size:auto 470px;background-repeat:no-repeat;background-attachment:scroll}.home header{flex-direction:column;gap:4px;padding:6px}.brand em{display:inline;font-size:13px}.home nav{width:100%;justify-content:center}.home nav button{font-size:14px;padding:5px 7px;min-height:36px}.forge{display:flex;flex-direction:column;justify-content:start;padding:0 8px 9px;gap:7px}.stage{position:relative;order:-1;width:100%;height:245px;right:auto}.stage h1{font-size:30px;margin-top:3px}.stage em{font-size:12px}.hero{height:60%;max-width:43%;bottom:3%;right:49%}.float{width:35%;max-width:155px;left:51%;bottom:5%}aside{width:100%;display:flex;padding:7px;gap:4px}aside h3,footer img,.talk{display:none}aside button{margin:0;font-size:14px}aside img{width:39px}.panel{width:100%}.item{margin:4px 0}.item .arm{width:57px}.panel p{margin:5px 0;min-height:0}.wallet{margin:9px 0}.line{padding-top:4px}footer{position:sticky;bottom:0;padding:9px 4px;z-index:5}footer button{flex:1;padding:7px!important}.fight header{padding:5px;gap:5px;text-align:center}.fight header button{font-size:14px;flex-shrink:0;padding:5px}.fight h3{font-size:16px}.hud{margin:6px auto;gap:4px}.hud>div{font-size:13px;padding:8px}.hud small{font-size:12px}.arena{min-height:240px;max-height:370px}.actors{height:calc(100% - 104px)}.actors>div{width:49%}.actors img{max-width:88%}.quiz{padding:12px;margin:6px auto;flex:1}.answers{grid-template-columns:1fr;gap:6px}.answers button{font-size:16px;min-height:42px;padding:6px}.stem{font-size:18px}.stem em{display:block}.bottom{font-size:15px}.bottom button.gold{font-size:16px;padding:8px}.status{font-size:15px;padding:5px}.status span{display:block}.grid{grid-template-columns:1fr 1fr}.choices{grid-template-columns:1fr}.choices img{width:70px;float:left}.choices h3{margin:3px}.choices button{font-size:15px}dialog{padding:20px 12px}dialog h2{font-size:22px;margin-inline:28px}.grid button{font-size:15px}.actors strong{font-size:29px}}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n\n.forge{isolation:auto;z-index:auto}.stage{z-index:0;overflow:visible}aside,.panel{position:relative;z-index:1}.actors>div{filter:none}.actors img{filter:drop-shadow(0 8px 4px #190b1588)}.actors .ally{bottom:0}.seal{z-index:2}.arm{background-repeat:no-repeat}.float{width:min(18vw,30vh);bottom:16%}.sparks{overflow:hidden}aside h3{font-size:17px;letter-spacing:0}.brand{white-space:nowrap}.stage h1{width:max-content;margin:2vh auto 4px;padding:0 20px;background:radial-gradient(ellipse,#2e0e10db,transparent 72%)}\n@media(min-width:741px) and (max-width:1000px) and (orientation:portrait){.forge{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:8px;padding:12px 4vw}.stage{position:relative;grid-row:1;grid-column:1/3;min-height:350px;height:100%;right:auto}.stage .hero{bottom:0;right:51%;height:64%;max-width:44vw}.stage .float{width:27vw;left:52%}.panel{width:100%}aside{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}aside h3{grid-column:1/3}aside button{margin:0;padding:14px 4px}aside img{width:85%}aside small{display:block}:host{background-size:auto 68vh;background-position:center top;background-repeat:no-repeat}.actors{max-height:380px}.arena{max-height:570px}.quiz{flex:1}.answers button{min-height:75px}}\n@media(max-width:740px){.float{width:32vw;bottom:5%}.stage h1{margin:2px auto}.fight{background:#140f21}.arena{background:var(--field) center/cover}}\n\n\n.awake{background:radial-gradient(ellipse,var(--aura),#12091efa 76%)}.awake .apparition{opacity:0;position:absolute;max-width:22vw;max-height:40vh}.preview{font-size:14px;min-height:30px;padding:3px 9px;float:right}.line{min-height:40px}.seal{width:17%;right:2%}.actors .ally{right:-5%}.stage .hero{transform-origin:bottom center}\n\n.charge{display:inline-flex;gap:4px;vertical-align:middle;margin-right:16px}.charge i{font:700 14px/23px 'Microsoft JhengHei';display:inline-block;width:23px;height:23px;background:#120e1e;color:#847283;border-radius:4px}.charge i:nth-child(3),.charge i:nth-child(5),.charge i:nth-child(7),.charge i:last-child{border:1px solid #ca995f;color:#ffde9a}.charge .lit,.charge i.lit:nth-child(n){background:#ffcd6f;color:#68170b;box-shadow:0 0 9px #ff7b31}.status{min-height:47px}@media(max-width:900px){.charge{display:flex;justify-content:center;margin:0 auto 4px}}@media(min-width:901px) and (max-height:780px){.arena{min-height:270px}.quiz{min-height:248px}}\n\n\n.audition{color:#ffda84;border-color:#ecb056}.mixer label,.track{display:flex;align-items:center;gap:10px;margin:8px 0}.mixer label input{flex:1;min-width:0;accent-color:#ffc75f;height:30px}.mixer output{width:54px;color:var(--gold)}.mixer .row{gap:4px}.mixer button{margin:2px}.track{border-top:1px solid #99623f;padding:7px 0}.track>div{flex:1;text-align:left}.track .arm{width:72px}#nowPlaying{color:#8cecd8}dialog:has(.mixer){width:min(570px,97vw)}@media(max-width:740px){.home nav button{padding:4px;font-size:13px}.home nav{flex-wrap:wrap}.track .arm{width:45px}.track{gap:4px;font-size:14px}.track button,.mixer .row button{padding:4px;font-size:14px}}\n\n/* 調整待機節奏和重疊時機，保留所有圖層、招式和影格。 */\n:root[data-pace=\"1\"] .actors .ally,:root[data-pace=\"1\"] .actors .minion,\n:root[data-pace=\"1\"] .actors .clone{animation-timing-function:steps(28,end)}\n:root[data-pace=\"2\"] .actors img,:root[data-pace=\"2\"] .hero,\n:root[data-pace=\"2\"] .float,:root[data-pace=\"2\"] .sparks{animation-timing-function:steps(20,end)}\nbody:has(dialog[open]) main .hero,body:has(dialog[open]) main .sparks,\nbody:has(dialog[open]) main .sparks:after,body:has(dialog[open]) main .float,\nbody:has(dialog[open]) main .actors img,main:has(.awake) .actors img,\nmain:has(.awake) .stage *{animation-play-state:paused}\n"}</style><style>
+:host{position:fixed;inset:0;z-index:99990;background:transparent;pointer-events:none}
+:host:before,.home:before{display:none}
+#forge{position:absolute;inset:0;overflow:auto;pointer-events:auto;background:#130d1a url(art/relic/hall.webp) center/cover}
+#forge[hidden]{display:none}
+#forge .stage{display:block;position:absolute;height:auto;inset:0;transform:none;background:none}
+#forge .home{position:relative;min-height:100%;height:auto}
+#forge .panel{background:#171223f5}
+@media(max-width:740px){#forge .stage{position:relative;height:245px}#forge{background-position:center top;background-size:auto 470px;background-repeat:no-repeat}}
+@media(min-width:741px) and (max-width:1000px) and (orientation:portrait){#forge .stage{position:relative;height:100%}}
+dialog{pointer-events:auto}dialog .track .arm{width:60px}dialog p{text-align:center}
+dialog .rankline{display:flex;justify-content:space-between;padding:8px;border-bottom:1px solid #554553}
+#flash{position:absolute;top:18%;left:50%;transform:translateX(-50%);background:#1b1025ed;padding:8px 18px;border:1px solid #daa343;z-index:10;text-align:center}
+#flash:empty{display:none}
+.arm{pointer-events:none}
+.awake{z-index:30}
+</style><svg width="0" height="0" style="position:absolute"><defs><filter id="lightkey" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1.7 1.7 1.7 1 -1.15"/></filter></defs></svg><section id="forge" hidden></section><div id="animations"></div><dialog></dialog><div id="flash"></div>`
+const pane=root.querySelector('#forge'),dlg=root.querySelector('dialog'),app=root.querySelector('#animations')
+const $=sel=>sel==='.fight'?inBattle:root.querySelector(sel)
+const FX=Object.fromEntries(Object.entries(PIXEL_ART).map(([k,v])=>[k,[12,v[0]]]))
+const A=new Proxy({},{get(_,k){return 'art/'+(k==='arms'?'relic/arms':FX[k]?'pixelfx/'+k:k.replace(/^(px|atk|wind|av)/,'$1-'))+'.webp'}})
+const img=(k,c='')=>`<img alt="" class="${c}" src="${A[k]}">`
+function unpack64(str){
+ if(Uint8Array.fromBase64)return Uint8Array.fromBase64(str)
+ const raw=atob(str),bytes=new Uint8Array(raw.length)
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+ return bytes
+}
+const touchStart=navigator.maxTouchPoints>1||matchMedia('(pointer:coarse)').matches
+const pace={level:touchStart?1:0,good:0,last:0,until:0,id:0,slow:0,count:0}
+function setPace(n){
+ pace.level=n
+ document.documentElement.dataset.pace=String(n)
+}
+setPace(pace.level)
+function observeFrame(ms){
+ pace.count++
+ if(ms>42)pace.slow++
+ if(pace.count<20)return
+ if(pace.slow>=5){
+ pace.good=0;setPace(Math.min(2,pace.level+1))
+ }else if(pace.slow<=1){
+ if(++pace.good>=4){pace.good=0;setPace(Math.max(0,pace.level-1))}
+ }else pace.good=0
+ pace.count=pace.slow=0
+}
+function checkPace(t){
+ pace.id=0
+ if(document.hidden||t>=pace.until){pace.last=0;return}
+ if(pace.last)observeFrame(t-pace.last)
+ pace.last=t;pace.id=requestAnimationFrame(checkPace)
+}
+function samplePace(duration=1250){
+ if(document.hidden)return
+ pace.until=Math.max(pace.until,performance.now()+duration)
+ if(!pace.id)pace.id=requestAnimationFrame(checkPace)
+}
+function pauseSampling(){
+ cancelAnimationFrame(pace.id)
+ pace.id=pace.last=pace.until=pace.good=pace.count=pace.slow=0
+}
+function paceLabel(){return ['流暢','錯開特效','優先穩定'][pace.level]}
+
+const db={mute:false,sfx:72,amb:22}
+try{const opts=JSON.parse(localStorage.getItem('xy-relic-sound'));if(opts){db.mute=!!opts.mute;for(const k of ['amb','sfx'])db[k]=Math.min(100,num(opts[k]))}}catch{}
+let SAMPLES={},loading
+function loadSound(){
+ if(window.XYRelicSamples){SAMPLES=window.XYRelicSamples;return Promise.resolve(true)}
+ if(!loading)loading=new Promise(resolve=>{
+ const script=document.createElement('script');script.src='art/relic/samples.js'
+ script.onload=()=>{SAMPLES=window.XYRelicSamples||{};resolve(!!SAMPLES.fire)}
+ script.onerror=()=>{loading=null;resolve(false)}
+ document.head.append(script)
+ })
+ return loading
+}
+const strikes=[
+ [['pull',0,2,.28,.6,.2],['staff',.14,.84,.83,-.36],['slam',.19,1.14,.68,-.32]],
+ [['cards',0,1.4,.45,.5],['staff',.13,1.36,.55,-.55],['pull',.11,1.8,.52,.56,.28],['staff',.34,1.15,.41,.62],['staff',.56,1.31,.31,-.58]],
+ [0,.17,.29,.38].map((t,j)=>['staff',t,1+j*.16,.42+j*.06,j%2?.4:-.4,.26]),
+ [['staff',.05,.63,.65,.36],['bronze',.14,1.42,.43,.25,.8],['slam',.28,1.22,.7,-.5]],
+ [['bronze',.02,1,.82,.38,1.4],['ice',.23,1.7,.22,-.2,.5]],
+ [['pull',0,1.36,.72,-.55],['sand',.14,.86,.42,-.2,.43],['pull',.26,1.75,.55,.54]],
+ [['sand',0,1.2,.85,-.25,1],['staff',.37,.72,.39,-.55,.4]],
+ [['slam',.09,.92,.95,-.35],['ice',.16,.81,.52,-.46,.72]],
+ [['bronze',0,.8,.75,0,1.35],['water',.27,1.35,.34,.45,.77]],
+ [['ice',0,1.28,.75,.35],['ice',.19,.78,.6,-.42,.78]],
+ [['bolt',0,1.68,.66,-.45,.48],['ice',.03,2.1,.34,.45,.21],...Array.from({length:9},(_,j)=>['bolt',.06+j*.023,2.4+j%3*.42,.28,j%2?.68:-.68,.069]),['slam',.21,1.1,.85,-.32,.97],['slam',.39,.7,.49,.33,.94]],
+ [['water',0,1.09,.9,.3],['bronze',.16,2.5,.2,-.28,.68]]
+]
+const finale=[
+ ['slam','staff','bolt'],['cards','staff','staff'],['bolt','staff','slam'],
+ ['staff','slam','bronze'],['bronze','ice','bronze'],['sand','pull','slam'],
+ ['sand','sand','staff'],['slam','ice','slam'],['bronze','water','bronze'],
+ ['water','ice','ice'],['bolt','bolt','slam'],['water','water','bronze']]
+function score(i,aw){
+ if(!aw)return strikes[i]
+ if(i===10)return [['pull',0,.86,.46,0,1],['bolt',.28,.67,.55,.4,.7],...[.72,1.31,2.14].flatMap((at,j)=>strikes[i].map(([k,t,p,v,x,d])=>[k,t+at,p*(1.23-j*.16),v*(.68+j*.14),j%2?-x:x,Math.min(d,3-at-t)]))]
+ const [rise,mid,end]=finale[i], layers=[['pull',0,.78,.43,.2,1.14],[rise,.22,.79,.56,.32,1.14]]
+ for(const [k,t,p,v,x,d] of strikes[i])layers.push([k,.81+t,p,v*.84,x,d])
+ let count=[2,6,5,3,2,3,4,3,2,4,5,3][i]
+ for(let j=0;j<count;j++)layers.push([mid,1.24+j*.85/count,.88+j*.11,.54,j%2?.72:-.72,.55])
+ return layers.concat([[end,2.16,.81,.95,-.18,.84],[rise,2.26,1.32,.37,.36,.73]])
+}
+const cues={
+ forge:[['staff',0,1.3,.65,-.24],['staff',.25,.89,.7,.2],['bronze',.51,1.7,.48,0,1.2]],
+ switch:[['pull',0,2,.34,.32,.3],['staff',.09,1.68,.32,-.2,.4]],
+ rune:[['water',0,1.66,.68,.35],['bronze',.09,2.7,.27,-.2]],
+ flip:[0,.11,.22].map((t,j)=>['cards',t,1.1+j*.16,.72,j*.48-.48,.32]),
+ rare:[['pull',0,1.5,.58,0,.53],['bronze',.29,1.45,.5,0,1]],
+ miss:[['slam',.08,1.42,.46,.47,.38]],break:[['ice',.22,1.55,.51,-.55,.58]],
+ win:[['slam',.44,.74,.66,-.4,1.25],['sand',.68,1.18,.35,-.5,1]],
+ answer:[['cards',0,1.72,.23,.3,.16]],counter:[['slam',.57,1.56,.33,.45,.31]]
+}
+let ctx,master,hearth,bed,volumes={},playing=new Set(),idleAudio=0,away=false
+db.sfx??=72;db.amb??=22
+function sample(k){
+ if(volumes[k])return volumes[k]
+ const pcm=new Int16Array(unpack64(SAMPLES[k]).buffer)
+ const buf=ctx.createBuffer(1,pcm.length,24000),a=buf.getChannelData(0)
+ for(let i=0;i<a.length;i++)a[i]=pcm[i]/32768
+ return volumes[k]=buf
+}
+function wakeAudio(){
+ clearTimeout(idleAudio)
+ if(ctx?.state==='suspended'||ctx?.state==='interrupted')ctx.resume().catch(()=>{})
+}
+function restAudio(){
+ clearTimeout(idleAudio)
+ if(ctx&&!playing.size&&!hearth&&ctx.state!=='closed'&&typeof ctx.startRendering!=='function'){
+ ctx.suspend().catch(()=>{})
+ }
+}
+function deferRest(){
+ clearTimeout(idleAudio)
+ if(!hearth&&!playing.size)idleAudio=setTimeout(restAudio,850)
+}
+function initSound(){
+ if(!SAMPLES.fire||db.mute||away||document.hidden||(!db.sfx&&!db.amb))return false
+ if(!ctx){
+ const C=window.AudioContext||window.webkitAudioContext
+ if(!C)return false
+ try{ctx=new C()}catch{return false}
+ master=ctx.createGain();bed=ctx.createGain()
+ const limiter=ctx.createDynamicsCompressor()
+ limiter.threshold.value=-10;limiter.ratio.value=6;limiter.attack.value=.003
+ master.connect(limiter);bed.connect(limiter);limiter.connect(ctx.destination)
+ }
+ wakeAudio();gains()
+ return true
+}
+function gains(){
+ if(!ctx||typeof ctx.startRendering==='function')return
+ const on=!db.mute&&!document.hidden&&!away
+ const fire=on&&db.amb&&$('.home')&&(!dlg.open||$('.mixer'))
+ master.gain.setTargetAtTime(on?db.sfx/100:0,ctx.currentTime,.012)
+ bed.gain.setTargetAtTime(fire?db.amb/160:0,ctx.currentTime,.075)
+ if(fire&&!hearth){
+ wakeAudio();hearth=ctx.createBufferSource();hearth.buffer=sample('fire')
+ hearth.loop=true;hearth.connect(bed);hearth.start()
+ }else if(!fire&&hearth){
+ hearth.stop();hearth.disconnect();hearth=null
+ }
+ if(!on||!db.sfx)silence()
+ if(!on)restAudio();else deferRest()
+}
+function silence(){
+ for(const src of playing){src.stop();src.releaseVoice()}
+ deferRest()
+}
+
+function mix(list){
+ if(db.mute||!db.sfx||document.hidden||!initSound())return
+ const now=ctx.currentTime+.012
+ for(let [k,t,rate,v,x,d=1.6] of list){
+ const src=ctx.createBufferSource(),pan=ctx.createStereoPanner(),env=ctx.createGain()
+ src.buffer=sample(k);src.playbackRate.value=rate;pan.pan.value=x
+ const start=now+t,len=Math.min(d,src.buffer.duration/rate)
+ env.gain.setValueAtTime(v,start);env.gain.setValueAtTime(v,start+len*.70);env.gain.linearRampToValueAtTime(0,start+len)
+ src.connect(env);env.connect(pan);pan.connect(master)
+ src.start(start);src.stop(start+len);playing.add(src)
+ src.onended=src.releaseVoice=()=>{
+ if(!playing.delete(src))return
+ src.onended=src.releaseVoice=null
+ src.disconnect();env.disconnect();pan.disconnect()
+ deferRest()
+ }
+ }
+}
+function sound(kind){mix(cues[kind])}
+
+function arm(i,c='',lv=4,skin=s.skin){return `<i class="arm ${c}" style="background-image:url(${A.arms});background-position:${Math.floor(i/3)*100/3}% ${i%3*50}%;filter:url(#lightkey) saturate(${[0,.45,1,1.2,1.45][lv]}) hue-rotate(${skin<0?0:45+skin*68}deg) drop-shadow(0 0 ${lv*3}px ${['#999','#56efbd','#62baff','#ca67ff','#ffa629'][lv]})"></i>`}
+function burst(el,name,delay=0){
+let [frames,ratio]=FX[name],v=document.createElement('i');v.className='fx';v.style.cssText=`aspect-ratio:${ratio};background-image:url(${A[name]});background-size:${frames*100}% 100%`;el.append(v)
+v.animate([{backgroundPosition:'0% 0%'},{backgroundPosition:'100% 0%'}],{duration:680,delay,easing:'steps('+(frames-1)+',end)'}).onfinish=()=>v.remove()
+if(delay)v.animate({opacity:[0,0]},{duration:delay})
+}
+function cinema(i,skin){samplePace(3050);if(!$('.fight'))silence();mix(score(i,true));
+let id=ids[Math.floor(i/3)];document.querySelector(".awake")?.remove();let ov=document.createElement('div');ov.className='awake a'+i;ov.innerHTML=arm(i,'reveal',4,skin)+`<h1>${paths[i][2]}</h1>`+img('wind'+id);app.append(ov);burst(ov,paths[i][4]);
+ov.style.setProperty('--aura',['#b74c18','#612d9f','#147c8c'][i%3])
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+if(!reduce){
+for(let j=0;j<6;j++){
+let z=document.createElement('img')
+z.className='apparition'
+z.src=A[i===1?'pxwukong':'atk'+id]
+ov.append(z)
+let angle=(j*60+i*25)*Math.PI/180,x=Math.cos(angle)*43,y=Math.sin(angle)*39
+z.animate([{translate:x+'vw '+y+'vh',opacity:0,scale:'.4'},{opacity:i===1?.9:.45,offset:.35},{translate:x*.23+'vw '+y*.23+'vh',opacity:0,scale:'1.3'}],{duration:940,delay:(100+pace.level*62)*j})
+}
+burst(ov,'holy_sunburst',570);burst(ov,paths[i][4],1080);burst(ov,paths[i][4],2140)
+}
+ov.animate({opacity:[0,1,1,1,0]},{duration:3000}).onfinish=()=>ov.remove()
+}
+
+const btn=(label,op,cl='',disabled=false)=>`<button type="button" class="${cl}" data-op="${op}" ${disabled?'disabled':''}>${label}</button>`
+let flashTimer,selected=0,fromTeam=false,cardResolve,ranking,request=0
+function flash(msg){let box=$('#flash');box.textContent=msg;clearTimeout(flashTimer);flashTimer=setTimeout(()=>box.textContent='',2100)}
+function modal(title,html,lock=false){
+ dlg.innerHTML=(lock?'':btn('✕','close','x'))+`<h2>${title}</h2>${html}`
+ dlg.oncancel=e=>{if(lock)e.preventDefault()}
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0;gains()
+}
+function close(){dlg.close();dlg.replaceChildren();gains()}
+dlg.addEventListener('close',()=>{if(!dlg.open){if($('.mixer'))silence();dlg.replaceChildren();gains()}})
+const wallet=m=>m.map((n,j)=>`<span class="mat m${j}">${mats[j]} <b>${n}</b></span>`).join(' ')
+function entry(id){
+ const h=keys.indexOf(id),s=data(),lv=s.lv[h]
+ return `<button type="button" class="pt-back relic-equip" data-relic="${h}">神兵　${tiers[lv]}・${lv<2?base[h]:paths[h*3+s.p[h]][1]} ▸</button>`
+}
+function forge(h=0,team=false){
+ if(inBattle)return
+ if(!canForge())return modal('兜率宮','<p>第一卷試煉通過後，太上老君就會為你開爐。闖關答對的玄鐵與訂正取得的靈火會先保留。</p>')
+ selected=h;fromTeam=team;loadSound().then(ok=>{if(ok&&!pane.hidden)gains()});pane.hidden=false
+ close();drawForge();samplePace()
+}
+function drawForge(){
+ const s=data(),h=selected,i=h*3+s.p[h],lv=s.lv[h],p=paths[i],bill=cost[lv],m=balance(s)
+ pane.innerHTML=`<div class="home"><header><div class="brand">兜率宮・神兵覺醒</div><nav>${btn('試聽','studio')+btn('神兵譜','book')+btn('玩法','help')+btn(fromTeam?'返回編隊':'返回大廳','exit')}</nav></header>
+ <div class="forge"><aside><h3>選擇主角</h3>${heroes.map((v,j)=>btn(img('av'+ids[j])+`<div>${v}<small>${base[j]}</small></div>`,'hero:'+j,h===j?'on':'')).join('')}</aside>
+ <section class="stage"><h1>兜率宮</h1><em>太上老君・八卦爐</em><div class="sparks"></div>${img('px'+ids[h],'hero')}${arm(i,'float',lv,s.skin)}</section>
+ <article class="panel"><div class="item">${arm(i,'',lv,s.skin)}<div><em>${tiers[lv]}　${'◆'.repeat(lv+1)}${'◇'.repeat(4-lv)}</em><h2>${lv<2?base[h]:p[1]}</h2></div></div>
+ <div class="row">${paths.slice(h*3,h*3+3).map((a,j)=>btn(a[0]+'流','path:'+j,s.p[h]===j?'on':'')).join('')}</div>
+ <p>${lv<2?'仙品啟用・':''}${p[3]}</p><div class="line">覺醒技　<b>${p[2]}</b> ${btn('預覽','show','preview')}</div>
+ ${btn('鑲嵌符文　'+(s.rune<0?'未鑲嵌':runes[s.rune][0]),'socket','wide')}
+ <div class="wallet">${wallet(m)}</div>
+ ${bill?btn('鍛至'+tiers[lv]+'　'+bill.map((v,j)=>v?mats[j]+v:'').join(' '),'upgrade','gold wide'):btn('已達混沌・選擇外觀','book','wide')}
+ <small>流派隨主角自動裝備，切換不花材料。</small></article></div>
+ <footer>${img('sf-laojun')}<div class="talk"><b>太上老君</b><br>答對得玄鐵，訂正得靈火，擊敗魔王收神石。</div>${btn('返回'+(fromTeam?'編隊':'大廳'),'exit','gold')}</footer></div>`
+ gains()
+}
+function upgrade(){
+ let s=data(),h=selected,bill=cost[s.lv[h]]
+ if(!canForge()||!bill)return
+ if(balance(s).some((v,j)=>v<bill[j]))return flash('材料不足，闖關或訂正錯題後再來。')
+ s.lv[h]++;persist();sound('forge');drawForge()
+ modal('八卦爐開・'+tiers[s.lv[h]],arm(h*3+s.p[h],'reveal',s.lv[h],s.skin)+`<p>${['','主角攻擊 +4','三種流派啟用','可鑲嵌符文','解鎖神兵覺醒'][s.lv[h]]}</p>`+btn('收下神兵','close','gold'))
+}
+function studio(){
+ modal('神兵試聽',`<div class="mixer">${[['sfx','出招音量'],['amb','爐火音量']].map(([k,n])=>`<label>${n}<input type="range" min="0" max="100" value="${db[k]}" data-volume="${k}"><output>${db[k]}%</output></label>`).join('')}
+ <div class="row">${btn(db.mute?'解除靜音':'靜音','mute')+btn('停止試聽','stop')}</div>
+ <div class="row">${heroes.map((n,j)=>btn(n,'studio:'+j,selected===j?'on':'')).join('')}</div>
+ ${[0,1,2].map(j=>{let i=selected*3+j;return `<div class="track">${arm(i,'',4,-1)}<div><b>${paths[i][1]}</b><small>${paths[i][2]}</small></div>${btn('出招','sound:'+i)+btn('覺醒','listen:'+i,'on')}</div>`}).join('')}</div>`)
+}
+function book(){
+ const s=data()
+ modal('神兵譜・'+s.seen.length+' / 12',`<div class="grid">${paths.map((p,i)=>btn(arm(i,'',4,s.skin)+p[1]+`<small>${p[2]}</small>`,'view:'+i,s.seen.includes(i)?'on':'')).join('')}</div><h3>每週限定外觀</h3>${btn('原色','skin:-1')+weeks.map(([n],j)=>btn(n,'skin:'+j,'',!s.skins.includes(j))).join('')}<h3>隱藏合技</h3>${combos.map(([n,d],j)=>`<p>${cards[j*2][0]} ＋ ${cards[j*2+1][0]}　${s.book.includes(j)?n+'・'+d:'尚未悟得'}</p>`).join('')}`)
+}
+
+function temple(){
+ const s=data(),w=week(),run=s.run,f=run.floor,[n,d]=weeks[w%5],open=canEnter()
+ modal('大雷音寺・無盡試煉',`<div class="banner" style="background-image:linear-gradient(#14102b33,#110c20ef),url(art/bg-lingshan.webp)"><h2>${n}</h2>${d}</div><p>每週一換局・本週最高 ${s.weeks[w].best} 層</p>
+ <p>${open?`第 ${f} 層　主角生命 ${run.hp}%　造化 ${run.c.length} 項<br>每 5 層守關、每 10 層雙魔王。過第 5 層收藏外觀。<br>通關自動暫存，戰敗從第一層重來。`:'通過第 32 關「天竺國」完成八十一難後開放。'}</p>
+ ${btn('班級風雲榜','rank')+btn('挑戰第 '+f+' 層','go','gold',!open)}`)
+}
+async function go(){
+ if(!canEnter()||inBattle)return
+ const s=data(),f=s.run.floor,w=s.run.week
+ if(f%5===3&&s.run.blessing!==f)return modal('雲間奇遇・老君贈禮',img('sf-laojun','prize')+'<p>選一份補給，本層只領一次。</p>'+btn('仙桃・回復 35%','peach')+btn('靈火 ×2','fire')+btn('隨機造化','gift'))
+ close();await bankReady
+ if(bankEmpty()){await noBank();return}
+ if(!canEnter()||w!==week()||data().run.floor!==f)return temple()
+ const slot=(f-1)%20+1,st=towerStage(slot)
+ // 沿用正式戰場與出題流程，獨立關卡識別碼，禁止領取鎮妖塔獎勵。
+ Object.assign(st,{temple:true,id:'temple-'+f,week:w,floor:f,rules:[],dan:0,name:'大雷音寺・第 '+f+' 層',mult:(f%5===0?1.15:.68)+.045*(f-1)})
+ if(f%10===0&&!st.boss2){st.boss2=st.boss==='niumo'?'honghai':'niumo';st.partner=[];st.mini=[];st.iname=''}
+ if(w%5===3&&!st.boss2&&!st.partner?.length&&st.mini.length<3)st.mini.push(Object.keys(MINI)[0])
+ leaveLobby();stage=st;el('stage').style.backgroundImage='url('+st.bg+')';openTeam()
+}
+async function rank(){
+ const seq=++request
+ if(!cloudReady())return modal('班級風雲榜','<p>登入學校帳號後即可查看班級排行。</p>')
+ modal('班級風雲榜','正在同步同班紀錄…')
+ try{
+ let cls=''
+ if(cloud.user.role==='teacher'){
+ const a=(await api('/admin/classes')).classes
+ if(!dlg.open||seq!==request)return
+ if(!a.length)return modal('班級風雲榜','尚無班級')
+ ranking={classes:a};return modal('選擇班級',a.map((x,j)=>btn(esc(x.class_name),'class:'+j)).join(''))
+ }
+ if(!await cloudSave())throw Error('請稍後重試')
+ await fetchRanks(cls,seq)
+ }catch{if(seq===request&&dlg.open)modal('班級風雲榜','目前無法同步，請稍後再試。')}
+}
+async function fetchRanks(cls,seq){
+ try{
+ const res=await api('/class/relic?class='+encodeURIComponent(cls))
+ if(seq!==request||!dlg.open)return
+ ranking=res;showRanks(0)
+ }catch{if(seq===request&&dlg.open)modal('班級風雲榜','無法讀取班級紀錄。')}
+}
+function showRanks(j){
+ let rows=ranking.list.filter(x=>x.values[j]!=null).sort((a,b)=>b.values[j]-a.values[j]),pos=0
+ modal('班級風雲榜', ['本週層數','正確率 %','較上週進步','圖鑑','訂正'].map((v,i)=>btn(v,'tab:'+i,i===j?'on':'')).join('')+
+ `<p>全班本週大雷音寺答對 ${ranking.sum} / 1000 題</p>${ranking.sum>=1000&&cloud.user?.role==='student'&&data().claimed!==ranking.week?btn('共修寶箱・神石 +3','treasure','gold'):''}<small>正確率需答滿 10 題，圖鑑與訂正累計。</small>`+
+ (rows.map((x,i)=>{if(!i||x.values[j]!==rows[i-1].values[j])pos=i+1;return `<div class="rankline"><span>${pos}　${esc(x.name)}${x.me?'（我）':''}</span><b>${x.values[j]}</b></div>`}).join('')||'<p>還沒有符合條件的成績。</p>'))
+}
+function start(){
+ samplePace();loadSound()
+ const s=data(),h=keys.indexOf(pickMain),run=stage.temple?s.run:null
+ if(stage.tower&&!run){stats.relic=null;hud();return}
+ const lv=canForge()?s.lv[h]:0,i=h*3+s.p[h]
+ stats.relic={i,h,lv,path:lv>=2?i:-1,skin:s.skin,rune:lv>=3?s.rune:-1,chain:run?.chain||0,c:run?.c.slice()||[],hits:run?.hits||0,shield:run?.shield||0,rule:run?run.week%5:-1,earned:[0,0,0],ret:0}
+ if(lv)main.atk+=4
+ if(run)main.hp=Math.max(1,Math.round(main.max*run.hp/100))
+ hud()
+}
+function hud(){
+ const bar=el('relic-bar'),b=stats?.relic
+ bar.hidden=!inBattle||!b
+ if(!bar.hidden)bar.textContent=`${b.lv>=2?paths[b.i][0]+'流':'玄鐵 +'+b.earned[0]} ・連對 ${b.chain}${b.lv===4?' ・覺醒 '+Math.max(b.chain%10*10,Math.floor((save.relic?.energy||0)*100/12))+'%':''}${b.shield?' ・盾 '+b.shield:''}`
+}
+function choose(b,gold){
+ const options=shuffle(cards.map((_,j)=>j).filter(i=>!b.c.includes(i)))
+ let pair=options.find(j=>j<10&&b.c.includes(j^1))
+ if(pair!=null)options.splice(options.indexOf(pair),1),options.unshift(pair)
+ if(options.length<3)options.push(...shuffle([1,2,3,5,7]).filter(j=>!options.includes(j)))
+ const picks=options.slice(0,3)
+ return new Promise(resolve=>{
+ const pick=j=>{
+ if(!picks.includes(j)||!cardResolve)return
+ cardResolve=null;close();sound('rune')
+ const gain=gold&&j!==4&&j!==6?2:1
+ for(let k=0;k<gain;k++){if(b.c.length>=32)b.c.shift();b.c.push(j)}
+ if(j===2)b.shield+=24*gain
+ if(gold&&gain===1)b.shield+=30
+ const s=data(),pair=j>>1
+ if(j<10&&b.c.includes(j^1)){s.book=union(s.book,[pair]);flash('悟得 '+combos[pair][0]+'・'+combos[pair][1])}
+ persist();resolve()
+ }
+ cardResolve=pick
+ if(FAST){pick(picks[0]);return}
+ sound('flip');if(gold)sound('rare')
+ modal(gold?'金色造化・三選一':'神兵造化・三選一',`<div class="grid choices">${picks.map(j=>btn(img('relic/cards/'+cards[j][2])+`<h3>${cards[j][0]}</h3>${cards[j][1]}${gold?([4,6].includes(j)?' ＋盾 30':' ×2'):''}<small>${j<10&&b.c.includes(j^1)?'合技・'+combos[j>>1][0]:'選擇造化'}</small>`,'card:'+j)).join('')}</div>`,true)
+ })
+}
+const count=(b,j)=>b.c.filter(x=>x===j).length
+const clones=b=>Math.min(5,(b.path===1?Math.min(3,Math.floor(b.hits/2)):0)+count(b,0)+(b.rule===2?1:0))
+function protect(p,d){
+ const b=stats?.relic
+ if(!b||!inBattle||d<=0)return d
+ if(b.path===8)d=Math.ceil(d/2)
+ if(p!==main)return d
+ const reflect=(b.path===3?d:0)+10*count(b,3)+(b.c.includes(2)&&b.c.includes(3)?15:0)
+ b.ret+=reflect
+ d=Math.max(0,d-clones(b)*3*count(b,11)-(b.c.includes(2)&&b.c.includes(3)?4:0))
+ let absorb=Math.min(b.shield,d);d-=absorb;b.shield-=absorb
+ if(d>=p.hp&&b.path===8&&!b.rescue){b.rescue=true;p.hp=Math.min(p.max,60);d=0;bubble(p,'羅漢護體')}
+ hud();return d
+}
+function reflect(f){
+ const b=stats?.relic
+ if(!b?.ret)return
+ const v=Math.min(Math.max(0,f.hp-1),b.ret);b.ret=0
+ if(v){f.hp-=v;floatNum(f,'反震 −'+v);update()}
+}
+async function answer(ok,q){
+ const b=stats?.relic
+ if(!inBattle||!b||q.noBook||fuBusy)return
+ samplePace()
+ if(!ok){b.chain=0;sound('miss');hud();return}
+ const s=data(),iron=q.drawLevel==='h'?2:1
+ b.earned[0]+=iron;s.total[0]+=iron
+ const c=++b.chain,n=++b.hits,p=b.path,step=(c-1)%10+1
+ const awake=b.lv===4&&(++s.energy>=12||step===10)
+ if(awake)s.energy=0
+ s.at=Math.max(Date.now(),s.at+1)
+ if(step===5){
+ const j=[0,1,2].find(k=>!s.runes.includes(k))??(n%3)
+ s.runes=union(s.runes,[j]);b.rune=j;flash('神兵共鳴・'+runes[j][0]+'符文');sound('rune')
+ }
+ persist();hud()
+ if(step===3||step===7)await choose(b,step===7)
+ if(!inBattle||stats.relic!==b)return
+ let foe=foes[target]?.hp>0?foes[target]:foes.find(f=>f.hp>0)
+ if(!foe||main.hp<=0)return
+ if(awake){
+ if(!FAST&&!RM){samplePace(3050);cinema(b.i,b.skin);await new Promise(done=>setTimeout(done,3000))}
+ else mix(score(b.i,true))
+ }else if(p>=0)mix(score(b.i,false));else sound('answer')
+ const has=j=>count(b,j),combo=j=>has(j*2)&&has(j*2+1)
+ let damage=has(1)*8+has(5)*10+(combo(2)?25:0)+(n%3===0?has(8)*28:0),heal=has(7)*6
+ const copies=clones(b)
+ damage+=copies*(7+has(10)*6)*(combo(0)?2:1)
+ if(copies&&!FAST&&!RM)for(let j=0;j<copies;j++){
+ const x=new Image();x.src=main.img;x.className='rl-copy';x.style.bottom=(12+j*7)+'%';el('stage').append(x)
+ x.animate([{right:'15%',opacity:0},{opacity:.88,offset:.3},{right:'68%',opacity:0}],{duration:battleMs(580),delay:battleMs((90+32*pace.level)*j)}).onfinish=()=>x.remove()
+ }
+ if(b.rune===0)damage+=6
+ if(b.rune===1&&n%2===0)damage+=16
+ b.shield+=has(2)*4+(b.rune===2?5:0)
+ let chip=has(9)+(p===7?1:0)
+ if(chip&&foe.sh>0&&!foe.broken){foe.sh=Math.max(0,foe.sh-chip);if(!foe.sh)await breakFoe(foe,main)}
+ if(p===0&&(!foe.sh&&n%2===0||foe.sh===1))damage+=38
+ if(p===2)damage+=Math.min(step,4)*5
+ if(p===4){b.shield+=9;damage+=Math.floor(b.shield/2)}
+ if(p===5){if(main.hp===main.max)damage+=12;heal+=Math.ceil(main.atk/4)}
+ if(p===6&&n%2===0){foe.iceRound=round;damage+=18}
+ if(p===7&&!foe.sh)damage+=16
+ if(p===9){if(n%3===0)foe.relicIce=round+1;if(foe.relicIce>=round){foe.iceRound=round;damage+=20}}
+ if(p===10){damage+=12;const x=foes.find(f=>f.mini&&f.hp>0&&f!==foe);if(x){await bagFoe(x,'連鎖雷擊');damage+=12}}
+ if(p===11){heal+=12;for(const a of allies)if(a.hp>0)a.hp=Math.min(a.max,a.hp+12)}
+ if((has(4)||b.rule===1)&&n%4===0||combo(4)&&n%3===0)foe.iceRound=round
+ if(combo(3)){damage+=12;heal+=12}
+ if(awake){
+ damage+=[152,45+copies*35,135,90,80,95,85,115,75,100,138,70][p]
+ if([3,4,8].includes(p))b.shield+=60
+ if([5,11].includes(p))heal+=100
+ if([6,9].includes(p))foe.relicIce=round+1
+ if(p===7&&foe.sh>0&&!foe.broken){foe.sh=0;await breakFoe(foe,main)}
+ if(p===10)for(const x of foes.filter(f=>f.mini&&f!==foe&&f.hp>0))await bagFoe(x,'萬雷天引')
+ }
+ if(p===11)b.shield+=Math.max(0,main.hp+heal-main.max)
+ if(heal&&main.hp>0){heal=Math.min(heal,main.max-main.hp);main.hp+=heal;if(heal)floatNum(main,'+'+heal,'heal')}
+ b.shield=Math.min(300,b.shield)
+ // 原招式仍負責擊倒、收服及復活，追擊留最後一點生命。
+ damage=Math.min(damage,Math.max(0,foe.hp-1))
+ if(damage){foe.hp-=damage;floatNum(foe,'神兵 −'+damage,'weak')}
+ update();hud()
+}
+function endRound(){
+ const b=stats?.relic,f=foes.find(x=>x.hp>0)
+ if(!b||!f)return
+ let v=b.rule===0?4:b.rule===4&&round%3===0?30:0
+ if(v){f.hp=Math.max(1,f.hp-v);main.hp=Math.max(1,main.hp-(v===4?4:6));floatNum(f,'−'+v);update()}
+}
+function settle(won){
+ const b=stats.relic;if(!b)return ''
+ const s=data(),f=stage.floor
+ if(won){
+ if(b.path>=0)s.seen=union(s.seen,[b.path])
+ if(!stage.temple||f%5===0){b.earned[1]++;s.total[1]++;b.earned[2]++;s.total[2]++}
+ if(b.rule===3){s.total[0]+=3;b.earned[0]+=3}
+ sound('win')
+ }
+ if(stage.temple&&stage.week===week()&&s.run.floor===f){
+ const w=s.weeks[stage.week]
+ w.asked+=stats.asked;w.right+=stats.right
+ if(won){
+ w.best=Math.max(w.best,f)
+ if(f===5)s.skins=union(s.skins,[b.rule])
+ s.run={week:stage.week,floor:f+1,at:Date.now(),chain:b.chain,hits:b.hits,c:b.c,shield:b.shield,hp:Math.min(100,Math.ceil(main.hp*100/main.max)+10)}
+ }else{s.run=clean().run;s.run.at=Date.now()}
+ }
+ return `<div><span>神兵鍛造</span><b>${wallet(b.earned)}${stage.temple&&won&&f===5?'<br>獲得本週限定外觀':''}</b></div>`
+}
+
+function prefs(){try{localStorage.setItem('xy-relic-sound',JSON.stringify(db))}catch{}gains()}
+root.addEventListener('input',e=>{
+ const k=e.target.dataset.volume;if(!k)return
+ db[k]=Number(e.target.value);e.target.nextElementSibling.textContent=db[k]+'%';prefs()
+})
+root.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-op]');if(!button)return
+ const [op,arg]=button.dataset.op.split(':'),j=Number(arg)
+ if(op==='card'){cardResolve?.(j);return}
+ if(op==='close'){request++;silence();close();return}
+ if(op==='go')return go()
+ if(op==='rank')return rank()
+ if(op==='class')return fetchRanks(ranking.classes[j].class_name,++request)
+ if(op==='tab')return showRanks(j)
+ if(op==='treasure'&&ranking?.sum>=1000&&ranking.week===week()&&cloud.user?.role==='student'){
+ const s=data()
+ if(s.claimed!==ranking.week){s.claimed=ranking.week;s.total[2]+=3;persist()}
+ return showRanks(0)
+ }
+ const s=data()
+ if(['peach','gift','fire'].includes(op)){
+ const run=s.run
+ if(!canEnter()||run.floor%5!==3||run.blessing===run.floor)return
+ run.blessing=run.floor;run.at=Date.now()
+ if(op==='peach')run.hp=Math.min(100,run.hp+35)
+ if(op==='fire')s.total[1]+=2
+ if(op==='gift'){let x=Math.floor(Math.random()*10);run.c=run.c.concat(x).slice(-32);flash('獲得 '+cards[x][0])}
+ persist();return go()
+ }
+ if(op==='exit'){pane.hidden=true;pane.replaceChildren();app.replaceChildren();silence();gains();if(fromTeam)ptDraw();return}
+ if(op==='stop')return silence()
+ if(op==='mute'){db.mute=!db.mute;prefs();if(!db.mute&&SAMPLES.fire)initSound();return studio()}
+ if(op==='studio'){if(Number.isInteger(j)){selected=j;drawForge()}silence();return studio()}
+ if(op==='show'||op==='listen'||op==='sound'){
+ if(!SAMPLES.fire&&!await loadSound())return flash('音效尚未載入，請稍後再試')
+ if(pane.hidden)return
+ silence()
+ if(op==='show')return cinema(selected*3+s.p[selected],s.skin)
+ return mix(score(j,op==='listen'))
+ }
+ if(op==='help')return modal('老君授訣',`<p>主線答對得 1 玄鐵，難題得 2。完成訂正可得靈火。打贏主線或守關層得 1 神石和 1 靈火。</p><p>連對 3 題選造化、5 題得符文、7 題選金色造化。混沌神兵連對 10 題或累積答對 12 題覺醒。答錯保留已選的造化。</p><p>戰鬥中神兵追擊會留最後 1 點生命。大雷音寺保留造化、連對與主角生命比例，過層回復 10%。</p><small>自動效能調節・${paceLabel()}</small>`)
+ if(op==='book')return book()
+ if(op==='socket')return modal('神品・鑲嵌符文','<p>連對 5 題可收藏。選擇的符文套用至所有神品以上武器。</p>'+runes.map(([n,d],k)=>btn(n+'・'+d,'rune:'+k,'wide',s.lv[selected]<3||!s.runes.includes(k))).join('')+btn('卸下','rune:-1'))
+ if(op==='rune'||op==='skin'){s[op]=j;s.gear=Math.max(Date.now(),s.gear+1);sound('rune');close()}
+ if(op==='upgrade')return upgrade()
+ if(op==='hero')selected=j
+ if(op==='view'){selected=Math.floor(j/3);close()}
+ if(op==='path'||op==='view'){s.p[selected]=j%3;s.edit[selected]=Math.max(Date.now(),s.edit[selected]+1)}
+ if(['hero','path','view'].includes(op))sound('switch')
+ persist();drawForge()
+})
+function prepare(){
+ if(!SAMPLES.fire)loadSound()
+ else if(!db.mute)initSound()
+}
+document.addEventListener('click',e=>{
+ if(inBattle||!pane.hidden||e.target.closest?.('#lb-relic,#lb-temple,#tm-go,[data-relic]'))prepare()
+},true)
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){pauseSampling();if(inBattle&&!FAST)persist()}else samplePace()
+ gains()
+})
+window.addEventListener('pagehide',()=>{away=true;pauseSampling();gains()})
+window.addEventListener('pageshow',()=>{away=false;samplePace();gains()})
+el('lb-relic').onclick=()=>forge(Math.max(0,keys.indexOf(pickMain)))
+el('lb-temple').onclick=temple
+el('pt-info').addEventListener('click',e=>{const b=e.target.closest('[data-relic]');if(b)forge(+b.dataset.relic,true)})
+function leave(){
+ pane.hidden=true;pane.replaceChildren();if(dlg.open)close();gains()
+ el('relic-bar').hidden=true;app.replaceChildren()
+ document.querySelectorAll('.rl-copy').forEach(x=>x.remove())
+ samplePace()
+}
+return {start,answer,merge,correct,entry,protect,reflect,endRound,settle,temple,go,leave,pace,data,balance,canEnter,canForge,forge,root,week,
+ defeat(){const b=stats?.relic;if(inBattle&&b&&main.hp>0)main.hp=Math.min(main.max,main.hp+22*count(b,6))},
+ broken(){if(stats?.relic)sound('break')}}
+})()
+
 
 /* ---------- 取經籤筒：抽籤收集卡（2026-12-04；build.py 把這個檔放進 game.js 同一個範圍）----------
    用遊戲裡賺的妖丹抽成語典故收集卡。凡品＝32 位魔王、靈品＝20 位神佛、仙品＝師徒四人（解鎖頭像框）。
