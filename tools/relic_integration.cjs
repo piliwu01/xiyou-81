@@ -95,7 +95,20 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs'),assert=requi
  assert.equal(await run('save.tower.best'),0)
  assert.ok(await run('save.relic.weeks[relic.week()].best===1'))
  await p.click('#e-tnext');await p.waitForSelector('#tm-go');assert.equal(await run('stage.floor'),2)
- await p.click('#tm-back')
+ await p.click('#tm-go')
+ await p.waitForFunction(()=>check('cmdOn&&stage.floor===2&&!!stats.relic'),null,{timeout:12000})
+ // 取消返回不影響試煉。確認返回算挑戰結束，答題計入本週
+ const before=await run('({...save.relic.weeks[relic.week()]})')
+ await run('main.hp=1;stats.asked=4;stats.right=1;stats.relic.c=[0,1];void 0')
+ let asked='';p.once('dialog',d=>{asked=d.message();d.dismiss()})
+ await p.click('[data-cmd=leave]');assert.match(asked,/第 1 層重來/)
+ assert.ok(await run('inBattle&&save.relic.run.floor===2'))
+ p.once('dialog',d=>d.accept());await p.click('[data-cmd=leave]')
+ await p.waitForFunction(()=>check('!inBattle'),null,{timeout:12000})
+ const quit=await run('JSON.parse(localStorage.getItem(SAVE_KEY)).relic')
+ assert.deepEqual([quit.run.floor,quit.run.hp,quit.run.c],[1,100,[]])
+ const after=quit.weeks[await run('relic.week()')]
+ assert.deepEqual([after.best,after.asked,after.right],[before.best,before.asked+4,before.right+1])
  await run('stage=STAGES[0];leaveLobby();openTeam()')
  await p.click('#tm-go')
  await p.waitForFunction(()=>check('cmdOn&&stats?.relic&&stage.id===1'),null,{timeout:12000})
@@ -137,6 +150,13 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs'),assert=requi
  if(stats.relic.earned[0]!==15||stats.relic.chain!==10||save.relic.energy!==0||stats.relic.c.length<2)throw Error('sequence '+i)
  relic.settle(true)
  }
+ // 鑲好的符文連對 5 題後不換，新符文仍收藏。沒鑲嵌時當場啟用
+ for(const [own,rune,want,size] of [[[0,1,2],2,2,3],[[2],2,2,2],[[],-1,0,1]]){
+ stage=STAGES[0];save.relic.runes=own;save.relic.rune=rune;relic.start();stats.relic.chain=4
+ foes[0].hp=100000;await relic.answer(true,{drawLevel:'m'})
+ if(stats.relic.rune!==want||save.relic.rune!==rune||save.relic.runes.length!==size)throw Error('rune '+own)
+ }
+ save.relic.runes=[0,1,2]
  for(const st of STAGES){stage=st;relic.start();if(!stats.relic)throw Error('main stage');checks++}
  const week=relic.week()
  stage={...towerStage(5),temple:true,week,floor:5}

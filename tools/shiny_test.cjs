@@ -68,7 +68,7 @@ ok('第三、四卷：變虎、推井（答對救出、井裡每回合扣血不�
   assert.match(g,/f\.shinyK==="huangpao"&&f\.turns%4===0/);assert.match(g,/f\.shinyK==="qingshi"&&f\.turns%4===2/);
   assert.match(g,/if\(ok\)\{stats\.right\+\+;shinyRight\(\)\}/);assert.match(g,/party\.filter\(p=>p\.well&&p\.hp>1\)/);
   assert.match(g,/shinyNow==="yinjiao"&&foes\[0\]&&foes\[0\]\.hp>0/);
-  assert.match(g,/fz\.shinyK==="linggan"&&round<=3/);assert.match(g,/if\(f\.hp<=0\|\|f\.iceRound===round\)continue/)});
+  assert.match(g,/fz\.shinyK==="linggan"&&round<=3/);assert.match(g,/if\(f\.hp<=0\|\|f\.iceRound===round(?:\|\|[^)]*)?\)continue/)});
 // 2026-12-07 第五、六卷 6 隻
 ok('第五、六卷：六耳假身（打弱點識破）、紫金鈴的沙讓下回合打偏',()=>{
   const i0=g.indexOf('const shinyDodge='),src=g.slice(i0,g.indexOf('return false};',i0)+14);

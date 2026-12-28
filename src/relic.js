@@ -172,7 +172,7 @@ function temple(){
  const s=data(),w=week(),run=s.run,f=run.floor,[n,d]=weeks[w%5],open=canEnter()
  if(open&&needsGuide('relicTemple'))return guide('temple')
  modal('大雷音寺・無盡試煉',`<div class="banner" style="background-image:linear-gradient(#14102b33,#110c20ef),url(art/bg-lingshan.webp)"><h2>${n}</h2>${d}</div><p>每週一換局・本週最高 ${s.weeks[w].best} 層</p>
- <p>${open?`第 ${f} 層　主角生命 ${run.hp}%　造化 ${run.c.length} 項<br>每 5 層守關、每 10 層雙魔王。過第 5 層收藏外觀。<br>通關自動暫存，戰敗從第一層重來。`:'通過第 32 關「天竺國」完成八十一難後開放。'}</p>
+ <p>${open?`第 ${f} 層　主角生命 ${run.hp}%　造化 ${run.c.length} 項<br>每 5 層守關、每 10 層雙魔王。過第 5 層收藏外觀。<br>通關自動暫存，戰敗或中途返回大廳都從第一層重來。`:'通過第 32 關「天竺國」完成八十一難後開放。'}</p>
  ${btn('新手教學','guide:temple')+btn('班級風雲榜','rank')+btn('挑戰第 '+f+' 層','go','gold',!open)}`)
 }
 async function go(){
@@ -291,7 +291,9 @@ async function answer(ok,q){
  s.at=Math.max(Date.now(),s.at+1)
  if(step===5){
  const j=[0,1,2].find(k=>!s.runes.includes(k))??(n%3)
- s.runes=union(s.runes,[j]);b.rune=j;flash('神兵共鳴・'+runes[j][0]+'符文');sound('rune')
+ const fresh=!s.runes.includes(j),use=b.rune<0
+ s.runes=union(s.runes,[j]);if(use)b.rune=j // 自己鑲好的符文整場不換
+ if(fresh||use){flash((use?'神兵共鳴・':'收藏・')+runes[j][0]+'符文');sound('rune')}
  }
  persist();hud()
  if(step===3||step===7)await choose(b,step===7)
@@ -369,6 +371,8 @@ function settle(won){
  return `<div><span>神兵鍛造</span><b>${wallet(b.earned)}${stage.temple&&won&&f===5?'<br>獲得本週限定外觀':''}</b></div>`
 }
 
+// 中途返回大廳視同戰敗：答題計入本週，下次從第 1 層開始。程式出錯或關閉網頁不算。
+function quit(){if(stage?.temple&&stats?.relic){settle(false);persist()}}
 function prefs(){try{localStorage.setItem('xy-relic-sound',JSON.stringify(db))}catch{}gains()}
 root.addEventListener('input',e=>{
  const k=e.target.dataset.volume;if(!k)return
@@ -420,7 +424,7 @@ root.addEventListener('click',async e=>{
  }
  if(op==='help')return modal('老君授訣',`${btn('重看新手教學','guide:forge','gold')}<p>主線答對得 1 玄鐵，難題得 2。完成訂正可得靈火。打贏主線或守關層得 1 神石和 1 靈火。</p><p>連對 3 題選造化、5 題得符文、7 題選金色造化。混沌神兵連對 10 題或累積答對 12 題覺醒。答錯保留已選的造化。</p><p>戰鬥中神兵追擊會留最後 1 點生命。大雷音寺保留造化、連對與主角生命比例，過層回復 10%。</p><small>自動效能調節・${paceLabel()}</small>`)
  if(op==='book')return book()
- if(op==='socket')return modal('神品・鑲嵌符文','<p>連對 5 題可收藏。選擇的符文套用至所有神品以上武器。</p>'+runes.map(([n,d],k)=>btn(n+'・'+d,'rune:'+k,'wide',s.lv[selected]<3||!s.runes.includes(k))).join('')+btn('卸下','rune:-1'))
+ if(op==='socket')return modal('神品・鑲嵌符文','<p>連對 5 題可收藏。選擇的符文套用至所有神品以上武器，戰鬥中不會被換掉。</p>'+runes.map(([n,d],k)=>btn(n+'・'+d,'rune:'+k,'wide',s.lv[selected]<3||!s.runes.includes(k))).join('')+btn('卸下','rune:-1'))
  if(op==='rune'||op==='skin'){s[op]=j;s.gear=Math.max(Date.now(),s.gear+1);sound('rune');close()}
  if(op==='upgrade')return upgrade()
  if(op==='hero')selected=j
@@ -451,7 +455,7 @@ function leave(){
  document.querySelectorAll('.rl-copy').forEach(x=>x.remove())
  samplePace()
 }
-return {start,answer,merge,correct,entry,protect,reflect,endRound,settle,temple,go,leave,pace,data,balance,canEnter,canForge,forge,root,week,
+return {quit,start,answer,merge,correct,entry,protect,reflect,endRound,settle,temple,go,leave,pace,data,balance,canEnter,canForge,forge,root,week,
  defeat(){const b=stats?.relic;if(inBattle&&b&&main.hp>0)main.hp=Math.min(main.max,main.hp+22*count(b,6))},
  broken(){if(stats?.relic)sound('break')}}
 })()

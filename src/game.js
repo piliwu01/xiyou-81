@@ -978,6 +978,7 @@ const kaoEnd=async()=>{const o=kaoOf(stage);if(!o)return;const live=party.filter
    目標：一場約 6～8 回合（設計目標，非目前實測結果）。目前魔王基礎血量 740、攻擊 68，再依難數與關卡倍率計算。 */
 const BAL={
   bossHP:740, bossAtk:68, hpGrow:.05, atkGrow:.03,          // 魔王：第 n 難 ×(1＋成長率×(n−1))；2026-11-26 為了讓學生有壓力，血 800→880、攻 46→72；加入被動、絕技、丹藥後又變簡單，同日再調成血 800、攻 80；攻擊改成要答易題後（答錯照三懲罰），再調成血 740、攻 68
+  mainEase:.9,                                              // 2026-12-28 一般主線的魔王、中頭目、搭檔、小妖血量與攻擊 ×0.9：全隊集火上線後變難，調回集火前的勝率；試煉、鎮妖塔、大雷音寺不變
   mini:{shield:{hp:.3,atk:.45},raid:{hp:.22,atk:.62},heal:{hp:.22,atk:.45}}, // 小妖＝魔王的比例（同日一起加強）
   baseHP:320, role:{坦克:1.2,平衡:1.05,攻擊:1,速度:.9},     // 我方血量＝320×定位倍率
   lvUp:.2, mstUp:.1,                                        // 每往後一卷，血量與攻擊乘 1.2；熟練度每多一顆星加基礎值的 10%
@@ -2796,7 +2797,7 @@ $("menu").addEventListener("click",ev=>{
   const c=ev.target.closest("[data-cmd]");if(!c||c.disabled)return;
   const k=c.dataset.cmd;
   if(k==="leave"){
-    if(inBattle&&cmdOn&&confirm("要結束這場戰鬥並返回大廳嗎？這場不計入勝敗，也不會領取戰鬥結算獎勵。"))resolveTurn("leave");
+    if(inBattle&&cmdOn&&confirm(stage?.temple?"要放棄這次試煉並返回大廳嗎？這樣算挑戰結束，造化會清空，下次從第 1 層重來。":"要結束這場戰鬥並返回大廳嗎？這場不計入勝敗，也不會領取戰鬥結算獎勵。"))resolveTurn("leave");
     return;
   }
   if(k==="spc"&&duoOptions().length){menuMode="special";drawMenu();$("menu").querySelector(".duo-choice button:not(:disabled)")?.focus({preventScroll:true});coach("duo");return}
@@ -3231,7 +3232,7 @@ const TUT={
  relicPower:{g:"feat",t:"神兵・符文與覺醒",d:"連對 5 題得符文。鍛至神品後按「鑲嵌符文」，所有神品以上的神兵共用你的選擇。鍛至混沌後，連對 10 題或累積答對 12 題就會自動覺醒。"},
  relicChoice:{g:"feat",t:"神兵造化・三選一",d:"連對 3 題！點一張卡，效果會保留到這場戰鬥結束。答錯只會中斷連對，已選的卡仍然有效。"},
  relicGold:{g:"feat",t:"金色造化・合技",d:"連對 7 題！選一張獲得雙倍效果或額外護盾。看到「合技」時，選它就能和手上的卡一起發動特殊效果。"},
- relicTemple:{g:"feat",t:"大雷音寺・無盡試煉",d:"通過第 32 關「天竺國」後，從大廳進入大雷音寺。每層過關會暫存，保留造化和連對，主角回復 10% 生命。第 5 層可拿限定外觀，每 10 層迎戰雙魔王。戰敗或週一換週就從第 1 層重來。"},
+ relicTemple:{g:"feat",t:"大雷音寺・無盡試煉",d:"通過第 32 關「天竺國」後，從大廳進入大雷音寺。每層過關會暫存，保留造化和連對，主角回復 10% 生命。第 5 層可拿限定外觀，每 10 層迎戰雙魔王。戰敗、中途返回大廳或週一換週，就從第 1 層重來。"},
  relicRank:{g:"feat",t:"班級風雲榜・共修寶箱",d:"登入學校帳號，點「班級風雲榜」查看同班成績。本週試煉答滿 10 題可比正確率。全班本週合計答對 1,000 題，每位同學都能到榜單領取 3 顆五彩神石。"},
  party:{g:"feat",t:"編隊怎麼用",d:"上面一排是出戰位置：先點一格（主角、隊友或神佛加持），再從右邊挑人放進去。主角是你操作的人；收服的妖怪也能當隊友。點角色可以看詳細資料。選主角格，再按「神兵」就能鍛造或換流派。"},
  talent:{g:"feat",t:"主角天賦",d:"第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置，只有當場主角生效。"},
@@ -3297,6 +3298,7 @@ const loop=async()=>{
     {const fz=foes[0];if(fz&&fz.shinyK==="linggan"&&round<=3&&fz.hp>0){banner("冰封河面！魔王搶先出手",true,1300);fz.iceRound=round;cur=fz.id;update();await sleep(550);await foeTurn(fz);await showQueuedMonsterFeatSpotlights();const r0=over();if(r0)return endBattle(r0)}}
     cur=main.id;update();await tutorTurn();
     if(await playerTurn()==="leave"){
+      relic?.quit();
       resolveTurn=null;
       cur="";cmdOn=false;inBattle=false;
       update();
@@ -3337,7 +3339,7 @@ const startBattle=async()=>{
   party.forEach(p=>p.hp=p.max);
   main=party[0];allies=party.slice(1);
   const b=BOSS[stage.boss];
-  const nn=stage.nan[1],sm=stage.mult||1,H=bossHP(nn),A=bossAtk(nn);
+  const nn=stage.nan[1],sm=stage.mult||1,ease=stage.trial||stage.tower?1:BAL.mainEase,H=bossHP(nn)*ease,A=bossAtk(nn)*ease;
   /* 攻擊倍率：一般關卡倍率 >1 乘 1.15、<1 乘 0.8；鎮妖塔改成隨倍率平滑變化（0.8～1.3），調難度時才不會跨過 1 就突然變難 */
   const aF=(lo=.8)=>stage.tower?clamp(.8+(sm-.6)*.75,.8,1.3):sm>1?1.15:sm<1?lo:1;
   const bf={id:"f-"+stage.boss,n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,head:b.head,boss:true,...b.foe,max:Math.round(H*sm),atk:Math.round(A*aF()),sp:{...b.foe.sp,dmg:Math.round((b.foe.sp.dmg||0)*A)},pos:duo()?dpos()[0]:fpos()[0]};
