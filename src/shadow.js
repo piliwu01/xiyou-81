@@ -29,6 +29,17 @@ function shPow(s,ids){
 const shPowUp=(units,p)=>units.map((u,i)=>({...u,atk:p.us[i].atk,max:Math.round(u.max*(1+p.us[i].hp/100))}));
 /* 綜合戰力：每回合輸出 × 耐打程度，沒有加成是 100 */
 const shScore=p=>Math.round(100*(1+p.atk/100)*(1+p.hp/100)/(1-p.cut/100)*(1+p.heal*.04));
+/* 給學生看的戰力說明，規則頁與「戰力怎麼算」共用（2026-12-30）；數字直接取自上面的算式與換算表 */
+const SH_NEAR=[.87,1.15];
+const SH_SRC=()=>[["神佛加持","依神佛說明加攻擊、血量、減傷或回血。「敵人攻擊下降」在這裡算減傷；普賢菩薩只影響妖氣盾，沒有加成。"],
+  ["靈台方寸","已點亮、固定加攻擊、血量、回血或能量的能力。"],
+  ["神兵（只加主角）",SH_ARM.slice(1).map((n,i)=>`${SH_TIER[i+1]}攻擊 +${n}%`).join("、")+"。流派和符文不算。"],
+  ["天賦（只加主角）","「精準」攻擊 +3%、「強身」血量 +5%。"],
+  ["妖怪升星","每多 1 顆星（含覺醒星），那隻妖怪攻擊和血量 +10%。"],
+  ["師徒真身","那位師徒攻擊和血量 +5%。"]];
+const shPowRule=()=>`<b>戰力 = 100 ×（1＋攻擊加成）×（1＋血量加成）÷（1－減傷）×（1＋回血加分）</b><br>攻擊和血量加成取全隊 4 人的平均；每回合回血 1%，回血加分就是 4%。沒有任何加成的隊伍是 100。例如攻擊 +20%、血量 +10%、減傷 10%：100 × 1.2 × 1.1 ÷ 0.9，約 ${shScore({atk:20,hp:10,cut:10,heal:0})}。`;
+const shPowNote=()=>`對方戰力超過你的 ${SH_NEAR[1]} 倍是「比你強」，不到 ${SH_NEAR[0]} 倍是「比你弱」，中間是「和你差不多」。`;
+const shPowSkip="答對率、五行相剋、妖怪分工和能量加成會影響勝負，但不算進戰力；關卡進度和道具在這裡完全不算。戰力比較低，題目答得好還是有機會贏。";
 const shPowText=p=>[p.atk&&`攻 +${p.atk}%`,p.hp&&`血 +${p.hp}%`,p.cut&&`減傷 ${p.cut}%`,p.heal&&`每回合回血 ${p.heal}%`,p.energy&&`能量 +${p.energy}`].filter(Boolean).join("・")||"還沒有加成";
 /* 挑對手（2026-12-30 使用者選定）：2 位戰力最接近＋1 位隨機；今天切磋過的排後面。
    shown 記住看過的人，換一批時先給沒看過的；剩不到 3 位就重新輪。rows 每筆要有 score、done */
@@ -56,7 +67,7 @@ const trio=(us,left)=>`<div class="sh-trio ${left?"shade":""}">${pic(us[1],left)
 const roster=us=>us.map(u=>`<span>${u.s}<small>${u.e}・${Shadow.AS[u.as][0]}</small></span>`).join("　");
 const seen=p=>p.key&&shBook().got[p.key];
 const powOf=p=>shPow(p.grow||{},shTeam(p.team)),myPow=()=>shPow(save,shMine().map(u=>u.k));
-const versus=(p,m)=>{const r=shScore(p)/shScore(m);return r>1.15?"比你強":r<.87?"比你弱":"和你差不多"};
+const versus=(p,m)=>{const r=shScore(p)/shScore(m);return r>SH_NEAR[1]?"比你強":r<SH_NEAR[0]?"比你弱":"和你差不多"};
 
 /* ---- 選對手 ---- */
 function list(msg=note){
@@ -66,7 +77,19 @@ function list(msg=note){
   <div class="jgrid sh-peers">${peers.map((p,i)=>{const us=shTeam(p.team).map(shUnit);return btn("sh-peer:"+i,`<b>${esc(p.name)}</b>${trio(us,true)}<p>${roster(us)}<br><span class="sh-pow">戰力 ${shScore(powOf(p))}・${versus(powOf(p),mp)}</span></p>${seen(p)?`<em>今天切磋過了</em>`:""}`,false,i===pick?"chosen":"")}).join("")}</div>
   <div class="sh-tiers"><b>影子的本事</b>${Object.entries(Shadow.TIER).map(([k,t])=>btn("sh-tier:"+k,t.n,false,k===b.t?"chosen":"")).join("")}</div>
   <div class="sh-mine"><div>${trio(mine,false)}</div><p><b>我的隊伍　戰力 ${shScore(mp)}</b><br>${roster(mine)}<br><span class="sh-pow">${shPowText(mp)}</span>${mp.from.length?`<span class="sh-from">（${mp.from.join("、")}）</span>`:""}<br>絕技「${u[0]}」：${u[1]}</p></div>
-  <footer>${btn("sh-go","開戰",false,"gold")}${btn("sh-team","更換編隊")}${practice?"":btn("sh-swap","換一批對手")}</footer>`);
+  <footer>${btn("sh-go","開戰",false,"gold")}${btn("sh-team","更換編隊")}${practice?"":btn("sh-swap","換一批對手")}${btn("sh-why","戰力怎麼算")}</footer>`);
+}
+/* 戰力說明：先用自己的隊伍算一次，再列加成來源 */
+function why(){
+  const us=shMine(),p=myPow(),v=n=>n?`+${n}%`:"—",x=n=>String(+(1+n/100).toFixed(2));
+  jrShow("戰力怎麼算",`<div class="sh-why">
+  <h2>你的隊伍　戰力 ${shScore(p)}</h2>
+  <table><thead><tr><th>角色</th><th>攻擊</th><th>血量</th></tr></thead><tbody>${us.map((u,i)=>`<tr><td>${u.s}${i?"":"（主角）"}</td><td>${v(p.us[i].atk)}</td><td>${v(p.us[i].hp)}</td></tr>`).join("")}<tr class="sum"><td>全隊平均</td><td>${v(p.atk)}</td><td>${v(p.hp)}</td></tr></tbody></table>
+  <p class="sh-sum">100 × ${x(p.atk)} × ${x(p.hp)}${p.cut?` ÷ ${String(+(1-p.cut/100).toFixed(2))}（減傷 ${p.cut}%）`:""}${p.heal?` × ${x(p.heal*4)}（每回合回血 ${p.heal}%）`:""} ≈ <b>${shScore(p)}</b></p>
+  <h2>算法</h2><p>${shPowRule()}</p>
+  <h2>加成從哪裡來</h2><dl>${SH_SRC().map(([t,d])=>`<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl>
+  <h2>強弱怎麼看</h2><p>${shPowNote()}</p><p>${shPowSkip}</p></div>
+  <footer>${btn("sh-list","回到選對手",false,"gold")}</footer>`);
 }
 async function open(fresh=false){
   const g=++gen,cg=cloud.generation;
@@ -84,6 +107,8 @@ async function open(fresh=false){
 function click(act,k){
   if(act==="sh-swap")open(true);
   else if(act==="sh-go")fight();
+  else if(act==="sh-why")why();
+  else if(act==="sh-list")list();
   else if(act==="sh-team"){gen++;$("jr").hidden=true;partyBack=()=>open();openParty()}
   else{const y=$("jr").scrollTop;if(act==="sh-peer")pick=+k;else{shBook().t=k;persist()}list();$("jr").scrollTop=y;$("jr").querySelector(`[data-act="${act}:${k}"]`)?.focus({preventScroll:true})}
 }

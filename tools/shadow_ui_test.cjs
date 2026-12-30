@@ -35,6 +35,10 @@ const audit=sel=>{const W=innerWidth,H=innerHeight,root=document.querySelector(s
    await run('bankReady');await run('EASY=Q("易",30);MED=Q("中",30);HARD=Q("難",30)');await p.waitForTimeout(250);await see('#jr','奇遇首頁');await shot('home')
    await p.click('[data-act=shadow]');await p.waitForSelector('.sh-peers');await p.waitForTimeout(150);await see('#jr','選對手');if(h>700)assert.ok(await p.evaluate(()=>document.querySelector('[data-act=sh-go]').getBoundingClientRect().bottom<=innerHeight),w+'x'+h+' 開戰鈕要捲動才看得到');await shot('list')
    assert.equal(await p.locator('.sh-peers button').count(),3)
+   /* 戰力說明：分數與名單一致、照畫面上的數字重算也相同，再回到選對手 */
+   {const mine=(await p.innerText('.sh-mine')).match(/戰力 (\d+)/)[1];await p.click('[data-act=sh-why]');await p.waitForSelector('.sh-why');await see('#jr','戰力說明');await shot('why')
+    const t=await p.innerText('.sh-why .sh-sum'),c=t.replace(/（[^）]*）/g,'').split('≈'),v=Function('return '+c[0].replace(/×/g,'*').replace(/÷/g,'/'))();assert.equal(c[1].trim(),mine);assert.equal(String(Math.round(v)),mine)
+    await p.click('[data-act=sh-list]');await p.waitForSelector('.sh-peers')}
    await p.click('.sh-peers button:has-text("陳大文")');await p.click('[data-act="sh-tier:even"]');assert.equal(await run('save.shadow.t'),'even')
    if(MODE==='real'){
     await run('localStorage.removeItem(BATTLE_SPEED_KEY);battleSpeed=1;MED=MED.slice(0,1)');await p.click('[data-act=sh-go]');await free()

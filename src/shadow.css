@@ -20,6 +20,16 @@
 #jr:has(.sh-peers) h1{font-size:clamp(30px,4vw,46px);margin:8px auto 2px}
 #jr:has(.sh-peers) footer{margin:12px auto 0}
 #jr .sh-tiers button{min-width:110px}
+#jr .sh-why{width:min(760px,100%);margin:0 auto;text-align:left}
+#jr .sh-why h2{margin:18px 0 6px}
+#jr .sh-why p{margin:4px 0 8px}
+#jr .sh-why table{width:100%;border-collapse:collapse;background:#102337d9}
+#jr .sh-why th,#jr .sh-why td{border:1px solid #ac946880;padding:6px 10px;text-align:center}
+#jr .sh-why th,#jr .sh-why .sum td{color:#ffdf91}
+#jr .sh-why .sh-sum{font-size:18px;text-align:center;color:#9fe0a6}
+#jr .sh-why dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:6px 16px}
+#jr .sh-why dt{color:#ffdf91}#jr .sh-why dd{margin:0}
+@media(max-width:600px){#jr .sh-why dl{grid-template-columns:1fr;gap:0}#jr .sh-why dd{margin-bottom:8px}}
 #jr .sh-pow{color:#9fe0a6}
 #jr .sh-mine p .sh-pow{white-space:normal}
 @media(max-width:600px){#jr .sh-mine p .sh-from{display:none}#jr .sh-mine p{line-height:1.35}} /* 手機放不下，來源寫在規則頁 */
