@@ -2,5 +2,7 @@
 # 注意：換掉同檔名的圖，學生最多 1 天後才看到新圖；要立刻生效請改檔名。
 /art/*
   Cache-Control: public, max-age=86400
+/favicon.ico
+  Cache-Control: public, max-age=604800
 /music/*
   Cache-Control: public, max-age=604800

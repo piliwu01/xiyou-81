@@ -47,5 +47,6 @@ const tests=[
   await p.waitForFunction(()=>performance.getEntriesByType('paint').length>0,null,{timeout:5000});await p.close()}],
 ]
 ;(async()=>{const b=await chromium.launch({channel:'msedge',headless:true});let bad=0
- try{await Promise.all(tests.map(async([n,f])=>{try{await f(b);console.log('PASS '+n)}catch(e){bad++;console.log('FAIL '+n+'\n  '+String(e.message).slice(0,600))}}))}finally{await b.close()}
+ const one=async([n,f])=>{try{await f(b);console.log('PASS '+n)}catch(e){bad++;console.log('FAIL '+n+'\n  '+String(e.message).slice(0,600))}}
+ try{await Promise.all(tests.slice(0,-1).map(one));await one(tests.at(-1)) /* 字型測試要看首次繪製，背景分頁不會繪製，所以單獨跑 */}finally{await b.close()}
  if(bad)process.exitCode=1;else console.log(tests.length+' 項整體優化測試通過')})()

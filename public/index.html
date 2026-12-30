@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>取經八十一難</title>
+<link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -2857,6 +2858,7 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
 #jr .fs-lamps .done{background:radial-gradient(#b98a35,#6d4a1a);opacity:1}
 @media(max-width:800px){#jr .fs-lamps{grid-template-columns:1fr;gap:12px}#jr .fs-lamps button{min-height:118px}#jr .fs-lamps b{font-size:18px}}
 #jr .fs-lamps button:hover:enabled,#jr .fs-lamps button:focus-visible{background:radial-gradient(#ec5a3c,#a3241d);border-color:#ffdf79}
+@media(max-width:600px){#book-go .bk-max{display:none}} /* 手機放不下，上限寫在新手教學 */
 /* 節慶期間奇遇首頁多一張卡，寬螢幕五張排同一列 */
 @media(min-width:1200px){#jr .jwrap:has(.jcard:nth-child(5)){width:min(1360px,96vw)}#jr .jcards:has(>.jcard:nth-child(5)){grid-template-columns:repeat(5,1fr);gap:14px}#jr .jcards:has(>.jcard:nth-child(5)) p{font-size:15px;padding:0 6px}}
 </style>
@@ -2994,7 +2996,7 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
     <div class="en">MISTAKE NOTEBOOK ・ <span id="book-n"></span> 題</div>
     <p style="margin:4px 0 0;color:var(--soft)">答錯的題目會自動收進來。練習時答對就畫掉，每畫掉一題得到 2 顆妖丹；一輪全部答對再加 3 顆。</p>
     <div class="bkl" id="book-list"></div>
-    <button class="go" id="book-go">開始練習（一次最多 10 題）</button>
+    <button class="go" id="book-go">開始練習<span class="bk-max">（一次最多 10 題）</span></button>
     <button class="go2" id="book-close" data-back>返回地圖</button>
   </div>
 </div>
@@ -4015,7 +4017,7 @@ const STAGES=[
  {id:1,nan:[1,5],mult:.7,name:"出城逢虎",bg:"art/bg-shuangcha.webp",boss:"yin",chief:"xiong",mini:["pangolin","fox"], /* 2026-12-05 中頭目預覽：撤狼兵 */
   pre:[["","取經功成多年，八十一難裡的妖怪卻一隻隻回到人間作亂。"],["","師徒四人奉命重走取經路，要把八十一難的妖怪一一收服。"],["唐僧","第一難到第四難，說的是為師的身世：前世金蟬子不專心聽佛法，被貶下凡；還沒出生，父親陳光蕊就遭人謀害；剛滿月，就被放在木板上順江漂流；長大後才替父母報了仇。","frown"],["孫悟空","師父命真大！那第五難呢？"],["唐僧","第五難，出城逢虎。為師剛離開長安，就在雙叉嶺遇上虎精……","sweat"],["寅將軍","哈！又來一批和尚！雙叉嶺是我寅將軍的地盤！"]],
   post:[["孫悟空","寅將軍解決了！師父，下一難是什麼？"],["唐僧","第六難，折從落坑。那一夜為師跌進坑裡，兩個隨從……唉。","cry"]]},
- {id:2,nan:[6,6],mult:1.05, /* 2026-12-05 加中頭目後 1.2→1.05 */name:"折從落坑",bg:"art/bg-shuangcha.webp",boss:"xiong",chief:"te",mini:["pangolin","wolf"], /* 2026-12-05 中頭目預覽：撤狐狸醫妖（考驗已會替魔王補血） */
+ {id:2,nan:[6,6],mult:1.05,ease:.8, /* 2026-12-30 健檢：學生多在這關卡住，全部敵人血量與攻擊再 ×0.8 */ /* 2026-12-05 加中頭目後 1.2→1.05 */name:"折從落坑",bg:"art/bg-shuangcha.webp",boss:"xiong",chief:"te",mini:["pangolin","wolf"], /* 2026-12-05 中頭目預覽：撤狐狸醫妖（考驗已會替魔王補血） */
   pre:[["","原著第六難：唐僧摸黑趕路，連人帶馬跌進坑裡，兩個隨從被妖怪吃了。"],["熊山君","上回只吃到兩個隨從，這回把你們四個一起吞了！"]],
   post:[["沙悟淨","熊山君也解決了。師父，那時是誰救了您？"],["唐僧","是一位白髮老人，後來才知道是太白金星。","happy"]]},
  {id:3,nan:[7,7],mult:.86, /* 2026-12-05 加中頭目後 1→.86 */name:"雙叉嶺上",bg:"art/bg-shuangcha.webp",boss:"te",chief:"yin",mini:["fox","pangolin"], /* 2026-12-05 中頭目預覽：撤狼兵 */
@@ -6718,7 +6720,7 @@ const startBattle=async()=>{
   party.forEach(p=>p.hp=p.max);
   main=party[0];allies=party.slice(1);
   const b=BOSS[stage.boss];
-  const nn=stage.nan[1],sm=stage.mult||1,ease=stage.trial||stage.tower?1:BAL.mainEase,H=bossHP(nn)*ease,A=bossAtk(nn)*ease;
+  const nn=stage.nan[1],sm=stage.mult||1,ease=stage.trial||stage.tower?1:BAL.mainEase*(stage.ease||1),H=bossHP(nn)*ease,A=bossAtk(nn)*ease;
   /* 攻擊倍率：一般關卡倍率 >1 乘 1.15、<1 乘 0.8；鎮妖塔改成隨倍率平滑變化（0.8～1.3），調難度時才不會跨過 1 就突然變難 */
   const aF=(lo=.8)=>stage.tower?clamp(.8+(sm-.6)*.75,.8,1.3):sm>1?1.15:sm<1?lo:1;
   const bf={id:"f-"+stage.boss,n:b.n,s:b.s,e:b.e,img:b.img,fr:b.fr,head:b.head,boss:true,...b.foe,max:Math.round(H*sm),atk:Math.round(A*aF()),sp:{...b.foe.sp,dmg:Math.round((b.foe.sp.dmg||0)*A)},pos:duo()?dpos()[0]:fpos()[0]};
@@ -7140,10 +7142,10 @@ const HELP_PAGES=[
 {t:"師徒四人",art:`<div class="hp-four"><img src="art/av-wukong.webp" alt=""><img src="art/av-bajie.webp" alt=""><img src="art/av-shaseng.webp" alt=""><img src="art/av-bailongma.webp" alt=""></div><figcaption>主角、隊友各有被動</figcaption>`,
  body:`<p class="hp-note"><b>主角被動</b>只有當主角時發動；<b>隊友被動</b>當隊友時發動；<b>絕技</b>要能量全滿 3 格、答對難題，會用掉全部能量。</p>
  <div class="hp-cards">
- <section><h4><img src="art/av-wukong.webp" alt="">悟空</h4><p><b>主角「火眼金睛」</b>開戰隨機看穿魔王 1 個弱點，打中弱點傷害再 +10%。</p><p><b>隊友「護師心切」</b>主角被攻擊時 20% 機率幫忙架開（每場 3 次）。</p><p><b>絕技「七十二變」</b>分身攻擊所有敵人（每隻 2 倍傷害）、每隻削 1 格盾。</p></section>
+ <section><h4><img src="art/av-wukong.webp" alt="">悟空</h4><p><b>主角「火眼金睛」</b>開戰隨機看穿魔王 1 個弱點，打中弱點傷害再 +10%；最大血量 +20%。</p><p><b>隊友「護師心切」</b>主角被攻擊時 20% 機率幫忙架開（每場 3 次）。</p><p><b>絕技「七十二變」</b>分身攻擊所有敵人（每隻 2 倍傷害）、每隻削 1 格盾。</p></section>
  <section><h4><img src="art/av-bajie.webp" alt="">八戒</h4><p><b>主角「皮糙肉厚」</b>受傷減 15%，每打倒一隻妖怪回 8% 血。</p><p><b>隊友「天蓬元帥」</b>開戰全隊血量 +8%。</p><p><b>絕技「鐵壁招架」</b>2 回合內敵人只能打他、傷害剩 4 成，還會全力反打。</p></section>
  <section><h4><img src="art/av-shaseng.webp" alt="">沙僧</h4><p><b>主角「任勞任怨」</b>士氣不低於 3、答錯被反擊傷害減 30%；使用原本要求中題或難題的指令並答對時，替血量比例最低的隊員補 5% 最大血量（每回合最多 1 次）。</p><p><b>隊友</b>一般補血回 20%；「捲簾護駕」主角血量低於 40% 時優先救援，回 30%。</p><p><b>絕技「捲簾護體」</b>全隊回 40% 最大血量，含當回合 2 回合減傷 15%。</p></section>
- <section><h4><img src="art/av-bailongma.webp" alt="">龍馬</h4><p><b>主角「乘風破陣」</b>開戰能量多 1 格；自己答對後用招式或絕技讓魔王破防或打斷大招，回 1 格能量（每回合最多 1 次）。「踏浪突襲」攻擊蓄力中的魔王，額外削 1 格盾。</p><p><b>隊友「腳力千里」</b>開戰主角能量 +1。</p><p><b>絕技「龍馬精神」</b>衝撞所有敵人（每隻 1.4 倍傷害）、每隻削 1 格盾、打斷大招、士氣 +2。</p></section>
+ <section><h4><img src="art/av-bailongma.webp" alt="">龍馬</h4><p><b>主角「乘風破陣」</b>開戰能量多 1 格、最大血量 +10%；自己答對後用招式或絕技讓魔王破防或打斷大招，回 1 格能量（每回合最多 1 次）。「踏浪突襲」攻擊蓄力中的魔王，額外削 1 格盾。</p><p><b>隊友「腳力千里」</b>開戰主角能量 +1。</p><p><b>絕技「龍馬精神」</b>衝撞所有敵人（每隻 1.4 倍傷害）、每隻削 1 格盾、打斷大招、士氣 +2。</p></section>
  </div>
  <p><b>隊友接續反應</b>　每位隊友每場各能接續一次，第二段在下次能行動時發動。</p>
  <ul>
@@ -7219,6 +7221,13 @@ HELP_PAGES.push({t:"影子挑戰",art:"",body:()=>`<ul>
  <li><b>勝負</b>　主角倒下，由下一位隊友接手答題。先打倒對方全部的人就贏；打滿 ${Shadow.ROUNDS} 回合比全隊剩餘血量，相同再比答對題數。</li>
  <li><b>獎勵</b>　每天（台北時間 0:00 換）前 ${SH_DAY} 位同學有妖丹：贏或平手 ${SH_GAIN.win}，輸 ${SH_GAIN.lose}。同一位同學每天只算第一次，之後可以繼續切磋，沒有獎勵。中途離開不計次數。影子的本事分輕鬆、相當、挑戰，獎勵相同。</li></ul>`});
 HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，與指定魔王同行觸發共鳴。</li><li>反叛率取兩位素材較低的星級，含覺醒星。二次融合也逐層取低，素材升星後自動更新，不必重煉。融合妖怪自己的熟練度只提升血量和攻擊。班級首發依雲端首次存檔順序。</li></ul>`});
+HELP_PAGES.push({t:"神兵與大雷音寺",art:"",body:`<ul>
+ <li><b>兜率宮</b>　第一卷試煉通過後開放，從大廳進入。之前取得的材料會先保留。</li>
+ <li><b>材料</b>　主線和大雷音寺每答對 1 題得 1 玄鐵，難題得 2。訂正錯題得靈火。打贏主線或大雷音寺守關層，得靈火和五彩神石各 1。</li>
+ <li><b>鍛造</b>　每位主角各有自己的神兵，自動裝備。靈品（2 玄鐵）：主角攻擊 +4。仙品（4 玄鐵、1 靈火）：從三種流派選一種，更換免費。神品（7 玄鐵、2 靈火、1 神石）：可鑲嵌符文。混沌（12 玄鐵、3 靈火、2 神石）：解鎖覺醒。</li>
+ <li><b>連對</b>　連對 3 題選一張造化，5 題得符文，7 題選金色造化。混沌神兵連對 10 題，或累積答對 12 題就會覺醒。答錯會中斷連對，已選的造化保留。神兵追擊會替敵人留最後 1 點血。</li>
+ <li><b>大雷音寺</b>　通過第 32 關「天竺國」後開放，樓層沒有上限，每週一換規則。過關後主角回復 10% 血量，造化和連對保留到下一層。逢 5 的樓層是單一守關魔王，逢 10 是雙魔王；過第 5 層可收藏本週外觀。戰敗、中途返回大廳或換週，都從第 1 層重來。</li>
+ <li><b>班級風雲榜</b>　本週在大雷音寺答滿 10 題才列入正確率。全班本週合計答對 1,000 題，每位同學可以領 3 顆五彩神石。</li></ul>`});
 HELP_PAGES.push({t:"新手教學",body:()=>Object.values(TUT)
   .filter(entry=>!entry.staff||cloudReady()&&cloud.user.role==="teacher")
   .map(entry=>`<details><summary>${esc(entry.t)}</summary><p>${esc(entry.d)}</p></details>`).join("")});

@@ -13,5 +13,6 @@
 #jr .fs-lamps .done{background:radial-gradient(#b98a35,#6d4a1a);opacity:1}
 @media(max-width:800px){#jr .fs-lamps{grid-template-columns:1fr;gap:12px}#jr .fs-lamps button{min-height:118px}#jr .fs-lamps b{font-size:18px}}
 #jr .fs-lamps button:hover:enabled,#jr .fs-lamps button:focus-visible{background:radial-gradient(#ec5a3c,#a3241d);border-color:#ffdf79}
+@media(max-width:600px){#book-go .bk-max{display:none}} /* 手機放不下，上限寫在新手教學 */
 /* 節慶期間奇遇首頁多一張卡，寬螢幕五張排同一列 */
 @media(min-width:1200px){#jr .jwrap:has(.jcard:nth-child(5)){width:min(1360px,96vw)}#jr .jcards:has(>.jcard:nth-child(5)){grid-template-columns:repeat(5,1fr);gap:14px}#jr .jcards:has(>.jcard:nth-child(5)) p{font-size:15px;padding:0 6px}}
