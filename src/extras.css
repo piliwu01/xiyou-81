@@ -39,3 +39,14 @@
 .si-acts button:focus-visible{outline:2px solid #a3301f;outline-offset:2px}
 @media(max-width:600px){.si{border-width:30px 26px;border-image-width:30px 26px}}
 @media(max-height:480px){.si{border-width:22px 30px;border-image-width:22px 30px}.si h4{margin-top:6px}.si-acts{margin-top:6px}}
+/* 關卡卷軸的再劫難度（2026-12-30） */
+#si-jie{flex:none;margin-top:8px;padding-top:6px;border-top:1px solid #9c2b1b55}
+#si-jie[hidden]{display:none}
+#si-jie h4{margin:0 0 4px}
+#si-jie h4 small{margin-left:10px;font:700 14px "Noto Sans TC",sans-serif;color:#2f6b2a}
+.si-lv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.si-lv button{min-height:44px;padding:0;font:900 16px "Noto Serif TC",serif;color:#f6e7c1;white-space:nowrap;cursor:pointer;background:none;border:solid transparent;border-width:9px 12px;border-image:url(art/btn-wood.webp) 42 75 fill/9px 12px;text-shadow:0 1px 0 #1a0c04}
+.si-lv button[aria-pressed=true]{color:#fff3cf;border-image:url(art/btn-red.webp) 72 76 fill/9px 12px}
+.si-lv button:disabled{filter:grayscale(.8) brightness(.75);cursor:not-allowed}
+.si-lv button:focus-visible{outline:2px solid #a3301f;outline-offset:2px}
+@media(max-height:480px){#si-jie{margin-top:4px;padding-top:2px}.si-lv button{min-height:36px;border-width:6px 10px;border-image-width:6px 10px}}

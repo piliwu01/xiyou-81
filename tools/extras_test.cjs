@@ -33,7 +33,7 @@ let pass=0;const ok=n=>{pass++;console.log('通過：'+n)}
  // 記仇
  assert.equal(await run('grudgeLine(STAGES[0])'),'');await run('save.sl[1]=[1,0,5,2]');assert.equal(await run('grudgeLine(STAGES[0])===GRUDGE.yin[0]'),true)
  await run('save.grudge.yin=[1,0,5]');assert.equal(await run('grudgeLine(STAGES[0])===GRUDGE.yin[1]'),true);assert.equal(await run('grudgeLine({...STAGES[0],tower:true})'),'')
- assert.deepEqual(await run(`(()=>{const m={grudge:{yin:[1,0,5],te:[0,2,9]},feat:{a:9}};xtMerge(m,{grudge:{yin:[0,1,8],te:[1,0,3]},feat:{a:4,b:7}});return m})()`),{crit:{},grudge:{yin:[0,1,8],te:[0,2,9]},feat:{a:4,b:7}});ok('記仇：沒打過、輸過、贏過三種台詞；舊存檔可判斷；兩台裝置合併')
+ assert.deepEqual(await run(`(()=>{const m={grudge:{yin:[1,0,5],te:[0,2,9]},feat:{a:9}};xtMerge(m,{grudge:{yin:[0,1,8],te:[1,0,3]},feat:{a:4,b:7}});return m})()`),{crit:{},grudge:{yin:[0,1,8],te:[0,2,9]},feat:{a:4,b:7},jie:{}});ok('記仇：沒打過、輸過、贏過三種台詞；舊存檔可判斷；兩台裝置合併')
  // 真實開戰：20 關帶一家團圓
  await run('for(let i=1;i<=32;i++)save.cleared[i]=1;for(let v=1;v<=8;v++)save.cleared["t"+v]=1;for(const k in BOSS)save.caught[k]=true;save.grudge.niumo=[0,3,1];SHINY_OFF=1;Math.random0=Math.random');
  await run('leaveLobby();pickMain="wk";pickAllies=["niumo","honghai","bl"];stage=STAGES[19];openTeam()');assert.match(await p.textContent('#tm-note'),/羈絆「一家團圓」：全隊攻擊 \+5%/);await shot('team')

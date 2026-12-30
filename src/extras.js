@@ -120,15 +120,38 @@ const stageInfo=(id,s)=>{
   const feats=s?own.filter(f=>save.feat[f.id]).map(f=>`<p>「<b>${f.n}</b>」<br>${f.d}</p>`).join("")+(hid?`<p>還藏著 <b>${hid} 個</b>專屬成就，達成才揭曉。</p>`:own.length?"":"<p>這一關沒有專屬成就。</p>")+`<p class="soft">另有 ${any} 個成就，在任何主線關卡都能達成。</p>`:"<p>卷末試煉沒有隱藏成就。</p>";
   return `<h4>三星條件　${st} / 3</h4><ul>${cond}</ul>${note?`<p class="soft">${note}</p>`:""}<p class="soft">${gift}</p><h4>隱藏成就</h4>${feats}`};
 let siBtn=null;
+/* ---------- 再劫難度（2026-12-30 使用者選甲）：通過第八卷試煉後，關卡可選三種更難的版本，用妖丹入場 ----------
+   倍率依 docs/後期難度試算.md。save.jie[關卡]=打贏過的最高一重（1～3），兩台裝置取較高。獎勵只有稱號，不加戰力。 */
+const JIE=[{lv:1,n:"再劫一重",s:"一重",hp:2,atk:1.4,fee:10,title:"再入紅塵"},{lv:2,n:"再劫二重",s:"二重",hp:3,atk:1.8,fee:20,title:"百劫不磨"},{lv:3,n:"再劫三重",s:"三重",hp:4,atk:2.8,fee:30,title:"鬥戰勝佛"}];
+const JIE_NEED=5;
+let jieSel={lv:0,id:""}; /* 這次選的難度；回地圖或大廳就清掉，「再戰一次」沿用 */
+const jieOpen=()=>!!save.cleared.t8;
+const jieNow=()=>stage&&!stage.tower&&jieSel.lv&&jieSel.id===String(stage.id)&&jieOpen()?JIE[jieSel.lv-1]:null;
+const jieCount=lv=>Object.values(save.jie).filter(x=>x>=lv).length;
+const jieTitles=()=>JIE.filter(j=>jieCount(j.lv)>=JIE_NEED).map(j=>j.title).reverse();
+const jieNote=()=>{const j=jieNow();return j?`<span class="pvline twline"><b>${j.n}</b>：敵人血量 ×${j.hp}、攻擊 ×${j.atk}，出戰花 ${j.fee} 顆妖丹（你有 ${save.dan} 顆）${save.dan<j.fee?"，<span class='warn'>妖丹不夠，請回地圖改選難度</span>":""}</span><br>`:""};
+const jieSettle=won=>{const j=stats.jie;if(!j)return "";
+  const had=jieTitles(),k=String(stage.id);if(won)save.jie[k]=Math.max(save.jie[k]||0,j.lv);
+  const got=jieTitles().filter(t=>!had.includes(t)),n=jieCount(j.lv);
+  return `<div><span>${j.n}</span><b class="gold">${won?"打贏了":"沒打贏"}　入場花 ${j.fee} 顆妖丹${n<JIE_NEED?`<br><small>「${j.title}」進度 ${n} / ${JIE_NEED} 關</small>`:""}</b></div>`
+   +got.map(t=>`<div><span>獲得稱號</span><b class="gold">「${t}」<br><small>可在籤筒的收藏冊更換</small></b></div>`).join("")};
+const jieDraw=()=>{
+  const box=$("si-jie"),on=jieOpen(),id=siBtn?.dataset.trial?"t"+siBtn.dataset.trial:String(STAGES[+siBtn?.dataset.i]?.id),best=save.jie[id]||0;
+  box.hidden=!on;if(!on)return;
+  const j=JIE[jieSel.lv-1];
+  box.innerHTML=`<h4>難度${best?`<small>最高打贏：${JIE[best-1].n}</small>`:""}</h4><div class="si-lv">${[{s:"原本",fee:0},...JIE].map((x,i)=>`<button type="button" data-lv="${i}" aria-pressed="${jieSel.lv===i}" ${save.dan<x.fee?"disabled":""}>${x.s}</button>`).join("")}</div>
+   <p class="soft">${j?`敵人血量 ×${j.hp}、攻擊 ×${j.atk}。入場 ${j.fee} 顆妖丹，輸了不退。`:`再劫敵人更強，入場花 ${JIE.map(x=>x.fee).join("／")} 顆妖丹。`}你有 ${save.dan} 顆。</p>`};
+$("si-jie").onclick=e=>{const b=e.target.closest("[data-lv]");if(!b||b.disabled)return;const v=siBtn.dataset.trial;
+  jieSel={lv:+b.dataset.lv,id:v?"t"+v:String(STAGES[+siBtn.dataset.i].id)};jieDraw();$("si-jie").querySelector(`[data-lv="${jieSel.lv}"]`).focus({preventScroll:true})};
 const siClose=back=>{$("stinfo").classList.remove("on");if(back)siBtn?.focus({preventScroll:true})};
 /* 目前隊伍的羈絆，換人後以編隊畫面為準；沒湊成時不洩漏組合 */
 const tieLine=()=>{const t=tieOf([pickMain,...fuCleanTeam(pickAllies)]);return `<p class="tie">${t?`目前隊伍的羈絆：<b>${t.n}</b>，${TIE_UP[t.up]}`:"目前隊伍沒有羈絆，線索在「圖鑑」。"}</p>`};
 const openStageInfo=b=>{
   siBtn=b;const v=b.dataset.trial,s=v?null:STAGES[+b.dataset.i];
   $("si-h").innerHTML=v?`卷末試煉<small>隨機兩隻本卷魔王</small>`:`${s.name}<small>${b.querySelector(".nan").textContent}・${BOSS[s.boss].n}</small>`;
-  $("si-body").innerHTML=stageInfo(v?"t"+v:s.id,s)+tieLine();$("stinfo").classList.add("on");$("stinfo").firstElementChild.scrollTop=0;$("si-go").focus({preventScroll:true})};
+  $("si-body").innerHTML=stageInfo(v?"t"+v:s.id,s)+tieLine();jieSel={lv:0,id:""};jieDraw();$("stinfo").classList.add("on");$("si-body").scrollTop=0;$("si-go").focus({preventScroll:true});if(jieOpen())coach("jie")};
 $("si-go").onclick=()=>{const b=siBtn;siClose();mapGo(b)};$("si-back").onclick=()=>siClose(true);
 $("stinfo").addEventListener("click",e=>{if(e.target===$("stinfo"))siClose(true)});
 $("stinfo").addEventListener("keydown",e=>{
   if(e.key==="Escape"){e.preventDefault();e.stopPropagation();siClose(true)}
-  if(e.key==="Tab"){e.preventDefault();(document.activeElement===$("si-go")?$("si-back"):$("si-go")).focus()}});
+  if(e.key==="Tab"){e.preventDefault();const l=[...$("stinfo").querySelectorAll("button:not(:disabled)")].filter(b=>b.offsetParent),i=l.indexOf(document.activeElement);l[(i+(e.shiftKey?-1:1)+l.length)%l.length].focus()}});

@@ -345,3 +345,27 @@ a.lb-ev:focus-visible{outline:2px solid #fff1a9;outline-offset:2px}
 #party .lookbtn,#team .lookbtn{width:100%;min-height:34px;margin:2px 0 0;padding:0;font:900 13px "Noto Serif TC",serif;color:#f6e7c1;text-shadow:0 1px 0 #1a0c04;white-space:nowrap;cursor:pointer;background:none;border-style:solid;border-color:transparent;border-width:6px 10px;border-image:url(art/btn-wood.webp) 42 75 fill/6px 10px;image-rendering:pixelated}
 #party .lookbtn:hover,#team .lookbtn:hover{filter:brightness(1.2)}
 #party .lookbtn:focus-visible,#team .lookbtn:focus-visible{outline:2px solid #f2c14e;outline-offset:1px}
+/* 2026-12-30 第二次健檢：平板直拿時上緣四個小牌改窄，難數、收服、神佛、音樂才放得下 */
+@media (min-width:761px) and (max-width:1000px){
+ .lb-top{padding:12px 10px;gap:8px}
+ .lb-top .lb-me{border-width:9px 14px!important;padding:3px 4px;gap:8px;min-width:0}
+ .lb-top .lb-av{width:42px;height:42px}
+ .lb-top .lb-me b{font-size:15px;white-space:nowrap}
+ .lb-top .lb-whorow{gap:5px}
+ .lb-top .lb-acct{padding:3px 4px;letter-spacing:0}
+ .lb-top .lb-prog>:first-child{flex:none}
+ .lb-top .lb-bar{width:52px}
+ .lb-top .lb-res{gap:5px;flex:none}
+ .lb-top .lb-chip{border-width:7px 10px!important;padding:0 2px;gap:4px;font-size:13px}
+ .lb-top .lb-chip img{width:22px!important;height:22px!important}
+ .lb-top .lb-ic{width:22px;height:22px;font-size:12px}
+}
+/* 2026-12-30 第二次健檢：矮螢幕（1366×768、平板橫放）編隊頁上半部縮矮，神兵與天賦鈕不用捲動就看得到 */
+@media (min-width:761px) and (max-height:860px){
+ .pt-wrap{padding-top:10px;gap:8px}
+ .pt-slot .pic{height:78px}
+ .pt-slot .pic img{max-height:78px}
+ .pt-roster,.pt-info{border-width:20px 14px!important}
+}
+/* 2026-12-30 第二次健檢：地圖木牌左右框改窄，「錯題本（12）」「題庫（老師）」不會壓到框 */
+#map .maprow .go2{border-left-width:10px;border-right-width:10px;border-image-width:10px 10px;padding:0}

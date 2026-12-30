@@ -52,8 +52,8 @@ const gcRoll=n=>{const g=gcG(),rs=[];
   for(let i=0;i<n;i++){g.pity++;const x=Math.random();let r=g.pity>=GC.pity?3:x<GC.rate[3]?3:x<GC.rate[3]+GC.rate[2]?2:1;if(r===3)g.pity=0;rs.push(r)}
   if(n>=10&&!rs.some(r=>r>=2))rs[n-1]=2;
   return rs.map(r=>{const l=gcByR(r),c=l[Math.floor(Math.random()*l.length)],isNew=!g.own[c.id];g.own[c.id]=(g.own[c.id]||0)+1;g.n++;if(!isNew)g.xiang+=GC.xiang[r];return {c,isNew}})};
-/* 稱號與頭像框：鎮妖塔的稱號／塔頂框＋集滿一卷魔王卡的「第○卷成語通」＋仙品師徒卡的頭像框 */
-const gcTitles=()=>{const t=save.tower.title,g=gcG(),out=[];if(t.top)out.push("鎮妖塔・塔頂");if(t.ten)out.push("鎮妖塔・十層");
+/* 稱號與頭像框：鎮妖塔的稱號／塔頂框＋集滿一卷魔王卡的「第○卷成語通」＋仙品師徒卡的頭像框；再劫稱號在 extras.js */
+const gcTitles=()=>{const t=save.tower.title,g=gcG(),low=JIE[0].title,jt=jieTitles(),out=jt.filter(x=>x!==low);if(t.top)out.push("鎮妖塔・塔頂");if(t.ten)out.push("鎮妖塔・十層");if(jt.includes(low))out.push(low);
   for(let v=1;v<=8;v++){const l=gcByR(1).filter(c=>c.vol===v);if(l.length&&l.every(c=>g.own[c.id]))out.push(`第${GC_VOLN[v-1]}卷成語通`)}return out};
 const gcFrames=()=>{const g=gcG(),out=[];if(save.tower.title.top)out.push(["tower","鎮妖塔・塔頂","art/tower-frame.webp"]);
   for(const k of ["wk","bj","ss","bl"])if(g.own["h-"+k])out.push([k,CH[k].n,`art/${GC_FRAME[k]}.webp`]);return out};
