@@ -103,13 +103,19 @@ try{
     assert.match(few.day,/^\d{4}-\d\d-\d\d$/);
     assert.deepEqual(few.peers.map(p=>p.name).sort(),['student1','student2']);
     assert.deepEqual(few.peers.find(p=>p.name==='student1').team,['ss','yin','fu23','bl']);
+    // 養成摘要：只留算加成的欄位，壞資料歸零。
+    sqlite.prepare('UPDATE xiyou_progress SET data=? WHERE user_id=?').run(JSON.stringify({lastMain:'ss',lastAllies:['yin'],dan:987,
+      sf:{eq:'laojun',on:['guanyin-0','<b>'],dao:{guanyin:99,taibai:5}},relic:{lv:[1,2,9,'x'],total:[987]},talents:{ss:{war:1,guard:-3,self:'a'},wk:{war:3}},
+      bond:{甲:12,乙:-1},gacha:{own:{'b-yin':2,'h-wk':1}},cleared:{1:3,t3:1,5:3}}),'student2');
+    const g2=(await api(shadow,'student0',{})).peers.find(p=>p.name==='student2').grow;
+    assert.deepEqual(g2,{sf:{eq:'laojun',on:['guanyin-0'],dao:{guanyin:60}},relic:{lv:[1,2,4,0]},talents:{ss:{war:1,guard:0,self:0}},bond:{甲:12},gacha:{own:{'b-yin':1}},cleared:{1:3,t3:1}});
     for(let i=3;i<8;i++)put('student'+i,'bl',['niumo','wk','fu0','bj']);
     const seen=new Map();
     for(let i=0;i<40;i++){
       const {peers}=await api(shadow,'student0',{});
       assert.equal(peers.length,3);assert.equal(new Set(peers.map(p=>p.key)).size,3);
       for(const p of peers){
-        assert.deepEqual(Object.keys(p),['key','name','team']);assert.match(p.key,/^[a-f0-9]{12}$/);
+        assert.deepEqual(Object.keys(p),['key','name','team','grow']);assert.deepEqual(Object.keys(p.grow),['sf','relic','talents','bond','gacha','cleared']);assert.ok(!/987|private/.test(JSON.stringify(p)));assert.match(p.key,/^[a-f0-9]{12}$/);
         assert.ok(p.team.length<=4);assert.ok(!['student0','outsider'].includes(p.name));
         assert.equal(seen.get(p.name)||p.key,p.key);seen.set(p.name,p.key);
       }

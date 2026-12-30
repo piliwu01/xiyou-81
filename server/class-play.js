@@ -115,10 +115,27 @@ async function towerInfo(db,cls,user,month){
   return out;
 }
 // 同班其他學生最後儲存的編隊。班級與本人只取自登入資料，略過尚未編隊者。
+// 影子挑戰用的養成摘要：只留算加成要用的欄位，逐一檢查型別；形狀和存檔相同，前端用同一支 shPow 計算。
+function growOf(text,team){
+  let g;try{g=JSON.parse(text)||{};}catch{g={};}
+  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{},int=(v,max)=>Number.isInteger(v)&&v>0?Math.min(v,max):0;
+  const sf=obj(g.sf),key=/^[a-z]{2,10}$/,on=(Array.isArray(sf.on)?sf.on:[]).filter(k=>typeof k==='string'&&/^[a-z]{2,10}-[0-2]$/.test(k)).slice(0,60);
+  const used=new Set(on.map(k=>k.split('-')[0])),own=obj(g.own),cleared=obj(g.cleared),t=obj(obj(g.talents)[team[0]]);
+  return {
+    sf:{eq:typeof sf.eq==='string'&&key.test(sf.eq)?sf.eq:'',on,dao:Object.fromEntries(Object.entries(obj(sf.dao)).filter(([k])=>used.has(k)).map(([k,v])=>[k,int(v,60)]))},
+    relic:{lv:roles.map((_,i)=>int(Array.isArray(g.lv)?g.lv[i]:0,4))},
+    talents:{[team[0]]:{war:int(t.war,3),guard:int(t.guard,3),self:int(t.self,3)}},
+    bond:Object.fromEntries(Object.entries(obj(g.bond)).filter(([k,v])=>k.length<=20&&int(v,1)).slice(0,80).map(([k,v])=>[k,int(v,20)])),
+    gacha:{own:Object.fromEntries(team.flatMap(k=>['h-'+k,'b-'+k]).filter(k=>own[k]).map(k=>[k,1]))},
+    cleared:Object.fromEntries(['1',...Array.from({length:8},(_,i)=>'t'+(i+1))].filter(k=>int(cleared[k],3)).map(k=>[k,int(cleared[k],3)])),
+  };
+}
 async function classTeams(db,cls,me){
   const {results}=await db.prepare(`SELECT u.id,u.display_name AS name,
     json_extract(p.data,'$.lastMain') AS leader,
-    json_extract(p.data,'$.lastAllies') AS members
+    json_extract(p.data,'$.lastAllies') AS members,
+    json_object('sf',json_extract(p.data,'$.sf'),'lv',json_extract(p.data,'$.relic.lv'),'talents',json_extract(p.data,'$.talents'),
+      'bond',json_extract(p.data,'$.bond'),'own',json_extract(p.data,'$.gacha.own'),'cleared',json_extract(p.data,'$.cleared')) AS grow
     FROM users u JOIN xiyou_progress p ON p.user_id=u.id
     WHERE u.role='student' AND u.class_name=? AND u.id<>? AND u.must_change=0
     AND json_valid(p.data) AND json_type(p.data,'$.lastAllies')='array'
@@ -132,7 +149,7 @@ async function classTeams(db,cls,me){
       if(roles.includes(id)||monsters.includes(id)||/^fu(?:[0-9]|1[0-9]|2[0-3])$/.test(id))team.push(id);
       if(team.length===4)break;
     }
-    teams.push({id:row.id,name:String(row.name||'同班同學').slice(0,30),team});
+    teams.push({id:row.id,name:String(row.name||'同班同學').slice(0,30),team,grow:growOf(row.grow,team)});
   }
   return teams;
 }
@@ -152,7 +169,7 @@ export async function classPlay(env,user,path,method,body,url,req){
   if(path==='/class/shadow'&&method==='POST'){
     if(teacher)reject('僅限學生挑戰同班影子。',403);
     const teams=(await classTeams(db,cls,user.id)).slice(0,3);
-    return {day,peers:await Promise.all(teams.map(async t=>({key:(await sha(day+'|shadow|'+user.id+'|'+t.id)).slice(0,12),name:t.name,team:t.team})))};
+    return {day,peers:await Promise.all(teams.map(async t=>({key:(await sha(day+'|shadow|'+user.id+'|'+t.id)).slice(0,12),name:t.name,team:t.team,grow:t.grow})))};
   }
   if(path==='/class/fusion'&&method==='GET'){
     const {results}=await db.prepare(`SELECT f.fusion id,u.display_name name FROM xiyou_fusion_first f

@@ -9,6 +9,27 @@ const shUnit=k=>{
   if(CH[k])return {k,e:CH[k].e,max:Shadow.HERO[k].hp,as:Shadow.HERO[k].as,n:CH[k].n,s:CH[k].s,skill:CH[k].skill,line:CH[k].line,img:CH[k].img,fr:CH[k].fr,flip:false};
   const t=fuMap.get(k);if(t)return {k,e:t.e,max:Shadow.KIND.atk.hp,as:"atk",n:t.n,s:t.n,skill:t.skill,img:fuPic(t,false),fr:"",flip:true};
   const b=BOSS[k],x=Shadow.KIND[b.ally.ai];return {k,e:b.e,max:x.hp,as:x.as,n:b.n,s:b.s,skill:b.ally.skill,img:b.img,fr:b.fr,flip:true}};
+/* 玩家當下的加成（2026-12-30 使用者要求）。s＝自己的存檔，或伺服器給的同班摘要（欄位名相同）。
+   只取能換算成百分比的加成：神佛加持、靈台方寸、神兵、天賦、星等、覺醒、真身。關卡卷數的倍率不算。
+   妖氣盾、士氣上限、大招、窩裡反、道具在這裡沒有對應，不生效。lead＝只給主角。數字要和 SF 的說明一致。 */
+const SH_SF={taibai:{atk:10},guanyin:{hp:10},lingji:{cut:10},weituo:{hp:15,cut:8},laojun:{atk:12},wenshu:{cut:10},lijing:{lead:5},nezha:{lead:12,hp:10},yudi:{cut:10},longwang:{heal:3},maori:{atk:10},dizang:{cut:10},erlang:{lead:15,hp:10},mile:{cut:10},puxian:{},nanji:{hp:10},taiyi:{atk:5,energy:1},taiyin:{cut:12},juling:{lead:8},sitian:{cut:12}};
+const SH_AB={"guanyin-0":{heal:2},"longwang-0":{heal:2},"taiyin-0":{heal:2},"laojun-1":{energy:1},"juling-1":{lead:8},"sitian-0":{hp:8},"nanji-0":{hp:5}};
+const SH_ARM=[0,8,12,16,20],SH_TIER=["","靈品","仙品","神品","混沌"]; /* 靈品的攻擊 +4 約為主角基礎攻擊的 8%；往上每階再 +4% */
+function shPow(s,ids){
+  const g={atk:0,hp:0,lead:0,cut:0,heal:0,energy:0},own=s.gacha?.own||{},won=s.cleared||{},sf=s.sf||{},from=[],add=o=>{for(const k in o)g[k]+=o[k]};
+  if(SF[sf.eq]&&(SF[sf.eq].start||won["t"+SF[sf.eq].vol])){add(SH_SF[sf.eq]);from.push(SF[sf.eq].n)}
+  const ab=Object.keys(SH_AB).filter(k=>{const [a,i]=k.split("-");return (sf.on||[]).includes(k)&&(sf.dao?.[a]||0)>=SF_NODES[+i]});ab.forEach(k=>add(SH_AB[k]));if(ab.length)from.push("靈台方寸");
+  const h=["wk","bj","ss","bl"].indexOf(ids[0]),lv=won.t1?Math.min(4,s.relic?.lv?.[h]||0):0;if(lv){g.lead+=SH_ARM[lv];from.push(SH_TIER[lv]+"神兵")}
+  const t=cleanTalents(s)[ids[0]]||{};let lhp=0;if(t.war){g.lead+=3}if(t.guard)lhp=5;if(t.war||t.guard)from.push("天賦");
+  const us=ids.map((k,i)=>{let n=0;if(CH[k])n=own["h-"+k]?5:0;else{const cy=fuMap.has(k)?"融合・"+fuMap.get(k).n:BOSS[k].cy;n=10*(Math.min(2,Math.floor((s.bond?.[cy]||0)/BOND_PER))+(!fuMap.has(k)&&own["b-"+k]?1:0))}
+    return {atk:g.atk+n+(i?0:g.lead),hp:g.hp+n+(i?0:lhp),own:n}});
+  if(us.some(u=>u.own))from.push("星等");
+  const avg=k=>Math.round(us.reduce((a,u)=>a+u[k],0)/us.length);
+  return {us,cut:g.cut,heal:g.heal,energy:g.energy,from,atk:avg("atk"),hp:avg("hp")}}
+const shPowUp=(units,p)=>units.map((u,i)=>({...u,atk:p.us[i].atk,max:Math.round(u.max*(1+p.us[i].hp/100))}));
+/* 綜合戰力：每回合輸出 × 耐打程度，沒有加成是 100 */
+const shScore=p=>Math.round(100*(1+p.atk/100)*(1+p.hp/100)/(1-p.cut/100)*(1+p.heal*.04));
+const shPowText=p=>[p.atk&&`攻 +${p.atk}%`,p.hp&&`血 +${p.hp}%`,p.cut&&`減傷 ${p.cut}%`,p.heal&&`每回合回血 ${p.heal}%`,p.energy&&`能量 +${p.energy}`].filter(Boolean).join("・")||"還沒有加成";
 /* 不足 4 人由還沒上場的師徒補位 */
 const shTeam=ids=>{const t=ids.filter((k,i)=>(CH[k]||fuMap.has(k)||Object.hasOwn(BOSS,k))&&ids.indexOf(k)===i);for(const k of ["wk","bj","ss","bl"])if(t.length<4&&!t.includes(k))t.push(k);return t.slice(0,4)};
 /* 我方沿用自己的異色與心魔造型 */
@@ -25,15 +46,17 @@ const pic=(u,left,cls="")=>`<img class="${cls} ${u.flip!==left?"sh-flip":""}" sr
 const trio=(us,left)=>`<div class="sh-trio ${left?"shade":""}">${pic(us[1],left)}${pic(us[0],left,"lead")}${pic(us[2],left)}${pic(us[3],left)}</div>`;
 const roster=us=>us.map(u=>`<span>${u.s}<small>${u.e}・${Shadow.AS[u.as][0]}</small></span>`).join("　");
 const seen=p=>p.key&&shBook().got[p.key];
+const powOf=p=>shPow(p.grow||{},shTeam(p.team)),myPow=()=>shPow(save,shMine().map(u=>u.k));
+const versus=(p,m)=>{const r=shScore(p)/shScore(m);return r>1.15?"比你強":r<.87?"比你弱":"和你差不多"};
 
 /* ---- 選對手 ---- */
 function list(msg=note){
-  note="";const b=shBook(),mine=shMine(),n=Object.keys(b.got).length,u=Shadow.ULT[mine[0].k],left=SH_DAY-n;
+  note="";const b=shBook(),mine=shMine(),mp=myPow(),n=Object.keys(b.got).length,u=Shadow.ULT[mine[0].k],left=SH_DAY-n;
   const tip=msg||(practice?"練習隊伍不給妖丹，可以放心試招。":left?`今天還有 ${left} 場有獎勵：贏或平手 ${SH_GAIN.win} 妖丹，輸也有 ${SH_GAIN.lose} 妖丹。`:"今天 3 場獎勵都領完了，還是可以繼續切磋。");
   jrShow("影子挑戰",`<p role="status">${tip}</p>
-  <div class="jgrid sh-peers">${peers.map((p,i)=>{const us=shTeam(p.team).map(shUnit);return btn("sh-peer:"+i,`<b>${esc(p.name)}</b>${trio(us,true)}<p>${roster(us)}</p>${seen(p)?`<em>今天切磋過了</em>`:""}`,false,i===pick?"chosen":"")}).join("")}</div>
+  <div class="jgrid sh-peers">${peers.map((p,i)=>{const us=shTeam(p.team).map(shUnit);return btn("sh-peer:"+i,`<b>${esc(p.name)}</b>${trio(us,true)}<p>${roster(us)}<br><span class="sh-pow">戰力 ${shScore(powOf(p))}・${versus(powOf(p),mp)}</span></p>${seen(p)?`<em>今天切磋過了</em>`:""}`,false,i===pick?"chosen":"")}).join("")}</div>
   <div class="sh-tiers"><b>影子的本事</b>${Object.entries(Shadow.TIER).map(([k,t])=>btn("sh-tier:"+k,t.n,false,k===b.t?"chosen":"")).join("")}</div>
-  <div class="sh-mine"><div>${trio(mine,false)}</div><p><b>我的隊伍</b><br>${roster(mine)}<br>絕技「${u[0]}」：${u[1]}</p></div>
+  <div class="sh-mine"><div>${trio(mine,false)}</div><p><b>我的隊伍　戰力 ${shScore(mp)}</b><br>${roster(mine)}<br><span class="sh-pow">${shPowText(mp)}</span>${mp.from.length?`<span class="sh-from">（${mp.from.join("、")}）</span>`:""}<br>絕技「${u[0]}」：${u[1]}</p></div>
   <footer>${btn("sh-go","開戰",false,"gold")}${btn("sh-team","更換編隊")}${practice?"":btn("sh-swap","換一批對手")}</footer>`);
 }
 async function open(fresh=false){
@@ -45,7 +68,8 @@ async function open(fresh=false){
     rows=r.peers||[];if(!rows.length)msg="班上還沒有同學存過編隊，先和練習隊伍過招。練習不給妖丹。"}
   catch{msg="目前連不上同班名單，先和練習隊伍過招。練習不給妖丹。"}
   if(g!==gen||cg!==cloud.generation||$("jr").hidden)return;
-  practice=!rows.length;peers=practice?SH_PRACTICE:rows;peerDay=shToday();pick=Math.max(0,peers.findIndex(p=>!seen(p)));list(msg);
+  practice=!rows.length;peers=practice?SH_PRACTICE:rows;peerDay=shToday();const me=shScore(myPow());
+  pick=peers.map((p,i)=>[seen(p)?1:0,Math.abs(shScore(powOf(p))-me),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2])[0][2]; /* 先選還沒切磋過、戰力最接近的 */list(msg);
 }
 function click(act,k){
   if(act==="sh-swap")open(true);
@@ -64,7 +88,7 @@ const ultName=u=>Shadow.ULT[u.k]?.[0]||"奮力重擊",who=u=>(u.w==="me"?"":foe.
 function hud(){
   for(const [w,p] of [["me","m"],["foe","f"]]){const t=S[w],v=Math.ceil(100*t.us.reduce((a,u)=>a+hp[u.id],0)/t.us.reduce((a,u)=>a+u.max,0));
     $("sh-"+p+"h").textContent=`全隊 ${v}%`;$("sh-"+p+"1").style.width=$("sh-"+p+"2").style.width=v+"%";
-    $("sh-"+p+"s").innerHTML=[`能量 <span class="sh-orbs">${"●".repeat(t.energy)}${"○".repeat(3-t.energy)}</span>`,t.def&&"防禦",t.taunt>0&&"鐵壁",t.calm>0&&"護體",t.up&&"主角 +25%"].filter(Boolean).join("・");
+    $("sh-"+p+"s").innerHTML=[`能量 <span class="sh-orbs">${"●".repeat(t.energy)}${"○".repeat(3-t.energy)}</span>`,t.def&&"防禦",t.cut>0&&`減傷 ${t.cut}%`,t.taunt>0&&"鐵壁",t.calm>0&&"護體",t.up&&"主角 +25%"].filter(Boolean).join("・");
     for(const u of t.us){const n=node(u.id);n.querySelector(".sh-plate u").style.width=100*hp[u.id]/u.max+"%";n.classList.toggle("out",hp[u.id]<=0);n.classList.toggle("aim",!busy&&u.id===aim)}}
   $("sh-round").textContent=`第 ${Math.min(S.round,Shadow.ROUNDS)} / ${Shadow.ROUNDS} 回合`;$("sh-speed").textContent=`動畫 ×${battleSpeed}`;
   const u=Shadow.lead(S.me);if(!u)return;const E=S.me.energy;
@@ -117,7 +141,7 @@ async function fight(){
   await bankReady;if(g!==gen){busy=false;return}
   if(bankEmpty()){busy=false;$("jr").hidden=true;setRet("lobby");await noBank();return}
   const mine=shMine();day=shToday();foe={...p,tier:shBook().t};
-  S=Shadow.start(mine,shTeam(p.team).map(shUnit));log=[];boost=0;aim="foe0";leads={me:"me0",foe:"foe0"};hp={};
+  {const m=myPow(),f=powOf(p);S=Shadow.start(shPowUp(mine,m),shPowUp(shTeam(p.team).map(shUnit),f),m,f)}log=[];boost=0;aim="foe0";leads={me:"me0",foe:"foe0"};hp={};
   const us=[...S.me.us,...S.foe.us];for(const u of us)hp[u.id]=u.hp;
   stage=null;stats={asked:0,right:0,learned:new Set(),wrongs:[]};
   $("jr").hidden=true;$("sh-field").innerHTML=S.foe.us.map(actor).join("")+S.me.us.map(actor).join("");
@@ -133,7 +157,8 @@ async function move(cmd){
   log.push(ok);save.stat.asked++;if(ok)save.stat.right++;persist();
   await turn("me",cmd,bo,ok,g);if(g!==gen)return;
   if(!Shadow.over(S)){await wait(350);if(g!==gen)return;const m=Shadow.think(S,foe.tier);await turn("foe",m.cmd,m.boost,m.ok,g);if(g!==gen)return}
-  if(Shadow.live(S.me).length&&Shadow.live(S.foe).length)Shadow.end(S);
+  if(Shadow.live(S.me).length&&Shadow.live(S.foe).length){const ev=Shadow.end(S);
+    if(ev.length){line("神佛加持，回復血量");for(const e of ev){hp[e.u]=e.hp;num(e.u,"+"+e.heal,true)}hud();await wait(650);if(g!==gen)return}}
   if(Shadow.over(S))return finish(g);
   await wait(300);if(g===gen)ready();
 }

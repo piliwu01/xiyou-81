@@ -8,7 +8,8 @@ const HOOK=`if(FAST){window.check=code=>eval(code)
  EASY=Q("易",30);MED=Q("中",30);HARD=Q("難",30)
  save.caught={niumo:true,honghai:true,baiyan:true};save.wrong={};save.dan=0;pickMain=save.lastMain="wk";pickAllies=save.lastAllies=["niumo","baiyan","bl"]
  cloudSave=async()=>true;cloudDirty=()=>{};cloud.on=true;cloud.user={role:"student",className:"999"};window.posts=[]
- window.mock=[{key:"aaa",name:"王小明同學",team:["bj","niumo","fu0","baixiang"]},{key:"bbb",name:"林",team:["ss"]},{key:"ccc",name:"陳大文",team:["bl","dapeng","jiuling","fu23"]}]
+ window.mock=[{key:"aaa",name:"王小明同學",team:["bj","niumo","fu0","baixiang"]},{key:"bbb",name:"林",team:["ss"]},{key:"ccc",name:"陳大文",team:["bl","dapeng","jiuling","fu23"],grow:{sf:{eq:"longwang",on:["guanyin-0"],dao:{guanyin:10}},relic:{lv:[4,4,4,4]},talents:{bl:{war:1,guard:1,self:0}},bond:{},gacha:{own:{"b-dapeng":1}},cleared:{1:1,t1:1,t4:1}}}]
+ save.sf={eq:"laojun",on:["guanyin-0"],dao:{guanyin:10}};save.cleared={1:3,t1:1,t3:1};save.relic={lv:[4,0,0,0]};save.gacha.own["b-niumo"]=1
  api=async(p,o)=>{posts.push(p);if(p!=="/class/shadow")throw Error(p);if(window.down)throw Error("離線");return {day:"x",peers:mock}}
  journeyUI.home()}`
 /* 出界、擠字、點不到的按鈕、角色離開畫面 */

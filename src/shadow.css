@@ -20,6 +20,9 @@
 #jr:has(.sh-peers) h1{font-size:clamp(30px,4vw,46px);margin:8px auto 2px}
 #jr:has(.sh-peers) footer{margin:12px auto 0}
 #jr .sh-tiers button{min-width:110px}
+#jr .sh-pow{color:#9fe0a6}
+#jr .sh-mine p .sh-pow{white-space:normal}
+@media(max-width:600px){#jr .sh-mine p .sh-from{display:none}#jr .sh-mine p{line-height:1.35}} /* 手機放不下，來源寫在規則頁 */
 #jr .sh-mine{display:grid;grid-template-columns:minmax(0,300px) minmax(0,440px);justify-content:center;align-items:center;gap:16px;margin-top:12px;text-align:left}
 
 /* 背景只鋪到指令區上緣，草地才夠四個人前後站 */
@@ -106,3 +109,4 @@
  #sh-say{font-size:15px;height:22px;line-height:22px;margin-bottom:2px}.dyv #sh-moves button{min-height:44px;border-width:8px 14px;border-image-width:8px 14px}#sh-moves b{font-size:17px}#sh-moves span{font-size:13px}
  .sh-tools{margin-top:2px}.dyv .sh-tools button{min-height:36px}
 }
+@media(max-width:380px){#jr .sh-peers{gap:5px;margin:4px auto}#jr .sh-peers button{padding:2px 6px}#jr .sh-peers p{line-height:1.25;margin:0 0 2px}#jr .sh-peers .sh-trio{height:58px}#jr .sh-tiers button{padding:7px 4px}#jr .sh-mine{margin-top:4px}#jr:has(.sh-peers) footer{margin-top:6px}}

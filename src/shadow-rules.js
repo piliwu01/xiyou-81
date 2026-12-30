@@ -1,5 +1,6 @@
 /* ---------- 影子挑戰規則（2026-12-30）：純計算，不碰畫面。tools/shadow_test.cjs 也直接讀這個檔 ----------
-   單位 {k 代號, e 五行, as 類型 atk／def／heal／up, max 血量}。等級、星等、天賦、神兵、裝備都不算，大家一樣強。
+   單位 {k 代號, e 五行, as 類型 atk／def／heal／up, max 血量}。基礎值大家一樣；2026-12-30 使用者要求加上各玩家當下的加成：
+   單位可帶 atk（攻擊 +%），max 先算好；隊伍可帶 {cut 受傷 −%, heal 每回合結束回血 %, energy 開場能量}。加成由 shadow.js 的 shPow 算。
    動作函式會立刻結算，並回傳事件 [{u 目標, dmg 或 heal, hp 結算後血量, weak 是否相剋}]，畫面照順序演出。 */
 const Shadow=(()=>{
 const ROUNDS=7,ATK=37,WEAK=1.3;
@@ -11,16 +12,16 @@ const HERO={wk:{hp:95,as:"atk"},bj:{hp:115,as:"def"},ss:{hp:105,as:"heal"},bl:{h
 const KIND={atk:{hp:100,as:"atk"},brk:{hp:101,as:"def"},sup:{hp:103,as:"heal"},dis:{hp:98,as:"up"}};
 const AS={atk:["攻","傷害較高"],def:["守","攻擊，並替血最少的人擋一擊"],heal:["補","有人血不到六成就補血"],up:["助","攻擊，主角下次傷害 +25%"]};
 const ULT={wk:["七十二變","攻擊對方全體"],bj:["鐵壁招架","2 回合替全隊挨打，傷害剩 4 成"],ss:["捲簾護體","全隊回 30% 血，2 回合減傷"],bl:["龍馬精神","攻擊對方全體，能量 +1"]};
-const team=(w,us)=>({w,us:us.map((u,i)=>({...u,id:w+i,w,hp:u.max,guard:false})),energy:1,mood:1,def:false,taunt:0,tb:"",calm:0,up:false,right:0,asked:0});
+const team=(w,us,g={})=>({w,cut:g.cut||0,heal:g.heal||0,us:us.map((u,i)=>({...u,id:w+i,w,hp:u.max,guard:false})),energy:Math.min(3,1+(g.energy||0)),mood:1,def:false,taunt:0,tb:"",calm:0,up:false,right:0,asked:0});
 /* 我方先出手，所以影子開場多 1 格能量 */
-const start=(a,b)=>({me:team("me",a),foe:{...team("foe",b),energy:2},round:1});
+const start=(a,b,ga,gb={})=>({me:team("me",a,ga),foe:team("foe",b,{...gb,energy:(gb.energy||0)+1}),round:1});
 const other=w=>w==="me"?"foe":"me",live=t=>t.us.filter(u=>u.hp>0);
 const lead=t=>live(t)[0]; /* 主角倒下時，由下一位接手答題 */
 const pct=t=>t.us.reduce((a,u)=>a+u.hp,0)/t.us.reduce((a,u)=>a+u.max,0),weak=(a,b)=>BEAT[a.e]===b.e;
 function hit(S,a,t,mult){
   const T=S[t.w],tk=T.taunt>0&&T.us.find(u=>u.id===T.tb&&u.hp>0);if(tk)t=tk;
   if(t.hp<=0)t=lead(T);if(!t)return null;
-  const wk=weak(a,t);let d=ATK*mult*S[a.w].mood*(wk?WEAK:1);
+  const wk=weak(a,t);let d=ATK*mult*S[a.w].mood*(wk?WEAK:1)*(1+(a.atk||0)/100)*(1-T.cut/100);
   if(tk)d*=.4;if(T.def)d*=.6;if(T.calm>0)d*=.85;if(t.guard){d*=.5;t.guard=false}
   d=Math.min(t.hp,Math.max(1,Math.round(d)));t.hp-=d;return {u:t.id,dmg:d,hp:t.hp,weak:wk};
 }
@@ -48,7 +49,8 @@ function assist(S,a,tid){
   const e=hit(S,a,aim,a.as==="atk"?.62:.45);if(a.as==="def")low.guard=true;if(a.as==="up")t.up=true;
   return {kind:a.as==="heal"?"atk":a.as,on:low.id,ev:e?[e]:[]};
 }
-function end(S){for(const w of ["me","foe"])S[w].energy=Math.min(3,S[w].energy+1);S.round++}
+/* 回合結束：神佛的每回合回血（分出勝負就不回），雙方能量 +1 */
+function end(S){const ev=[];for(const w of ["me","foe"]){const t=S[w];t.energy=Math.min(3,t.energy+1);if(t.heal&&live(S[other(w)]).length)for(const u of live(t)){const e=mend(u,u.max*t.heal/100);if(e.heal)ev.push(e)}}S.round++;return ev}
 /* 影子的決定：指令、蓄力、答對與否、目標 */
 function think(S,tier,rnd=Math.random){
   const t=S.foe,r=rnd();let cmd="skill",boost=0;

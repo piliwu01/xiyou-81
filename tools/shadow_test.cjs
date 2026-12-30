@@ -38,6 +38,10 @@ ok('任何打法都會結束，血量與能量不出界',()=>{for(let n=0;n<3000
   while(!C.over(s)){for(const w of ['me','foe']){if(C.over(s))break;C.begin(s,w);const m=w==='me'?{cmd:s.me.energy>=3?'ult':['def','skill'][n%2],boost:0,ok:Math.random()<.6}:C.think(s,'hard');C.act(s,w,m.cmd,m.cmd==='skill'?m.boost:0,m.ok,C.aimOf(s,'even'));const L=C.lead(s[w]);for(const x of s[w].us)if(x!==L&&x.hp>0&&!C.over(s))C.assist(s,x,'foe1')
    for(const t of [s.me,s.foe]){assert.ok(t.energy>=0&&t.energy<=3);for(const x of t.us)assert.ok(Number.isInteger(x.hp)&&x.hp>=0&&x.hp<=x.max)}}C.end(s)}
   assert.ok(['win','lose','draw'].includes(C.result(s)))}})
+ok('加成：攻擊、減傷、回合回血、開場能量',()=>{
+  const s=C.start([{...u('x'),atk:50}],same('y'),{energy:1,heal:10},{cut:20,energy:1});assert.deepEqual([s.me.energy,s.foe.energy],[2,3])
+  assert.equal(go(s,'skill',0,true)[0].dmg,Math.round(37*1.15*1.5*.8));s.me.us[0].hp=95;assert.deepEqual(C.end(s).map(e=>e.heal),[5]);assert.deepEqual(C.end(s),[])
+  s.me.us[0].hp=50;s.foe.us.forEach(x=>x.hp=0);assert.deepEqual(C.end(s),[])})
 /* 存檔 */
 const ui=fs.readFileSync('src/shadow.js','utf8').replace(/\r\n/g,'\n'),gc=fs.readFileSync('src/gacha.js','utf8').split(/\r?\n/).find(x=>x.startsWith('const gcDay='))
 const open=()=>{const c=fixture();c.run([gc,ui.slice(ui.indexOf('const shToday'),ui.indexOf('const shUnit='))].join('\n').replace(/^const /gm,'globalThis.'));c.run('saveDefaults();save.dan=0');return c}
@@ -46,6 +50,16 @@ ok('每天 3 位、同一位只算一次，隔天重來；練習不給獎',()=>{
   assert.deepEqual([r('a','win'),r('a','win'),r('b','lose'),r('b','win'),r('c','draw'),r('d','win')],[5,0,2,0,5,0]);assert.equal(J(c,'save.dan'),12)
   assert.equal(r('a','win','2026-12-31'),5);assert.equal(c.run('shRecord("2026-12-31",undefined,"win")'),0);assert.deepEqual(J(c,'save.shadow'),{d:'2026-12-31',got:{a:5},t:'easy'})})
 ok('舊存檔或壞掉的資料都能補好',()=>{const c=open();for(const v of ['undefined','null','[]','{d:3,got:5,t:9}'])assert.deepEqual(J(c,`shFix(${v})`),{d:'',got:{},t:'easy'});assert.deepEqual(J(c,'shFix({got:{a:999,b:5,c:"5"}}).got'),{b:5})})
+ok('玩家當下的加成：讀神佛、靈台、神兵、天賦、星等，未解鎖不算；數字和神佛說明一致',()=>{
+  const c=fixture(),fus=fs.readFileSync('src/fusion.js','utf8');c.run('globalThis.fuMap=globalThis.fuMap||new Map()')
+  c.run(ui.slice(ui.indexOf('const SH_SF='),ui.indexOf('/* 不足 4 人')).replace(/^const /gm,'globalThis.').replace('function shPow(','globalThis.shPow=function('))
+  const pow=(s,ids)=>JSON.parse(c.run(`JSON.stringify(shPow(${JSON.stringify(s)},${JSON.stringify(ids)}))`))
+  const none=pow({},['wk','bj']);assert.deepEqual([none.atk,none.hp,none.cut,none.from],[0,0,0,[]]);assert.equal(c.run('shScore(shPow({},["wk"]))'),100)
+  const s={sf:{eq:'laojun',on:['guanyin-0','juling-1','nanji-0'],dao:{guanyin:10,juling:29,nanji:10}},cleared:{1:1,t1:1,t3:1},relic:{lv:[4,0,0,0]},talents:{wk:{war:1,guard:1,self:0}},gacha:{own:{'b-yin':1,'h-bj':1}},bond:{}}
+  s.bond[c.run('BOSS.yin.cy')]=25;const p=pow(s,['wk','yin','bj']);assert.deepEqual(p.us.map(x=>[x.atk,x.hp]),[[12+20+3,5+5],[12+30,5+30],[12+5,5+5]]);assert.equal(p.heal,2)
+  assert.equal(pow({...s,cleared:{}},['wk']).atk,0)
+  const T=JSON.parse(c.run('JSON.stringify(Object.fromEntries(Object.keys(SF).map(k=>[k,SF[k].bonus])))')),M=JSON.parse(c.run('JSON.stringify(SH_SF)'));assert.deepEqual(Object.keys(M).sort(),Object.keys(T).sort())
+  for(const k in M)for(const [f,v] of Object.entries(M[k]))assert.match(T[k],{atk:new RegExp(`(全隊攻擊|對魔王的傷害) \\+${v}%`),hp:new RegExp(`全隊(最大)?血量 \\+${v}%`),lead:new RegExp(`主角攻擊 \\+${v}%`),cut:new RegExp(`(攻擊|傷害) −${v}%`),heal:new RegExp(`回 ${v}% 血`),energy:/能量 \+1/}[f],k+' '+f)})
 const two=(first,a,b)=>{const c=open(),r=xs=>xs.forEach(x=>c.run(`shRecord("${x[2]||D}","${x[0]}","${x[1]}")`));r(first);c.run('globalThis.t_b=progressBase(save);globalThis.t_r=copyProgress(save)');r(a)
   c.run('globalThis.t_a=copyProgress(save);for(const k in save)delete save[k];Object.assign(save,copyProgress(t_r))');r(b);c.run('globalThis.t_m=mergeSave(t_a,save,t_b)');return {dan:J(c,'t_m.dan'),got:J(c,'t_m.shadow.got')}}
 ok('兩台裝置合併：同一位只發一次、合計最多 3 位、妖丹與紀錄一致',()=>{
