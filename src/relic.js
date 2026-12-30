@@ -462,7 +462,7 @@ root.addEventListener('click',async e=>{
  if(op==='show')return cinema(selected*3+s.p[selected],s.skin)
  return mix(score(j,op==='listen'))
  }
- if(op==='help')return modal('老君授訣',`${btn('重看新手教學','guide:forge','gold')}<p>主線答對得 1 玄鐵，難題得 2。完成訂正可得靈火。打贏主線或守關層得 1 神石和 1 靈火。</p><p>連對 3 題選造化、5 題得符文、7 題選金色造化。混沌神兵連對 10 題或累積答對 12 題覺醒。答錯保留已選的造化。</p><p>戰鬥中神兵追擊會留最後 1 點生命。大雷音寺保留造化、連對與主角生命比例，過層回復 10%。</p><small>自動效能調節・${paceLabel()}</small>`)
+ if(op==='help')return modal('老君授訣',`${btn('重看新手教學','guide:forge','gold')}<p>主線答對得 1 玄鐵，難題得 2。完成訂正可得靈火。打贏主線或守關層得 1 神石和 1 靈火。</p><p>連對 3 題選造化、5 題得符文、7 題選金色造化，造化加成只給主角。混沌神兵連對 10 題或累積答對 12 題覺醒。答錯保留已選的造化。</p><p>戰鬥中神兵追擊會留最後 1 點生命。大雷音寺保留造化、連對與主角生命比例，過層回復 10%。</p><small>自動效能調節・${paceLabel()}</small>`)
  if(op==='book')return book()
  if(op==='socket')return modal('神品・鑲嵌符文','<p>連對 5 題可收藏。選擇的符文套用至所有神品以上武器，戰鬥中不會被換掉。</p>'+runes.map(([n,d],k)=>btn(n+'・'+d,'rune:'+k,'wide',s.lv[selected]<3||!s.runes.includes(k))).join('')+btn('卸下','rune:-1'))
  if(op==='rune'||op==='skin'){s[op]=j;s.gear=Math.max(Date.now(),s.gear+1);sound('rune');close()}
