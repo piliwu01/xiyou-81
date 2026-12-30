@@ -2438,9 +2438,9 @@ body:has(#story.on) #plist,body:has(#story.on) #menu,body:has(#team.on) #plist,b
 .dyv .dy-red{color:#fff3cf;border-width:13px 18px;border-image:url(art/btn-red.webp) 72 76 fill/13px 18px;text-shadow:0 2px 0 #3a0a04}
 
 /* 左邊妖怪、右邊取經日曆 */
-#daily,#dyend{padding:10px;overflow:auto;background:#140b07 url(art/bg-shuangcha.webp) center/cover}
-#daily::before,#dyend::before{content:"";position:fixed;inset:0;background:rgba(14,8,4,.8)}
-#dyend{z-index:28;background:none}
+#daily,#dyend,#shend{padding:10px;overflow:auto;background:#140b07 url(art/bg-shuangcha.webp) center/cover}
+#daily::before,#dyend::before,#shend::before{content:"";position:fixed;inset:0;background:rgba(14,8,4,.8)}
+#dyend,#shend{z-index:28;background:none}
 .dy-paper{position:relative;margin:auto;width:min(1080px,100%);color:#2a1c0e;border-style:solid;border-color:transparent;border-width:40px 42px;border-image:url(art/scroll-px-wide.webp) 96 98 fill/40px 42px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 34px;padding:4px 10px}
 .dy-paper h2{margin:0;font:900 30px/1.3 "Noto Serif TC",serif;letter-spacing:.1em;color:#24170a}
 .dy-paper h3{margin:0;font:900 21px/1.4 "Noto Serif TC",serif;color:#9c2b1b}
@@ -2512,16 +2512,16 @@ body:has(#story.on) #plist,body:has(#story.on) #menu,body:has(#team.on) #plist,b
 .dy-moves button:disabled{filter:brightness(.55);cursor:default}
 
 /* 結果 */
-#dyend .dy-paper{display:block;width:min(680px,100%);text-align:center}
-#dyend ul{list-style:none;text-align:left;margin:6px 0 10px;padding:0;display:grid;gap:6px}
-#dyend li{padding:8px 12px;background:rgba(255,248,225,.5);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-#dyend li b{color:#2f6b2a}
+:is(#dyend,#shend) .dy-paper{display:block;width:min(680px,100%);text-align:center}
+:is(#dyend,#shend) ul{list-style:none;text-align:left;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+:is(#dyend,#shend) li{padding:8px 12px;background:rgba(255,248,225,.5);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+:is(#dyend,#shend) li b{color:#2f6b2a}
 .dyv .dy-loot{font:700 18px/1.7 "Noto Sans TC",sans-serif;color:#9c2b1b}
-#dyend .dy-foot{margin-top:10px}
+:is(#dyend,#shend) .dy-foot{margin-top:10px}
 
 @media(min-width:1600px){.dy-paper,.dy-top,.dy-cmd{zoom:1.25}}
 @media(max-width:900px){.dy-mile{font-size:13px}.dy-mile b{font-size:14px;margin-right:4px}
- .dy-cmd{padding-bottom:68px}#daily,#dyend{padding-bottom:58px}} /* 右下角留給音樂圓鈕 */
+ .dy-cmd{padding-bottom:68px}#daily,#dyend,#shend{padding-bottom:58px}} /* 右下角留給音樂圓鈕 */
 @media(max-width:760px){
  #lobby .dy-entry{width:100%;margin-bottom:8px;border-width:8px 14px;border-image-width:8px 14px}
  /* 入口多占一排：主角往上移、縮小一點，名牌和腳才不會被蓋住 */
@@ -2734,6 +2734,131 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
 }
 @media(min-width:761px) and (max-height:520px){#lobby .lb-bub{display:none}}
 
+/* ===== 影子挑戰（2026-12-30）：選對手畫面在 #jr 裡，戰鬥 #shfight，結果 #shend（沿用今日一難的卷軸） ===== */
+#jr .jcards{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1150px){#jr .jcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){#jr .jcards{grid-template-columns:1fr}}
+.sh-flip{transform:scaleX(-1)}
+#jr .sh-peers{grid-template-columns:repeat(3,minmax(0,1fr));margin:10px auto}
+#jr .sh-peers button{min-width:0}
+#jr .sh-peers b{font-size:21px}
+#jr .sh-peers em{font-style:normal;color:#9fe0a6}
+#jr .sh-trio{display:flex;align-items:flex-end;justify-content:center;height:clamp(84px,16vh,150px);margin:4px 0}
+#jr .sh-trio img{width:23%;height:66%;margin:0;object-fit:contain;object-position:bottom;filter:drop-shadow(0 4px 4px #0009)}
+#jr .sh-trio img.lead{width:31%;height:100%}
+#jr .sh-trio.shade img{filter:drop-shadow(0 0 5px #8d6cff) drop-shadow(0 0 2px #8d6cff)}
+#jr .sh-peers p,#jr .sh-mine p{margin:4px 0;font-size:15px}
+#jr .sh-peers small,#jr .sh-mine small{color:#ffdf91;margin-left:3px;font-size:13px}
+#jr .sh-tiers{display:flex;align-items:center;justify-content:center;gap:10px}
+#jr .sh-tiers b{color:#ffdf91;font:bold 22px DFKai-SB,KaiTi,serif;white-space:nowrap}
+#jr .sh-peers p span,#jr .sh-mine p span{display:inline-block;white-space:nowrap}
+/* 開戰鈕要在第一個畫面看得到 */
+#jr:has(.sh-peers) h1{font-size:clamp(30px,4vw,46px);margin:8px auto 2px}
+#jr:has(.sh-peers) footer{margin:12px auto 0}
+#jr .sh-tiers button{min-width:110px}
+#jr .sh-mine{display:grid;grid-template-columns:minmax(0,300px) minmax(0,440px);justify-content:center;align-items:center;gap:16px;margin-top:12px;text-align:left}
+
+/* 背景只鋪到指令區上緣，草地才夠四個人前後站 */
+#shfight{flex-direction:column;overflow:hidden;background:#140b07;--cmd:164px}
+#shfight::before{content:"";position:absolute;inset:0 0 var(--cmd);background:linear-gradient(#0a0502a0,transparent 28%,transparent 80%,#140b07),url(art/bg-huaguo.webp) center bottom/cover}
+.sh-bars{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:18px;align-items:start;width:min(1200px,96%);margin:12px auto 0;text-shadow:0 1px 3px #000}
+.sh-bars section>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:6px;white-space:nowrap}
+.sh-bars b{font:900 19px "Noto Serif TC",serif;overflow:hidden;text-overflow:ellipsis}
+.sh-bars section span{font-size:16px;font-weight:700;flex:none}
+.sh-bars small{font-size:inherit}
+.sh-bar{position:relative;height:18px;margin:4px 0;background:#1b0f08;border:2px solid #2b1a0d}
+.sh-bar i,.sh-bar u{position:absolute;inset:0 auto 0 0;background:#3f9a4a;transition:width .4s}
+.sh-bar u{background:#f3d58a;transition:width .8s .25s}
+#sh-f1{background:#7a5be0}
+.sh-bars p{margin:0;height:24px;font-size:14px;line-height:24px;color:#ffe7a6;white-space:nowrap}
+.sh-bars section:last-child p{text-align:right}
+#sh-round{padding:4px 12px;background:#160c06cc;border:2px solid #ffe7a6;font:900 16px "Noto Serif TC",serif;color:#ffe7a6;white-space:nowrap}
+#shfight .sh-bars .sh-orbs{letter-spacing:2px;color:#ffcf5a;font-size:inherit}
+#sh-field{position:relative;overflow-x:clip;flex:1;min-height:0;--h:min(27vh,13vw,290px)}
+.sh-act{pointer-events:none;position:absolute;height:var(--h);width:0;transition:translate .2s;z-index:2}
+.sh-pic{position:absolute;bottom:0;left:0;width:calc(var(--h)*1.1);height:100%;translate:-50% 0}
+.sh-pic>img{position:absolute;bottom:0;left:50%;height:calc(var(--k,1)*100%);max-width:none;translate:-50% 0;filter:drop-shadow(0 8px 7px #0009)}
+.sh-act.foe .sh-pic>img{filter:drop-shadow(0 0 7px #8d6cff) drop-shadow(0 0 2px #8d6cff)}
+.sh-act.idle .sh-pic>img{animation:shBob 2.6s ease-in-out infinite}
+@keyframes shBob{50%{margin-bottom:5px}}
+.sh-act.s0{left:64%;bottom:11%;z-index:3}.sh-act.s1{left:73%;bottom:29%;z-index:1}.sh-act.s2{left:81%;bottom:3%;z-index:4}.sh-act.s3{left:90%;bottom:23%;z-index:2}
+.sh-act.foe.s0{left:36%}.sh-act.foe.s1{left:27%}.sh-act.foe.s2{left:19%}.sh-act.foe.s3{left:10%}
+.sh-act.foe{--b:-24px}.sh-act.mine{--b:24px}
+.sh-act.rush{z-index:8}
+.sh-act.hit .sh-pic>img{animation:shHit .42s}
+@keyframes shHit{25%{translate:calc(-50% + var(--b)) 0;filter:brightness(2.3)}60%{translate:calc(-50% - var(--b)/3) 0}}
+.sh-act.out{opacity:0;transition:opacity .6s}.sh-act.out .sh-tap{display:none}
+.sh-plate{position:absolute;bottom:101%;left:0;translate:-50% 0;width:max-content;min-width:88px;text-align:center;font:700 14px/18px "Noto Sans TC",sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;white-space:nowrap}
+.sh-plate i{display:block;width:88px;margin:auto;position:relative;height:8px;background:#1b0f08;border:1px solid #000}
+.sh-plate u{position:absolute;inset:0 auto 0 0;background:#4fb45c;transition:width .35s}
+.sh-act.foe .sh-plate u{background:#8b6cf0}
+.sh-plate em{font-style:normal;color:#ffe08a}
+.dyv .sh-tap{pointer-events:auto;position:absolute;left:0;bottom:0;translate:-50% 0;width:calc(var(--h)*.85);height:100%;min-height:0;padding:0;border:0}
+.dyv .sh-tap:active{transform:none}
+.sh-act.aim .sh-plate{color:#ffe08a}.sh-act.aim .sh-plate i{border-color:#ffe08a;box-shadow:0 0 0 1px #ffe08a}
+.sh-act.aim .sh-plate::before{content:"▼";position:absolute;left:0;right:0;bottom:100%;color:#ff6a4a;font-size:16px}
+.sh-num{position:absolute;z-index:9;translate:-50% 0;font:900 clamp(26px,3.6vw,52px) "Noto Serif TC",serif;color:#fff0b8;-webkit-text-stroke:2px #7a1a08;paint-order:stroke fill;animation:shNum 1.2s forwards;pointer-events:none;white-space:nowrap}
+.sh-num.good{color:#c4f7b0;-webkit-text-stroke-color:#1c5a22;font-size:clamp(20px,2.4vw,34px)}
+@keyframes shNum{0%{opacity:0;margin-bottom:-20px}15%,70%{opacity:1;margin-bottom:0}100%{opacity:0;margin-bottom:46px}}
+.sh-cmd{position:relative;z-index:4;width:min(860px,100%);margin:0 auto;padding:0 10px max(12px,env(safe-area-inset-bottom));text-align:center}
+#sh-say{margin:0 0 6px;height:30px;font-size:19px;font-weight:700;line-height:30px;text-shadow:0 2px 3px #000;white-space:nowrap}
+#sh-moves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#sh-moves b{display:block;font-size:22px}
+#sh-moves span{display:block;font:500 16px "Noto Sans TC",sans-serif}
+#sh-moves button{padding:2px 4px}
+#shfight button:disabled{filter:brightness(.55);cursor:default}
+.sh-tools span{white-space:nowrap}
+.sh-tools{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px;font-weight:700}
+.dyv .sh-tools button{min-height:44px;font-size:16px;border-width:7px 14px;border-image-width:7px 14px}
+#sh-boost{display:flex;gap:6px}
+.dyv #sh-boost button{width:44px;padding:0;border:2px solid #8a6a40;background:#160c06cc;color:#cdbf9f}
+.dyv #sh-boost .on{background:#a3301f;border-color:#f3d58a;color:#fff3cf}
+
+@media(max-width:900px){.sh-tools{padding-right:62px}.sh-bars small{display:none}} /* 右下角留給音樂圓鈕 */
+@media(max-width:760px){
+ #jr .sh-peers{grid-template-columns:1fr;gap:8px}
+ #jr .sh-peers button{display:grid;grid-template-columns:44% 1fr;align-items:center;padding:4px 8px}
+ #jr .sh-peers .sh-trio{grid-area:1/1/4/2;height:68px;margin:0}#jr .sh-mine .sh-trio{height:76px}#jr:has(.sh-peers) header{padding:4px 0}#jr:has(.sh-peers) p{margin:2px 0 6px}#jr .sh-peers b{align-self:end;font-size:18px}#jr .sh-peers p{align-self:start;font-size:13px}
+ #jr .sh-tiers{gap:6px}#jr .sh-tiers b{font-size:17px}#jr .sh-tiers button{min-width:0;flex:1;padding:10px 4px}
+ #jr .sh-mine{grid-template-columns:40% 1fr;gap:8px}#jr .sh-mine p{font-size:13px}
+ .sh-bars{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;margin-top:8px}#sh-round{grid-column:1/-1;grid-row:2;justify-self:center;font-size:14px;padding:2px 10px}
+ .sh-bars b{font-size:15px}.sh-bars section span{font-size:14px}.sh-bars p{font-size:12px;height:20px;line-height:20px}
+ #sh-field{--h:min(12vh,22vw,130px)}
+ .sh-act.s0{left:64%;bottom:15%}.sh-act.s1{left:84%;bottom:31%}.sh-act.s2{left:84%;bottom:2%;z-index:5}.sh-act.s3{left:84%;bottom:17%;z-index:3}
+ .sh-act.foe.s0{left:36%}.sh-act.foe.s1,.sh-act.foe.s2,.sh-act.foe.s3{left:16%}
+ .sh-plate{min-width:66px;font-size:12px;line-height:14px}.sh-plate i{height:6px;width:66px}
+ #sh-say{font-size:15px}#sh-moves{gap:6px}#sh-moves b{font-size:18px}#sh-moves span{font-size:13px}.dyv #sh-moves button{padding:0;border-width:10px 8px;border-image-width:10px 9px}
+ .sh-tools{gap:6px;font-size:14px}.dyv .sh-tools button{padding:0 2px;font-size:14px;border-width:7px 9px;border-image-width:7px 10px}.dyv #sh-boost button{width:40px;border-width:2px}#sh-boost{gap:4px}
+}
+@media(orientation:portrait) and (min-width:761px){
+ #sh-field{--h:min(15vh,19vw)}
+ .sh-act.s0{left:64%;bottom:13%}.sh-act.s1{left:84%;bottom:30%}.sh-act.s2{left:84%;bottom:1%;z-index:5}.sh-act.s3{left:84%;bottom:15%;z-index:3}
+ .sh-act.foe.s0{left:36%}.sh-act.foe.s1,.sh-act.foe.s2,.sh-act.foe.s3{left:16%}
+}
+@media(min-width:1600px) and (min-height:900px){#shfight{--cmd:205px}.sh-bars,.sh-cmd{zoom:1.25}}
+@media(max-height:520px) and (min-width:761px){
+ #shfight{--cmd:112px}.sh-bars{margin-top:6px}.sh-bars b{font-size:16px}.sh-bar{height:12px;margin:2px 0}.sh-bars p{height:18px;line-height:18px;font-size:12px}#sh-round{font-size:13px;padding:2px 8px}
+ .sh-act.s1{bottom:22%}.sh-act.s3{bottom:18%}#sh-field{--h:min(29vh,120px)}.sh-plate{font-size:12px;line-height:13px;min-width:70px}.sh-plate i{height:6px;width:70px}.sh-cmd{padding-right:74px}.sh-tools{padding-right:0}
+ #sh-say{font-size:15px;height:22px;line-height:22px;margin-bottom:2px}.dyv #sh-moves button{min-height:44px;border-width:8px 14px;border-image-width:8px 14px}#sh-moves b{font-size:17px}#sh-moves span{font-size:13px}
+ .sh-tools{margin-top:2px}.dyv .sh-tools button{min-height:36px}
+}
+/* 成就與羈絆、節慶活動（2026-12-30） */
+#feats-list h3{margin:14px 0 8px;font-size:20px;text-align:left}
+.ftl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ft{border:1px solid #8b6b4366;border-radius:8px;padding:10px 12px;text-align:left;background:#fff8e226;opacity:.78}
+.ft.on{opacity:1;border-color:#a8472c;background:#fff3cf8c}
+.ft b{display:block;font-size:17px}
+.ft p{margin:4px 0 0;font-size:14px;line-height:1.5}
+#jr .fs-nian img{height:clamp(150px,34vh,340px);max-width:92%;object-fit:contain;filter:drop-shadow(0 8px 10px #0009)}
+#jr .fs-lamps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:26px auto}
+#jr .fs-lamps button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:190px;border-radius:26px;background:radial-gradient(#d9472f,#8d1c18);border:3px solid #f0c25e;color:#fff3cf}
+#jr .fs-lamps small{color:#ffe3a0;font-size:15px}
+#jr .fs-lamps b{font-size:20px;line-height:1.55;margin:8px 0;text-wrap:balance}
+#jr .fs-lamps .done{background:radial-gradient(#b98a35,#6d4a1a);opacity:1}
+@media(max-width:800px){#jr .fs-lamps{grid-template-columns:1fr;gap:12px}#jr .fs-lamps button{min-height:118px}#jr .fs-lamps b{font-size:18px}}
+#jr .fs-lamps button:hover:enabled,#jr .fs-lamps button:focus-visible{background:radial-gradient(#ec5a3c,#a3241d);border-color:#ffdf79}
+/* 節慶期間奇遇首頁多一張卡，寬螢幕五張排同一列 */
+@media(min-width:1200px){#jr .jwrap:has(.jcard:nth-child(5)){width:min(1360px,96vw)}#jr .jcards:has(>.jcard:nth-child(5)){grid-template-columns:repeat(5,1fr);gap:14px}#jr .jcards:has(>.jcard:nth-child(5)) p{font-size:15px;padding:0 6px}}
 </style>
 </head>
 <body>
@@ -3003,6 +3128,14 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
   <div class="dy-cmd"><p class="dy-say" id="dy-say" aria-live="polite"></p><div class="dy-dots" id="dy-dots"></div>
     <div class="dy-moves"><button class="dy-red" id="dy-e" type="button"><b>穩紮穩打</b><span id="dy-es"></span></button><button class="dy-red" id="dy-h" type="button"><b>全力一擊</b><span id="dy-hs"></span></button><button class="dy-wood" id="dy-quit" type="button">離開</button></div></div>
 </section>
+<section class="dyv" id="shfight" aria-label="影子挑戰戰鬥">
+  <div class="sh-bars"><section><div><b id="sh-fn"></b><span id="sh-fh"></span></div><div class="sh-bar"><u id="sh-f2"></u><i id="sh-f1"></i></div><p id="sh-fs"></p></section><span id="sh-round"></span><section><div><b>我的隊伍</b><span id="sh-mh"></span></div><div class="sh-bar"><u id="sh-m2"></u><i id="sh-m1"></i></div><p id="sh-ms"></p></section></div>
+  <div id="sh-field"></div>
+  <div class="sh-cmd"><p id="sh-say" aria-live="polite"></p>
+    <div id="sh-moves"><button class="dy-red" data-c="skill" type="button"><b id="sh-kn"></b><span id="sh-ks"></span></button><button class="dy-red" data-c="ult" type="button"><b id="sh-un"></b><span id="sh-us"></span></button><button class="dy-red" data-c="def" type="button"><b>防禦蓄氣</b><span>易題・全隊減傷</span></button></div>
+    <div class="sh-tools"><span>蓄力</span><div id="sh-boost"></div><button class="dy-wood" id="sh-speed" type="button"></button><button class="dy-wood" id="sh-quit" type="button">離開</button></div></div>
+</section>
+<section class="dyv" id="shend" aria-labelledby="sh-rh"><div class="dy-paper"><h2 id="sh-rh"></h2><p class="dy-rule" id="sh-rp"></p><p class="dy-loot" id="sh-rl"></p><ul id="sh-rw"></ul><p class="dy-note" id="sh-rn">這些題目已經收進錯題本。</p><div class="dy-foot"><button class="dy-red" id="sh-ok" type="button">返回影子挑戰</button></div></div></section>
 <section class="dyv" id="dyend" aria-labelledby="dy-rh"><div class="dy-paper"><h2 id="dy-rh"></h2><p class="dy-rule" id="dy-rp"></p><p class="dy-loot" id="dy-rl"></p><ul id="dy-rw"></ul><p class="dy-note" id="dy-rn">這些題目已經收進錯題本。</p><div class="dy-foot"><button class="dy-red" id="dy-ok" type="button">去蓋章</button></div></div></section>
 <div class="ov" id="tower" role="dialog" aria-modal="true" aria-labelledby="tw-h">
   <div class="twbox">
@@ -3023,7 +3156,16 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
     <div class="en">BESTIARY ・ VOLUME I</div>
     <div class="dexl" id="dex-list"></div>
     <p class="note">小妖不能收服為隊友。登入後進度會同步雲端；離線模式存在這台電腦的瀏覽器裡。</p>
+    <button class="go2" id="dex-feats" type="button">成就與羈絆</button>
     <button class="go2" id="dex-close" data-back>返回地圖</button>
+  </div>
+</div>
+<!-- 隱藏成就與妖怪羈絆（2026-12-30） -->
+<div class="ov" id="feats" role="dialog" aria-modal="true" aria-labelledby="feats-h">
+  <div class="panel dexp">
+    <h2 id="feats-h">成就與羈絆</h2>
+    <div id="feats-list"></div>
+    <button class="go2" id="feats-close" type="button">返回圖鑑</button>
   </div>
 </div>
 
@@ -3244,10 +3386,25 @@ function dyDan(b,m){b=dyFix(b);if(b.m!==m)return 0;const n=dyCount(b);
   return Object.values(b.d).reduce((t,v)=>t+DY_GAIN.done+(v===2?DY_GAIN.win:0),0)+DY_MILES.reduce((t,[k,,g])=>t+(n>=k?g.dan||0:0),0)}
 /* 取較新的月份；同月合併，同一天「勝」優先於「到」 */
 function dyMerge(r,l){const R=dyFix(r),L=dyFix(l);if(R.m!==L.m)return R.m>L.m?R:L;for(const k in R.d)L.d[k]=Math.max(L.d[k]||0,R.d[k]);return L}
-const saveDefaults=()=>{save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
+/* 影子挑戰（2026-12-30）：d 日期、got 今天切磋過的同學與得到的妖丹、t 上次選的難度。玩法在 shadow.js；獎勵與合併放這裡 */
+const SH_GAIN={win:5,draw:5,lose:2},SH_DAY=3;
+function shFix(b){const g=Object.entries(b?.got&&typeof b.got==="object"?b.got:{}).filter(([,v])=>v===SH_GAIN.win||v===SH_GAIN.lose);
+  return {d:typeof b?.d==="string"?b.d:"",got:Object.fromEntries(g.sort((x,y)=>y[1]-x[1]||(x[0]<y[0]?-1:1)).slice(0,SH_DAY)),t:["easy","even","hard"].includes(b?.t)?b.t:"easy"}}
+const shDan=(b,d)=>{b=shFix(b);return b.d===d?Object.values(b.got).reduce((a,v)=>a+v,0):0};
+/* 同一天合併：同一位同學只算一次、取較好的結果，最多 3 位；不同天取較新的一天 */
+function shMerge(r,l){const R=shFix(r),L=shFix(l);if(R.d!==L.d)return R.d>L.d?{...R,t:L.t}:L;
+  for(const k in R.got)L.got[k]=Math.max(L.got[k]||0,R.got[k]);return shFix(L)}
+/* 魔王記仇取較新的一筆；羈絆與隱藏成就取聯集、保留最早時間（2026-12-30，內容在 extras.js） */
+const xtObj=o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{};
+function xtMerge(m,R){
+  const g={...xtObj(m.grudge)},f={...xtObj(m.feat)};
+  for(const [k,v] of Object.entries(xtObj(R.grudge)))if(Array.isArray(v)&&(!g[k]||v[2]>g[k][2]))g[k]=v;
+  for(const [k,v] of Object.entries(xtObj(R.feat)))f[k]=Math.min(f[k]||v,v);
+  m.grudge=g;m.feat=f}
+const saveDefaults=()=>{save.grudge=xtObj(save.grudge);save.feat=xtObj(save.feat);save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
   save.wrong=save.wrong||{};save.wrongDone=save.wrongDone||{};pruneWrong(save);save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
   save.sf=save.sf||{eq:"",dao:{},on:[]};save.shiny=save.shiny&&typeof save.shiny==="object"?save.shiny:{};save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
-  save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.gacha=gcFix(save.gacha);save.daily=dyFix(save.daily);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
+  save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.gacha=gcFix(save.gacha);save.daily=dyFix(save.daily);save.shadow=shFix(save.shadow);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
 saveDefaults();
 /* ---------- 配樂（2026-11-30 使用者用 Suno 生成 13 首，music/<場景>.mp3）：換畫面淡出淡入；開／小聲／關三段，記在這台電腦 ---------- */
 const BGM_KEY="xiyou-bgm",BGM_LV=[0.7,0.3,0],BGM_TXT=["開","小聲","關"];
@@ -3317,7 +3474,7 @@ const jrRoutes=[
 /* 遠征寶物每 3 份換 1 件道具，依路線順序。loot 是累計領到的份數（也是合併序號），換掉的另記在 used，不能直接扣 loot。 */
 const JR_SWAP=3,jrGoods=["fan","wind","peach","ginseng"];
 const jrLeft=(j,r)=>Math.max(0,j.loot[r]-(j.used?.[r]||0));
-let journeyUI=null;
+let journeyUI=null,shadowUI=null,partyBack=null; /* partyBack：編隊按返回時回到哪裡（影子挑戰） */
 const jrDark=i=>"art/journey/"+i+".webp";
 const jrNew=()=>({skins:{},loot:[0,0,0,0]});
 const jrState=()=>save.journey||(save.journey=jrNew());
@@ -3415,13 +3572,13 @@ function mergeBookAwards(m,remote,base){
 }
 /* 只留下需要計算差額的起點，錯題全文和卡片圖片不用再放一份。 */
 function progressBase(source){
-  const {dan,classDan,threeStarClaims,items,bond,sf,stat,sl,wlog,tower,gacha,daily,fusion}=source||{};
+  const {dan,classDan,threeStarClaims,items,bond,sf,stat,sl,wlog,tower,gacha,daily,shadow,fusion}=source||{};
   return copyProgress({relic:source?.relic,tactic:source?.tactic,lastMain:source?.lastMain,lastAllies:source?.lastAllies,bookPaid:source?.bookPaid,journey:source?.journey,dan,classDan,threeStarClaims,items,bond,sf:{dao:sf?.dao},stat,sl,
-    wlog:Object.fromEntries(Object.entries(wlog||{}).map(([k,w])=>[k,w.n])),tower,gacha,daily,fusion});
+    wlog:Object.fromEntries(Object.entries(wlog||{}).map(([k,w])=>[k,w.n])),tower,gacha,daily,shadow,fusion});
 }
 /* 已知共同版本時，兩邊的新增和消耗都計入。舊草稿沒有起點，沿用原本的保守合併方式。 */
 function mergeSave(remote,local,base=null){
-  const m=copyProgress(local),R=remote||{},daily=dyMerge(R.daily,m.daily),mx=(a,b)=>Object.assign(a,mergeCounts(b,a));
+  const m=copyProgress(local),R=remote||{},daily=dyMerge(R.daily,m.daily),shadow=shMerge(R.shadow,m.shadow),mx=(a,b)=>Object.assign(a,mergeCounts(b,a));
   mx(m.cleared,R.cleared||{});for(const k in R.caught||{})if(R.caught[k])m.caught[k]=true;m.shiny=m.shiny||{};for(const k in R.shiny||{})if(R.shiny[k])m.shiny[k]=1;
   if(R.fusion||m.fusion){
     const a=R.fusion||{},b=m.fusion||{}
@@ -3445,7 +3602,8 @@ function mergeSave(remote,local,base=null){
     const balance=state=>(state.dan||0)-(state.classDan||0);
     /* 今日一難：兩邊同一天的章只發一次；合起來才達標的集章妖丹在這裡補上 */
     const dailyDan=state=>dyDan(state.daily,daily.m),dailyFix=dailyDan({daily})-dailyDan(R)-dailyDan(local)+dailyDan(base);
-    m.dan=Math.max(0,balance(R)+balance(local)-balance(base)+classDan-repeatedStars*FIRST_THREE_STAR_DAN-repeatedTower+dailyFix);
+    const shadowDan=state=>shDan(state.shadow,shadow.d),shadowFix=shadowDan({shadow})-shadowDan(R)-shadowDan(local)+shadowDan(base);
+    m.dan=Math.max(0,balance(R)+balance(local)-balance(base)+classDan-repeatedStars*FIRST_THREE_STAR_DAN-repeatedTower+dailyFix+shadowFix);
   }
   if((R.lossRun?.at||0)>(m.lossRun?.at||0))m.lossRun=R.lossRun;
   mergeTeam(m,R,base);
@@ -3453,7 +3611,7 @@ function mergeSave(remote,local,base=null){
   const duplicateFire=base?sharedAwards(R.bookPaid,m.bookPaid,base.bookPaid).filter(k=>k.startsWith('q')).length:0;
   mergeBookAwards(m,R,base);
   jrMerge(m,R,base);
-  m.daily=daily;
+  m.daily=daily;m.shadow=shadow;xtMerge(m,R);
   m.threeStarClaims=[...claims];
   m.classDan=classDan;
   m.sf.dao=mergeCounts(R.sf?.dao,m.sf.dao,base&&(base.sf?.dao||{}));
@@ -4753,6 +4911,7 @@ const pillCost=v=>Math.max(1,v.cost-(abOn("laojun-0")?1:0));
 /* ---------- 戰鬥狀態 ---------- */
 let party=[],foes=[],main=null,allies=[],energy=1,boost=0,morale=5,tactic="foc",round=1,target=0,stats,resolveTurn=null,cmdOn=false,cur="",menuMode="main",skipAllies=false,reviveUsed=false;
 let stage=null,pickMain=save.lastMain||"wk",pickAllies=(save.lastAllies||["bj","ss","bl"]).slice();
+let shHero=null; /* 影子挑戰進行中出手的角色（shadow.js） */
 let dyFight=null; /* 今日一難進行中（daily.js）：妖怪、出戰角色、是否可以重選一次 */
 let sfNow="",sfReady=1,inBattle=false,sfGuardTo=0,sfGuardM=1,sfSoak=false; /* 這場加持的神佛、法術可用的回合、是否在戰鬥中 */
 const TAC={atk:"全力進攻",brk:"專心破盾",pro:"保護我",foc:"集火"};
@@ -5597,7 +5756,7 @@ const showQuestion=(q,label)=>new Promise(res=>{
   const feedbackExplanation=q.img?explain(q):reorderedExplanation(explain(q),q.ord||originalOptionOrder(q.a),opts);
   const shownAnswer=tagged(opts.indexOf(right));
   /* 2026-12-03 答題畫面「金邊卷軸」：左邊出招角色與唐僧（戰鬥中才有），A～D 一律用金印標示 */
-  const hero=inBattle&&main?main:dyFight?dyFight.hero:null,qov=$("qov"),tsSet=(f,t)=>{$("q-tsimg").src=`art/ts-${f}.webp`;$("q-tssay").textContent=t};
+  const hero=inBattle&&main?main:dyFight?dyFight.hero:shHero,qov=$("qov"),tsSet=(f,t)=>{$("q-tsimg").src=`art/ts-${f}.webp`;$("q-tssay").textContent=t};
   qov.classList.toggle("no-side",!hero||!!q.img);qov.classList.toggle("has-hero",!!hero);
   if(hero){$("q-hero").src=hero.img;$("q-name").textContent=hero.n;$("q-av").src=CH_AV[hero.id]||hero.img;tsSet("happy",`${hero.s}，靠你了！`)}
   const actualLevel=QUESTION_LEVELS[q.drawLevel];
@@ -5986,6 +6145,7 @@ const act=async kind=>{
     update();await sleep(700);
   }
   if(kind==="rev"){
+    stats.rev=1;
     const lq=drawLore(f);const ok=await ask(lq||draw("m"),`揭露${f.s}的弱點・${lq?"典故・":""}中題`);
     const b=boost;energy-=b;boost=0;update();
     if(ok){const w=f.weak.find(x=>!x[1]);w[1]=1;setMorale(1);if(hasMon("xiniu")){const before=morale;setMorale(1);if(morale>before)showMonsterFeat("xiniu",[main],"・士氣 +1")}if(abOn("taiyin-1")){const w2=f.weak.find(x=>!x[1]);if(w2)w2[1]=1}bubble(f,`弱點是「${w[0]}」！`);if(abOn("dizang-0")&&energy<3){energy++;bubble(main,"善聆：能量 +1")}
@@ -6406,6 +6566,10 @@ save.tut=save.tut||{};
 const TUT={
  journeyHeart:{g:"feat",t:"心魔降臨",d:"每訂正 5 道不同的錯題，就能解鎖一套暗黑造型，最多 4 套。以前訂正過的也算。點已解鎖的角色就能穿戴或換回原貌。"},
  journeyTrip:{g:"feat",t:"妖怪遠征隊",d:"挑一個地點，派 3 隻沒上陣的主線妖怪出發。主線一般戰、訂正和遠征練習答對都能前進。答對 3～6 題後回來領寶物和妖丹，隊員才會歸隊。同一種寶物集滿 3 份，可以在「寶物兌換」換 1 件戰鬥道具。"},
+ feats:{g:"feat",t:"成就與羈絆",d:"隱藏成就達成後才會揭曉，每個送 1 支取經籤。妖怪羈絆要讓特定的角色同隊出戰，開場會有專屬對話和小加成；照線索找找看。"},
+ festFoe:{g:"feat",t:"節慶活動",d:"最多答 5 題。穩紮穩打答易題，全力一擊答難題。每隻節慶妖怪規則不同，出戰前先看畫面上的說明。活動只有 7 天，每天第一次打贏送 1 支取經籤。"},
+ festLamp:{g:"feat",t:"元宵活動・猜燈謎",d:"每天 3 道燈謎，點燈籠作答，猜錯可以再猜。3 道都猜中送 1 支取經籤，隔天換新燈謎。"},
+ journeyShadow:{g:"feat",t:"影子挑戰",d:"和同班同學的隊伍 4 對 4 切磋，對手由電腦操作，不用同時在線。主角答題出手，隊友接著自動出手；點對方的人可以換目標。大家一樣強，不看等級和裝備。每天前 3 場有妖丹。"},
  journeyPeer:{g:"feat",t:"同班偶遇",d:"主線一般戰獲勝後，有 20% 機會遇到同班同學的隊伍。點一位隊員，下一場普通主線開場會助陣一次，也能揮手道別。助陣需要連線，不用同時在線。"},
  lobby:{g:"feat",t:"從大廳出發",d:"「出發」會帶你去下一關，「取經路」可以回頭挑戰，「編隊」換主角和隊友。答對就能存玄鐵，第一卷試煉通過後去「兜率宮」鍛造，主線通關後挑戰「大雷音寺」。「怎麼玩？」的「新手教學」分頁可以隨時重看。"},
  start:{t:"歡迎來到戰鬥！",d:"右邊是你的隊伍，你操作的是有★的主角；左邊是魔王、中頭目和小妖。中頭目會幫魔王出招，但不能收服；小妖各有本事：盾兵會替魔王補盾、醫妖會補血。輪到你時，畫面中間會出現指令選單。"},
@@ -6593,7 +6757,7 @@ const startBattle=async()=>{
   const pn=pfs.map(f=>f.n).join("、");
   $("intro-n").textContent=bf2?`${bf.n}・${bf2.n}`:(stage.iname||[bf,...pfs].map(f=>f.n).join("・")); /* iname：名字太長時開場標題改用短名，避免擠成兩行 */$("intro-d").textContent=pfs.length?`${[bf,...pfs].map(f=>f.title).join("・")}　｜　招式：${[bf,...pfs].map(f=>f.sp.name).join("、")}`:bf2?`${stage.temple?"大雷音寺守關":stage.tower?"鎮妖塔守關":"卷末試煉"}　｜　招式：${bf.sp.name}、${bf2.sp.name}`:`${bf.title}　｜　招式：${bf.sp.name}`;
   /* 開場介紹放在戰場上方的空白處，台詞與小妖說明一起放進去，不用字幕（字幕會壓到角色） */
-  $("intro-q").textContent=shinyNow?SHINY[shinyNow].line:bf.line;
+  $("intro-q").textContent=shinyNow?SHINY[shinyNow].line:grudgeLine(stage)||bf.line; /* 2026-12-30 魔王會記仇 */
   if(shinyNow)$("intro-n").textContent="✦ "+$("intro-n").textContent.replace(BOSS[shinyNow].n,SHINY[shinyNow].t); /* 手機一行放得下：「✦ 大白牛魔王・鐵扇公主」 */
   const chf=pfs.find(f=>f.chief);
   $("intro-m").textContent=chf?`中頭目${chf.n}${chiefTip(chf,bf.n)}。小妖：`+[...new Set(mk)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):pfs.length?`${pn}是搭檔，不能收服；${"兩三四"[pfs.length-1]}位輪流蓄力大招。小妖：`+[...new Set(mk)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):bf2?"兩隻魔王輪流蓄力大招；這一戰不能收服，隊友也會全力攻擊。"+(stage.mini.length?"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；"):""):"小妖："+[...new Set(stage.mini)].map(k=>`${MINI[k].s}${MINI[k].tip}`).join("；");
@@ -6690,6 +6854,7 @@ const startBattle=async()=>{
   if(abOn("maori-0"))for(const f0 of liveBosses()){const w=f0.weak.find(x=>!x[1]);if(w){w[1]=1;bubble(f0,`啼曉：弱點是「${w[0]}」！`)}}
   if(abOn("lijing-0"))for(const f0 of liveBosses()){const w=f0.weak.find(x=>!x[1]);if(w){w[1]=1;bubble(f0,`照妖：弱點是「${w[0]}」！`)}}
   update();
+  await tieStart();
   if(journeyUI)await journeyUI.assist();
   loop()?.catch(battleFail);
 };
@@ -6746,7 +6911,7 @@ const endBattle=r=>{
   save.stat.asked+=stats.asked;save.stat.right+=stats.right;
   if(!stage.tower){const k=String(stage.id),a=Array.isArray(save.sl[k])?save.sl[k]:[0,0,0,0];save.sl[k]=[a[0]+1,a[1]+(r==="win"?1:0),a[2]+stats.asked,a[3]+stats.right]} /* 每關勝敗記錄；中途離開不算 */
   setTimeout(()=>cloudSave(),300);
-  const advice=lossAdvice(won);
+  const advice=lossAdvice(won),xtRows=xtSettle(won);
   save.dan+=stats.dan;persist();
   lastResult={r,stars,capture};bgm(r==="win"?"win":"lose");
   $("end-h").textContent=r==="win"?"戰鬥勝利":"戰鬥失敗";
@@ -6768,7 +6933,7 @@ const endBattle=r=>{
    (r==="lose"&&!advice?`<div><span>提示</span><b style="font-size:15px">揭露弱點，打破妖氣盾再追擊</b></div>`:"")+
    `<div><span>妖丹</span><b class="gold">+${stats.dan+starDan}（共 ${save.dan} 顆）</b></div>`+
    (starDan?`<div><span>三星獎勵</span><b class="gold">其中 ${starDan} 顆來自首次三星</b></div>`:"")+
-   (journal&&previousStars<3?`<div><span>取經手記</span><b>解鎖〈${esc(journal.title)}〉</b></div>`:"")+
+   xtRows+(journal&&previousStars<3?`<div><span>取經手記</span><b>解鎖〈${esc(journal.title)}〉</b></div>`:"")+
    (stats.talentNew?`<div><span>天賦點數</span><b>+${stats.talentNew}（已取得 ${talentCapacity()} / 9）<br><small>到編隊選主角，再按「天賦」配點</small></b></div>`:'')+
    (sfNow&&stats.daoLost?`<div><span>神佛道行</span><b style="font-size:15px">這場沒打贏，道行沒有增加（答對累積的 ${stats.daoLost} 點不算）</b></div>`:"")+
    (sfNow&&stats.dao?`<div><span>神佛道行</span><b style="font-size:15px">${SF[sfNow].n} +${stats.dao}${stats.daoLit&&stats.dao?`（含開光 +${Math.min(stats.dao,stats.daoLit)}）`:""}（${sfDao(sfNow)} / ${SF_MAX}）${stats.sfNew?`　<span class="gold">學會：${stats.sfNew.join("、")}！到神佛譜放進靈台方寸</span>`:""}</b></div>`:"")+
@@ -6874,7 +7039,7 @@ const trialRow=(v,pos=[88,49],canCur=false)=>{const op=trialOpen(v),st=sealOf(v)
 let retHub="map";
 /* 2026-12-09 使用者：返回鈕上下都要有，清單一長才不用捲到最底。底部原本的鈕不動，右上角再放一顆一樣的（按下去等於按底部那顆）。
    底部那顆一打開就看得到時，右上角不顯示（同一功能不在畫面上重複）；要捲動才看得到時才出現。 */
-{const TOPBACK=[["map","map-lobby"],["journal","journal-close"],["book","book-close"],["lab","lab-close"],["bankov","bk-close"],["sfov","sf-close"],["dex","dex-close"],["tch","tc-close"],["team","tm-back"],["buffov","buff-close"]];
+{const TOPBACK=[["map","map-lobby"],["journal","journal-close"],["book","book-close"],["lab","lab-close"],["bankov","bk-close"],["sfov","sf-close"],["dex","dex-close"],["feats","feats-close"],["tch","tc-close"],["team","tm-back"],["buffov","buff-close"]];
  const fitTop=(ov,id)=>{const o=$(ov),b=$(id),t=$(id+"-top");if(!o||!b||!t)return;if(!o.classList.contains("on")){t.hidden=true;return}
    const r=b.getBoundingClientRect();let need=r.bottom>innerHeight+1||r.top<0;
    for(let e=b.parentElement;e&&!need&&e!==document.body;e=e.parentElement){if(e.scrollHeight>e.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(e).overflowY)){const q=e.getBoundingClientRect();if(r.bottom>q.bottom+1)need=true}}
@@ -7038,6 +7203,21 @@ HELP_PAGES.push({t:"取經奇遇",art:"",body:`<p>從大廳「奇遇」或地圖
  <ul><li><b>心魔降臨</b>　每訂正 5 道不同錯題，依序解鎖八戒、沙悟淨、白龍馬、悟空。歷史訂正也算，同一題只計一次造型進度。</li>
  <li><b>妖怪遠征隊</b>　派 3 隻閒置的主線妖怪。普通主線、錯題訂正與遠征練習答對都能前進。火焰山、通天河、廣寒宮、五莊觀各需 3、4、5、6 題。領取寶物 1 份與 6、8、10、12 顆妖丹後歸隊。每 3 份寶物可換 1 件道具：火晶石換芭蕉扇、龍宮寶物換定風丹、月華換蟠桃、人參果葉換人參果。道具每種最多持有 5 件。換裝置前請先確認已同步。</li>
  <li><b>同班偶遇</b>　學生主線勝利後按「繼續」，有 20% 機會遇到同班同學已存的隊伍。可邀一位隊員在下一場普通主線助陣一次，或揮手道別。需要連線，對方不用在線。試煉與鎮妖塔不消耗助陣。</li></ul>`});
+HELP_PAGES.push({t:"記仇、羈絆與成就",art:"",body:()=>`<ul>
+ <li><b>魔王會記仇</b>：主線魔王記得上次的勝負。你輸過，牠開場會嘲諷；你贏過，牠會緊張。只有台詞不同，強度不變。</li>
+ <li><b>妖怪羈絆</b>：特定角色同隊出戰，開場有專屬對話，並得到攻擊 +5%、血量 +5% 或士氣 +1 其中一種。一場最多發動 1 組，融合妖怪不算。編隊畫面會顯示湊成的羈絆。</li>
+ <li><b>隱藏成就</b>：在主線或節慶活動達成後才揭曉，每個送 1 支取經籤。卷末試煉、鎮妖塔和大雷音寺不計算。</li>
+ <li>已揭曉的成就和羈絆線索，都在「圖鑑」的「成就與羈絆」。</li>
+ <li><b>節慶活動</b>：全年 15 個，從跨年、春節、元宵到聖誕，各 7 天，從「奇遇」進入。元宵猜燈謎，其他活動打節慶妖怪，每隻規則不同。每天第一次完成送 1 支取經籤。日期列在「圖鑑」的「成就與羈絆」。</li></ul>`});
+HELP_PAGES.push({t:"影子挑戰",art:"",body:()=>`<ul>
+ <li><b>進入</b>　從「取經奇遇」進入。學生登入後，會看到 3 支同班同學最後儲存的隊伍，對手由電腦操作，對方不用在線，也不會收到輸贏通知。沒有登入或班上還沒有人編隊時，可以和練習隊伍過招。</li>
+ <li><b>公平</b>　雙方各 4 人，不足 4 人由師徒補位。等級、星等、天賦、神兵、神佛、道具都不算。妖怪依類型分工：攻擊型傷害高；破盾型幫隊友擋一擊；輔助型在有人血不到六成時補血；擾亂型讓主角下次傷害 +25%。悟空、八戒、沙僧、龍馬依序同這四種。</li>
+ <li><b>出手</b>　主角答 1 題出手，隊友接著自動出手，再換對方。點對方的人換目標。<b>招式</b>答中題，可用能量蓄力，每格多打 1 下，蓄滿 3 格改答難題。<b>絕技</b>答難題，用掉 3 格能量。<b>防禦蓄氣</b>答易題，答對全隊受傷減 4 成，並多回 1 格能量。能量每回合 +1，最多 3 格。該難度沒有新題時會借其他難度。</li>
+ <li><b>答題</b>　答對時全隊這回合傷害 +15%；答錯（含超時）−15%，主角只打出半力一擊，用掉的能量不退回。答錯的題目收進錯題本。</li>
+ <li><b>五行相剋</b>　金剋木、木剋土、土剋水、水剋火、火剋金，傷害 +30%。</li>
+ <li><b>絕技</b>　${Object.entries(Shadow.ULT).map(([k,[n,d]])=>CH[k].s+"「"+n+"」："+d).join("；")}。</li>
+ <li><b>勝負</b>　主角倒下，由下一位隊友接手答題。先打倒對方全部的人就贏；打滿 ${Shadow.ROUNDS} 回合比全隊剩餘血量，相同再比答對題數。</li>
+ <li><b>獎勵</b>　每天（台北時間 0:00 換）前 ${SH_DAY} 位同學有妖丹：贏或平手 ${SH_GAIN.win}，輸 ${SH_GAIN.lose}。同一位同學每天只算第一次，之後可以繼續切磋，沒有獎勵。中途離開不計次數。影子的本事分輕鬆、相當、挑戰，獎勵相同。</li></ul>`});
 HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，與指定魔王同行觸發共鳴。</li><li>反叛率取兩位素材較低的星級，含覺醒星。二次融合也逐層取低，素材升星後自動更新，不必重煉。融合妖怪自己的熟練度只提升血量和攻擊。班級首發依雲端首次存檔順序。</li></ul>`});
 HELP_PAGES.push({t:"新手教學",body:()=>Object.values(TUT)
   .filter(entry=>!entry.staff||cloudReady()&&cloud.user.role==="teacher")
@@ -7146,7 +7326,7 @@ const ptDraw=()=>{
     mons.length?"本隊妖怪不會反叛":"全是師徒，不會窩裡反";
   $("pt-note").innerHTML=[hasWk?`救命毫毛 ${hairMax()} 根（越救越少）`:"<span class='warn'>沒帶悟空，沒有救命毫毛</span>",betrayNote].map(x=>`<span class="pt-chip">${x}</span>`).join("")}; /* 2026-12-09 移到上排標題列，「用在下一次出戰」併進標題旁的說明 */
 const openParty=()=>{bgm("menu");ptFill();ptSave();ptSlot="main";ptTab="ch";const nx=nextStage();$("pt-bg").style.backgroundImage=`url(${nx?nx.bg:"art/bg-huaguo.webp"})`;ptDraw();$("party").classList.add("on");$("pt-back").focus({preventScroll:true});coach("party").then(()=>$("pt-back").focus({preventScroll:true}))};
-$("pt-back").onclick=()=>{$("party").classList.remove("on");openLobby()};
+$("pt-back").onclick=()=>{$("party").classList.remove("on");const back=partyBack;partyBack=null;if(back)back();else openLobby()};
 $("pt-slots").onclick=ev=>{const b=ev.target.closest(".pt-slot");if(!b)return;ptSlot=b.dataset.slot;
   ptTab=ptSlot==="sf"?"sf":(ptSlot!=="main"&&!CH[pickAllies[+ptSlot]]?"mon":"ch");ptDraw()};
 $("pt-rt").onclick=ev=>{const b=ev.target.closest(".pt-rtab");if(!b)return;ptTab=b.dataset.t;ptDraw()};
@@ -7263,6 +7443,7 @@ const drawTeam=()=>{
   $("tm-note").innerHTML+=se?`<br><span class="pvline">神佛加持「<b>${se.n}</b>」：${se.bonus}；法術「${se.sp[0]}」</span>`:"";
   const sk=Object.keys(SF).filter(sfOpen);
   $("tm-sf").innerHTML=twR("noSF")?'<p class="sfnone">這一層不能帶守護神（神佛加持關閉）。</p>':kao("noSF")?`<p class="sfnone">這一關不能帶守護神（考驗「${kao("n")}」）。</p>`:sk.length?[`<button class="sfchip" data-sf="" aria-pressed="${!se}">不加持</button>`,...sk.map(k=>`<button class="sfchip" data-sf="${k}" aria-pressed="${save.sf.eq===k}"><img src="art/sf-${k}.webp" alt="">${SF[k].n}</button>`)].join(""):'<p class="sfnone">打贏第一卷的「卷末試煉」，太白金星就會來加持。</p>';
+  $("tm-note").innerHTML+=tieNote();
   if(journeyUI)$("tm-note").innerHTML+=journeyUI.teamNote();
   $("tm-go").disabled=stage&&stage.tower?pickAllies.length<1||!twMainOk(pickMain):pickAllies.length!==3;
   [$("tm-main"),$("tm-ally")].forEach(g=>g.querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.style.visibility="hidden",{once:true})));
@@ -7599,7 +7780,7 @@ $("lab-list").addEventListener("click",ev=>{ /* 2026-12-02 使用者決定：取
   const nb=$("lab-list").querySelector(`.lbgo[data-k="${k}"]`);(nb&&!nb.disabled?nb:$("lab-close")).focus();
 });
 $("dex-close").onclick=()=>{$("dex").classList.remove("on");goBack()};
-$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;delete save.journey;delete save.bookPaid;delete save.teamEdited;delete save.lossRun;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
+$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;delete save.journey;delete save.shadow;delete save.grudge;delete save.feat;delete save.bookPaid;delete save.teamEdited;delete save.lossRun;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
 
 /* ---------- 帳號畫面與老師專區（2026-11-30） ---------- */
 const twTime=ms=>ms?new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—";
@@ -7614,6 +7795,7 @@ const applyRoleUI=()=>{
 };
 const applyCloud=me=>{
   clearTimeout(cloud.timer);
+  shadowUI?.stop();partyBack=null;
   cloud.generation++;cloud.saving=null;cloud.again=false;
   cloud.user=me.user;
   cloud.owner=me.user.id;
@@ -8814,7 +8996,9 @@ const gcG=()=>gcFix(save.gacha);
 const gcOpen=()=>true; /* 一開始就能抽（新玩家也有每日免費一抽） */
 const gcFreeOk=()=>gcG().free!==gcDay();
 /* 送籤：同一個紀錄只送一次（錯題本全對每天一次、鎮妖塔守關每月每層一次） */
-const gcTicket=key=>{const g=gcG();if(g.tl[key])return false;g.tl[key]=1;g.tix++;const ks=Object.keys(g.tl);if(ks.length>200)ks.sort().slice(0,ks.length-200).forEach(k=>delete g.tl[k]);return true};
+/* 紀錄滿 200 筆先刪日期最早的；沒有日期的成就代號另有 save.feat 把關 */
+const gcWhen=k=>/\d{4}-\d{2}(-\d{2})?/.exec(k)?.[0]||"";
+const gcTicket=key=>{const g=gcG();if(g.tl[key])return false;g.tl[key]=1;g.tix++;const ks=Object.keys(g.tl);if(ks.length>200)ks.sort((a,b)=>gcWhen(a)<gcWhen(b)?-1:1).slice(0,ks.length-200).forEach(k=>delete g.tl[k]);return true};
 /* 抽 n 支：先決定稀有度（50 抽保底仙品、十連保底靈品），再抽卡；重複換香火 */
 const gcRoll=n=>{const g=gcG(),rs=[];
   for(let i=0;i<n;i++){g.pity++;const x=Math.random();let r=g.pity>=GC.pity?3:x<GC.rate[3]?3:x<GC.rate[3]+GC.rate[2]?2:1;if(r===3)g.pity=0;rs.push(r)}
@@ -8915,7 +9099,7 @@ const DY_FOES={
  liuer:{t:"真假難辨",d:"第一次答錯不算，可以再選一次。",bg:"huaguo",hp:90,line:"我才是真的孫悟空！",retry:true,dmg:k=>DY_BASE[k]}};
 const DY_IDS=Object.keys(DY_FOES);
 const dyStep=(id,s,k,ok)=>{const f=DY_FOES[id];
-  return {...s,n:s.n+1,run:ok?s.run+1:0,brk:ok?id==="niumo"&&k==="h"&&!s.brk:s.brk,hp:ok?Math.max(0,s.hp-f.dmg(k,s)):Math.min(f.hp,s.hp+(f.heal||0))}};
+  return {...s,...(f.fest?{hit:(s.hit||0)+(ok?1:0)}:{}),n:s.n+1,run:ok?s.run+1:0,brk:ok?(id==="niumo"||f.crack)&&k==="h"&&!s.brk:s.brk,hp:ok?Math.max(0,s.hp-f.dmg(k,s)):Math.min(f.hp,s.hp+(f.heal||0))}};
 const dyToday=(t=Date.now())=>{const day=gcDay(t);return {m:day.slice(0,7),d:+day.slice(8),foe:DY_IDS[Math.floor((t+8*36e5)/864e5)%DY_IDS.length]}};
 /* 換月就換一張新日曆 */
 const dyBook=(m=dyToday().m)=>{if(save.daily.m!==m)save.daily={m,d:{}};return save.daily};
@@ -8926,7 +9110,7 @@ const dyRecord=(m,day,win)=>{const b=dyBook(m),had=b.d[day]||0,now=Math.max(had,
   b.d[day]=now;const dan=dyDan(b,m)-before;save.dan+=dan;const tix=dyTickets(b),n=dyCount(b),mile=n>n0?DY_MILES.find(x=>x[0]===n):null;
   return {first:!had,up:had===1&&now===2,dan:dan-(mile?.[2].dan||0),tix,mile,stamp:now}};
 
-let dyGen=0,dyS=null,dyLog=[],dyBusy=false,dyFresh=false,dyInfo=null;
+let dyGen=0,dyS=null,dyLog=[],dyBusy=false,dyFresh=false,dyInfo=null,dyFest=false;
 const dyShow=id=>["daily","dyfight","dyend"].forEach(x=>$(x).classList.toggle("on",x===id||x==="dyfight"&&id==="dyend"));
 const dyImg=(id,kind="px")=>`art/${kind}-${id}.webp`;
 const dyDraw=()=>{const t=dyInfo=dyToday(),f=DY_FOES[t.foe],b=dyBook(),done=b.d[t.d]||0,n=dyCount(b),[y,mo]=t.m.split("-").map(Number);
@@ -8942,23 +9126,24 @@ const dyDraw=()=>{const t=dyInfo=dyToday(),f=DY_FOES[t.foe],b=dyBook(),done=b.d[
 const openDaily=()=>{leaveLobby();stage=null;bgm("menu");dyDraw();dyShow("daily");coach("daily").then(()=>$("dy-go").focus({preventScroll:true}))};
 const dyLeave=()=>{dyGen++;dyFight=null;stats=null;dyShow("");openLobby()};
 
+const dyWho=id=>BOSS[id]||FEST_FOE[id]; /* 節慶妖怪只在活動期間出現（fest.js） */
 const dySay=t=>{$("dy-say").textContent=t};
 const dyHud=()=>{const f=DY_FOES[dyFight.foe];$("dy-hp").textContent=`血量 ${dyS.hp}／${f.hp}`;$("dy-hp1").style.width=$("dy-hp2").style.width=dyS.hp/f.hp*100+"%";
   $("dy-dots").innerHTML=Array.from({length:DY_TURNS},(_,i)=>`<span class="${dyLog[i]===undefined?i===dyS.n?"now":"":dyLog[i]?"ok":"no"}">${dyLog[i]===undefined?i+1:dyLog[i]?"對":"錯"}</span>`).join("");
   if(dyS.n<DY_TURNS){$("dy-es").textContent=`易題，傷害 ${f.dmg("e",dyS)}`;$("dy-hs").textContent=`難題，傷害 ${f.dmg("h",dyS)}`}
   $("dy-e").disabled=$("dy-h").disabled=dyBusy};
 const dyReady=()=>{dyBusy=false;dyHud();dySay(dyS.n===DY_TURNS-1?"最後一題，選一招決勝負！":`第 ${dyS.n+1} 題，選一招出手`)};
-const dyStart=async()=>{
+const dyStart=async fest=>{
   if(dyBusy)return;dyBusy=true;const g=++dyGen;
   await bankReady;if(g!==dyGen)return;
   if(bankEmpty()){dyBusy=false;dyShow("");setRet("lobby");await noBank();return}
-  const t=dyToday(),f=DY_FOES[t.foe],k=CH[pickMain]?pickMain:"wk",hero={...CH[k],id:k};
+  const t=fest?{foe:fest.k,fest}:dyToday(),f=DY_FOES[t.foe],k=CH[pickMain]?pickMain:"wk",hero={...CH[k],id:k};
   dyFight={...t,hero,retry:!!f.retry};dyS={n:0,run:0,brk:false,hp:f.hp};dyLog=[];
   stats={asked:0,right:0,learned:new Set(),wrongs:[]};
-  $("dyfight").style.backgroundImage=`url(art/bg-${f.bg}.webp)`;$("dy-fn").textContent=BOSS[t.foe].n;$("dy-fr").textContent=`${f.t}：${f.d}`;
-  $("dy-foe").className="dy-act idle";$("dy-foe").alt=BOSS[t.foe].n;$("dy-foe").src=dyImg(t.foe);
+  $("dyfight").style.backgroundImage=`url(art/bg-${f.bg}.webp)`;$("dy-fn").textContent=dyWho(t.foe).n;$("dy-fr").textContent=`${f.t}：${f.d}`;
+  $("dy-foe").className="dy-act idle";$("dy-foe").alt=dyWho(t.foe).n;$("dy-foe").src=dyImg(t.foe);
   $("dy-hero").className="dy-act idle";$("dy-hero").alt=hero.n;$("dy-hero").src=dyImg(hero.fr);
-  pixelLoad([dyUnit(false),dyUnit(true)],"");quizArt();dyShow("dyfight");bgm("battle");dyHud();dySay(`${BOSS[t.foe].n}：${f.line}`);await sleep(1300);if(g===dyGen)dyReady()};
+  pixelLoad([dyUnit(false),dyUnit(true)],"");quizArt();dyShow("dyfight");bgm("battle");dyHud();dySay(`${dyWho(t.foe).n}：${f.line}`);await sleep(1300);if(g===dyGen)dyReady()};
 const dyAsk=async k=>{
   if(dyBusy||!dyFight)return;dyBusy=true;dyHud();const g=dyGen;
   const ok=await ask(draw(k),k==="e"?"穩紮穩打・易題":"全力一擊・難題");
@@ -8967,7 +9152,7 @@ const dyAsk=async k=>{
 const dyNum=(t,cls,side)=>{const e=document.createElement("div");e.className="dy-num "+cls;e.style[side]="16%";e.textContent=t;$("dy-field").appendChild(e);setTimeout(()=>e.remove(),1150)};
 const dyBoom=async n=>{const b=$("dy-boom");b.style.backgroundImage=`url(art/${n}.webp)`;b.style.display="block";for(let i=0;i<9;i++){b.style.backgroundPosition=`${i%3*50}% ${Math.floor(i/3)*50}%`;await sleep(50)}b.style.display="none"};
 /* 像素特效（2026-12-24）：與主線同一套；圖沒載好或減少動態時照舊播九格特效 */
-const dyUnit=foe=>foe?{id:"f-"+dyFight.foe,e:BOSS[dyFight.foe].e}:{id:dyFight.hero.id,e:dyFight.hero.e};
+const dyUnit=foe=>foe?{id:"f-"+dyFight.foe,e:dyWho(dyFight.foe).e}:{id:dyFight.hero.id,e:dyFight.hero.e};
 const dyPixel=(foe,img,scale)=>{
   const rows=pixelRows(dyUnit(foe));if(RM||!rows.length||!rows.every(r=>pixelReady(r[0]))||!img.naturalWidth)return false;
   const F=$("dy-field"),f=F.getBoundingClientRect(),r=img.getBoundingClientRect(),h=Math.min(r.height,r.width*img.naturalHeight/img.naturalWidth),b=document.createElement("div");
@@ -8982,36 +9167,37 @@ const dyHit=async(k,ok,g)=>{
     h.src=dyImg(H.fr,"atk");e.className="dy-act hit";dyNum(f.dmg(k,was),"","left");dyS=next;dyHud();if(dyPixel(false,e,k==="h"?1.2:.8))await sleep(450);else await dyBoom(k==="h"?"fx-ult":"fx-atk");if(gone())return;
     h.className="dy-act idle";h.src=dyImg(H.fr);e.className="dy-act idle";
     if(dyS.hp>0&&dyS.n<DY_TURNS){
-      if(dyS.brk)dySay("破甲了！下一次答對，傷害加倍。");
+      if(dyS.brk)dySay(f.crack?"冰甲敲碎了！下一次答對，傷害 ×1.5。":"破甲了！下一次答對，傷害加倍。");
+      else if(f.note){const t=f.note({hit:0,...dyS});if(t)dySay(t)}
       else if(id==="huangfeng"&&dyS.run>1)dySay(`連對 ${dyS.run} 題，威力越來越強！`);
       else if(id==="baigu"&&was.n===1)dySay("看穿假身了！接下來傷害 ×1.5。")}
   }else{
-    dySay(`${BOSS[id].n}：${f.line}`);e.className="dy-act rush";e.src=dyImg(id,"atk");await sleep(260);if(gone())return;
+    dySay(`${dyWho(id).n}：${f.line}`);e.className="dy-act rush";e.src=dyImg(id,"atk");await sleep(260);if(gone())return;
     h.className="dy-act hit";dyPixel(true,h,.8);dyNum("沒打中","miss","right");dyS=next;if(dyS.hp>was.hp)dyNum("+"+(dyS.hp-was.hp),"heal","left");dyHud();await sleep(520);if(gone())return;
     e.className="dy-act idle";e.src=dyImg(id);h.className="dy-act idle"}
   await sleep(900);if(gone())return;
   if(dyS.hp<=0||dyS.n>=DY_TURNS)return dyOver(g);
   dyReady()};
 const dyOver=async g=>{
-  const win=dyS.hp<=0,t=dyFight,n=BOSS[t.foe].n;
+  const win=dyS.hp<=0,t=dyFight,n=dyWho(t.foe).n;
   /* 先記錄再演出：這時關掉網頁也不會白打 */
-  const r=dyRecord(t.m,t.d,win);persist();if(cloudReady())cloudSave();
+  const r=t.fest?{dan:0}:dyRecord(t.m,t.d,win),prize=t.fest?festUI.over(t.fest,win):"";persist();if(cloudReady())cloudSave();
   $("dy-foe").className="dy-act "+(win?"out":"flee");dySay(win?`打倒${n}了！`:`${n}溜走了，下次再來收拾他！`);await sleep(1100);if(g!==dyGen)return;
   const loot=[];if(r.dan)loot.push(`妖丹 +${r.dan}${r.up?"，「到」章換成「勝」章":""}`);
   if(r.mile)loot.push(`集滿 ${r.mile[0]} 個章，再得 ${r.mile[1]}`);
-  $("dy-rh").textContent=win?"降妖成功":r.first?"今天也走完一難":"差一點點";
+  $("dy-rh").textContent=win?t.fest?FEST[t.fest.k].win:"降妖成功":t.fest?"差一點點":r.first?"今天也走完一難":"差一點點";
   $("dy-rp").textContent=`出手 ${dyLog.length} 次，答對 ${dyLog.filter(Boolean).length} 題。`+(win?"":`${n}還剩 ${dyS.hp} 血。`);
-  $("dy-rl").textContent=loot.join("；")||(r.stamp===2?"今天的獎勵已經領完了":"再試一次，打倒妖怪就能換成「勝」章");
+  $("dy-rl").textContent=prize||loot.join("；")||(r.stamp===2?"今天的獎勵已經領完了":"再試一次，打倒妖怪就能換成「勝」章");
   $("dy-rw").innerHTML=stats.wrongs.map(q=>`<li>${esc(q.q)}<br><b>答案：${esc(q.shownAnswer)}</b></li>`).join("");$("dy-rn").hidden=!stats.wrongs.length;
-  dyFresh=r.first||r.up;$("dy-ok").textContent=dyFresh?"去蓋章":"返回日曆";
+  dyFresh=r.first||r.up;$("dy-ok").textContent=t.fest?"返回活動":dyFresh?"去蓋章":"返回日曆";dyFest=!!t.fest;
   dyFight=null;stats=null;dyBusy=false;dyShow("dyend");bgm(win?"win":"menu");$("dy-ok").focus({preventScroll:true})};
-$("dy-entry").onclick=openDaily;$("dy-back").onclick=dyLeave;$("dy-go").onclick=dyStart;
+$("dy-entry").onclick=openDaily;$("dy-back").onclick=dyLeave;$("dy-go").onclick=()=>dyStart();
 $("dy-e").onclick=()=>dyAsk("e");$("dy-h").onclick=()=>dyAsk("h");
-$("dy-quit").onclick=()=>{dyBusy=false;dyLeave()};
-$("dy-ok").onclick=()=>{bgm("menu");dyDraw();dyShow("daily");$("dy-back").focus({preventScroll:true})};
+$("dy-quit").onclick=()=>{const fest=dyFight?.fest;dyBusy=false;dyLeave();if(fest)festUI.open()};
+$("dy-ok").onclick=()=>{if(dyFest){dyFest=false;dyLeave();festUI.open();return}bgm("menu");dyDraw();dyShow("daily");$("dy-back").focus({preventScroll:true})};
 /* 大廳入口：今天還沒打有紅點；蓋「到」時提醒可以再挑戰 */
 const dyLobby=()=>{const t=dyToday(),b=dyBook(),done=b.d[t.d]||0;if(dyTickets(b))persist();
-  $("dy-ei").src=dyImg(t.foe);$("dy-es1").textContent=`${+t.m.slice(5)} 月 ${t.d} 日　${BOSS[t.foe].n}`;
+  $("dy-ei").src=dyImg(t.foe);$("dy-es1").textContent=`${+t.m.slice(5)} 月 ${t.d} 日　${dyWho(t.foe).n}`;
   $("dy-ep").textContent=done===2?"今天已蓋「勝」章":done?"再挑戰，換成「勝」章":"最多 5 題，約 3 分鐘";$("dy-edot").hidden=!!done};
 
 /* 乾坤煉妖爐。配方 ID 固定，避免日後排序改動存檔。 */
@@ -9296,6 +9482,68 @@ fuRoot.onclick=e=>{
  }
 }
 
+/* ---------- 影子挑戰規則（2026-12-30）：純計算，不碰畫面。tools/shadow_test.cjs 也直接讀這個檔 ----------
+   單位 {k 代號, e 五行, as 類型 atk／def／heal／up, max 血量}。等級、星等、天賦、神兵、裝備都不算，大家一樣強。
+   動作函式會立刻結算，並回傳事件 [{u 目標, dmg 或 heal, hp 結算後血量, weak 是否相剋}]，畫面照順序演出。 */
+const Shadow=(()=>{
+const ROUNDS=7,ATK=37,WEAK=1.3;
+/* 影子答對率：易題＝p，中題 −8%，難題 −15%。focus＝集中攻擊血最少者的機率 */
+const TIER={easy:{n:"輕鬆",p:.55,focus:.2},even:{n:"相當",p:.78,focus:.65},hard:{n:"挑戰",p:.92,focus:.95}};
+const LESS={e:0,m:.08,h:.15},BEAT={金:"木",木:"土",土:"水",水:"火",火:"金"};
+const HERO={wk:{hp:95,as:"atk"},bj:{hp:115,as:"def"},ss:{hp:105,as:"heal"},bl:{hp:100,as:"up"}};
+/* 主線的類型對照：攻擊型、破盾型、輔助型、擾亂型 */
+const KIND={atk:{hp:100,as:"atk"},brk:{hp:101,as:"def"},sup:{hp:103,as:"heal"},dis:{hp:98,as:"up"}};
+const AS={atk:["攻","傷害較高"],def:["守","攻擊，並替血最少的人擋一擊"],heal:["補","有人血不到六成就補血"],up:["助","攻擊，主角下次傷害 +25%"]};
+const ULT={wk:["七十二變","攻擊對方全體"],bj:["鐵壁招架","2 回合替全隊挨打，傷害剩 4 成"],ss:["捲簾護體","全隊回 30% 血，2 回合減傷"],bl:["龍馬精神","攻擊對方全體，能量 +1"]};
+const team=(w,us)=>({w,us:us.map((u,i)=>({...u,id:w+i,w,hp:u.max,guard:false})),energy:1,mood:1,def:false,taunt:0,tb:"",calm:0,up:false,right:0,asked:0});
+/* 我方先出手，所以影子開場多 1 格能量 */
+const start=(a,b)=>({me:team("me",a),foe:{...team("foe",b),energy:2},round:1});
+const other=w=>w==="me"?"foe":"me",live=t=>t.us.filter(u=>u.hp>0);
+const lead=t=>live(t)[0]; /* 主角倒下時，由下一位接手答題 */
+const pct=t=>t.us.reduce((a,u)=>a+u.hp,0)/t.us.reduce((a,u)=>a+u.max,0),weak=(a,b)=>BEAT[a.e]===b.e;
+function hit(S,a,t,mult){
+  const T=S[t.w],tk=T.taunt>0&&T.us.find(u=>u.id===T.tb&&u.hp>0);if(tk)t=tk;
+  if(t.hp<=0)t=lead(T);if(!t)return null;
+  const wk=weak(a,t);let d=ATK*mult*S[a.w].mood*(wk?WEAK:1);
+  if(tk)d*=.4;if(T.def)d*=.6;if(T.calm>0)d*=.85;if(t.guard){d*=.5;t.guard=false}
+  d=Math.min(t.hp,Math.max(1,Math.round(d)));t.hp-=d;return {u:t.id,dmg:d,hp:t.hp,weak:wk};
+}
+const mend=(t,n)=>{n=Math.min(Math.round(n),t.max-t.hp);t.hp+=n;return {u:t.id,heal:n,hp:t.hp}};
+const level=(cmd,boost)=>cmd==="def"?"e":cmd==="ult"||boost>=3?"h":"m";
+/* 每方回合開始：上一輪的防禦與減傷到期 */
+function begin(S,w){const t=S[w];t.def=false;if(t.taunt>0)t.taunt--;if(t.calm>0)t.calm--}
+const target=(t,id)=>t.us.find(u=>u.id===id&&u.hp>0)||lead(t);
+function act(S,w,cmd,boost,ok,tid){
+  const t=S[w],a=lead(t),foes=S[other(w)],aim=target(foes,tid),ev=[],push=e=>{if(e)ev.push(e)};
+  t.asked++;if(ok)t.right++;t.mood=ok?1.15:.85;
+  if(cmd==="def"){if(ok){t.def=true;t.energy=Math.min(3,t.energy+1)}return ev}
+  const up=t.up?1.25:1;t.up=false;t.energy-=cmd==="ult"?3:boost;
+  if(!ok){push(hit(S,a,aim,.5*up));return ev}
+  if(cmd==="skill"){for(let i=0;i<=boost&&live(foes).length;i++)push(hit(S,a,aim,(i?.25:1)*up));return ev}
+  if(a.k==="wk"||a.k==="bl"){for(const f of live(foes))push(hit(S,a,f,(a.k==="wk"?1.05:.8)*up));if(a.k==="bl")t.energy=1}
+  else if(a.k==="bj"){push(hit(S,a,aim,up));t.taunt=2;t.tb=a.id}
+  else if(a.k==="ss"){for(const u of live(t))push(mend(u,u.max*.3));t.calm=2}
+  else push(hit(S,a,aim,2.6*up)); /* 妖怪接手時的重擊 */
+  return ev;
+}
+function assist(S,a,tid){
+  const t=S[a.w],aim=target(S[other(a.w)],tid),low=live(t).slice().sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];
+  if(a.as==="heal"&&low.hp<low.max*.6)return {kind:"heal",on:low.id,ev:[mend(low,18)]};
+  const e=hit(S,a,aim,a.as==="atk"?.62:.45);if(a.as==="def")low.guard=true;if(a.as==="up")t.up=true;
+  return {kind:a.as==="heal"?"atk":a.as,on:low.id,ev:e?[e]:[]};
+}
+function end(S){for(const w of ["me","foe"])S[w].energy=Math.min(3,S[w].energy+1);S.round++}
+/* 影子的決定：指令、蓄力、答對與否、目標 */
+function think(S,tier,rnd=Math.random){
+  const t=S.foe,r=rnd();let cmd="skill",boost=0;
+  if(t.energy>=3&&r<.75)cmd="ult";else if(r<.15)cmd="def";else boost=Math.min(t.energy,Math.floor(rnd()*3));
+  return {cmd,boost,ok:rnd()<TIER[tier].p-LESS[level(cmd,boost)]};
+}
+function aimOf(S,tier,rnd=Math.random){const l=live(S.me);return (rnd()<TIER[tier].focus?l.slice().sort((a,b)=>a.hp-b.hp)[0]:l[Math.floor(rnd()*l.length)]).id}
+const over=S=>!live(S.me).length||!live(S.foe).length||S.round>ROUNDS;
+const result=S=>{const d=Math.round(pct(S.me)*100)-Math.round(pct(S.foe)*100)||S.me.right-S.foe.right;return d>0?"win":d<0?"lose":"draw"};
+return {ROUNDS,TIER,HERO,KIND,AS,ULT,start,live,lead,pct,weak,level,begin,act,assist,end,think,aimOf,over,result};
+})();
 /* 使用正式題庫、錯題本與班級編隊。所有入口共用同一份進度。 */
 journeyUI=(()=>{
 const jr=$("jr")
@@ -9323,7 +9571,7 @@ function jrShow(title,body,bg="huaguo"){
  <h1>${title||"取經奇遇"}</h1>${body}</div>`
  jr.scrollTop=0
  jr.querySelector("button").focus({preventScroll:true})
- const lesson={"心魔降臨":"journeyHeart","妖怪遠征隊":"journeyTrip","同班偶遇":"journeyPeer"}[title]
+ const lesson=title===FEST.lamp.n?"festLamp":Object.values(FEST).some(f=>f.n===title)?"festFoe":{"心魔降臨":"journeyHeart","妖怪遠征隊":"journeyTrip","同班偶遇":"journeyPeer","影子挑戰":"journeyShadow"}[title]
  if(lesson&&!jr.inert)coach(lesson)
 }
 function home(){
@@ -9331,9 +9579,11 @@ function home(){
  const t=jrState().trip,a=pending(),n=jrCount()
  const card=(act,bg,pic,title,line,cta)=>jrBtn(act,`<div class="jscene" style="background-image:url(art/bg-${bg}.webp)">${pic}</div><h2>${title}</h2><p>${line}</p><b>${cta}　›</b>`,false,"jcard")
  jrShow("",`<p>西行路上，今天想去哪裡？</p><div class="jcards">
+ ${festUI.card(card)}
  ${card("heart","yinwu",jrImg(jrDark(Math.min(3,Math.floor(n/5)))),"心魔降臨",`訂正錯題，解鎖暗黑造型<br>已降伏 ${Math.floor(n/5)} / 4 位心魔`,n>=20?"更換造型":"挑戰心魔")}
  ${card("trip","huoyan",(t?.ids||Object.keys(BOSS).slice(0,3)).map(k=>jrImg(fuImage(k))).join(""),"妖怪遠征隊",t?`${jrRoutes[t.r][0]} · 已答對 ${t.steps.length} / ${jrRoutes[t.r][3]} 題<br>${t.ids.map(k=>BOSS[k].n).join("、")}`:"派出 3 隻閒置妖怪<br>答對題目，帶回寶物換道具",save.journey?.notice?"查看同步通知":t?"查看遠征":"挑選隊員")}
  ${card("peer","liangjie",a?jrImg(portrait(a.id)):["ss","wk","bj"].map(k=>jrImg(CH[k].img)).join(""),"同班偶遇",a?`${esc(a.name)} 的${member(a.id).n}將助陣<br>${skill(a.id)}`:"主線過關有 20% 機會遇見同學<br>邀一位隊員幫忙下一戰",a?"查看助陣":"偶遇規則")}
+ ${card("shadow","huaguo",shMine().slice(0,3).map(u=>`<img src="${u.img}" alt="" ${u.flip?'style="transform:scaleX(-1)"':""}>`).join(""),"影子挑戰",`挑戰同班同學的隊伍，4 對 4<br>${!eligible()?"登入學生帳號就能挑戰，也可以先練習":shLeft()?"今天還有 "+shLeft()+" 場有獎勵":"今天的獎勵領完了"}`,"挑選對手")}
  </div><footer>${jrBtn("map","前往取經地圖",false,"gold")}</footer>`)
 }
 function available(){
@@ -9495,7 +9745,12 @@ jr.onclick=e=>{
  const b=e.target.closest("button")
  if(!b||b.disabled||jr.hidden)return
  const [act,k]=b.dataset.act.split(":"),j=jrState()
+ if(act.startsWith("sh-"))return shadowUI.click(act,k)
+ if(act.startsWith("fs-"))return festUI.click(act,k)
+ shadowUI.cancel()
  switch(act){
+ case "shadow":shadowUI.open();break
+ case "fest":festUI.open();break
  case "home":home();break
  case "map":case "pass":map();break
  case "lobby":jr.hidden=true;openLobby();break
@@ -9532,16 +9787,392 @@ jr.onclick=e=>{
 }
 function status(){
  const t=save.journey?.trip,ready=t&&t.steps.length===jrRoutes[t.r][3],a=pending()
- $("jr-dot").hidden=!ready&&!a&&!save.journey?.notice
- $("jr-map").textContent=save.journey?.notice?"奇遇・通知":ready?"奇遇・領獎":a?"奇遇・助陣":"取經奇遇"
+ $("jr-dot").hidden=!ready&&!a&&!save.journey?.notice&&!festUI.dot()
+ $("jr-map").textContent=save.journey?.notice?"奇遇・通知":ready?"奇遇・領獎":a?"奇遇・助陣":festUI.dot()?"奇遇・節慶":"取經奇遇"
 }
 function teamNote(){
  const a=pending(),t=save.journey?.trip
  const help=a&&!stage.tower&&!stage.trial?"<br>同班助陣　"+esc(a.name)+" 的"+member(a.id).n+"・"+skill(a.id):""
  return help+(t?"<br>遠征中　"+t.ids.map(k=>BOSS[k].n).join("、")+"（"+t.steps.length+" / "+jrRoutes[t.r][3]+"）":"")
 }
-return {home,meet,assist,status,teamNote}
+return {show:jrShow,btn:jrBtn,home,meet,assist,status,teamNote}
 })()
+
+/* ---------- 影子挑戰畫面（2026-12-30）：4 對 4，對手是同班同學最後儲存的編隊，由電腦操作 ----------
+   規則在 shadow-rules.js；獎勵與存檔合併在 game.js（SH_GAIN、shFix、shDan、shMerge）；答題用原本的 ask()，題庫、錯題本、AI 小老師都相同。 */
+const shToday=()=>gcDay();
+const shBook=(d=shToday())=>{if(save.shadow.d!==d)save.shadow={d,got:{},t:save.shadow.t};return save.shadow};
+/* 記錄一場：每天前 3 位同學有獎勵，同一位每天只算一次（日期以開戰那天為準）；回傳實得妖丹 */
+const shRecord=(d,key,res)=>{const b=shBook(d);if(!key||b.got[key]||Object.keys(b.got).length>=SH_DAY)return 0;b.got[key]=SH_GAIN[res];save.dan+=SH_GAIN[res];return SH_GAIN[res]};
+const shLeft=()=>SH_DAY-Object.keys(shBook().got).length;
+const shUnit=k=>{
+  if(CH[k])return {k,e:CH[k].e,max:Shadow.HERO[k].hp,as:Shadow.HERO[k].as,n:CH[k].n,s:CH[k].s,skill:CH[k].skill,line:CH[k].line,img:CH[k].img,fr:CH[k].fr,flip:false};
+  const t=fuMap.get(k);if(t)return {k,e:t.e,max:Shadow.KIND.atk.hp,as:"atk",n:t.n,s:t.n,skill:t.skill,img:fuPic(t,false),fr:"",flip:true};
+  const b=BOSS[k],x=Shadow.KIND[b.ally.ai];return {k,e:b.e,max:x.hp,as:x.as,n:b.n,s:b.s,skill:b.ally.skill,img:b.img,fr:b.fr,flip:true}};
+/* 不足 4 人由還沒上場的師徒補位 */
+const shTeam=ids=>{const t=ids.filter((k,i)=>(CH[k]||fuMap.has(k)||Object.hasOwn(BOSS,k))&&ids.indexOf(k)===i);for(const k of ["wk","bj","ss","bl"])if(t.length<4&&!t.includes(k))t.push(k);return t.slice(0,4)};
+/* 我方沿用自己的異色與心魔造型 */
+const shMine=()=>shTeam([CH[pickMain]?pickMain:"wk",...pickAllies.filter(k=>CH[k]||fuHave(k)&&!jrAway(k))]).map(k=>{const u=unitOf(k);return {...shUnit(k),img:u.img,fr:u.fr,flip:!!u.flip}});
+const SH_PRACTICE=[{name:"花果山練習隊",team:["wk","bj","ss","bl"]},{name:"火焰山練習隊",team:["bj","niumo","honghai","ss"]},{name:"白虎嶺練習隊",team:["ss","baigu","huangpao","wk"]}];
+
+shadowUI=(()=>{
+const {show:jrShow,btn}=journeyUI,LV={e:"易題",m:"中題",h:"難題"},KS={px:1,wind:.95,atk:.92,fol:.88};
+let peers=[],peerDay="",practice=false,pick=0,note="",gen=0,S=null,foe=null,busy=false,boost=0,aim="",hp={},leads={},log=[],day="",nth=0;
+const online=()=>cloudReady()&&cloud.user.role==="student"&&!!cloud.user.className;
+const wait=ms=>sleep(ms/battleSpeed);
+/* 影子站左邊要朝右；我方站右邊要朝左。師徒原圖朝左、妖怪原圖朝右 */
+const pic=(u,left,cls="")=>`<img class="${cls} ${u.flip!==left?"sh-flip":""}" src="${u.img}" alt="${u.n}">`;
+const trio=(us,left)=>`<div class="sh-trio ${left?"shade":""}">${pic(us[1],left)}${pic(us[0],left,"lead")}${pic(us[2],left)}${pic(us[3],left)}</div>`;
+const roster=us=>us.map(u=>`<span>${u.s}<small>${u.e}・${Shadow.AS[u.as][0]}</small></span>`).join("　");
+const seen=p=>p.key&&shBook().got[p.key];
+
+/* ---- 選對手 ---- */
+function list(msg=note){
+  note="";const b=shBook(),mine=shMine(),n=Object.keys(b.got).length,u=Shadow.ULT[mine[0].k],left=SH_DAY-n;
+  const tip=msg||(practice?"練習隊伍不給妖丹，可以放心試招。":left?`今天還有 ${left} 場有獎勵：贏或平手 ${SH_GAIN.win} 妖丹，輸也有 ${SH_GAIN.lose} 妖丹。`:"今天 3 場獎勵都領完了，還是可以繼續切磋。");
+  jrShow("影子挑戰",`<p role="status">${tip}</p>
+  <div class="jgrid sh-peers">${peers.map((p,i)=>{const us=shTeam(p.team).map(shUnit);return btn("sh-peer:"+i,`<b>${esc(p.name)}</b>${trio(us,true)}<p>${roster(us)}</p>${seen(p)?`<em>今天切磋過了</em>`:""}`,false,i===pick?"chosen":"")}).join("")}</div>
+  <div class="sh-tiers"><b>影子的本事</b>${Object.entries(Shadow.TIER).map(([k,t])=>btn("sh-tier:"+k,t.n,false,k===b.t?"chosen":"")).join("")}</div>
+  <div class="sh-mine"><div>${trio(mine,false)}</div><p><b>我的隊伍</b><br>${roster(mine)}<br>絕技「${u[0]}」：${u[1]}</p></div>
+  <footer>${btn("sh-go","開戰",false,"gold")}${btn("sh-team","更換編隊")}${practice?"":btn("sh-swap","換一批對手")}</footer>`);
+}
+async function open(fresh=false){
+  const g=++gen,cg=cloud.generation;
+  if(!fresh&&peers.length&&peerDay===shToday()&&practice!==online())return list();
+  jrShow("影子挑戰",`<p role="status">正在尋找對手……</p>`);
+  let rows=[],msg="";
+  if(online())try{const r=await api("/class/shadow",{method:"POST",body:{},signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(6000):undefined});
+    rows=r.peers||[];if(!rows.length)msg="班上還沒有同學存過編隊，先和練習隊伍過招。練習不給妖丹。"}
+  catch{msg="目前連不上同班名單，先和練習隊伍過招。練習不給妖丹。"}
+  if(g!==gen||cg!==cloud.generation||$("jr").hidden)return;
+  practice=!rows.length;peers=practice?SH_PRACTICE:rows;peerDay=shToday();pick=Math.max(0,peers.findIndex(p=>!seen(p)));list(msg);
+}
+function click(act,k){
+  if(act==="sh-swap")open(true);
+  else if(act==="sh-go")fight();
+  else if(act==="sh-team"){gen++;$("jr").hidden=true;partyBack=()=>open();openParty()}
+  else{const y=$("jr").scrollTop;if(act==="sh-peer")pick=+k;else{shBook().t=k;persist()}list();$("jr").scrollTop=y;$("jr").querySelector(`[data-act="${act}:${k}"]`)?.focus({preventScroll:true})}
+}
+
+/* ---- 戰鬥 ---- */
+const node=id=>$("sh-field").querySelector(`[data-u="${id}"]`),unit=id=>S[id.startsWith("me")?"me":"foe"].us.find(u=>u.id===id);
+const pose=(id,p)=>{const u=unit(id),i=node(id).querySelector("img");if(!u.fr)return;i.src=p==="px"?u.img:`art/${p}-${u.fr}.webp`;i.style.setProperty("--k",KS[p])};
+const actor=(u,i)=>{const L=u.w==="foe";return `<div class="sh-act idle ${L?"foe":"mine"} s${i}" data-u="${u.id}"><div class="sh-pic">${pic(u,L)}</div><div class="sh-plate"><em>${u.e}</em> ${u.s}<i><u></u></i></div>${L?`<button type="button" class="sh-tap" data-t="${u.id}" aria-label="攻擊${u.n}"></button>`:""}</div>`};
+/* 字幕一律一行，太長就縮字 */
+const line=t=>{const s=$("sh-say");s.style.fontSize="";s.textContent=t;let f=parseFloat(getComputedStyle(s).fontSize);while(s.scrollWidth>s.clientWidth&&f>11)s.style.fontSize=--f+"px"};
+const ultName=u=>Shadow.ULT[u.k]?.[0]||"奮力重擊",who=u=>(u.w==="me"?"":foe.name+"的")+u.s;
+function hud(){
+  for(const [w,p] of [["me","m"],["foe","f"]]){const t=S[w],v=Math.ceil(100*t.us.reduce((a,u)=>a+hp[u.id],0)/t.us.reduce((a,u)=>a+u.max,0));
+    $("sh-"+p+"h").textContent=`全隊 ${v}%`;$("sh-"+p+"1").style.width=$("sh-"+p+"2").style.width=v+"%";
+    $("sh-"+p+"s").innerHTML=[`能量 <span class="sh-orbs">${"●".repeat(t.energy)}${"○".repeat(3-t.energy)}</span>`,t.def&&"防禦",t.taunt>0&&"鐵壁",t.calm>0&&"護體",t.up&&"主角 +25%"].filter(Boolean).join("・");
+    for(const u of t.us){const n=node(u.id);n.querySelector(".sh-plate u").style.width=100*hp[u.id]/u.max+"%";n.classList.toggle("out",hp[u.id]<=0);n.classList.toggle("aim",!busy&&u.id===aim)}}
+  $("sh-round").textContent=`第 ${Math.min(S.round,Shadow.ROUNDS)} / ${Shadow.ROUNDS} 回合`;$("sh-speed").textContent=`動畫 ×${battleSpeed}`;
+  const u=Shadow.lead(S.me);if(!u)return;const E=S.me.energy;
+  $("sh-kn").textContent=u.skill;$("sh-ks").textContent=LV[Shadow.level("skill",boost)]+(boost?`・連打 ${boost+1} 下`:"");
+  $("sh-un").textContent=ultName(u);$("sh-us").textContent=E>=3?"難題・用 3 格能量":`能量 ${E} / 3`;
+  for(const b of $("sh-moves").children)b.disabled=busy||b.dataset.c==="ult"&&E<3;
+  $("sh-boost").innerHTML=[1,2,3].map(i=>`<button type="button" class="${i<=boost?"on":""}" data-b="${i}" aria-label="蓄力 ${i} 格" ${busy||i>E?"disabled":""}>${i}</button>`).join("");
+}
+const pos=id=>{const f=$("sh-field").getBoundingClientRect(),r=node(id).getBoundingClientRect();return {x:r.left-f.left,b:f.bottom-r.bottom,h:r.height}};
+function num(id,t,good){const p=pos(id),e=document.createElement("div");e.className="sh-num"+(good?" good":"");e.textContent=t;e.style.left=p.x+(good?0:(nth++%3-1)*p.h*.2)+"px";e.style.bottom=p.b+p.h*.62+"px";$("sh-field").append(e);setTimeout(()=>e.remove(),1250)}
+/* 像素特效與主線同一套；圖沒載好或減少動態時略過，仍有受擊閃光與傷害數字 */
+const fx=(from,id,big)=>{const u=unit(from),box=node(id).querySelector(".sh-pic"),f=$("sh-field").getBoundingClientRect().height,h=box.getBoundingClientRect().height;
+  for(const row of pixelRows({id:u.fr&&!CH[u.k]?"f-"+u.k:u.k,e:u.e},false))void pixelPlay(row,box,Math.min(big?1.15:.8,f/(h*row[1])),u.w==="foe")};
+/* 演出一次出手：蓄勢 → 衝到目標前 → 逐下命中 → 收招。規則已先算好，血條在命中瞬間才動 */
+async function play(id,ev,big,g){
+  const n=node(id),hits=ev.filter(e=>e.dmg!==undefined),heals=ev.filter(e=>e.heal!==undefined),all=new Set(hits.map(e=>e.u)).size>1;
+  n.classList.remove("idle");pose(id,"wind");await wait(big?340:200);if(g!==gen)return;
+  if(hits.length){
+    const a=pos(id),b=pos(hits[0].u),gap=a.h*.85*(id.startsWith("me")?1:-1);
+    n.classList.add("rush");n.style.translate=all?`${($("sh-field").clientWidth*.5-a.x)*.7}px 0`:`${b.x+gap-a.x}px ${a.b-b.b}px`;await wait(200);if(g!==gen)return;pose(id,"atk");
+    const land=e=>{const t=node(e.u);hp[e.u]=e.hp;t.classList.remove("hit","idle");void t.offsetWidth;t.classList.add("hit");num(e.u,"−"+e.dmg+(e.weak?" 剋":""));fx(id,e.u,big);hud()};
+    if(all){hits.forEach(land);await wait(520)}else for(const e of hits){land(e);await wait(hits.length>1?260:380);if(g!==gen)return}
+    if(g!==gen)return;pose(id,"fol");n.style.translate="";await wait(220);if(g!==gen)return;
+    n.classList.remove("rush");for(const e of hits){const t=node(e.u);t.classList.remove("hit");t.classList.add("idle")}
+  }
+  if(heals.length){for(const e of heals){hp[e.u]=e.hp;num(e.u,"+"+e.heal,true)}hud();await wait(650);if(g!==gen)return}
+  pose(id,"px");n.classList.add("idle");
+}
+async function turn(w,cmd,bo,ok,g){
+  const t=S[w],a=Shadow.lead(t),tid=()=>w==="me"?aim:Shadow.aimOf(S,foe.tier);
+  Shadow.begin(S,w);
+  const name=cmd==="def"?"防禦蓄氣":cmd==="ult"?ultName(a):a.skill,ev=Shadow.act(S,w,cmd,bo,ok,tid());
+  line(`${who(a)}：${name}${ok?"！全隊士氣大振":"……失手了，全隊氣勢變弱"}`);hud();
+  if(cmd==="def"){num(a.id,ok?"防禦":"沒擋好",ok);await wait(850)}else await play(a.id,ev,cmd==="ult"&&ok,g);
+  if(g!==gen)return;
+  for(const u of t.us){
+    if(u===a||u.hp<=0||Shadow.over(S))continue;
+    await wait(90);if(g!==gen)return;
+    const r=Shadow.assist(S,u,tid()),on=t.us.find(x=>x.id===r.on);
+    line(`${who(u)}：${r.kind==="heal"?`替${on.s}補血`:u.skill}${r.kind==="def"?`，並護住${on===u?"自己":on.s}`:r.kind==="up"?"，並替主角助攻":""}`);
+    await play(u.id,r.ev,false,g);if(g!==gen)return;
+  }
+  hud();
+  const l=Shadow.lead(S[w==="me"?"foe":"me"]);
+  if(l&&l.id!==leads[l.w]){leads[l.w]=l.id;line(`${l.w==="me"?"":foe.name+"的"}主角倒下了，${l.s}接手！`);await wait(1200)}
+}
+const view=id=>{for(const x of ["shfight","shend"])$(x).classList.toggle("on",x===id||x==="shfight"&&id==="shend")};
+async function fight(){
+  if(busy)return;const p=peers[pick],g=++gen;if(!p)return;busy=true;
+  await bankReady;if(g!==gen){busy=false;return}
+  if(bankEmpty()){busy=false;$("jr").hidden=true;setRet("lobby");await noBank();return}
+  const mine=shMine();day=shToday();foe={...p,tier:shBook().t};
+  S=Shadow.start(mine,shTeam(p.team).map(shUnit));log=[];boost=0;aim="foe0";leads={me:"me0",foe:"foe0"};hp={};
+  const us=[...S.me.us,...S.foe.us];for(const u of us)hp[u.id]=u.hp;
+  stage=null;stats={asked:0,right:0,learned:new Set(),wrongs:[]};
+  $("jr").hidden=true;$("sh-field").innerHTML=S.foe.us.map(actor).join("")+S.me.us.map(actor).join("");
+  for(const f of new Set(us.map(u=>u.fr).filter(Boolean)))for(const k of ["wind","atk","fol"])new Image().src=`art/${k}-${f}.webp`; /* 先載好出招圖，換姿勢才不會閃 */
+  pixelLoad(us.map(u=>({id:u.fr&&!CH[u.k]?"f-"+u.k:u.k,e:u.e})),"");quizArt();
+  $("sh-fn").innerHTML=esc(foe.name)+(practice?"":"<small>的影子</small>");view("shfight");bgm("battle");hud();
+  line(`${foe.name}的${S.foe.us[0].s}：${S.foe.us[0].line}`);await wait(1700);if(g===gen)ready();
+}
+function ready(){busy=false;boost=0;if(unit(aim).hp<=0)aim=Shadow.lead(S.foe).id;hud();line(S.round===Shadow.ROUNDS?"最後一回合，決勝負！":"選一招出手，點對方可以換目標")}
+async function move(cmd){
+  if(busy||!S)return;busy=true;const bo=cmd==="skill"?boost:0,g=gen,k=Shadow.level(cmd,bo),u=Shadow.lead(S.me);hud();
+  shHero={...u,id:u.k};const ok=await ask(draw(k),`${cmd==="def"?"防禦蓄氣":cmd==="ult"?ultName(u):u.skill}・${LV[k]}`);if(g!==gen)return;
+  log.push(ok);save.stat.asked++;if(ok)save.stat.right++;persist();
+  await turn("me",cmd,bo,ok,g);if(g!==gen)return;
+  if(!Shadow.over(S)){await wait(350);if(g!==gen)return;const m=Shadow.think(S,foe.tier);await turn("foe",m.cmd,m.boost,m.ok,g);if(g!==gen)return}
+  if(Shadow.live(S.me).length&&Shadow.live(S.foe).length)Shadow.end(S);
+  if(Shadow.over(S))return finish(g);
+  await wait(300);if(g===gen)ready();
+}
+async function finish(g){
+  /* 先記錄再演出：這時關掉網頁也不會白打 */
+  const res=Shadow.result(S),again=!practice&&day===save.shadow.d&&!!save.shadow.got[foe.key],dan=practice?0:shRecord(day,foe.key,res);persist();if(cloudReady())cloudSave();
+  line(res==="win"?"這場切磋，我方獲勝！":res==="lose"?`${foe.name}${practice?"":"的影子"}略勝一籌`:"勢均力敵，不分勝負！");await wait(1200);if(g!==gen)return;
+  const pc=t=>Math.round(Shadow.pct(t)*100);
+  $("sh-rh").textContent={win:"切磋得勝",lose:"下次再會",draw:"平分秋色"}[res];
+  $("sh-rp").textContent=`答對 ${log.filter(Boolean).length} 題，共 ${log.length} 題。我方剩 ${pc(S.me)}% 血，對方剩 ${pc(S.foe)}%。`;
+  $("sh-rl").textContent=dan?`妖丹 +${dan}`:practice?"練習隊伍不給妖丹":again?"今天和這位同學切磋過了，不重複給獎":"今天 3 場獎勵已經領完";
+  $("sh-rw").innerHTML=stats.wrongs.map(q=>`<li>${esc(q.q)}<br><b>答案：${esc(q.shownAnswer)}</b></li>`).join("");$("sh-rn").hidden=!stats.wrongs.length;
+  shHero=null;stats=null;busy=false;view("shend");bgm(res==="lose"?"menu":"win");$("sh-ok").focus({preventScroll:true});
+}
+function leave(){gen++;busy=false;shHero=null;stats=null;S=null;view("");$("sh-field").innerHTML="";bgm("menu");open()}
+$("sh-moves").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)move(b.dataset.c)};
+$("sh-field").onclick=e=>{const b=e.target.closest(".sh-tap");if(!b||busy||unit(b.dataset.t).hp<=0)return;aim=b.dataset.t;hud();const l=Shadow.lead(S.me),t=unit(aim);line(`目標：${t.n}${Shadow.weak(l,t)?`，${l.s}剋他，傷害 +30%`:""}`)};
+$("sh-boost").onclick=e=>{const b=e.target.closest("button");if(b&&!busy){const v=+b.dataset.b;boost=boost===v?v-1:v;hud()}};
+$("sh-speed").onclick=()=>{battleSpeed=battleSpeed===1?2:1;try{localStorage.setItem(BATTLE_SPEED_KEY,String(battleSpeed))}catch{}$("sh-speed").textContent=`動畫 ×${battleSpeed}`};
+$("sh-quit").onclick=()=>{if(confirm("要離開這場切磋嗎？這場不計次數，也沒有妖丹。"))leave()};
+$("sh-ok").onclick=leave;
+const stop=()=>{gen++;peers=[];if(S)stats=null;busy=false;S=null;shHero=null;view("")}; /* 換帳號時清掉上一位的對手與戰鬥 */
+return {open,click,stop,cancel:()=>{gen++}};
+})();
+
+/* ---------- 魔王會記仇、妖怪羈絆、隱藏成就（2026-12-30；build.py 把這個檔放進 game.js 同一個範圍）----------
+   存檔：save.grudge[魔王]=[上次贏1／輸0, 連敗幾場, 時間]；save.feat[代號]=第一次達成的時間。合併寫在 game.js 的 xtMerge。 */
+/* [上次學生輸：嘲諷, 上次學生贏：緊張]，只改開場台詞，不影響數值 */
+const GRUDGE={
+ yin:["上回沒把你們嚼爛，這次自己送上門？","又、又是你們……雙叉嶺借你們過就是了！"],
+ xiong:["手下敗將，我的熊掌還沒打過癮呢！","別過來！上次的傷我還沒養好……"],
+ te:["在下早說過，諸位不是對手。請回吧。","怎麼又是你們……在下只想好好清修啊！"],
+ liuzei:["六個打你們，上回輕鬆，這回也輕鬆！","快、快分頭跑！上次那幾個又來了！"],
+ bai:["上回輸得不夠？非要再來一趟，畫蛇添足。","我、我只是路過，這就蛻皮走人！"],
+ heixiong:["上回打得你們丟盔棄甲，這回留下什麼寶貝？","袈裟真的不在我這兒！別、別再打了！"],
+ hu:["先鋒我一個就夠了，連大王都不用出來！","又得脫一次虎皮……這回能不能打輕點？"],
+ huangfeng:["上次的沙子，從眼睛裡洗乾淨了沒？","這、這回你們沒帶定風丹吧？"],
+ baigu:["上回被我騙得團團轉，還敢再來？","這次該變成誰，你們才認不出來……"],
+ huangpao:["上回放你們走，是給我那渾家面子！","又來了……莫非天庭派人來點卯？"],
+ yinjiao:["上回沒答應算你命大，這次我再叫一聲！","我、我不叫了，你也千萬別叫我的名字！"],
+ qingshi:["本王的寶座，豈是你們搶得走的？","文殊菩薩沒跟你們一起來吧？"],
+ honghai:["哈哈，上回被本大王的火燒怕了吧！","你、你別過來，我叫我爹來喔！"],
+ tuolong:["上回沒蒸熟，這次多添幾把柴！","別跟我表哥說！我、我讓你們過河！"],
+ huli:["鬥法輸過一次還不服？貧道奉陪到底！","這次……能不能別比砍頭？"],
+ linggan:["上回嚇得掉進冰河了吧？水裡再見！","別拿竹籃！看到竹籃我就發抖……"],
+ dujiao:["兵器都收好了嗎？我這圈子又癢了！","你們沒去找老君吧？真的沒有吧？"],
+ xiezi:["上回那一針還疼嗎？我再幫你扎一下！","附近……沒有公雞吧？"],
+ liuer:["輸給我的那個，還好意思叫大聖？","你怎麼每次都認得出來！"],
+ niumo:["賢弟，上回那一棍打得你還疼吧？","潑猴，怎麼又是你！老牛今天不想打架……"],
+ jiutou:["九個頭都還記得你們輸的樣子！","那條狗……今天沒跟來吧？"],
+ huangmei:["上回拜得不夠誠心，再跪一次！","彌勒他……該不會就在你們後面吧？"],
+ saitaisui:["上回的煙沙吃飽了沒？再來一口！","鈴鐺我抱緊了，這回誰也別想掉包！"],
+ baiyan:["上回的毒茶不錯吧？我再泡一杯。","我這一千隻眼睛，都不想看到你們……"],
+ baixiang:["上次捲得你喘不過氣，這次捲得更緊！","別再抓我的鼻子！那裡最怕痛了！"],
+ dapeng:["上回連我的影子都追不上，還來？","哼，我只是……還沒吃飽才輸的！"],
+ bailu:["國丈我奏明國王，再治你們一次罪！","你們可別告訴壽星，我又偷跑出來了……"],
+ laoshu:["上回在洞裡迷路了吧？這次更深喔！","牌位我收起來了，別去告訴我義父！"],
+ baozi:["上回的假人頭騙得你們好苦吧？哈哈！","起霧！快起霧！別讓他們看見我！"],
+ jiuling:["九張嘴叼你們幾個，綽綽有餘！","別、別帶天尊來，有話好說……"],
+ xiniu:["上回的燈油還沒燒完，你們又來添了？","四木禽星……今天沒跟著來吧？"],
+ yutu:["上次的繡球沒接穩，這次可別跑！","我把藥搗完就回月宮，真的！"]};
+/* 舊存檔沒有「上次」的紀錄，改看這一關有沒有贏過 */
+const grudgeLast=k=>{const g=save.grudge[k];if(g)return g[0];const s=STAGES.find(x=>x.boss===k),a=s&&save.sl[s.id];
+  return s&&save.cleared[s.id]||a?.[1]?1:a?.[0]?0:-1};
+const grudgeLine=st=>{if(st.tower||st.trial||!GRUDGE[st.boss])return "";const w=grudgeLast(st.boss);return w<0?"":GRUDGE[st.boss][w]};
+
+/* 羈絆：隊伍湊齊 who 就發動，一場最多一組（由上往下找）。who 可以是師徒或收服的主線妖怪，融合妖怪不算 */
+const TIES=[
+ {id:"family",n:"一家團圓",hint:"積雷山與火雲洞，父子重逢",who:["niumo","honghai"],up:"atk",say:[["honghai","爹！孩兒來了！"],["niumo","好孩子，跟爹一起上！"]],tail:"鐵扇公主遠遠搧來一陣順風",foe:["f-tieshan","鐵扇公主看見一家人，手也軟了"]},
+ {id:"monkey",n:"真假美猴王",hint:"兩個一模一樣的大聖",who:["wk","liuer"],up:"atk",say:[["liuer","我才是齊天大聖！"],["wk","少囉嗦，比誰打得多！"]]},
+ {id:"cousin",n:"龍族表兄弟",hint:"西海龍宮的親戚",who:["bl","tuolong"],up:"hp",say:[["tuolong","表哥……這次不綁我了吧？"],["bl","好好走正路，就不綁你。"]]},
+ {id:"moon",n:"廣寒舊事",hint:"月宮裡的老相識",who:["bj","yutu"],up:"mor",say:[["bj","玉兔妹妹，嫦娥可好？"],["yutu","天蓬元帥，你還敢問！"]]},
+ {id:"ridge",n:"雙叉嶺三友",hint:"唐僧離開長安後最先遇上的三個",who:["yin","xiong","te"],up:"atk",say:[["yin","熊兄、特兄，好久不見！"],["xiong","這回不吃人，吃齋飯！"],["te","在下帶了點心。"]]},
+ {id:"robe",n:"佛衣會",hint:"黑風山上的一場聚會",who:["heixiong","bai"],up:"mor",say:[["bai","熊兄，佛衣會何時再辦？"],["heixiong","先打完這場再說！"]]},
+ {id:"wind",n:"黃風嶺主從",hint:"大王與他的開路先鋒",who:["huangfeng","hu"],up:"atk",say:[["hu","大王，先鋒來開路！"],["huangfeng","去吧，我替你送一陣風！"]]},
+ {id:"laojun",n:"兜率宮舊識",hint:"都是從太上老君身邊跑出來的",who:["yinjiao","dujiao"],up:"hp",say:[["yinjiao","青牛兄，你也偷跑過？"],["dujiao","噓，別讓老君聽見！"]]},
+ {id:"guanyin",n:"落伽山同門",hint:"後來都到觀音菩薩座下",who:["heixiong","honghai"],up:"hp",say:[["heixiong","善財童子，守山大神在此！"],["honghai","熊叔，今天別想偷懶！"]]},
+ {id:"shituo",n:"獅駝結義",hint:"獅駝嶺的二大王與三大王",who:["baixiang","dapeng"],up:"atk",say:[["dapeng","二哥，誰先抓到算誰的！"],["baixiang","三弟，你飛慢一點！"]]}];
+const TIE_UP={atk:"全隊攻擊 +5%",hp:"全隊血量 +5%",mor:"全隊士氣 +1"};
+const tieOf=ids=>TIES.find(t=>t.who.every(k=>ids.includes(k)));
+const tieName=k=>CH[k]?.n||BOSS[k].n;
+const tieNote=()=>{const t=tieOf([pickMain,...pickAllies]);return t?`<br><span class="pvline">羈絆「<b>${t.n}</b>」：${TIE_UP[t.up]}</span>`:""};
+const tieStart=async()=>{
+  const at=k=>party.find(p=>p.hp>0&&(p.id===k||p.mid===k)),t=tieOf(party.filter(p=>p.hp>0).map(p=>p.mid||p.id));if(!t)return;
+  if(t.up==="atk")party.forEach(p=>{p.atk=Math.round(p.atk*1.05)});
+  else if(t.up==="hp")party.forEach(p=>{const n=Math.round(p.max*1.05);p.hp=Math.min(n,p.hp+n-p.max);p.max=n});
+  else setMorale(1);
+  if(!save.feat["t-"+t.id]){save.feat["t-"+t.id]=Date.now();persist()}
+  banner("羈絆・"+t.n,true,1500);
+  for(const [k,line] of t.say){bubble(at(k),line);await sleep(1100)}
+  const tail=t.foe&&foes.some(f=>f.id===t.foe[0])?t.foe[1]:t.tail;
+  sayOne(`羈絆「${t.n}」：${tail?tail+"，":""}${TIE_UP[t.up]}！`,2200,`羈絆「${t.n}」：${TIE_UP[t.up]}！`);update();await sleep(1200)};
+
+/* 隱藏成就：達成才揭曉，每個送 1 支取經籤（gcTicket 的代號讓兩台裝置不會重複給）。w＝打贏主線一般關卡時檢查；其餘由其他地方直接給 */
+const FEATS=[
+ {id:"blind",n:"不必看穿",d:"沒有用過「揭露弱點」就過關",w:c=>!stats.rev},
+ {id:"gao",n:"高老莊的女婿",d:"用豬八戒當主角，打贏「失卻袈裟」（收降八戒那一段）",w:c=>stage.id===6&&isMain("bj")},
+ {id:"sand",n:"流沙河的故人",d:"用沙悟淨當主角，打贏「請求靈吉」（收降沙僧那一段）",w:c=>stage.id===8&&isMain("ss")},
+ {id:"real",n:"我才是真的",d:"用孫悟空當主角，打贏六耳獼猴",w:c=>stage.boss==="liuer"&&isMain("wk")},
+ {id:"kin",n:"家法伺候",d:"用白龍馬當主角，打贏表弟鼉龍",w:c=>stage.boss==="tuolong"&&isMain("bl")},
+ {id:"calm",n:"定風",d:"請靈吉菩薩加持，打贏黃風怪",w:c=>stage.boss==="huangfeng"&&sfNow==="lingji"},
+ {id:"child",n:"善財童子",d:"請觀音菩薩加持，打贏紅孩兒",w:c=>stage.boss==="honghai"&&sfNow==="guanyin"},
+ {id:"home",n:"清官難斷家務事",d:"帶著紅孩兒，打贏牛魔王和鐵扇公主",w:c=>stage.boss==="niumo"&&party.some(p=>p.mid==="honghai")},
+ {id:"all",n:"一字不差",d:"答 8 題以上全部答對，打贏一關",w:c=>stats.asked>=8&&stats.right===stats.asked},
+ {id:"edge",n:"命懸一線",d:"主角血量剩 10% 以下時打贏",w:c=>main.hp>0&&main.hp<=main.max*.1},
+ {id:"again",n:"百折不撓",d:"同一隻魔王連輸 3 場以上，終於打贏",w:c=>c.streak>=3},
+ {id:"bare",n:"師徒同心",d:"只靠師徒四人，不請神佛也不用道具，打贏一關",w:c=>party.every(p=>CH[p.id])&&!sfNow&&!stats.pills},
+ {id:"nian",n:"爆竹一聲除舊歲",d:"春節活動打跑年獸"},
+ {id:"gift",n:"物歸原主",d:"聖誕活動打跑雪鹿大王，追回禮物"},
+ {id:"bell",n:"辭舊迎新",d:"跨年活動打跑倒數鐘王，敲響新年鐘聲"},
+ {id:"year",n:"四時有節",d:"完成過 8 種不同的節慶活動"},
+ {id:"lamp",n:"燈謎狀元",d:"元宵活動當天的燈謎，全部一次猜中"}];
+/* 給成就；回傳這次新達成的那一個 */
+const featGive=id=>{if(save.feat[id])return null;save.feat[id]=Date.now();gcTicket("feat-"+id);return FEATS.find(f=>f.id===id)};
+/* 結算時呼叫（在存檔之前）：更新記仇、檢查成就，回傳結算畫面要加的列 */
+const xtSettle=won=>{
+  if(stage.tower||stage.trial||!GRUDGE[stage.boss])return "";
+  const streak=save.grudge[stage.boss]?.[1]||0,got=won?FEATS.filter(f=>f.w&&!save.feat[f.id]&&f.w({streak})).map(f=>featGive(f.id)):[];
+  save.grudge[stage.boss]=[won?1:0,won?0:streak+1,Date.now()];
+  return got.map(f=>`<div><span>隱藏成就揭曉</span><b class="gold">「${f.n}」　取經籤 +1<br><small>${f.d}</small></b></div>`).join("")};
+
+/* 成就冊：從圖鑑打開 */
+const openFeats=()=>{
+  const nt=TIES.filter(t=>save.feat["t-"+t.id]).length,nf=FEATS.filter(f=>save.feat[f.id]).length;
+  const F=Object.keys(FEST),nv=F.filter(k=>save.feat["f-"+k]).length;
+  $("feats-list").innerHTML=`<h3>隱藏成就　${nf} / ${FEATS.length}</h3><div class="ftl">${FEATS.map(f=>{const on=save.feat[f.id];
+    return `<div class="ft ${on?"on":""}"><b>${on?f.n:"？？？"}</b><p>${on?f.d:"達成才揭曉"}</p></div>`}).join("")}</div>
+   <h3>妖怪羈絆　${nt} / ${TIES.length}</h3><div class="ftl">${TIES.map(t=>{const on=save.feat["t-"+t.id];
+    return `<div class="ft ${on?"on":""}"><b>${on?t.n:"？？？"}</b><p>${on?t.who.map(tieName).join("、")+"<br>"+TIE_UP[t.up]:"線索："+t.hint+`（${t.who.length} 位）`}</p></div>`}).join("")}</div>
+   <h3>節慶活動　${nv} / ${F.length}</h3><div class="ftl">${F.map(k=>{const f=FEST[k],on=save.feat["f-"+k];
+    return `<div class="ft ${on?"on":""}"><b>${f.when}・${f.who||"猜燈謎"}</b><p>${festNext(k)}${on?"<br>已完成過":""}</p></div>`}).join("")}</div>`;
+  $("feats").classList.add("on");$("feats").firstElementChild.scrollTop=0;coach("feats").then(()=>$("feats-close").focus({preventScroll:true}))};
+$("dex-feats").onclick=openFeats;$("feats-close").onclick=()=>{$("feats").classList.remove("on");$("dex-feats").focus({preventScroll:true})};
+
+/* ---------- 節慶活動（2026-12-30）：全年 15 個，各 7 天 ----------
+   日期一律用台北時間。打妖怪的活動沿用今日一難的戰場（daily.js），元宵燈謎沿用答題畫面。
+   每天第一次完成送 1 支取經籤，用 gcTicket 的日期代號記錄，換裝置也不會重複給；參加過哪些節慶記在 save.feat["f-代號"]。
+   網址加 ?fest=代號（例如 ?fest=nian）可以提前試玩，不給獎勵、不算成就。 */
+/* 農曆節日的國曆日期：正月初一、端午、七夕、中元、中秋、重陽。用完要補；沒有的年份只剩國曆活動 */
+const FEST_LUNAR={2027:["02-06","06-09","08-08","08-16","09-15","10-08"],2028:["01-26","05-28","08-26","09-03","10-03","10-26"],
+ 2029:["02-13","06-16","08-16","08-24","09-22","10-16"],2030:["02-03","06-05","08-05","08-13","09-12","10-05"]};
+const fDay=(y,md,add=0)=>md?Date.parse(y+"-"+md)+add*864e5:NaN,fLunar=(i,add)=>y=>fDay(y,FEST_LUNAR[y]?.[i],add);
+const fMother=y=>{const w=new Date(Date.UTC(y,4,1)).getUTCDay();return Date.UTC(y,4,1+(7-w)%7+7-6)}; /* 5 月第二個星期日，往前算 7 天 */
+/* at：哪一天開始（7 天）；who、e：妖怪與屬性；t、d、hp、dmg：規則（s.n 第幾題、s.run 連對、s.hit 累計答對、s.brk 下次加倍）；note：答對後的字幕；win：打贏標題；tip：沒打贏的提示 */
+const FEST={
+ newyear:{n:"跨年倒數",when:"跨年與元旦",at:y=>fDay(y,"12-29"),who:"倒數鐘王",e:"金",bg:"newyear",feat:"bell",intro:"倒數鐘王不讓舊的一年過完",say:"有我在，明年別想來！",t:"倒數計時",d:"每過 1 題，傷害 +8；答錯也照樣倒數。",hp:130,dmg:(b,s)=>b+8*s.n,note:s=>`倒數 ${DY_TURNS-s.n}！下一擊更重。`,win:"新年鐘聲響了",tip:"越後面的題目傷害越高，最後幾題要把握"},
+ nian:{n:"年獸來了",when:"春節",at:fLunar(0,-1),who:"年獸",e:"火",bg:"yuanxiao",feat:"nian",intro:"除夕到初六，年獸下山搗亂",say:"吼——！過年了，該我飽餐一頓！",t:"怕響怕光",d:"累計答對 2 題就點燃爆竹，之後傷害加倍。",hp:110,dmg:(b,s)=>b*(s.hit>=2?2:1),note:s=>s.hit===2?"爆竹點著了！年獸嚇壞了，傷害加倍！":"",win:"年獸嚇跑了",tip:"先答對 2 題點燃爆竹，後面傷害就加倍"},
+ lamp:{n:"元宵猜燈謎",when:"元宵節",at:fLunar(0,11),bg:"yuanxiao",cta:"猜燈謎",intro:"每天 3 道燈謎：字謎、歇後語、猜物品"},
+ arbor:{n:"植樹護林",when:"植樹節",at:y=>fDay(y,"03-09"),who:"蛀木天牛王",e:"木",bg:"liangjie",intro:"天牛王要把新種的樹苗啃光",say:"好嫩的樹苗，全是我的點心！",t:"連種成林",d:"連續答對時，第 2 題起傷害 +15；答錯就重新算。",hp:110,dmg:(b,s)=>b+(s.run?15:0),note:s=>s.run>1?`連種 ${s.run} 棵！樹苗擋住了天牛王。`:"",win:"樹苗保住了",tip:"連續答對，傷害才會提高"},
+ qingming:{n:"清明時節",when:"清明節",at:y=>fDay(y,"04-02"),who:"紛紛雨妖",e:"水",bg:"heishui",intro:"雨妖下個不停，路上行人回不了家",say:"清明時節——雨，再下大一點！",t:"時雨時晴",d:"第 1、3、5 題放晴，傷害 +15。",hp:110,dmg:(b,s)=>b+(s.n%2?0:15),note:s=>s.n%2?"又下雨了，這一題傷害普通。":"放晴了！這一題傷害 +15。",win:"雨過天晴",tip:"放晴的那幾題要答對"},
+ mother:{n:"母親節大掃除",when:"母親節",at:fMother,who:"懶蟲大王",e:"土",bg:"jisai",intro:"懶蟲大王什麼家事都不肯做",say:"碗放著，明天再洗嘛……",t:"再給一次機會",d:"每題第一次答錯不算，可以再選一次。",hp:100,retry:true,dmg:b=>b,win:"家裡煥然一新",tip:"每題第一次答錯可以重選，別急著亂猜"},
+ duanwu:{n:"端午驅五毒",when:"端午節",at:fLunar(1,-3),who:"五毒蟾王",e:"木",bg:"panshi",intro:"端午掛艾草，把五毒趕出門",say:"五毒齊聚，看你們往哪裡躲！",t:"艾草驅毒",d:"累計答對 3 題就掛好艾草，之後傷害加倍。",hp:100,dmg:(b,s)=>b*(s.hit>=3?2:1),note:s=>s.hit===3?"艾草掛好了！五毒散去，傷害加倍！":"",win:"五毒退散",tip:"累計答對 3 題，艾草就會生效"},
+ dashu:{n:"大暑消夏",when:"大暑",at:y=>fDay(y,"07-19"),who:"大暑火鴉王",e:"火",bg:"huoyan",intro:"一年最熱的時候，火鴉王還在搧火",say:"再熱一點！再熱一點！",t:"以熱制熱",d:"全力一擊傷害 +10。",hp:100,dmg:(b,s,k)=>b+(k==="h"?10:0),win:"涼風吹來了",tip:"全力一擊的難題，傷害特別高"},
+ qixi:{n:"七夕鵲橋",when:"七夕",at:fLunar(2,-3),who:"銀河蛟王",e:"水",bg:"wuji",intro:"銀河蛟王擋住牛郎織女的路",say:"銀河是我的，誰也別想過！",t:"喜鵲搭橋",d:"累計答對第 2、4 題時鵲橋搭好，那一擊傷害加倍。",hp:110,dmg:(b,s)=>b*(s.hit%2?2:1),note:s=>s.hit%2?"喜鵲飛來了！下一次答對傷害加倍。":"鵲橋搭好一段了！",win:"鵲橋搭好了",tip:"每答對兩題，就有一次加倍的傷害"},
+ zhongyuan:{n:"中元普渡",when:"中元節",at:fLunar(3,-3),who:"貪吃鬼王",e:"土",bg:"chechi",intro:"貪吃鬼王想獨吞大家的供品",say:"供品全是我的，一口也不分！",t:"分享供品",d:"答對傷害 +10；答錯牠回 5 血。",hp:110,heal:5,dmg:b=>b+10,win:"供品大家分享",tip:"答錯牠會回血，看清楚再作答"},
+ moon:{n:"中秋救月",when:"中秋節",at:fLunar(4,-3),who:"食月天狗",e:"金",bg:"yuanxiao",intro:"天狗咬了月亮一口，中秋不能沒有月亮",say:"月亮好香！讓我再咬一口！",t:"月有圓缺",d:"前 2 題月亮缺了，傷害減半；第 3 題起月圓，傷害 ×1.5。",hp:80,dmg:(b,s)=>Math.round(b*(s.n<2?.5:1.5)),note:s=>s.n===2?"月亮圓了！接下來傷害 ×1.5。":"",win:"月亮圓了",tip:"第 3 題起傷害最高，要把握"},
+ chongyang:{n:"重陽登高",when:"重陽節",at:fLunar(5,-3),who:"霧嶺猿王",e:"土",bg:"yinwu",intro:"猿王守著山路，不讓大家登高賞菊",say:"想上山？先過我這一關！",t:"步步登高",d:"每多連對 1 題，傷害再 +8。",hp:100,dmg:(b,s)=>b+8*s.run,note:s=>s.run>1?`連對 ${s.run} 題，越登越高！`:"",win:"登上山頂了",tip:"連續答對，傷害會一路往上加"},
+ halloween:{n:"萬聖夜",when:"萬聖節",at:y=>fDay(y,"10-28"),who:"南瓜大王",e:"木",bg:"wudi",intro:"南瓜大王收走糖果，還要搗蛋",say:"不給糖，就搗蛋！",t:"最後的糖果",d:"最後 2 題傷害加倍。",hp:110,dmg:(b,s)=>b*(s.n>=3?2:1),note:s=>s.n===3?"剩下最後 2 題，傷害加倍！":"",win:"糖果搶回來了",tip:"最後 2 題傷害加倍，留到最後都有機會"},
+ lidong:{n:"立冬進補",when:"立冬",at:y=>fDay(y,"11-04"),who:"寒甲龜將",e:"水",bg:"zhujie",intro:"寒甲龜將擋在門口，不讓大家喝補湯",say:"我這身冰甲，看你怎麼敲！",t:"敲碎冰甲",d:"全力一擊答對後，下次傷害 ×1.5。",hp:100,crack:true,dmg:(b,s)=>Math.round(b*(s.brk?1.5:1)),win:"補湯上桌了",tip:"先用全力一擊敲碎冰甲，下一擊更重"},
+ xmas:{n:"聖誕雪夜",when:"聖誕節",at:y=>fDay(y,"12-19"),who:"雪鹿大王",e:"水",bg:"xmas",feat:"gift",intro:"雪鹿大王偷走了大家的禮物",say:"這些禮物，全歸本大王了！",t:"追回禮物",d:"每答對 1 題搶回 1 份禮物，之後傷害再 +10。",hp:110,dmg:(b,s)=>b+10*s.hit,note:s=>`搶回第 ${s.hit} 份禮物！傷害再 +10。`,win:"禮物追回來了",tip:"每答對一題搶回一份禮物，後面的傷害會越來越高"}};
+const festMd=ms=>{const d=new Date(ms);return `${d.getUTCMonth()+1} 月 ${d.getUTCDate()} 日`};
+/* 今天的活動。兩個活動重疊時，先開始的先辦完 */
+const festAt=(t=Date.now())=>{const day=gcDay(t),now=Date.parse(day),y0=+day.slice(0,4);let hit=null;
+  for(const k in FEST)for(const y of [y0-1,y0]){const z=FEST[k].at(y),i=Math.round((now-z)/864e5);if(i>=0&&i<7&&(!hit||i>hit.i))hit={k,i,day,end:festMd(z+6*864e5)}}
+  return hit};
+/* 某個活動下一次（或正在進行）的日期，給成就冊看 */
+const festNext=(k,t=Date.now())=>{const now=Date.parse(gcDay(t)),y0=+gcDay(t).slice(0,4);
+  for(let y=y0-1;y<y0+3;y++){const z=FEST[k].at(y);if(z+6*864e5>=now)return `${new Date(z).getUTCFullYear()} 年 ${festMd(z)}～${festMd(z+6*864e5)}`}return "日期待公布"};
+const festNow=()=>{const p=new URLSearchParams(location.search).get("fest");return Object.hasOwn(FEST,p||"")?{k:p,i:0,day:gcDay(),test:true,end:"試玩模式"}:festAt()};
+const festDone=f=>!f.test&&!!save.gacha.tl["fest-"+f.day];
+const FEST_ALL=8; /* 參加幾種節慶，揭曉「四時有節」 */
+/* 每天第一次完成的獎勵 */
+const festPay=(f,feat)=>{if(f.test)return "試玩模式，沒有獎勵";
+  const tix=gcTicket("fest-"+f.day),got=[];if(!save.feat["f-"+f.k])save.feat["f-"+f.k]=Date.now();
+  if(feat)got.push(featGive(feat));if(Object.keys(FEST).filter(k=>save.feat["f-"+k]).length>=FEST_ALL)got.push(featGive("year"));
+  persist();if(cloudReady())cloudSave();
+  return [tix?"取經籤 +1":"今天的獎勵已經領過了",...got.filter(Boolean).map(a=>`隱藏成就「${a.n}」揭曉，取經籤 +1`)].join("；")};
+
+/* [類別, 謎面, 謎底, 誘答三個, 解釋] */
+const LAMPS=[
+ ["猜一字","千里相逢","重",["量","里","種"],"「千」和「里」上下相疊，就是「重」。"],
+ ["猜一成語","1、2、5、6、7、8、9","丟三落四",["七上八下","三心二意","五顏六色"],"數字裡少了 3 和 4，所以是「丟三落四」。"],
+ ["猜一種食物","麻屋子，紅帳子，裡面住個白胖子","花生",["紅豆","核桃","栗子"],"麻屋子是殼，紅帳子是薄膜，白胖子是花生仁。"],
+ ["猜一字","一口咬掉牛尾巴","告",["古","吉","舌"],"「牛」去掉下面的尾巴，再加「口」，就是「告」。"],
+ ["猜歇後語下半句","豬八戒照鏡子","裡外不是人",["越看越高興","好事成雙","大吃一驚"],"鏡裡鏡外都是豬的模樣，比喻兩邊都不討好。"],
+ ["猜一字","人在草木中","茶",["苗","荼","菜"],"上面是草，下面是木，中間有人，就是「茶」。"],
+ ["猜一自然現象","千條線，萬條線，掉到水裡看不見","雨",["風","雪","雷"],"雨絲像線，落進水裡就分不出來了。"],
+ ["猜一字","十月十日","朝",["明","期","早"],"把「十、日、十」和「月」合起來，就是「朝」。"],
+ ["猜歇後語下半句","外甥打燈籠","照舅（舊）",["前途光明","越走越亮","一路平安"],"外甥替舅舅照路，「照舅」和「照舊」諧音。"],
+ ["猜一字","門裡有個人","閃",["問","間","閉"],"「門」裡加「人」，就是「閃」。"],
+ ["猜一成語","0000","四大皆空",["一無所有","十全十美","五體投地"],"四個 0 又大又空，就是「四大皆空」。"],
+ ["猜一字","牛過獨木橋","生",["半","牢","午"],"「牛」下面加一橫當作橋，就是「生」。"],
+ ["猜一樣物品","遠看山有色，近聽水無聲，春去花還在，人來鳥不驚","畫",["鏡子","窗戶","扇子"],"山水花鳥都不會動、沒有聲音，因為是一幅畫。"],
+ ["猜一字","王先生和白小姐，一起坐在石頭上","碧",["皇","泉","玻"],"「王」「白」在上，「石」在下，就是「碧」。"],
+ ["猜歇後語下半句","泥菩薩過江","自身難保",["一帆風順","步步高升","水到渠成"],"泥做的菩薩碰到水會化掉，連自己都保不住。"],
+ ["猜一字","十五天","胖",["朋","肚","肥"],"十五天是半個月，「月」加「半」就是「胖」。"],
+ ["猜一字","一百減一","白",["百","九","日"],"「百」去掉上面的一橫，就是「白」。"],
+ ["猜歇後語下半句","孔夫子搬家","淨是書（輸）",["人山人海","空手而回","滿載而歸"],"孔子家裡都是書，「淨是書」和「淨是輸」諧音。"],
+ ["猜一字","三個太陽","晶",["品","星","昌"],"三個「日」疊在一起，就是「晶」。"],
+ ["猜一字","有水能養魚，有土能種花，有人不是你和我，有馬能走遍天下","也",["也許的「許」","每","可"],"加水是「池」，加土是「地」，加人是「他」，加馬是「馳」。"],
+ ["猜歇後語下半句","十五個吊桶打水","七上八下",["十全十美","一乾二淨","四平八穩"],"七個上來、八個下去，形容心裡忐忑不安。"],
+ ["猜一字","二人力大衝破天","夫",["太","失","從"],"「二」「人」合起來是「天」，往上衝出頭就是「夫」。"],
+ ["猜一字","畫時圓，寫時方；冬天短，夏天長","日",["月","口","回"],"太陽畫成圓形，寫成方正的「日」；冬天白晝短，夏天白晝長。"],
+ ["猜一字","有一個人，他姓王，口袋裡裝著兩塊糖","金",["全","玉","主"],"「人」下面是「王」，再加兩點當作糖，就是「金」。"]];
+/* 7 天 21 題不重複，每年起點不同 */
+const lampPick=f=>[0,1,2].map(j=>LAMPS[(f.i*3+j+ +f.day.slice(0,4))*7%LAMPS.length]);
+let lampS={day:"",ok:[],miss:0};
+/* 在 DY_IDS 之後才加，今日一難不會輪到節慶妖怪 */
+const FEST_FOE={};
+for(const [k,f] of Object.entries(FEST))if(f.who){FEST_FOE[k]={n:f.who,e:f.e};
+  DY_FOES[k]={fest:true,t:f.t,d:f.d,bg:f.bg,hp:f.hp,heal:f.heal,retry:f.retry,crack:f.crack,note:f.note,line:f.say,dmg:(b,s)=>f.dmg(DY_BASE[b],{hit:0,...s},b)}}
+
+const festUI=(()=>{
+ const {show,btn}=journeyUI;
+ const open=(msg="")=>{const f=festNow();if(!f)return journeyUI.home();
+  const x=FEST[f.k],who=x.who;
+  if(who)return show(x.n,`<p role="status">${msg||(f.test?"試玩模式：不給獎勵，也不算成就。":"活動到 "+f.end+"。"+(festDone(f)?"今天的取經籤領過了，還可以再打。":"每天第一次打跑"+who+"，送 1 支取經籤。"))}</p>
+   <div class="fs-nian"><img src="art/px-${f.k}.webp" alt="${who}"></div><h2>${who}・${x.t}</h2><p>最多答 5 題。${x.d}<br>血量 ${x.hp}，易題傷害 ${DY_BASE.e}、難題傷害 ${DY_BASE.h}，答錯沒有傷害。</p>
+   <footer>${btn("fs-go",festDone(f)?"再打一次":"出戰",false,"gold")}</footer>`,x.bg);
+  if(lampS.day!==f.day)lampS={day:f.day,ok:[],miss:0};
+  const all=lampS.ok.length===3;
+  show(FEST.lamp.n,`<p role="status">${msg||(f.test?"試玩模式：不給獎勵，也不算成就。":"活動到 "+f.end+"。"+(festDone(f)?"今天的取經籤領過了，明天換新燈謎。":"3 道都猜中，送 1 支取經籤；猜錯可以再猜。"))}</p>
+   <div class="fs-lamps">${lampPick(f).map((l,j)=>{const ok=lampS.ok.includes(j);return btn("fs-lamp:"+j,`<small>${l[0]}</small><b>${l[1]}</b><p>${ok?"謎底："+l[2]:"點燈籠作答"}</p>`,ok,ok?"done":"")}).join("")}</div>
+   ${all?"<p>今天的燈謎都猜中了！</p>":""}`,"yuanxiao")};
+ const lamp=async j=>{const f=festNow();if(!f||f.k!=="lamp")return open();
+  if(lampS.day!==f.day||lampS.ok.includes(j))return open();
+  const l=lampPick(f)[j],owner=cloud.generation;$("jr").hidden=true;stats=null;
+  const ok=await ask({q:l[1],a:[l[2],...l[3]],x:l[4],noBook:true},"燈謎・"+l[0]);
+  if(owner!==cloud.generation)return;
+  if(ok)lampS.ok.push(j);else lampS.miss++;
+  open(!ok?"沒猜中，再想想看！":lampS.ok.length<3?"猜中了！還有 "+(3-lampS.ok.length)+" 道。":"3 道都猜中了！"+festPay(f,lampS.miss?"":"lamp"))};
+ return {open,
+  click(act,k){if(act==="fs-lamp")return lamp(+k);
+   const f=festNow();if(!f||!FEST[f.k].who)return open();
+   $("jr").hidden=true;leaveLobby();$("map").classList.remove("on");stage=null;dyStart(f)},
+  over(f,win){const x=FEST[f.k];return win?festPay(f,x.feat):"再試一次！"+x.tip},
+  dot(){const f=festNow();return !!f&&!f.test&&!festDone(f)},
+  card(card){const f=festNow();if(!f)return "";const x=FEST[f.k];
+   return card("fest",x.bg,x.who?`<img src="art/px-${f.k}.webp" alt="">`:"",x.n,x.when+"活動，到 "+f.end+"<br>"+x.intro,festDone(f)?"今天已完成":x.cta||"出戰")}}})();
 
 if(GO_LOBBY)history.replaceState(null,"",location.pathname);
 if(FAST){$("titlescr").classList.remove("on");openMap()}

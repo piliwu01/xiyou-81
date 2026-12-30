@@ -44,7 +44,9 @@ const gcG=()=>gcFix(save.gacha);
 const gcOpen=()=>true; /* 一開始就能抽（新玩家也有每日免費一抽） */
 const gcFreeOk=()=>gcG().free!==gcDay();
 /* 送籤：同一個紀錄只送一次（錯題本全對每天一次、鎮妖塔守關每月每層一次） */
-const gcTicket=key=>{const g=gcG();if(g.tl[key])return false;g.tl[key]=1;g.tix++;const ks=Object.keys(g.tl);if(ks.length>200)ks.sort().slice(0,ks.length-200).forEach(k=>delete g.tl[k]);return true};
+/* 紀錄滿 200 筆先刪日期最早的；沒有日期的成就代號另有 save.feat 把關 */
+const gcWhen=k=>/\d{4}-\d{2}(-\d{2})?/.exec(k)?.[0]||"";
+const gcTicket=key=>{const g=gcG();if(g.tl[key])return false;g.tl[key]=1;g.tix++;const ks=Object.keys(g.tl);if(ks.length>200)ks.sort((a,b)=>gcWhen(a)<gcWhen(b)?-1:1).slice(0,ks.length-200).forEach(k=>delete g.tl[k]);return true};
 /* 抽 n 支：先決定稀有度（50 抽保底仙品、十連保底靈品），再抽卡；重複換香火 */
 const gcRoll=n=>{const g=gcG(),rs=[];
   for(let i=0;i<n;i++){g.pity++;const x=Math.random();let r=g.pity>=GC.pity?3:x<GC.rate[3]?3:x<GC.rate[3]+GC.rate[2]?2:1;if(r===3)g.pity=0;rs.push(r)}

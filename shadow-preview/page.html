@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>影子挑戰・試玩</title><style>/*CSS*/</style></head><body>
+<main id="home" class="scr on"><div class="paper">
+ <header><h1>影子挑戰</h1><p>挑一支同班隊伍切磋，對手由電腦操作。同學不用在線，也不會收到輸贏通知。</p></header>
+ <div id="peers"></div>
+ <p id="quota"></p>
+ <footer><button class="wood" id="swap">換一批</button><button class="wood" id="rules">怎麼玩</button><button class="wood" id="reset">重設試玩</button></footer>
+ <small class="demo">試玩版：同學、題目與獎勵都是示範，不會動到正式進度。</small>
+</div></main>
+<main id="prep" class="scr"><div class="paper">
+ <div class="versus"><section><h2 id="pn"></h2><div class="trio" id="pt"></div><p id="pd"></p></section><i>對</i><section><h2>我的隊伍</h2><div class="trio" id="mt"></div><p id="md"></p></section></div>
+ <h3>主角</h3><div class="picks" id="leads"></div>
+ <h3>隊友 <small id="an"></small></h3><div class="picks" id="allies"></div>
+ <h3>影子的本事</h3><div class="tiers" id="tiers"></div>
+ <footer><button class="wood" id="back">返回</button><button class="red" id="go">開戰</button></footer>
+</div></main>
+<main id="fight" class="scr">
+ <div class="bars"><section><div><b id="fn"></b><span id="fh"></span></div><div class="bar"><u id="fb2"></u><i id="fb"></i></div><p id="fs"></p></section><div id="dots"></div><section><div><b id="mn"></b><span id="mh"></span></div><div class="bar"><u id="mb2"></u><i id="mb"></i></div><p id="ms"></p></section></div>
+ <div id="field"></div>
+ <div class="cmd"><p id="say" aria-live="polite"></p>
+  <div class="moves"><button class="red" data-c="skill"><b id="kn"></b><span id="ks"></span></button><button class="red" data-c="ult"><b id="un"></b><span id="us"></span></button><button class="red" data-c="def"><b>防禦蓄氣</b><span>易題・全隊減傷</span></button></div>
+  <div class="tools"><span>蓄力</span><div id="boost"></div><button class="wood" id="speed"></button><button class="wood" id="quit">離開</button></div></div>
+</main>
+<div id="quiz" class="scr"><div class="qbox"><div class="qhead"><b id="qt"></b><span id="qs"></span></div><p id="qq" tabindex="-1"></p><div id="qo"></div><div id="qx" hidden></div><button class="red" id="qn" hidden>看結果出招</button></div></div>
+<main id="end" class="scr"><div class="paper slim"><h1 id="eh"></h1><div class="trio" id="et"></div><p id="ep"></p><p id="el"></p><h3 id="ew">這幾題再看一次</h3><ul id="eu"></ul><footer><button class="wood" id="eb">回到名單</button><button class="red" id="ea">再戰一次</button></footer></div></main>
+<dialog id="dlg"><h2>怎麼玩</h2><ul>
+<li>4 對 4，每人各有血量，等級和裝備都不算。最多 7 回合。</li>
+<li>主角答題出手，三位隊友接著自動出手。<b>點對方的人</b>可以換目標，全隊會一起打他。</li>
+<li>答對時全隊這回合傷害 +15%，答錯 −15%，主角的威力也會減半。</li>
+<li><b>招式</b>答中題，可用能量蓄力多打幾下。<b>絕技</b>答難題，要 3 格能量。<b>防禦蓄氣</b>答易題，全隊減傷並多回 1 格能量。</li>
+<li>五行相剋傷害 +30%：金剋木、木剋土、土剋水、水剋火、火剋金。</li>
+<li>主角倒下，由下一位隊友接手。先打倒對方全部的人就贏；打滿 7 回合比全隊剩餘血量。</li>
+<li>每天前 3 場有獎勵，之後可以繼續練習。同一位同學每天只能挑戰一次。</li>
+</ul><button class="red" id="dc">知道了</button></dialog>
+<script>const ASSETS=/*ASSETS*/{}</script><script>/*JS*/</script></body></html>

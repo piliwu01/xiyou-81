@@ -1,0 +1,160 @@
+/* ---------- 影子挑戰畫面（2026-12-30）：4 對 4，對手是同班同學最後儲存的編隊，由電腦操作 ----------
+   規則在 shadow-rules.js；獎勵與存檔合併在 game.js（SH_GAIN、shFix、shDan、shMerge）；答題用原本的 ask()，題庫、錯題本、AI 小老師都相同。 */
+const shToday=()=>gcDay();
+const shBook=(d=shToday())=>{if(save.shadow.d!==d)save.shadow={d,got:{},t:save.shadow.t};return save.shadow};
+/* 記錄一場：每天前 3 位同學有獎勵，同一位每天只算一次（日期以開戰那天為準）；回傳實得妖丹 */
+const shRecord=(d,key,res)=>{const b=shBook(d);if(!key||b.got[key]||Object.keys(b.got).length>=SH_DAY)return 0;b.got[key]=SH_GAIN[res];save.dan+=SH_GAIN[res];return SH_GAIN[res]};
+const shLeft=()=>SH_DAY-Object.keys(shBook().got).length;
+const shUnit=k=>{
+  if(CH[k])return {k,e:CH[k].e,max:Shadow.HERO[k].hp,as:Shadow.HERO[k].as,n:CH[k].n,s:CH[k].s,skill:CH[k].skill,line:CH[k].line,img:CH[k].img,fr:CH[k].fr,flip:false};
+  const t=fuMap.get(k);if(t)return {k,e:t.e,max:Shadow.KIND.atk.hp,as:"atk",n:t.n,s:t.n,skill:t.skill,img:fuPic(t,false),fr:"",flip:true};
+  const b=BOSS[k],x=Shadow.KIND[b.ally.ai];return {k,e:b.e,max:x.hp,as:x.as,n:b.n,s:b.s,skill:b.ally.skill,img:b.img,fr:b.fr,flip:true}};
+/* 不足 4 人由還沒上場的師徒補位 */
+const shTeam=ids=>{const t=ids.filter((k,i)=>(CH[k]||fuMap.has(k)||Object.hasOwn(BOSS,k))&&ids.indexOf(k)===i);for(const k of ["wk","bj","ss","bl"])if(t.length<4&&!t.includes(k))t.push(k);return t.slice(0,4)};
+/* 我方沿用自己的異色與心魔造型 */
+const shMine=()=>shTeam([CH[pickMain]?pickMain:"wk",...pickAllies.filter(k=>CH[k]||fuHave(k)&&!jrAway(k))]).map(k=>{const u=unitOf(k);return {...shUnit(k),img:u.img,fr:u.fr,flip:!!u.flip}});
+const SH_PRACTICE=[{name:"花果山練習隊",team:["wk","bj","ss","bl"]},{name:"火焰山練習隊",team:["bj","niumo","honghai","ss"]},{name:"白虎嶺練習隊",team:["ss","baigu","huangpao","wk"]}];
+
+shadowUI=(()=>{
+const {show:jrShow,btn}=journeyUI,LV={e:"易題",m:"中題",h:"難題"},KS={px:1,wind:.95,atk:.92,fol:.88};
+let peers=[],peerDay="",practice=false,pick=0,note="",gen=0,S=null,foe=null,busy=false,boost=0,aim="",hp={},leads={},log=[],day="",nth=0;
+const online=()=>cloudReady()&&cloud.user.role==="student"&&!!cloud.user.className;
+const wait=ms=>sleep(ms/battleSpeed);
+/* 影子站左邊要朝右；我方站右邊要朝左。師徒原圖朝左、妖怪原圖朝右 */
+const pic=(u,left,cls="")=>`<img class="${cls} ${u.flip!==left?"sh-flip":""}" src="${u.img}" alt="${u.n}">`;
+const trio=(us,left)=>`<div class="sh-trio ${left?"shade":""}">${pic(us[1],left)}${pic(us[0],left,"lead")}${pic(us[2],left)}${pic(us[3],left)}</div>`;
+const roster=us=>us.map(u=>`<span>${u.s}<small>${u.e}・${Shadow.AS[u.as][0]}</small></span>`).join("　");
+const seen=p=>p.key&&shBook().got[p.key];
+
+/* ---- 選對手 ---- */
+function list(msg=note){
+  note="";const b=shBook(),mine=shMine(),n=Object.keys(b.got).length,u=Shadow.ULT[mine[0].k],left=SH_DAY-n;
+  const tip=msg||(practice?"練習隊伍不給妖丹，可以放心試招。":left?`今天還有 ${left} 場有獎勵：贏或平手 ${SH_GAIN.win} 妖丹，輸也有 ${SH_GAIN.lose} 妖丹。`:"今天 3 場獎勵都領完了，還是可以繼續切磋。");
+  jrShow("影子挑戰",`<p role="status">${tip}</p>
+  <div class="jgrid sh-peers">${peers.map((p,i)=>{const us=shTeam(p.team).map(shUnit);return btn("sh-peer:"+i,`<b>${esc(p.name)}</b>${trio(us,true)}<p>${roster(us)}</p>${seen(p)?`<em>今天切磋過了</em>`:""}`,false,i===pick?"chosen":"")}).join("")}</div>
+  <div class="sh-tiers"><b>影子的本事</b>${Object.entries(Shadow.TIER).map(([k,t])=>btn("sh-tier:"+k,t.n,false,k===b.t?"chosen":"")).join("")}</div>
+  <div class="sh-mine"><div>${trio(mine,false)}</div><p><b>我的隊伍</b><br>${roster(mine)}<br>絕技「${u[0]}」：${u[1]}</p></div>
+  <footer>${btn("sh-go","開戰",false,"gold")}${btn("sh-team","更換編隊")}${practice?"":btn("sh-swap","換一批對手")}</footer>`);
+}
+async function open(fresh=false){
+  const g=++gen,cg=cloud.generation;
+  if(!fresh&&peers.length&&peerDay===shToday()&&practice!==online())return list();
+  jrShow("影子挑戰",`<p role="status">正在尋找對手……</p>`);
+  let rows=[],msg="";
+  if(online())try{const r=await api("/class/shadow",{method:"POST",body:{},signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(6000):undefined});
+    rows=r.peers||[];if(!rows.length)msg="班上還沒有同學存過編隊，先和練習隊伍過招。練習不給妖丹。"}
+  catch{msg="目前連不上同班名單，先和練習隊伍過招。練習不給妖丹。"}
+  if(g!==gen||cg!==cloud.generation||$("jr").hidden)return;
+  practice=!rows.length;peers=practice?SH_PRACTICE:rows;peerDay=shToday();pick=Math.max(0,peers.findIndex(p=>!seen(p)));list(msg);
+}
+function click(act,k){
+  if(act==="sh-swap")open(true);
+  else if(act==="sh-go")fight();
+  else if(act==="sh-team"){gen++;$("jr").hidden=true;partyBack=()=>open();openParty()}
+  else{const y=$("jr").scrollTop;if(act==="sh-peer")pick=+k;else{shBook().t=k;persist()}list();$("jr").scrollTop=y;$("jr").querySelector(`[data-act="${act}:${k}"]`)?.focus({preventScroll:true})}
+}
+
+/* ---- 戰鬥 ---- */
+const node=id=>$("sh-field").querySelector(`[data-u="${id}"]`),unit=id=>S[id.startsWith("me")?"me":"foe"].us.find(u=>u.id===id);
+const pose=(id,p)=>{const u=unit(id),i=node(id).querySelector("img");if(!u.fr)return;i.src=p==="px"?u.img:`art/${p}-${u.fr}.webp`;i.style.setProperty("--k",KS[p])};
+const actor=(u,i)=>{const L=u.w==="foe";return `<div class="sh-act idle ${L?"foe":"mine"} s${i}" data-u="${u.id}"><div class="sh-pic">${pic(u,L)}</div><div class="sh-plate"><em>${u.e}</em> ${u.s}<i><u></u></i></div>${L?`<button type="button" class="sh-tap" data-t="${u.id}" aria-label="攻擊${u.n}"></button>`:""}</div>`};
+/* 字幕一律一行，太長就縮字 */
+const line=t=>{const s=$("sh-say");s.style.fontSize="";s.textContent=t;let f=parseFloat(getComputedStyle(s).fontSize);while(s.scrollWidth>s.clientWidth&&f>11)s.style.fontSize=--f+"px"};
+const ultName=u=>Shadow.ULT[u.k]?.[0]||"奮力重擊",who=u=>(u.w==="me"?"":foe.name+"的")+u.s;
+function hud(){
+  for(const [w,p] of [["me","m"],["foe","f"]]){const t=S[w],v=Math.ceil(100*t.us.reduce((a,u)=>a+hp[u.id],0)/t.us.reduce((a,u)=>a+u.max,0));
+    $("sh-"+p+"h").textContent=`全隊 ${v}%`;$("sh-"+p+"1").style.width=$("sh-"+p+"2").style.width=v+"%";
+    $("sh-"+p+"s").innerHTML=[`能量 <span class="sh-orbs">${"●".repeat(t.energy)}${"○".repeat(3-t.energy)}</span>`,t.def&&"防禦",t.taunt>0&&"鐵壁",t.calm>0&&"護體",t.up&&"主角 +25%"].filter(Boolean).join("・");
+    for(const u of t.us){const n=node(u.id);n.querySelector(".sh-plate u").style.width=100*hp[u.id]/u.max+"%";n.classList.toggle("out",hp[u.id]<=0);n.classList.toggle("aim",!busy&&u.id===aim)}}
+  $("sh-round").textContent=`第 ${Math.min(S.round,Shadow.ROUNDS)} / ${Shadow.ROUNDS} 回合`;$("sh-speed").textContent=`動畫 ×${battleSpeed}`;
+  const u=Shadow.lead(S.me);if(!u)return;const E=S.me.energy;
+  $("sh-kn").textContent=u.skill;$("sh-ks").textContent=LV[Shadow.level("skill",boost)]+(boost?`・連打 ${boost+1} 下`:"");
+  $("sh-un").textContent=ultName(u);$("sh-us").textContent=E>=3?"難題・用 3 格能量":`能量 ${E} / 3`;
+  for(const b of $("sh-moves").children)b.disabled=busy||b.dataset.c==="ult"&&E<3;
+  $("sh-boost").innerHTML=[1,2,3].map(i=>`<button type="button" class="${i<=boost?"on":""}" data-b="${i}" aria-label="蓄力 ${i} 格" ${busy||i>E?"disabled":""}>${i}</button>`).join("");
+}
+const pos=id=>{const f=$("sh-field").getBoundingClientRect(),r=node(id).getBoundingClientRect();return {x:r.left-f.left,b:f.bottom-r.bottom,h:r.height}};
+function num(id,t,good){const p=pos(id),e=document.createElement("div");e.className="sh-num"+(good?" good":"");e.textContent=t;e.style.left=p.x+(good?0:(nth++%3-1)*p.h*.2)+"px";e.style.bottom=p.b+p.h*.62+"px";$("sh-field").append(e);setTimeout(()=>e.remove(),1250)}
+/* 像素特效與主線同一套；圖沒載好或減少動態時略過，仍有受擊閃光與傷害數字 */
+const fx=(from,id,big)=>{const u=unit(from),box=node(id).querySelector(".sh-pic"),f=$("sh-field").getBoundingClientRect().height,h=box.getBoundingClientRect().height;
+  for(const row of pixelRows({id:u.fr&&!CH[u.k]?"f-"+u.k:u.k,e:u.e},false))void pixelPlay(row,box,Math.min(big?1.15:.8,f/(h*row[1])),u.w==="foe")};
+/* 演出一次出手：蓄勢 → 衝到目標前 → 逐下命中 → 收招。規則已先算好，血條在命中瞬間才動 */
+async function play(id,ev,big,g){
+  const n=node(id),hits=ev.filter(e=>e.dmg!==undefined),heals=ev.filter(e=>e.heal!==undefined),all=new Set(hits.map(e=>e.u)).size>1;
+  n.classList.remove("idle");pose(id,"wind");await wait(big?340:200);if(g!==gen)return;
+  if(hits.length){
+    const a=pos(id),b=pos(hits[0].u),gap=a.h*.85*(id.startsWith("me")?1:-1);
+    n.classList.add("rush");n.style.translate=all?`${($("sh-field").clientWidth*.5-a.x)*.7}px 0`:`${b.x+gap-a.x}px ${a.b-b.b}px`;await wait(200);if(g!==gen)return;pose(id,"atk");
+    const land=e=>{const t=node(e.u);hp[e.u]=e.hp;t.classList.remove("hit","idle");void t.offsetWidth;t.classList.add("hit");num(e.u,"−"+e.dmg+(e.weak?" 剋":""));fx(id,e.u,big);hud()};
+    if(all){hits.forEach(land);await wait(520)}else for(const e of hits){land(e);await wait(hits.length>1?260:380);if(g!==gen)return}
+    if(g!==gen)return;pose(id,"fol");n.style.translate="";await wait(220);if(g!==gen)return;
+    n.classList.remove("rush");for(const e of hits){const t=node(e.u);t.classList.remove("hit");t.classList.add("idle")}
+  }
+  if(heals.length){for(const e of heals){hp[e.u]=e.hp;num(e.u,"+"+e.heal,true)}hud();await wait(650);if(g!==gen)return}
+  pose(id,"px");n.classList.add("idle");
+}
+async function turn(w,cmd,bo,ok,g){
+  const t=S[w],a=Shadow.lead(t),tid=()=>w==="me"?aim:Shadow.aimOf(S,foe.tier);
+  Shadow.begin(S,w);
+  const name=cmd==="def"?"防禦蓄氣":cmd==="ult"?ultName(a):a.skill,ev=Shadow.act(S,w,cmd,bo,ok,tid());
+  line(`${who(a)}：${name}${ok?"！全隊士氣大振":"……失手了，全隊氣勢變弱"}`);hud();
+  if(cmd==="def"){num(a.id,ok?"防禦":"沒擋好",ok);await wait(850)}else await play(a.id,ev,cmd==="ult"&&ok,g);
+  if(g!==gen)return;
+  for(const u of t.us){
+    if(u===a||u.hp<=0||Shadow.over(S))continue;
+    await wait(90);if(g!==gen)return;
+    const r=Shadow.assist(S,u,tid()),on=t.us.find(x=>x.id===r.on);
+    line(`${who(u)}：${r.kind==="heal"?`替${on.s}補血`:u.skill}${r.kind==="def"?`，並護住${on===u?"自己":on.s}`:r.kind==="up"?"，並替主角助攻":""}`);
+    await play(u.id,r.ev,false,g);if(g!==gen)return;
+  }
+  hud();
+  const l=Shadow.lead(S[w==="me"?"foe":"me"]);
+  if(l&&l.id!==leads[l.w]){leads[l.w]=l.id;line(`${l.w==="me"?"":foe.name+"的"}主角倒下了，${l.s}接手！`);await wait(1200)}
+}
+const view=id=>{for(const x of ["shfight","shend"])$(x).classList.toggle("on",x===id||x==="shfight"&&id==="shend")};
+async function fight(){
+  if(busy)return;const p=peers[pick],g=++gen;if(!p)return;busy=true;
+  await bankReady;if(g!==gen){busy=false;return}
+  if(bankEmpty()){busy=false;$("jr").hidden=true;setRet("lobby");await noBank();return}
+  const mine=shMine();day=shToday();foe={...p,tier:shBook().t};
+  S=Shadow.start(mine,shTeam(p.team).map(shUnit));log=[];boost=0;aim="foe0";leads={me:"me0",foe:"foe0"};hp={};
+  const us=[...S.me.us,...S.foe.us];for(const u of us)hp[u.id]=u.hp;
+  stage=null;stats={asked:0,right:0,learned:new Set(),wrongs:[]};
+  $("jr").hidden=true;$("sh-field").innerHTML=S.foe.us.map(actor).join("")+S.me.us.map(actor).join("");
+  for(const f of new Set(us.map(u=>u.fr).filter(Boolean)))for(const k of ["wind","atk","fol"])new Image().src=`art/${k}-${f}.webp`; /* 先載好出招圖，換姿勢才不會閃 */
+  pixelLoad(us.map(u=>({id:u.fr&&!CH[u.k]?"f-"+u.k:u.k,e:u.e})),"");quizArt();
+  $("sh-fn").innerHTML=esc(foe.name)+(practice?"":"<small>的影子</small>");view("shfight");bgm("battle");hud();
+  line(`${foe.name}的${S.foe.us[0].s}：${S.foe.us[0].line}`);await wait(1700);if(g===gen)ready();
+}
+function ready(){busy=false;boost=0;if(unit(aim).hp<=0)aim=Shadow.lead(S.foe).id;hud();line(S.round===Shadow.ROUNDS?"最後一回合，決勝負！":"選一招出手，點對方可以換目標")}
+async function move(cmd){
+  if(busy||!S)return;busy=true;const bo=cmd==="skill"?boost:0,g=gen,k=Shadow.level(cmd,bo),u=Shadow.lead(S.me);hud();
+  shHero={...u,id:u.k};const ok=await ask(draw(k),`${cmd==="def"?"防禦蓄氣":cmd==="ult"?ultName(u):u.skill}・${LV[k]}`);if(g!==gen)return;
+  log.push(ok);save.stat.asked++;if(ok)save.stat.right++;persist();
+  await turn("me",cmd,bo,ok,g);if(g!==gen)return;
+  if(!Shadow.over(S)){await wait(350);if(g!==gen)return;const m=Shadow.think(S,foe.tier);await turn("foe",m.cmd,m.boost,m.ok,g);if(g!==gen)return}
+  if(Shadow.live(S.me).length&&Shadow.live(S.foe).length)Shadow.end(S);
+  if(Shadow.over(S))return finish(g);
+  await wait(300);if(g===gen)ready();
+}
+async function finish(g){
+  /* 先記錄再演出：這時關掉網頁也不會白打 */
+  const res=Shadow.result(S),again=!practice&&day===save.shadow.d&&!!save.shadow.got[foe.key],dan=practice?0:shRecord(day,foe.key,res);persist();if(cloudReady())cloudSave();
+  line(res==="win"?"這場切磋，我方獲勝！":res==="lose"?`${foe.name}${practice?"":"的影子"}略勝一籌`:"勢均力敵，不分勝負！");await wait(1200);if(g!==gen)return;
+  const pc=t=>Math.round(Shadow.pct(t)*100);
+  $("sh-rh").textContent={win:"切磋得勝",lose:"下次再會",draw:"平分秋色"}[res];
+  $("sh-rp").textContent=`答對 ${log.filter(Boolean).length} 題，共 ${log.length} 題。我方剩 ${pc(S.me)}% 血，對方剩 ${pc(S.foe)}%。`;
+  $("sh-rl").textContent=dan?`妖丹 +${dan}`:practice?"練習隊伍不給妖丹":again?"今天和這位同學切磋過了，不重複給獎":"今天 3 場獎勵已經領完";
+  $("sh-rw").innerHTML=stats.wrongs.map(q=>`<li>${esc(q.q)}<br><b>答案：${esc(q.shownAnswer)}</b></li>`).join("");$("sh-rn").hidden=!stats.wrongs.length;
+  shHero=null;stats=null;busy=false;view("shend");bgm(res==="lose"?"menu":"win");$("sh-ok").focus({preventScroll:true});
+}
+function leave(){gen++;busy=false;shHero=null;stats=null;S=null;view("");$("sh-field").innerHTML="";bgm("menu");open()}
+$("sh-moves").onclick=e=>{const b=e.target.closest("button");if(b&&!b.disabled)move(b.dataset.c)};
+$("sh-field").onclick=e=>{const b=e.target.closest(".sh-tap");if(!b||busy||unit(b.dataset.t).hp<=0)return;aim=b.dataset.t;hud();const l=Shadow.lead(S.me),t=unit(aim);line(`目標：${t.n}${Shadow.weak(l,t)?`，${l.s}剋他，傷害 +30%`:""}`)};
+$("sh-boost").onclick=e=>{const b=e.target.closest("button");if(b&&!busy){const v=+b.dataset.b;boost=boost===v?v-1:v;hud()}};
+$("sh-speed").onclick=()=>{battleSpeed=battleSpeed===1?2:1;try{localStorage.setItem(BATTLE_SPEED_KEY,String(battleSpeed))}catch{}$("sh-speed").textContent=`動畫 ×${battleSpeed}`};
+$("sh-quit").onclick=()=>{if(confirm("要離開這場切磋嗎？這場不計次數，也沒有妖丹。"))leave()};
+$("sh-ok").onclick=leave;
+const stop=()=>{gen++;peers=[];if(S)stats=null;busy=false;S=null;shHero=null;view("")}; /* 換帳號時清掉上一位的對手與戰鬥 */
+return {open,click,stop,cancel:()=>{gen++}};
+})();

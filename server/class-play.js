@@ -114,6 +114,28 @@ async function towerInfo(db,cls,user,month){
   }
   return out;
 }
+// 同班其他學生最後儲存的編隊。班級與本人只取自登入資料，略過尚未編隊者。
+async function classTeams(db,cls,me){
+  const {results}=await db.prepare(`SELECT u.id,u.display_name AS name,
+    json_extract(p.data,'$.lastMain') AS leader,
+    json_extract(p.data,'$.lastAllies') AS members
+    FROM users u JOIN xiyou_progress p ON p.user_id=u.id
+    WHERE u.role='student' AND u.class_name=? AND u.id<>? AND u.must_change=0
+    AND json_valid(p.data) AND json_type(p.data,'$.lastAllies')='array'
+    ORDER BY random()`).bind(cls,me).all();
+  const teams=[];
+  for(const row of results){
+    if(!roles.includes(row.leader))continue;
+    const team=[row.leader];
+    for(const id of JSON.parse(row.members)){
+      if(typeof id!=='string'||team.includes(id))continue;
+      if(roles.includes(id)||monsters.includes(id)||/^fu(?:[0-9]|1[0-9]|2[0-3])$/.test(id))team.push(id);
+      if(team.length===4)break;
+    }
+    teams.push({id:row.id,name:String(row.name||'同班同學').slice(0,30),team});
+  }
+  return teams;
+}
 export async function classPlay(env,user,path,method,body,url,req){
   const db=env.DB,teacher=user.role==='teacher';
   if(!teacher&&user.role!=='student')reject('此功能限師生帳號。',403);
@@ -122,29 +144,15 @@ export async function classPlay(env,user,path,method,body,url,req){
   const now=Date.now(),day=dayOf(now);
   if(path==='/class/encounter'&&method==='POST'){
     if(teacher)reject('僅限學生偶遇同班隊伍。',403);
-    // 班級及本人身分只取自登入資料。只取公開的最後編隊，略過尚未編隊者。
-    const {results}=await db.prepare(`SELECT u.display_name AS name,
-      json_extract(p.data,'$.lastMain') AS leader,
-      json_extract(p.data,'$.lastAllies') AS members
-      FROM users u JOIN xiyou_progress p ON p.user_id=u.id
-      WHERE u.role='student' AND u.class_name=? AND u.id<>? AND u.must_change=0
-      AND json_valid(p.data) AND json_type(p.data,'$.lastAllies')='array'
-      ORDER BY random()`).bind(cls,user.id).all();
-    const previous=body.previous;
-    let fallback=null;
-    for(const row of results){
-      if(!roles.includes(row.leader))continue;
-      const team=[row.leader];
-      for(const id of JSON.parse(row.members)){
-        if(typeof id!=='string'||team.includes(id))continue;
-        if(roles.includes(id)||monsters.includes(id)||/^fu(?:[0-9]|1[0-9]|2[0-3])$/.test(id))team.push(id);
-        if(team.length===4)break;
-      }
-      const name=String(row.name||'同班同學').slice(0,30);
-      if(name!==previous)return {peer:{name,team}};
-      fallback={name,team};
-    }
-    return {peer:fallback};
+    const teams=await classTeams(db,cls,user.id);
+    const pick=teams.find(t=>t.name!==body.previous)||teams.at(-1);
+    return {peer:pick?{name:pick.name,team:pick.team}:null};
+  }
+  // 影子挑戰：最多三支同班隊伍。key 是當天有效的代碼，只用來判斷今天是否切磋過，不外流帳號編號。
+  if(path==='/class/shadow'&&method==='POST'){
+    if(teacher)reject('僅限學生挑戰同班影子。',403);
+    const teams=(await classTeams(db,cls,user.id)).slice(0,3);
+    return {day,peers:await Promise.all(teams.map(async t=>({key:(await sha(day+'|shadow|'+user.id+'|'+t.id)).slice(0,12),name:t.name,team:t.team})))};
   }
   if(path==='/class/fusion'&&method==='GET'){
     const {results}=await db.prepare(`SELECT f.fusion id,u.display_name name FROM xiyou_fusion_first f

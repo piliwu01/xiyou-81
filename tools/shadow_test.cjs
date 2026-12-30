@@ -1,0 +1,56 @@
+// 影子挑戰規則、獎勵與兩台裝置合併：node tools/shadow_test.cjs
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const C=new Function(fs.readFileSync('src/shadow-rules.js','utf8')+';return Shadow')()
+const source=fs.readFileSync('tools/battle_rules_test.cjs','utf8').split('const pc=')[0]
+const fixture=new Function('require',source+'\nreturn fixture;')(require)
+let pass=0;const ok=(n,f)=>{f();pass++;console.log('通過：'+n)}
+const u=(k,e='金',as='atk',max=100)=>({k,e,as,max}),same=k=>[u(k),u('a'),u('b'),u('c')],S=(k='x')=>C.start(same(k),same('y'))
+const go=(s,cmd,b,good,t='foe0')=>{C.begin(s,'me');return C.act(s,'me',cmd,b,good,t)}
+ok('答對 ×1.15、答錯半力再 ×0.85；五行相剋 ×1.3',()=>{
+  assert.equal(go(S(),'skill',0,true)[0].dmg,Math.round(37*1.15));assert.equal(go(S(),'skill',0,false)[0].dmg,Math.round(37*.5*.85))
+  const s=C.start([u('x','金'),u('a')],[u('y','木'),u('b')]);const e=go(s,'skill',0,true)[0];assert.equal(e.weak,true);assert.equal(e.dmg,Math.round(37*1.15*1.3))
+  for(const [a,b] of ['金木','木土','土水','水火','火金'])assert.ok(C.weak({e:a},{e:b})&&!C.weak({e:b},{e:a}))})
+ok('蓄力每格多 1 下、扣能量，滿 3 格是難題；答錯能量不退',()=>{
+  const s=S();s.me.energy=3;const ev=go(s,'skill',2,true);assert.equal(ev.length,3);assert.equal(s.me.energy,1);assert.equal(ev[1].dmg,Math.round(37*.25*1.15))
+  assert.deepEqual([['def',0],['skill',2],['skill',3],['ult',0]].map(x=>C.level(...x)),['e','m','h','h'])
+  const f=S('wk');f.me.energy=3;assert.equal(go(f,'ult',0,false).length,1);assert.equal(f.me.energy,0)})
+ok('防禦：答對減傷 4 成並 +1 能量，只維持到下次出手；答錯沒有效果',()=>{
+  const s=S();go(s,'def',0,true);assert.equal(s.me.energy,2);C.begin(s,'foe');assert.equal(C.act(s,'foe','skill',0,true,'me0')[0].dmg,Math.round(37*1.15*.6))
+  C.begin(s,'me');assert.equal(s.me.def,false);const f=S();go(f,'def',0,false);assert.equal(f.me.def,false);assert.equal(f.me.energy,1)})
+ok('四種絕技與說明相符',()=>{const full=k=>{const s=S(k);s.me.energy=3;return s}
+  let s=full('wk');assert.equal(go(s,'ult',0,true).length,4);assert.equal(s.me.energy,0)
+  s=full('bl');assert.equal(go(s,'ult',0,true).length,4);assert.equal(s.me.energy,1)
+  s=full('bj');go(s,'ult',0,true);const hits=[]
+  for(let i=0;i<3;i++){C.begin(s,'foe');const e=C.act(s,'foe','skill',0,true,'me2')[0];hits.push([e.u,e.dmg]);C.begin(s,'me')}
+  const d=Math.round(37*1.15*.4);assert.deepEqual(hits.slice(0,2),[['me0',d],['me0',d]].slice(0,2));assert.equal(hits[2][0],'me2')
+  s=full('ss');s.me.us.forEach(x=>x.hp=50);assert.deepEqual(go(s,'ult',0,true).map(e=>e.heal),[30,30,30,30])
+  C.begin(s,'foe');assert.equal(C.act(s,'foe','skill',0,true,'me0')[0].dmg,Math.round(37*1.15*.85))})
+ok('隊友分工：補血、擋一擊、助攻',()=>{
+  let s=C.start([u('x'),u('h','金','heal')],same('y'));s.me.us[0].hp=40;let r=C.assist(s,s.me.us[1],'foe0');assert.equal(r.kind,'heal');assert.equal(s.me.us[0].hp,58)
+  s.me.us[0].hp=60;assert.equal(C.assist(s,s.me.us[1],'foe0').kind,'atk')
+  s=C.start([u('x'),u('g','金','def')],same('y'));C.assist(s,s.me.us[1],'foe0');assert.ok(s.me.us[0].guard);assert.equal(C.act(s,'foe','skill',0,true,'me0')[0].dmg,Math.round(37*1.15*.5));assert.ok(!s.me.us[0].guard)
+  s=C.start([u('x'),u('p','金','up')],same('y'));C.assist(s,s.me.us[1],'foe0');assert.equal(go(s,'skill',0,true,'foe1')[0].dmg,Math.round(37*1.15*1.25))})
+ok('主角倒下換人接手、目標倒下自動換；7 回合後比血量，再比答對數',()=>{
+  const s=S();s.me.us[0].hp=0;assert.equal(C.lead(s.me).id,'me1');s.foe.us[0].hp=0;assert.equal(go(s,'skill',0,true,'foe0')[0].u,'foe1')
+  const t=S();for(let i=0;i<7;i++){assert.equal(C.over(t),false);C.end(t)}assert.equal(C.over(t),true);assert.equal(t.me.energy,3)
+  assert.equal(C.result(t),'draw');t.me.right=1;assert.equal(C.result(t),'win');t.me.us[0].hp=50;assert.equal(C.result(t),'lose')})
+ok('任何打法都會結束，血量與能量不出界',()=>{for(let n=0;n<3000;n++){const s=C.start(['wk','bj','ss','bl'].map(k=>u(k,'金木水火土'[n%5],C.HERO[k].as)).sort(()=>Math.random()-.5),['bl','a','b','c'].map(k=>u(k,'水',['atk','def','heal','up'][n%4])))
+  while(!C.over(s)){for(const w of ['me','foe']){if(C.over(s))break;C.begin(s,w);const m=w==='me'?{cmd:s.me.energy>=3?'ult':['def','skill'][n%2],boost:0,ok:Math.random()<.6}:C.think(s,'hard');C.act(s,w,m.cmd,m.cmd==='skill'?m.boost:0,m.ok,C.aimOf(s,'even'));const L=C.lead(s[w]);for(const x of s[w].us)if(x!==L&&x.hp>0&&!C.over(s))C.assist(s,x,'foe1')
+   for(const t of [s.me,s.foe]){assert.ok(t.energy>=0&&t.energy<=3);for(const x of t.us)assert.ok(Number.isInteger(x.hp)&&x.hp>=0&&x.hp<=x.max)}}C.end(s)}
+  assert.ok(['win','lose','draw'].includes(C.result(s)))}})
+/* 存檔 */
+const ui=fs.readFileSync('src/shadow.js','utf8').replace(/\r\n/g,'\n'),gc=fs.readFileSync('src/gacha.js','utf8').split(/\r?\n/).find(x=>x.startsWith('const gcDay='))
+const open=()=>{const c=fixture();c.run([gc,ui.slice(ui.indexOf('const shToday'),ui.indexOf('const shUnit='))].join('\n').replace(/^const /gm,'globalThis.'));c.run('saveDefaults();save.dan=0');return c}
+const J=(c,s)=>JSON.parse(c.run(`JSON.stringify(${s})`)),D='2026-12-30'
+ok('每天 3 位、同一位只算一次，隔天重來；練習不給獎',()=>{const c=open(),r=(k,x,d=D)=>c.run(`shRecord("${d}","${k}","${x}")`)
+  assert.deepEqual([r('a','win'),r('a','win'),r('b','lose'),r('b','win'),r('c','draw'),r('d','win')],[5,0,2,0,5,0]);assert.equal(J(c,'save.dan'),12)
+  assert.equal(r('a','win','2026-12-31'),5);assert.equal(c.run('shRecord("2026-12-31",undefined,"win")'),0);assert.deepEqual(J(c,'save.shadow'),{d:'2026-12-31',got:{a:5},t:'easy'})})
+ok('舊存檔或壞掉的資料都能補好',()=>{const c=open();for(const v of ['undefined','null','[]','{d:3,got:5,t:9}'])assert.deepEqual(J(c,`shFix(${v})`),{d:'',got:{},t:'easy'});assert.deepEqual(J(c,'shFix({got:{a:999,b:5,c:"5"}}).got'),{b:5})})
+const two=(first,a,b)=>{const c=open(),r=xs=>xs.forEach(x=>c.run(`shRecord("${x[2]||D}","${x[0]}","${x[1]}")`));r(first);c.run('globalThis.t_b=progressBase(save);globalThis.t_r=copyProgress(save)');r(a)
+  c.run('globalThis.t_a=copyProgress(save);for(const k in save)delete save[k];Object.assign(save,copyProgress(t_r))');r(b);c.run('globalThis.t_m=mergeSave(t_a,save,t_b)');return {dan:J(c,'t_m.dan'),got:J(c,'t_m.shadow.got')}}
+ok('兩台裝置合併：同一位只發一次、合計最多 3 位、妖丹與紀錄一致',()=>{
+  assert.deepEqual(two([],[['a','win']],[['a','lose']]),{dan:5,got:{a:5}})
+  assert.equal(two([],[['a','win']],[['b','lose']]).dan,7)
+  const m=two([['a','lose']],[['b','win'],['c','win']],[['d','win'],['e','lose']]);assert.equal(Object.keys(m.got).length,3);assert.equal(m.dan,15)
+  assert.equal(two([['a','win']],[],[['b','win','2026-12-31']]).dan,10)})
+console.log(`影子挑戰 ${pass} 項通過`)

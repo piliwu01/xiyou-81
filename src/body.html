@@ -264,6 +264,14 @@
   <div class="dy-cmd"><p class="dy-say" id="dy-say" aria-live="polite"></p><div class="dy-dots" id="dy-dots"></div>
     <div class="dy-moves"><button class="dy-red" id="dy-e" type="button"><b>穩紮穩打</b><span id="dy-es"></span></button><button class="dy-red" id="dy-h" type="button"><b>全力一擊</b><span id="dy-hs"></span></button><button class="dy-wood" id="dy-quit" type="button">離開</button></div></div>
 </section>
+<section class="dyv" id="shfight" aria-label="影子挑戰戰鬥">
+  <div class="sh-bars"><section><div><b id="sh-fn"></b><span id="sh-fh"></span></div><div class="sh-bar"><u id="sh-f2"></u><i id="sh-f1"></i></div><p id="sh-fs"></p></section><span id="sh-round"></span><section><div><b>我的隊伍</b><span id="sh-mh"></span></div><div class="sh-bar"><u id="sh-m2"></u><i id="sh-m1"></i></div><p id="sh-ms"></p></section></div>
+  <div id="sh-field"></div>
+  <div class="sh-cmd"><p id="sh-say" aria-live="polite"></p>
+    <div id="sh-moves"><button class="dy-red" data-c="skill" type="button"><b id="sh-kn"></b><span id="sh-ks"></span></button><button class="dy-red" data-c="ult" type="button"><b id="sh-un"></b><span id="sh-us"></span></button><button class="dy-red" data-c="def" type="button"><b>防禦蓄氣</b><span>易題・全隊減傷</span></button></div>
+    <div class="sh-tools"><span>蓄力</span><div id="sh-boost"></div><button class="dy-wood" id="sh-speed" type="button"></button><button class="dy-wood" id="sh-quit" type="button">離開</button></div></div>
+</section>
+<section class="dyv" id="shend" aria-labelledby="sh-rh"><div class="dy-paper"><h2 id="sh-rh"></h2><p class="dy-rule" id="sh-rp"></p><p class="dy-loot" id="sh-rl"></p><ul id="sh-rw"></ul><p class="dy-note" id="sh-rn">這些題目已經收進錯題本。</p><div class="dy-foot"><button class="dy-red" id="sh-ok" type="button">返回影子挑戰</button></div></div></section>
 <section class="dyv" id="dyend" aria-labelledby="dy-rh"><div class="dy-paper"><h2 id="dy-rh"></h2><p class="dy-rule" id="dy-rp"></p><p class="dy-loot" id="dy-rl"></p><ul id="dy-rw"></ul><p class="dy-note" id="dy-rn">這些題目已經收進錯題本。</p><div class="dy-foot"><button class="dy-red" id="dy-ok" type="button">去蓋章</button></div></div></section>
 <div class="ov" id="tower" role="dialog" aria-modal="true" aria-labelledby="tw-h">
   <div class="twbox">
@@ -284,7 +292,16 @@
     <div class="en">BESTIARY ・ VOLUME I</div>
     <div class="dexl" id="dex-list"></div>
     <p class="note">小妖不能收服為隊友。登入後進度會同步雲端；離線模式存在這台電腦的瀏覽器裡。</p>
+    <button class="go2" id="dex-feats" type="button">成就與羈絆</button>
     <button class="go2" id="dex-close" data-back>返回地圖</button>
+  </div>
+</div>
+<!-- 隱藏成就與妖怪羈絆（2026-12-30） -->
+<div class="ov" id="feats" role="dialog" aria-modal="true" aria-labelledby="feats-h">
+  <div class="panel dexp">
+    <h2 id="feats-h">成就與羈絆</h2>
+    <div id="feats-list"></div>
+    <button class="go2" id="feats-close" type="button">返回圖鑑</button>
   </div>
 </div>
 

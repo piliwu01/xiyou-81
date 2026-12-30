@@ -96,6 +96,26 @@ try{
     assert.deepEqual(await api(meet,'student0',{}),{peer:{name:'student1',team:['ss','yin','fu23','bl']}});
     put('student2','wk',['bj']);
     assert.equal((await api(meet,'student0',{previous:'student1'})).peer.name,'student2');
+    // 影子挑戰：最多三隊、不含本人與別班、不外流帳號編號或其他存檔欄位。
+    const shadow='class/shadow?class=999';
+    await api(shadow,'teacher',{},403);
+    const few=await api(shadow,'student0',{});
+    assert.match(few.day,/^\d{4}-\d\d-\d\d$/);
+    assert.deepEqual(few.peers.map(p=>p.name).sort(),['student1','student2']);
+    assert.deepEqual(few.peers.find(p=>p.name==='student1').team,['ss','yin','fu23','bl']);
+    for(let i=3;i<8;i++)put('student'+i,'bl',['niumo','wk','fu0','bj']);
+    const seen=new Map();
+    for(let i=0;i<40;i++){
+      const {peers}=await api(shadow,'student0',{});
+      assert.equal(peers.length,3);assert.equal(new Set(peers.map(p=>p.key)).size,3);
+      for(const p of peers){
+        assert.deepEqual(Object.keys(p),['key','name','team']);assert.match(p.key,/^[a-f0-9]{12}$/);
+        assert.ok(p.team.length<=4);assert.ok(!['student0','outsider'].includes(p.name));
+        assert.equal(seen.get(p.name)||p.key,p.key);seen.set(p.name,p.key);
+      }
+    }
+    assert.equal(seen.size,7);
+    assert.deepEqual((await api(shadow,'outsider',{})).peers,[]);
     sqlite.exec('ROLLBACK TO encounter; RELEASE encounter');
     console.log('同班偶遇身分、隔班、排除本人、欄位及陣容驗證通過');
   }

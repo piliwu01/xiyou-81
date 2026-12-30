@@ -47,7 +47,7 @@ for i,pair in enumerate(parents):
         if not os.path.isfile(f'public/art/fusion/{i}{suffix}.webp'):
             raise ValueError(f'缺少第 {i+1} 式圖片')
 js=js.replace('/*__FUSION_JS__*/',fusion)
-js=js.replace('/*__JOURNEY_JS__*/',open('src/journey.js',encoding='utf-8').read())
+js=js.replace('/*__JOURNEY_JS__*/',source('src/shadow-rules.js')+source('src/journey.js')+'\n'+source('src/shadow.js')+'\n'+source('src/extras.js')+'\n'+source('src/fest.js')) # 取經奇遇與影子挑戰（2026-12-30）
 html=f'''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -69,7 +69,7 @@ html=f'''<!DOCTYPE html>
 {open('src/tower.css',encoding='utf-8').read()}
 {open('src/gacha.css',encoding='utf-8').read()}
 {open('src/daily.css',encoding='utf-8').read()}
-{open('src/battle-tablet.css',encoding='utf-8').read()}{open('src/fusion.css',encoding='utf-8').read()}{open('src/journey.css',encoding='utf-8').read()}{source('src/relic.css')}</style>
+{open('src/battle-tablet.css',encoding='utf-8').read()}{open('src/fusion.css',encoding='utf-8').read()}{open('src/journey.css',encoding='utf-8').read()}{source('src/relic.css')}{source('src/shadow.css')}{source('src/extras.css')}</style>
 </head>
 <body>
 {open('src/body.html',encoding='utf-8').read()}

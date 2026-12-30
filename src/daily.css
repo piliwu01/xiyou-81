@@ -18,9 +18,9 @@
 .dyv .dy-red{color:#fff3cf;border-width:13px 18px;border-image:url(art/btn-red.webp) 72 76 fill/13px 18px;text-shadow:0 2px 0 #3a0a04}
 
 /* 左邊妖怪、右邊取經日曆 */
-#daily,#dyend{padding:10px;overflow:auto;background:#140b07 url(art/bg-shuangcha.webp) center/cover}
-#daily::before,#dyend::before{content:"";position:fixed;inset:0;background:rgba(14,8,4,.8)}
-#dyend{z-index:28;background:none}
+#daily,#dyend,#shend{padding:10px;overflow:auto;background:#140b07 url(art/bg-shuangcha.webp) center/cover}
+#daily::before,#dyend::before,#shend::before{content:"";position:fixed;inset:0;background:rgba(14,8,4,.8)}
+#dyend,#shend{z-index:28;background:none}
 .dy-paper{position:relative;margin:auto;width:min(1080px,100%);color:#2a1c0e;border-style:solid;border-color:transparent;border-width:40px 42px;border-image:url(art/scroll-px-wide.webp) 96 98 fill/40px 42px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 34px;padding:4px 10px}
 .dy-paper h2{margin:0;font:900 30px/1.3 "Noto Serif TC",serif;letter-spacing:.1em;color:#24170a}
 .dy-paper h3{margin:0;font:900 21px/1.4 "Noto Serif TC",serif;color:#9c2b1b}
@@ -92,16 +92,16 @@
 .dy-moves button:disabled{filter:brightness(.55);cursor:default}
 
 /* 結果 */
-#dyend .dy-paper{display:block;width:min(680px,100%);text-align:center}
-#dyend ul{list-style:none;text-align:left;margin:6px 0 10px;padding:0;display:grid;gap:6px}
-#dyend li{padding:8px 12px;background:rgba(255,248,225,.5);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
-#dyend li b{color:#2f6b2a}
+:is(#dyend,#shend) .dy-paper{display:block;width:min(680px,100%);text-align:center}
+:is(#dyend,#shend) ul{list-style:none;text-align:left;margin:6px 0 10px;padding:0;display:grid;gap:6px}
+:is(#dyend,#shend) li{padding:8px 12px;background:rgba(255,248,225,.5);font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+:is(#dyend,#shend) li b{color:#2f6b2a}
 .dyv .dy-loot{font:700 18px/1.7 "Noto Sans TC",sans-serif;color:#9c2b1b}
-#dyend .dy-foot{margin-top:10px}
+:is(#dyend,#shend) .dy-foot{margin-top:10px}
 
 @media(min-width:1600px){.dy-paper,.dy-top,.dy-cmd{zoom:1.25}}
 @media(max-width:900px){.dy-mile{font-size:13px}.dy-mile b{font-size:14px;margin-right:4px}
- .dy-cmd{padding-bottom:68px}#daily,#dyend{padding-bottom:58px}} /* 右下角留給音樂圓鈕 */
+ .dy-cmd{padding-bottom:68px}#daily,#dyend,#shend{padding-bottom:58px}} /* 右下角留給音樂圓鈕 */
 @media(max-width:760px){
  #lobby .dy-entry{width:100%;margin-bottom:8px;border-width:8px 14px;border-image-width:8px 14px}
  /* 入口多占一排：主角往上移、縮小一點，名牌和腳才不會被蓋住 */

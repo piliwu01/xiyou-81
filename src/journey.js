@@ -25,7 +25,7 @@ function jrShow(title,body,bg="huaguo"){
  <h1>${title||"取經奇遇"}</h1>${body}</div>`
  jr.scrollTop=0
  jr.querySelector("button").focus({preventScroll:true})
- const lesson={"心魔降臨":"journeyHeart","妖怪遠征隊":"journeyTrip","同班偶遇":"journeyPeer"}[title]
+ const lesson=title===FEST.lamp.n?"festLamp":Object.values(FEST).some(f=>f.n===title)?"festFoe":{"心魔降臨":"journeyHeart","妖怪遠征隊":"journeyTrip","同班偶遇":"journeyPeer","影子挑戰":"journeyShadow"}[title]
  if(lesson&&!jr.inert)coach(lesson)
 }
 function home(){
@@ -33,9 +33,11 @@ function home(){
  const t=jrState().trip,a=pending(),n=jrCount()
  const card=(act,bg,pic,title,line,cta)=>jrBtn(act,`<div class="jscene" style="background-image:url(art/bg-${bg}.webp)">${pic}</div><h2>${title}</h2><p>${line}</p><b>${cta}　›</b>`,false,"jcard")
  jrShow("",`<p>西行路上，今天想去哪裡？</p><div class="jcards">
+ ${festUI.card(card)}
  ${card("heart","yinwu",jrImg(jrDark(Math.min(3,Math.floor(n/5)))),"心魔降臨",`訂正錯題，解鎖暗黑造型<br>已降伏 ${Math.floor(n/5)} / 4 位心魔`,n>=20?"更換造型":"挑戰心魔")}
  ${card("trip","huoyan",(t?.ids||Object.keys(BOSS).slice(0,3)).map(k=>jrImg(fuImage(k))).join(""),"妖怪遠征隊",t?`${jrRoutes[t.r][0]} · 已答對 ${t.steps.length} / ${jrRoutes[t.r][3]} 題<br>${t.ids.map(k=>BOSS[k].n).join("、")}`:"派出 3 隻閒置妖怪<br>答對題目，帶回寶物換道具",save.journey?.notice?"查看同步通知":t?"查看遠征":"挑選隊員")}
  ${card("peer","liangjie",a?jrImg(portrait(a.id)):["ss","wk","bj"].map(k=>jrImg(CH[k].img)).join(""),"同班偶遇",a?`${esc(a.name)} 的${member(a.id).n}將助陣<br>${skill(a.id)}`:"主線過關有 20% 機會遇見同學<br>邀一位隊員幫忙下一戰",a?"查看助陣":"偶遇規則")}
+ ${card("shadow","huaguo",shMine().slice(0,3).map(u=>`<img src="${u.img}" alt="" ${u.flip?'style="transform:scaleX(-1)"':""}>`).join(""),"影子挑戰",`挑戰同班同學的隊伍，4 對 4<br>${!eligible()?"登入學生帳號就能挑戰，也可以先練習":shLeft()?"今天還有 "+shLeft()+" 場有獎勵":"今天的獎勵領完了"}`,"挑選對手")}
  </div><footer>${jrBtn("map","前往取經地圖",false,"gold")}</footer>`)
 }
 function available(){
@@ -197,7 +199,12 @@ jr.onclick=e=>{
  const b=e.target.closest("button")
  if(!b||b.disabled||jr.hidden)return
  const [act,k]=b.dataset.act.split(":"),j=jrState()
+ if(act.startsWith("sh-"))return shadowUI.click(act,k)
+ if(act.startsWith("fs-"))return festUI.click(act,k)
+ shadowUI.cancel()
  switch(act){
+ case "shadow":shadowUI.open();break
+ case "fest":festUI.open();break
  case "home":home();break
  case "map":case "pass":map();break
  case "lobby":jr.hidden=true;openLobby();break
@@ -234,13 +241,13 @@ jr.onclick=e=>{
 }
 function status(){
  const t=save.journey?.trip,ready=t&&t.steps.length===jrRoutes[t.r][3],a=pending()
- $("jr-dot").hidden=!ready&&!a&&!save.journey?.notice
- $("jr-map").textContent=save.journey?.notice?"奇遇・通知":ready?"奇遇・領獎":a?"奇遇・助陣":"取經奇遇"
+ $("jr-dot").hidden=!ready&&!a&&!save.journey?.notice&&!festUI.dot()
+ $("jr-map").textContent=save.journey?.notice?"奇遇・通知":ready?"奇遇・領獎":a?"奇遇・助陣":festUI.dot()?"奇遇・節慶":"取經奇遇"
 }
 function teamNote(){
  const a=pending(),t=save.journey?.trip
  const help=a&&!stage.tower&&!stage.trial?"<br>同班助陣　"+esc(a.name)+" 的"+member(a.id).n+"・"+skill(a.id):""
  return help+(t?"<br>遠征中　"+t.ids.map(k=>BOSS[k].n).join("、")+"（"+t.steps.length+" / "+jrRoutes[t.r][3]+"）":"")
 }
-return {home,meet,assist,status,teamNote}
+return {show:jrShow,btn:jrBtn,home,meet,assist,status,teamNote}
 })()
