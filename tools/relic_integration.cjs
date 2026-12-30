@@ -159,6 +159,12 @@ const {chromium,webkit}=require('playwright'),fs=require('node:fs'),assert=requi
  save.relic.runes=[0,1,2]
  for(const st of STAGES){stage=st;relic.start();if(!stats.relic)throw Error('main stage');checks++}
  const week=relic.week()
+ for(let f=1;f<=60;f++){
+ const st=relic.floorStage(f,0),bosses=1+(st.boss2?1:0)+[].concat(st.partner||[]).length
+ if(f%10===0&&!st.boss2||f%10===5&&(bosses!==1||st.partner))throw Error('guard bosses '+f)
+ if(Math.abs(st.mult-((f%10===0?.5:f%5===0?1.15:.68)+.045*(f-1)))>1e-9)throw Error('mult '+f)
+ if(f%10===5&&relic.floorStage(f,3).mini.length!==Math.min(3,st.mini.length+1))throw Error('reinforce '+f)
+ }
  stage={...towerStage(5),temple:true,week,floor:5}
  save.relic.run.floor=5;relic.start();relic.settle(true)
  if(!save.relic.skins.includes(week%5)||save.relic.run.floor!==6)throw Error('skin')

@@ -8475,6 +8475,17 @@ function temple(){
  <p>${open?`第 ${f} 層　主角生命 ${run.hp}%　造化 ${run.c.length} 項<br>每 5 層守關、每 10 層雙魔王。過第 5 層收藏外觀。<br>通關自動暫存，戰敗或中途返回大廳都從第一層重來。`:'通過第 32 關「天竺國」完成八十一難後開放。'}</p>
  ${btn('新手教學','guide:temple')+btn('班級風雲榜','rank')+btn('挑戰第 '+f+' 層','go','gold',!open)}`)
 }
+// 每層的對手與倍率。守關層：逢 5 單一魔王（倍率從 1.15 起），逢 10 雙魔王（從 .5 起），一般層從 .68 起，每層 +.045。
+// 2026-12-30 使用者決定：原本守關一律 1.15，且逢 5 也會照鎮妖塔出雙魔王，第 5 層就卡關。
+function floorStage(f,w=week()){
+ const st=towerStage((f-1)%20+1),duo=f%10===0
+ // 沿用正式戰場與出題流程，獨立關卡識別碼，禁止領取鎮妖塔獎勵。
+ Object.assign(st,{temple:true,id:'temple-'+f,week:w,floor:f,rules:[],dan:0,name:'大雷音寺・第 '+f+' 層',mult:(duo?.5:f%5===0?1.15:.68)+.045*(f-1)})
+ if(duo&&!st.boss2){st.boss2=st.boss==='niumo'?'honghai':'niumo';st.partner=[];st.mini=[];st.iname=''}
+ if(f%10===5){st.boss2=st.partner=undefined;st.iname=''}
+ if(w%5===3&&!st.boss2&&!st.partner?.length&&st.mini.length<3)st.mini.push(Object.keys(MINI)[0])
+ return st
+}
 async function go(){
  if(!canEnter()||inBattle)return
  const s=data(),f=s.run.floor,w=s.run.week
@@ -8482,11 +8493,7 @@ async function go(){
  close();await bankReady
  if(bankEmpty()){await noBank();return}
  if(!canEnter()||w!==week()||data().run.floor!==f)return temple()
- const slot=(f-1)%20+1,st=towerStage(slot)
- // 沿用正式戰場與出題流程，獨立關卡識別碼，禁止領取鎮妖塔獎勵。
- Object.assign(st,{temple:true,id:'temple-'+f,week:w,floor:f,rules:[],dan:0,name:'大雷音寺・第 '+f+' 層',mult:(f%5===0?1.15:.68)+.045*(f-1)})
- if(f%10===0&&!st.boss2){st.boss2=st.boss==='niumo'?'honghai':'niumo';st.partner=[];st.mini=[];st.iname=''}
- if(w%5===3&&!st.boss2&&!st.partner?.length&&st.mini.length<3)st.mini.push(Object.keys(MINI)[0])
+ const st=floorStage(f,w)
  leaveLobby();stage=st;el('stage').style.backgroundImage='url('+st.bg+')';openTeam()
 }
 async function rank(){
@@ -8755,7 +8762,7 @@ function leave(){
  document.querySelectorAll('.rl-copy').forEach(x=>x.remove())
  samplePace()
 }
-return {quit,start,answer,merge,correct,entry,protect,reflect,endRound,settle,temple,go,leave,pace,data,balance,canEnter,canForge,forge,root,week,
+return {quit,start,answer,merge,correct,entry,protect,reflect,endRound,settle,temple,go,floorStage,leave,pace,data,balance,canEnter,canForge,forge,root,week,
  defeat(){const b=stats?.relic;if(inBattle&&b&&main.hp>0)main.hp=Math.min(main.max,main.hp+22*count(b,6))},
  broken(){if(stats?.relic)sound('break')}}
 })()
