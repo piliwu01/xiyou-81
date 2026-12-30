@@ -2886,6 +2886,29 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
 @media(max-width:600px){#book-go .bk-max{display:none}} /* 手機放不下，上限寫在新手教學 */
 /* 節慶期間奇遇首頁多一張卡，寬螢幕五張排同一列 */
 @media(min-width:1200px){#jr .jwrap:has(.jcard:nth-child(5)){width:min(1360px,96vw)}#jr .jcards:has(>.jcard:nth-child(5)){grid-template-columns:repeat(5,1fr);gap:14px}#jr .jcards:has(>.jcard:nth-child(5)) p{font-size:15px;padding:0 6px}}
+/* 地圖的關卡卷軸（2026-12-30） */
+.si{width:min(620px,100%);max-height:calc(100dvh - 72px);display:flex;flex-direction:column;text-align:left;color:#2a1c0e;font:500 16px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif;border:solid transparent;border-width:40px 42px;border-image:url(art/scroll-px-wide.webp) 96 98 fill/40px 42px}
+.si h3{margin:0;font:900 23px/1.3 "Noto Serif TC",serif;color:#24170a}
+.si h3 small{display:inline-block;margin-left:8px;font:700 15px "Noto Sans TC",sans-serif;color:#7a4a1c;white-space:nowrap}
+.si h4{margin:12px 0 4px;font:900 17px "Noto Serif TC",serif;color:#a3301f}
+.si ul{list-style:none;margin:0;padding:0}
+.si li{display:flex;gap:8px;align-items:center;padding:2px 0}
+.si li i{flex:none;width:22px;height:22px;background:url(art/map-seal-off.webp) center/contain no-repeat}
+.si li.on i{background-image:url(art/map-seal-on.webp)}
+.si li span{flex:1}
+.si li b{font-size:14px;color:#7a4a1c;white-space:nowrap}
+.si li.on b{color:#2f6b2a}
+.si p{margin:2px 0;font-size:15px}
+.si p.soft{color:#6b4a22;font-size:14px}
+.si p b{font-family:"Noto Serif TC",serif;color:#24170a}
+#si-body{min-height:0;overflow:auto}
+.si p.tie{margin-top:10px;padding-top:8px;border-top:1px solid #9c2b1b55}
+.si-acts{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.si-acts button{min-height:50px;padding:0 4px;font:900 18px "Noto Serif TC",serif;color:#f6e7c1;white-space:nowrap;cursor:pointer;background:none;border:solid transparent;border-width:11px 20px;border-image:url(art/btn-wood.webp) 42 75 fill/11px 20px;text-shadow:0 1px 0 #1a0c04}
+.si-acts .red{color:#fff3cf;border-width:13px 18px;border-image:url(art/btn-red.webp) 72 76 fill/13px 18px}
+.si-acts button:focus-visible{outline:2px solid #a3301f;outline-offset:2px}
+@media(max-width:600px){.si{border-width:30px 26px;border-image-width:30px 26px}}
+@media(max-height:480px){.si{border-width:22px 30px;border-image-width:22px 30px}.si h4{margin-top:6px}.si-acts{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -3187,6 +3210,14 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
     <button class="go2" id="dex-close" data-back>返回地圖</button>
   </div>
 </div>
+<!-- 地圖的關卡卷軸：三星條件與成就（2026-12-30） -->
+<div class="ov" id="stinfo" role="dialog" aria-modal="true" aria-labelledby="si-h">
+  <div class="si">
+    <h3 id="si-h"></h3>
+    <div id="si-body"></div>
+    <div class="si-acts"><button type="button" id="si-back">返回地圖</button><button type="button" class="red" id="si-go">出發</button></div>
+  </div>
+</div>
 <!-- 隱藏成就與妖怪羈絆（2026-12-30） -->
 <div class="ov" id="feats" role="dialog" aria-modal="true" aria-labelledby="feats-h">
   <div class="panel dexp">
@@ -3422,13 +3453,18 @@ const shDan=(b,d)=>{b=shFix(b);return b.d===d?Object.values(b.got).reduce((a,v)=
 function shMerge(r,l){const R=shFix(r),L=shFix(l);if(R.d!==L.d)return R.d>L.d?{...R,t:L.t}:L;
   for(const k in R.got)L.got[k]=Math.max(L.got[k]||0,R.got[k]);return shFix(L)}
 /* 魔王記仇取較新的一筆；羈絆與隱藏成就取聯集、保留最早時間（2026-12-30，內容在 extras.js） */
+/* 每關最佳一場的三星條件（2026-12-30）：save.crit[關卡]=[答對率達標 1／0, 沒有復活 1／0, 答對率 %, 時間]。
+   只存打贏的場次；星數高的優先，同星數取較新的一場，所以顯示的條件永遠和地圖上的星數相同 */
+const critStars=c=>Array.isArray(c)?1+(c[0]?1:0)+(c[1]?1:0):0;
+const critBest=(a,b)=>critStars(a)>critStars(b)||critStars(a)===critStars(b)&&(a?.[3]||0)>(b?.[3]||0)?a:b;
 const xtObj=o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{};
 function xtMerge(m,R){
   const g={...xtObj(m.grudge)},f={...xtObj(m.feat)};
   for(const [k,v] of Object.entries(xtObj(R.grudge)))if(Array.isArray(v)&&(!g[k]||v[2]>g[k][2]))g[k]=v;
   for(const [k,v] of Object.entries(xtObj(R.feat)))f[k]=Math.min(f[k]||v,v);
-  m.grudge=g;m.feat=f}
-const saveDefaults=()=>{save.grudge=xtObj(save.grudge);save.feat=xtObj(save.feat);save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
+  const c={...xtObj(m.crit)};for(const [k,v] of Object.entries(xtObj(R.crit)))if(Array.isArray(v))c[k]=critBest(v,c[k]);
+  m.grudge=g;m.feat=f;m.crit=c}
+const saveDefaults=()=>{save.grudge=xtObj(save.grudge);save.feat=xtObj(save.feat);save.crit=xtObj(save.crit);save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
   save.wrong=save.wrong||{};save.wrongDone=save.wrongDone||{};pruneWrong(save);save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
   save.sf=save.sf||{eq:"",dao:{},on:[]};save.shiny=save.shiny&&typeof save.shiny==="object"?save.shiny:{};save.look=xtObj(save.look);save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
   save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.gacha=gcFix(save.gacha);save.daily=dyFix(save.daily);save.shadow=shFix(save.shadow);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
@@ -6628,7 +6664,7 @@ const TUT={
  "spc-bj":{later:true,t:"八戒・鐵壁招架",d:"接下來 2 回合由八戒擋下妖怪攻擊，傷害剩 4 成，挨打後會揮耙反擊。適合保護血量低的隊友。"},
  "spc-ss":{later:true,t:"沙僧・捲簾護體",d:"讓存活隊員各回復最多 40% 最大血量，並在護體期間減輕隊伍受到的傷害。"},
  "spc-bl":{later:true,t:"龍馬・龍馬精神",d:"白龍和巨浪掃過敵陣，攻擊所有存活敵人，還能打斷正在蓄力的魔王。看到蓄力警告時可以用。"},
- stars:{g:"feat",t:"三星與首次獎勵",d:"結算會列出本場評星明細。打贏得一星，答對率達 80%、全隊沒有人復活，各再加一星。主線或卷末試煉首次三星送 10 顆妖丹，指定關卡還會解鎖取經手記。"},
+ stars:{g:"feat",t:"三星與首次獎勵",d:"結算會列出本場評星明細。打贏得一星，答對率達 80%、全隊沒有人復活，各再加一星。主線或卷末試煉首次三星送 10 顆妖丹，指定關卡還會解鎖取經手記。之後在地圖點關卡，就能看到還差哪一項。"},
  journal:{g:"feat",t:"取經手記",d:"指定關卡拿到三星後，可從結算或「取經路 → 取經手記」讀《西遊記》原文和白話導讀。未解鎖的篇目會標「三星後解鎖」。"},
  image:{g:"feat",t:"圖片題怎麼看",d:"點題目圖片可放大，再點一下就回到選項。放大時仍會倒數，畫面上也看得到剩餘秒數。"},
  ai:{g:"feat",t:"AI 小老師",d:"有提供 AI 小老師的題目，答錯後可以請它換個方式解釋。等待時可先看原解析，也可按「已理解」繼續。AI 說明僅供參考，以教材與老師的說明為準。"},
@@ -6931,7 +6967,7 @@ const endBattle=r=>{
     if(capture.shiny)save.shiny[capture.shiny]=1;
   }
   if(r==="win"&&stats.stolen){save.items[stats.stolen]=(save.items[stats.stolen]||0)+1;stats.stolen=""} /* 守山黑熊精偷走的道具，打贏才還 */
-  if(won){stars=1+Number(accurate)+Number(noRevival);if(!stage.tower)save.cleared[stage.id]=Math.max(previousStars,stars)}
+  if(won){stars=1+Number(accurate)+Number(noRevival);if(!stage.tower){save.cleared[stage.id]=Math.max(previousStars,stars);if(stars>=previousStars)save.crit[stage.id]=[Number(accurate),Number(noRevival),pct,Date.now()]}}
   let starDan=0;
   if(!stage.tower&&stars===3){
     const claims=threeStarClaims(save),key=String(stage.id);
@@ -7230,6 +7266,7 @@ const HELP_PAGES=[
 {t:"評星細節",art:`<div class="hp-stars">★★★</div><figcaption>三個條件各得 1 星</figcaption>`,
  body:`<ul>
  <li><b>三星條件</b>：打贏得 1 星，答對率達 80%、全隊未使用復活各再加 1 星。戰後結算會顯示本場達成的條件和數值。</li>
+ <li><b>哪一項還沒達成</b>：在地圖點關卡，卷軸會列出最佳一場達成的條件、三星獎勵、這一關的隱藏成就和目前隊伍的羈絆，按「出發」才開始。三項要在同一場達成才有 3 顆星。</li>
  <li><b>三星獎勵</b>：主線關卡與卷末試煉各可領一次 ${FIRST_THREE_STAR_DAN} 顆妖丹。指定關卡達成三星後，還能在地圖的「取經手記」重讀原著情節。</li>
  <li>主角或隊友只要實際復活過，就拿不到復活那顆星（包含救命毫毛、楊柳甘露、觀音「救苦」、太乙「慈航」）。只有補血、沒救起倒下隊員，或保住 1 滴血的效果，不算復活。</li>
  <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。到錯題本練習，答對就畫掉，每題得 <b>2 顆妖丹</b>；一輪全部答對再加 <b>3 顆</b>。</li>
@@ -7244,7 +7281,7 @@ HELP_PAGES.push({t:"記仇、羈絆與成就",art:"",body:()=>`<ul>
  <li><b>魔王會記仇</b>：主線魔王記得上次的勝負。你輸過，牠開場會嘲諷；你贏過，牠會緊張。只有台詞不同，強度不變。</li>
  <li><b>妖怪羈絆</b>：特定角色同隊出戰，開場有專屬對話，並得到攻擊 +5%、血量 +5% 或士氣 +1 其中一種。一場最多發動 1 組，融合妖怪不算。編隊畫面會顯示湊成的羈絆。</li>
  <li><b>隱藏成就</b>：在主線或節慶活動達成後才揭曉，每個送 1 支取經籤。卷末試煉、鎮妖塔和大雷音寺不計算。</li>
- <li>已揭曉的成就和羈絆線索，都在「圖鑑」的「成就與羈絆」。</li>
+ <li>已揭曉的成就和羈絆線索，都在「圖鑑」的「成就與羈絆」。在地圖點關卡，也能看到那一關有沒有專屬成就。</li>
  <li><b>節慶活動</b>：全年 15 個，從跨年、春節、元宵到聖誕，各 7 天，從「奇遇」進入。元宵猜燈謎，其他活動打節慶妖怪，每隻規則不同。每天第一次完成送 1 支取經籤。日期列在「圖鑑」的「成就與羈絆」。</li></ul>`});
 HELP_PAGES.push({t:"影子挑戰",art:"",body:()=>`<ul>
  <li><b>進入</b>　從「取經奇遇」進入。學生登入後，會看到 3 支同班同學最後儲存的隊伍：2 支戰力和你最接近，1 支隨機；按「換一批對手」會先換成還沒看過的同學。對手由電腦操作，對方不用在線，也不會收到輸贏通知。沒有登入或班上還沒有人編隊時，可以和練習隊伍過招。</li>
@@ -7454,10 +7491,12 @@ const openMap=()=>{setRet("map");bgm("map");if(cloud.expired)setTimeout(relogin,
 $("map-vols").addEventListener("click",ev=>{const b=ev.target.closest(".vt");if(!b||b.disabled)return;mapVol=+b.dataset.v;stage=null;openMap()});
 $("map-list").addEventListener("click",async ev=>{
   const b=ev.target.closest(".stg");if(!b||b.disabled)return;
+  openStageInfo(b); /* 2026-12-30 使用者選 A 卷軸：先看三星條件與成就，按「出發」才進關卡（extras.js） */
+});
+const mapGo=async b=>{
   await bankReady;
   if(bankEmpty()){$("map").classList.remove("on");await noBank();return}
-  $("map").classList.remove("on");await goStage(b.dataset.trial?makeTrial(+b.dataset.trial):STAGES[+b.dataset.i]);
-});
+  $("map").classList.remove("on");await goStage(b.dataset.trial?makeTrial(+b.dataset.trial):STAGES[+b.dataset.i])};
 const goStage=async(st,skipPre=false)=>{
   await bankReady;
   if(bankEmpty()){await noBank();return}
@@ -7828,7 +7867,7 @@ $("lab-list").addEventListener("click",ev=>{ /* 2026-12-02 使用者決定：取
   const nb=$("lab-list").querySelector(`.lbgo[data-k="${k}"]`);(nb&&!nb.disabled?nb:$("lab-close")).focus();
 });
 $("dex-close").onclick=()=>{$("dex").classList.remove("on");goBack()};
-$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;delete save.journey;delete save.shadow;delete save.grudge;delete save.feat;delete save.bookPaid;delete save.teamEdited;delete save.lossRun;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
+$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;delete save.journey;delete save.shadow;delete save.grudge;delete save.feat;delete save.crit;delete save.bookPaid;delete save.teamEdited;delete save.lossRun;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
 
 /* ---------- 帳號畫面與老師專區（2026-11-30） ---------- */
 const twTime=ms=>ms?new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—";
@@ -10171,16 +10210,17 @@ const tieStart=async()=>{
   const tail=t.foe&&foes.some(f=>f.id===t.foe[0])?t.foe[1]:t.tail;
   sayOne(`羈絆「${t.n}」：${tail?tail+"，":""}${TIE_UP[t.up]}！`,2200,`羈絆「${t.n}」：${TIE_UP[t.up]}！`);update();await sleep(1200)};
 
+/* at＝只在這一關（關卡編號或魔王）能達成，給地圖的關卡卷軸用 */
 /* 隱藏成就：達成才揭曉，每個送 1 支取經籤（gcTicket 的代號讓兩台裝置不會重複給）。w＝打贏主線一般關卡時檢查；其餘由其他地方直接給 */
 const FEATS=[
  {id:"blind",n:"不必看穿",d:"沒有用過「揭露弱點」就過關",w:c=>!stats.rev},
- {id:"gao",n:"高老莊的女婿",d:"用豬八戒當主角，打贏「失卻袈裟」（收降八戒那一段）",w:c=>stage.id===6&&isMain("bj")},
- {id:"sand",n:"流沙河的故人",d:"用沙悟淨當主角，打贏「請求靈吉」（收降沙僧那一段）",w:c=>stage.id===8&&isMain("ss")},
- {id:"real",n:"我才是真的",d:"用孫悟空當主角，打贏六耳獼猴",w:c=>stage.boss==="liuer"&&isMain("wk")},
- {id:"kin",n:"家法伺候",d:"用白龍馬當主角，打贏表弟鼉龍",w:c=>stage.boss==="tuolong"&&isMain("bl")},
- {id:"calm",n:"定風",d:"請靈吉菩薩加持，打贏黃風怪",w:c=>stage.boss==="huangfeng"&&sfNow==="lingji"},
- {id:"child",n:"善財童子",d:"請觀音菩薩加持，打贏紅孩兒",w:c=>stage.boss==="honghai"&&sfNow==="guanyin"},
- {id:"home",n:"清官難斷家務事",d:"帶著紅孩兒，打贏牛魔王和鐵扇公主",w:c=>stage.boss==="niumo"&&party.some(p=>p.mid==="honghai")},
+ {id:"gao",n:"高老莊的女婿",d:"用豬八戒當主角，打贏「失卻袈裟」（收降八戒那一段）",at:6,w:c=>stage.id===6&&isMain("bj")},
+ {id:"sand",n:"流沙河的故人",d:"用沙悟淨當主角，打贏「請求靈吉」（收降沙僧那一段）",at:8,w:c=>stage.id===8&&isMain("ss")},
+ {id:"real",n:"我才是真的",d:"用孫悟空當主角，打贏六耳獼猴",at:"liuer",w:c=>stage.boss==="liuer"&&isMain("wk")},
+ {id:"kin",n:"家法伺候",d:"用白龍馬當主角，打贏表弟鼉龍",at:"tuolong",w:c=>stage.boss==="tuolong"&&isMain("bl")},
+ {id:"calm",n:"定風",d:"請靈吉菩薩加持，打贏黃風怪",at:"huangfeng",w:c=>stage.boss==="huangfeng"&&sfNow==="lingji"},
+ {id:"child",n:"善財童子",d:"請觀音菩薩加持，打贏紅孩兒",at:"honghai",w:c=>stage.boss==="honghai"&&sfNow==="guanyin"},
+ {id:"home",n:"清官難斷家務事",d:"帶著紅孩兒，打贏牛魔王和鐵扇公主",at:"niumo",w:c=>stage.boss==="niumo"&&party.some(p=>p.mid==="honghai")},
  {id:"all",n:"一字不差",d:"答 8 題以上全部答對，打贏一關",w:c=>stats.asked>=8&&stats.right===stats.asked},
  {id:"edge",n:"命懸一線",d:"主角血量剩 10% 以下時打贏",w:c=>main.hp>0&&main.hp<=main.max*.1},
  {id:"again",n:"百折不撓",d:"同一隻魔王連輸 3 場以上，終於打贏",w:c=>c.streak>=3},
@@ -10211,6 +10251,31 @@ const openFeats=()=>{
     return `<div class="ft ${on?"on":""}"><b>${f.when}・${f.who||"猜燈謎"}</b><p>${festNext(k)}${on?"<br>已完成過":""}</p></div>`}).join("")}</div>`;
   $("feats").classList.add("on");$("feats").firstElementChild.scrollTop=0;coach("feats").then(()=>$("feats-close").focus({preventScroll:true}))};
 $("dex-feats").onclick=openFeats;$("feats-close").onclick=()=>{$("feats").classList.remove("on");$("dex-feats").focus({preventScroll:true})};
+/* ---------- 地圖的關卡卷軸（2026-12-30 使用者選 A）：點關卡先看三星條件、獎勵、專屬成就，再按「出發」 ---------- */
+const stageInfo=(id,s)=>{
+  const st=save.cleared[id]||0,c=save.crit[id],known=critStars(c)===st,li=(on,t,v)=>`<li class="${on?"on":""}"><i></i><span>${t}</span><b>${v}</b></li>`;
+  /* 舊存檔只有星數：3 顆＝全部達成、1 顆＝只有打贏；只有 2 顆分不出是哪一項 */
+  const old=st===2&&!known,acc=st===3||known&&!!c?.[0],rev=st===3||known&&!!c?.[1],no=st?"還沒達成":"—";
+  const cond=li(st>0,"打贏這一關",st?"達成":"還沒打贏")+(old?li(false,"答對率達 80%","待記錄")+li(false,"全隊沒有人復活","待記錄")
+    :li(acc,"答對率達 80%",acc?"達成":known&&c?`最佳一場 ${c[2]}%`:no)+li(rev,"全隊沒有人復活",rev?"達成":no));
+  const note=old?"你有 2 顆星，但舊紀錄沒存是哪一項。再拿一次 2 顆星以上就會補上。":st===3?"":"三項在同一場達成，才有 3 顆星。";
+  const paid=threeStarClaims(save).includes(String(id)),gift=`三星獎勵：妖丹 ${FIRST_THREE_STAR_DAN} 顆${paid?"（已領取）":""}${JOURNAL[id]?"、取經手記"+(st===3?"（已解鎖）":""):""}`;
+  const own=s?FEATS.filter(f=>f.at===s.id||f.at===s.boss):[],hid=own.filter(f=>!save.feat[f.id]).length,any=FEATS.filter(f=>f.w&&!f.at).length;
+  const feats=s?own.filter(f=>save.feat[f.id]).map(f=>`<p>「<b>${f.n}</b>」<br>${f.d}</p>`).join("")+(hid?`<p>還藏著 <b>${hid} 個</b>專屬成就，達成才揭曉。</p>`:own.length?"":"<p>這一關沒有專屬成就。</p>")+`<p class="soft">另有 ${any} 個成就，在任何主線關卡都能達成。</p>`:"<p>卷末試煉沒有隱藏成就。</p>";
+  return `<h4>三星條件　${st} / 3</h4><ul>${cond}</ul>${note?`<p class="soft">${note}</p>`:""}<p class="soft">${gift}</p><h4>隱藏成就</h4>${feats}`};
+let siBtn=null;
+const siClose=back=>{$("stinfo").classList.remove("on");if(back)siBtn?.focus({preventScroll:true})};
+/* 目前隊伍的羈絆，換人後以編隊畫面為準；沒湊成時不洩漏組合 */
+const tieLine=()=>{const t=tieOf([pickMain,...fuCleanTeam(pickAllies)]);return `<p class="tie">${t?`目前隊伍的羈絆：<b>${t.n}</b>，${TIE_UP[t.up]}`:"目前隊伍沒有羈絆，線索在「圖鑑」。"}</p>`};
+const openStageInfo=b=>{
+  siBtn=b;const v=b.dataset.trial,s=v?null:STAGES[+b.dataset.i];
+  $("si-h").innerHTML=v?`卷末試煉<small>隨機兩隻本卷魔王</small>`:`${s.name}<small>${b.querySelector(".nan").textContent}・${BOSS[s.boss].n}</small>`;
+  $("si-body").innerHTML=stageInfo(v?"t"+v:s.id,s)+tieLine();$("stinfo").classList.add("on");$("stinfo").firstElementChild.scrollTop=0;$("si-go").focus({preventScroll:true})};
+$("si-go").onclick=()=>{const b=siBtn;siClose();mapGo(b)};$("si-back").onclick=()=>siClose(true);
+$("stinfo").addEventListener("click",e=>{if(e.target===$("stinfo"))siClose(true)});
+$("stinfo").addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();siClose(true)}
+  if(e.key==="Tab"){e.preventDefault();(document.activeElement===$("si-go")?$("si-back"):$("si-go")).focus()}});
 
 /* ---------- 節慶活動（2026-12-30）：全年 15 個，各 7 天 ----------
    日期一律用台北時間。打妖怪的活動沿用今日一難的戰場（daily.js），元宵燈謎沿用答題畫面。

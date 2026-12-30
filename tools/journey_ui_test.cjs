@@ -52,7 +52,7 @@ const file="outputs/journey-check-"+process.pid+".html"
  assert.equal(await run("fuParty().includes('te')"),true)
  await click("shop")
  assert.equal(await p.locator('[data-act^="swap:"]:enabled').count(),0)
- await run('jrState().loot=[4,3,2,3];save.items.peach=5;save.items.ginseng=5')
+ await run('jrState().loot=[4,3,2,3];save.items.peach=10;save.items.ginseng=10')
  await click("trip")
  assert.match(await p.innerText('[data-act="shop"]'),/可換/)
  await click("shop")

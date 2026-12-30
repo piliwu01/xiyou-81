@@ -16,3 +16,26 @@
 @media(max-width:600px){#book-go .bk-max{display:none}} /* 手機放不下，上限寫在新手教學 */
 /* 節慶期間奇遇首頁多一張卡，寬螢幕五張排同一列 */
 @media(min-width:1200px){#jr .jwrap:has(.jcard:nth-child(5)){width:min(1360px,96vw)}#jr .jcards:has(>.jcard:nth-child(5)){grid-template-columns:repeat(5,1fr);gap:14px}#jr .jcards:has(>.jcard:nth-child(5)) p{font-size:15px;padding:0 6px}}
+/* 地圖的關卡卷軸（2026-12-30） */
+.si{width:min(620px,100%);max-height:calc(100dvh - 72px);display:flex;flex-direction:column;text-align:left;color:#2a1c0e;font:500 16px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif;border:solid transparent;border-width:40px 42px;border-image:url(art/scroll-px-wide.webp) 96 98 fill/40px 42px}
+.si h3{margin:0;font:900 23px/1.3 "Noto Serif TC",serif;color:#24170a}
+.si h3 small{display:inline-block;margin-left:8px;font:700 15px "Noto Sans TC",sans-serif;color:#7a4a1c;white-space:nowrap}
+.si h4{margin:12px 0 4px;font:900 17px "Noto Serif TC",serif;color:#a3301f}
+.si ul{list-style:none;margin:0;padding:0}
+.si li{display:flex;gap:8px;align-items:center;padding:2px 0}
+.si li i{flex:none;width:22px;height:22px;background:url(art/map-seal-off.webp) center/contain no-repeat}
+.si li.on i{background-image:url(art/map-seal-on.webp)}
+.si li span{flex:1}
+.si li b{font-size:14px;color:#7a4a1c;white-space:nowrap}
+.si li.on b{color:#2f6b2a}
+.si p{margin:2px 0;font-size:15px}
+.si p.soft{color:#6b4a22;font-size:14px}
+.si p b{font-family:"Noto Serif TC",serif;color:#24170a}
+#si-body{min-height:0;overflow:auto}
+.si p.tie{margin-top:10px;padding-top:8px;border-top:1px solid #9c2b1b55}
+.si-acts{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.si-acts button{min-height:50px;padding:0 4px;font:900 18px "Noto Serif TC",serif;color:#f6e7c1;white-space:nowrap;cursor:pointer;background:none;border:solid transparent;border-width:11px 20px;border-image:url(art/btn-wood.webp) 42 75 fill/11px 20px;text-shadow:0 1px 0 #1a0c04}
+.si-acts .red{color:#fff3cf;border-width:13px 18px;border-image:url(art/btn-red.webp) 72 76 fill/13px 18px}
+.si-acts button:focus-visible{outline:2px solid #a3301f;outline-offset:2px}
+@media(max-width:600px){.si{border-width:30px 26px;border-image-width:30px 26px}}
+@media(max-height:480px){.si{border-width:22px 30px;border-image-width:22px 30px}.si h4{margin-top:6px}.si-acts{margin-top:6px}}

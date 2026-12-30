@@ -66,16 +66,17 @@ const tieStart=async()=>{
   const tail=t.foe&&foes.some(f=>f.id===t.foe[0])?t.foe[1]:t.tail;
   sayOne(`羈絆「${t.n}」：${tail?tail+"，":""}${TIE_UP[t.up]}！`,2200,`羈絆「${t.n}」：${TIE_UP[t.up]}！`);update();await sleep(1200)};
 
+/* at＝只在這一關（關卡編號或魔王）能達成，給地圖的關卡卷軸用 */
 /* 隱藏成就：達成才揭曉，每個送 1 支取經籤（gcTicket 的代號讓兩台裝置不會重複給）。w＝打贏主線一般關卡時檢查；其餘由其他地方直接給 */
 const FEATS=[
  {id:"blind",n:"不必看穿",d:"沒有用過「揭露弱點」就過關",w:c=>!stats.rev},
- {id:"gao",n:"高老莊的女婿",d:"用豬八戒當主角，打贏「失卻袈裟」（收降八戒那一段）",w:c=>stage.id===6&&isMain("bj")},
- {id:"sand",n:"流沙河的故人",d:"用沙悟淨當主角，打贏「請求靈吉」（收降沙僧那一段）",w:c=>stage.id===8&&isMain("ss")},
- {id:"real",n:"我才是真的",d:"用孫悟空當主角，打贏六耳獼猴",w:c=>stage.boss==="liuer"&&isMain("wk")},
- {id:"kin",n:"家法伺候",d:"用白龍馬當主角，打贏表弟鼉龍",w:c=>stage.boss==="tuolong"&&isMain("bl")},
- {id:"calm",n:"定風",d:"請靈吉菩薩加持，打贏黃風怪",w:c=>stage.boss==="huangfeng"&&sfNow==="lingji"},
- {id:"child",n:"善財童子",d:"請觀音菩薩加持，打贏紅孩兒",w:c=>stage.boss==="honghai"&&sfNow==="guanyin"},
- {id:"home",n:"清官難斷家務事",d:"帶著紅孩兒，打贏牛魔王和鐵扇公主",w:c=>stage.boss==="niumo"&&party.some(p=>p.mid==="honghai")},
+ {id:"gao",n:"高老莊的女婿",d:"用豬八戒當主角，打贏「失卻袈裟」（收降八戒那一段）",at:6,w:c=>stage.id===6&&isMain("bj")},
+ {id:"sand",n:"流沙河的故人",d:"用沙悟淨當主角，打贏「請求靈吉」（收降沙僧那一段）",at:8,w:c=>stage.id===8&&isMain("ss")},
+ {id:"real",n:"我才是真的",d:"用孫悟空當主角，打贏六耳獼猴",at:"liuer",w:c=>stage.boss==="liuer"&&isMain("wk")},
+ {id:"kin",n:"家法伺候",d:"用白龍馬當主角，打贏表弟鼉龍",at:"tuolong",w:c=>stage.boss==="tuolong"&&isMain("bl")},
+ {id:"calm",n:"定風",d:"請靈吉菩薩加持，打贏黃風怪",at:"huangfeng",w:c=>stage.boss==="huangfeng"&&sfNow==="lingji"},
+ {id:"child",n:"善財童子",d:"請觀音菩薩加持，打贏紅孩兒",at:"honghai",w:c=>stage.boss==="honghai"&&sfNow==="guanyin"},
+ {id:"home",n:"清官難斷家務事",d:"帶著紅孩兒，打贏牛魔王和鐵扇公主",at:"niumo",w:c=>stage.boss==="niumo"&&party.some(p=>p.mid==="honghai")},
  {id:"all",n:"一字不差",d:"答 8 題以上全部答對，打贏一關",w:c=>stats.asked>=8&&stats.right===stats.asked},
  {id:"edge",n:"命懸一線",d:"主角血量剩 10% 以下時打贏",w:c=>main.hp>0&&main.hp<=main.max*.1},
  {id:"again",n:"百折不撓",d:"同一隻魔王連輸 3 場以上，終於打贏",w:c=>c.streak>=3},
@@ -106,3 +107,28 @@ const openFeats=()=>{
     return `<div class="ft ${on?"on":""}"><b>${f.when}・${f.who||"猜燈謎"}</b><p>${festNext(k)}${on?"<br>已完成過":""}</p></div>`}).join("")}</div>`;
   $("feats").classList.add("on");$("feats").firstElementChild.scrollTop=0;coach("feats").then(()=>$("feats-close").focus({preventScroll:true}))};
 $("dex-feats").onclick=openFeats;$("feats-close").onclick=()=>{$("feats").classList.remove("on");$("dex-feats").focus({preventScroll:true})};
+/* ---------- 地圖的關卡卷軸（2026-12-30 使用者選 A）：點關卡先看三星條件、獎勵、專屬成就，再按「出發」 ---------- */
+const stageInfo=(id,s)=>{
+  const st=save.cleared[id]||0,c=save.crit[id],known=critStars(c)===st,li=(on,t,v)=>`<li class="${on?"on":""}"><i></i><span>${t}</span><b>${v}</b></li>`;
+  /* 舊存檔只有星數：3 顆＝全部達成、1 顆＝只有打贏；只有 2 顆分不出是哪一項 */
+  const old=st===2&&!known,acc=st===3||known&&!!c?.[0],rev=st===3||known&&!!c?.[1],no=st?"還沒達成":"—";
+  const cond=li(st>0,"打贏這一關",st?"達成":"還沒打贏")+(old?li(false,"答對率達 80%","待記錄")+li(false,"全隊沒有人復活","待記錄")
+    :li(acc,"答對率達 80%",acc?"達成":known&&c?`最佳一場 ${c[2]}%`:no)+li(rev,"全隊沒有人復活",rev?"達成":no));
+  const note=old?"你有 2 顆星，但舊紀錄沒存是哪一項。再拿一次 2 顆星以上就會補上。":st===3?"":"三項在同一場達成，才有 3 顆星。";
+  const paid=threeStarClaims(save).includes(String(id)),gift=`三星獎勵：妖丹 ${FIRST_THREE_STAR_DAN} 顆${paid?"（已領取）":""}${JOURNAL[id]?"、取經手記"+(st===3?"（已解鎖）":""):""}`;
+  const own=s?FEATS.filter(f=>f.at===s.id||f.at===s.boss):[],hid=own.filter(f=>!save.feat[f.id]).length,any=FEATS.filter(f=>f.w&&!f.at).length;
+  const feats=s?own.filter(f=>save.feat[f.id]).map(f=>`<p>「<b>${f.n}</b>」<br>${f.d}</p>`).join("")+(hid?`<p>還藏著 <b>${hid} 個</b>專屬成就，達成才揭曉。</p>`:own.length?"":"<p>這一關沒有專屬成就。</p>")+`<p class="soft">另有 ${any} 個成就，在任何主線關卡都能達成。</p>`:"<p>卷末試煉沒有隱藏成就。</p>";
+  return `<h4>三星條件　${st} / 3</h4><ul>${cond}</ul>${note?`<p class="soft">${note}</p>`:""}<p class="soft">${gift}</p><h4>隱藏成就</h4>${feats}`};
+let siBtn=null;
+const siClose=back=>{$("stinfo").classList.remove("on");if(back)siBtn?.focus({preventScroll:true})};
+/* 目前隊伍的羈絆，換人後以編隊畫面為準；沒湊成時不洩漏組合 */
+const tieLine=()=>{const t=tieOf([pickMain,...fuCleanTeam(pickAllies)]);return `<p class="tie">${t?`目前隊伍的羈絆：<b>${t.n}</b>，${TIE_UP[t.up]}`:"目前隊伍沒有羈絆，線索在「圖鑑」。"}</p>`};
+const openStageInfo=b=>{
+  siBtn=b;const v=b.dataset.trial,s=v?null:STAGES[+b.dataset.i];
+  $("si-h").innerHTML=v?`卷末試煉<small>隨機兩隻本卷魔王</small>`:`${s.name}<small>${b.querySelector(".nan").textContent}・${BOSS[s.boss].n}</small>`;
+  $("si-body").innerHTML=stageInfo(v?"t"+v:s.id,s)+tieLine();$("stinfo").classList.add("on");$("stinfo").firstElementChild.scrollTop=0;$("si-go").focus({preventScroll:true})};
+$("si-go").onclick=()=>{const b=siBtn;siClose();mapGo(b)};$("si-back").onclick=()=>siClose(true);
+$("stinfo").addEventListener("click",e=>{if(e.target===$("stinfo"))siClose(true)});
+$("stinfo").addEventListener("keydown",e=>{
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();siClose(true)}
+  if(e.key==="Tab"){e.preventDefault();(document.activeElement===$("si-go")?$("si-back"):$("si-go")).focus()}});

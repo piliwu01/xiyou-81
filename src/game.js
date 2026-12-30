@@ -80,13 +80,18 @@ const shDan=(b,d)=>{b=shFix(b);return b.d===d?Object.values(b.got).reduce((a,v)=
 function shMerge(r,l){const R=shFix(r),L=shFix(l);if(R.d!==L.d)return R.d>L.d?{...R,t:L.t}:L;
   for(const k in R.got)L.got[k]=Math.max(L.got[k]||0,R.got[k]);return shFix(L)}
 /* 魔王記仇取較新的一筆；羈絆與隱藏成就取聯集、保留最早時間（2026-12-30，內容在 extras.js） */
+/* 每關最佳一場的三星條件（2026-12-30）：save.crit[關卡]=[答對率達標 1／0, 沒有復活 1／0, 答對率 %, 時間]。
+   只存打贏的場次；星數高的優先，同星數取較新的一場，所以顯示的條件永遠和地圖上的星數相同 */
+const critStars=c=>Array.isArray(c)?1+(c[0]?1:0)+(c[1]?1:0):0;
+const critBest=(a,b)=>critStars(a)>critStars(b)||critStars(a)===critStars(b)&&(a?.[3]||0)>(b?.[3]||0)?a:b;
 const xtObj=o=>o&&typeof o==="object"&&!Array.isArray(o)?o:{};
 function xtMerge(m,R){
   const g={...xtObj(m.grudge)},f={...xtObj(m.feat)};
   for(const [k,v] of Object.entries(xtObj(R.grudge)))if(Array.isArray(v)&&(!g[k]||v[2]>g[k][2]))g[k]=v;
   for(const [k,v] of Object.entries(xtObj(R.feat)))f[k]=Math.min(f[k]||v,v);
-  m.grudge=g;m.feat=f}
-const saveDefaults=()=>{save.grudge=xtObj(save.grudge);save.feat=xtObj(save.feat);save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
+  const c={...xtObj(m.crit)};for(const [k,v] of Object.entries(xtObj(R.crit)))if(Array.isArray(v))c[k]=critBest(v,c[k]);
+  m.grudge=g;m.feat=f;m.crit=c}
+const saveDefaults=()=>{save.grudge=xtObj(save.grudge);save.feat=xtObj(save.feat);save.crit=xtObj(save.crit);save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
   save.wrong=save.wrong||{};save.wrongDone=save.wrongDone||{};pruneWrong(save);save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
   save.sf=save.sf||{eq:"",dao:{},on:[]};save.shiny=save.shiny&&typeof save.shiny==="object"?save.shiny:{};save.look=xtObj(save.look);save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
   save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.gacha=gcFix(save.gacha);save.daily=dyFix(save.daily);save.shadow=shFix(save.shadow);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
@@ -3244,7 +3249,7 @@ const TUT={
  "spc-bj":{later:true,t:"八戒・鐵壁招架",d:"接下來 2 回合由八戒擋下妖怪攻擊，傷害剩 4 成，挨打後會揮耙反擊。適合保護血量低的隊友。"},
  "spc-ss":{later:true,t:"沙僧・捲簾護體",d:"讓存活隊員各回復最多 40% 最大血量，並在護體期間減輕隊伍受到的傷害。"},
  "spc-bl":{later:true,t:"龍馬・龍馬精神",d:"白龍和巨浪掃過敵陣，攻擊所有存活敵人，還能打斷正在蓄力的魔王。看到蓄力警告時可以用。"},
- stars:{g:"feat",t:"三星與首次獎勵",d:"結算會列出本場評星明細。打贏得一星，答對率達 80%、全隊沒有人復活，各再加一星。主線或卷末試煉首次三星送 10 顆妖丹，指定關卡還會解鎖取經手記。"},
+ stars:{g:"feat",t:"三星與首次獎勵",d:"結算會列出本場評星明細。打贏得一星，答對率達 80%、全隊沒有人復活，各再加一星。主線或卷末試煉首次三星送 10 顆妖丹，指定關卡還會解鎖取經手記。之後在地圖點關卡，就能看到還差哪一項。"},
  journal:{g:"feat",t:"取經手記",d:"指定關卡拿到三星後，可從結算或「取經路 → 取經手記」讀《西遊記》原文和白話導讀。未解鎖的篇目會標「三星後解鎖」。"},
  image:{g:"feat",t:"圖片題怎麼看",d:"點題目圖片可放大，再點一下就回到選項。放大時仍會倒數，畫面上也看得到剩餘秒數。"},
  ai:{g:"feat",t:"AI 小老師",d:"有提供 AI 小老師的題目，答錯後可以請它換個方式解釋。等待時可先看原解析，也可按「已理解」繼續。AI 說明僅供參考，以教材與老師的說明為準。"},
@@ -3547,7 +3552,7 @@ const endBattle=r=>{
     if(capture.shiny)save.shiny[capture.shiny]=1;
   }
   if(r==="win"&&stats.stolen){save.items[stats.stolen]=(save.items[stats.stolen]||0)+1;stats.stolen=""} /* 守山黑熊精偷走的道具，打贏才還 */
-  if(won){stars=1+Number(accurate)+Number(noRevival);if(!stage.tower)save.cleared[stage.id]=Math.max(previousStars,stars)}
+  if(won){stars=1+Number(accurate)+Number(noRevival);if(!stage.tower){save.cleared[stage.id]=Math.max(previousStars,stars);if(stars>=previousStars)save.crit[stage.id]=[Number(accurate),Number(noRevival),pct,Date.now()]}}
   let starDan=0;
   if(!stage.tower&&stars===3){
     const claims=threeStarClaims(save),key=String(stage.id);
@@ -3846,6 +3851,7 @@ const HELP_PAGES=[
 {t:"評星細節",art:`<div class="hp-stars">★★★</div><figcaption>三個條件各得 1 星</figcaption>`,
  body:`<ul>
  <li><b>三星條件</b>：打贏得 1 星，答對率達 80%、全隊未使用復活各再加 1 星。戰後結算會顯示本場達成的條件和數值。</li>
+ <li><b>哪一項還沒達成</b>：在地圖點關卡，卷軸會列出最佳一場達成的條件、三星獎勵、這一關的隱藏成就和目前隊伍的羈絆，按「出發」才開始。三項要在同一場達成才有 3 顆星。</li>
  <li><b>三星獎勵</b>：主線關卡與卷末試煉各可領一次 ${FIRST_THREE_STAR_DAN} 顆妖丹。指定關卡達成三星後，還能在地圖的「取經手記」重讀原著情節。</li>
  <li>主角或隊友只要實際復活過，就拿不到復活那顆星（包含救命毫毛、楊柳甘露、觀音「救苦」、太乙「慈航」）。只有補血、沒救起倒下隊員，或保住 1 滴血的效果，不算復活。</li>
  <li><b>錯題本</b>：答錯的題目會自動收進錯題本，戰鬥結束也會列出正解。到錯題本練習，答對就畫掉，每題得 <b>2 顆妖丹</b>；一輪全部答對再加 <b>3 顆</b>。</li>
@@ -3860,7 +3866,7 @@ HELP_PAGES.push({t:"記仇、羈絆與成就",art:"",body:()=>`<ul>
  <li><b>魔王會記仇</b>：主線魔王記得上次的勝負。你輸過，牠開場會嘲諷；你贏過，牠會緊張。只有台詞不同，強度不變。</li>
  <li><b>妖怪羈絆</b>：特定角色同隊出戰，開場有專屬對話，並得到攻擊 +5%、血量 +5% 或士氣 +1 其中一種。一場最多發動 1 組，融合妖怪不算。編隊畫面會顯示湊成的羈絆。</li>
  <li><b>隱藏成就</b>：在主線或節慶活動達成後才揭曉，每個送 1 支取經籤。卷末試煉、鎮妖塔和大雷音寺不計算。</li>
- <li>已揭曉的成就和羈絆線索，都在「圖鑑」的「成就與羈絆」。</li>
+ <li>已揭曉的成就和羈絆線索，都在「圖鑑」的「成就與羈絆」。在地圖點關卡，也能看到那一關有沒有專屬成就。</li>
  <li><b>節慶活動</b>：全年 15 個，從跨年、春節、元宵到聖誕，各 7 天，從「奇遇」進入。元宵猜燈謎，其他活動打節慶妖怪，每隻規則不同。每天第一次完成送 1 支取經籤。日期列在「圖鑑」的「成就與羈絆」。</li></ul>`});
 HELP_PAGES.push({t:"影子挑戰",art:"",body:()=>`<ul>
  <li><b>進入</b>　從「取經奇遇」進入。學生登入後，會看到 3 支同班同學最後儲存的隊伍：2 支戰力和你最接近，1 支隨機；按「換一批對手」會先換成還沒看過的同學。對手由電腦操作，對方不用在線，也不會收到輸贏通知。沒有登入或班上還沒有人編隊時，可以和練習隊伍過招。</li>
@@ -4070,10 +4076,12 @@ const openMap=()=>{setRet("map");bgm("map");if(cloud.expired)setTimeout(relogin,
 $("map-vols").addEventListener("click",ev=>{const b=ev.target.closest(".vt");if(!b||b.disabled)return;mapVol=+b.dataset.v;stage=null;openMap()});
 $("map-list").addEventListener("click",async ev=>{
   const b=ev.target.closest(".stg");if(!b||b.disabled)return;
+  openStageInfo(b); /* 2026-12-30 使用者選 A 卷軸：先看三星條件與成就，按「出發」才進關卡（extras.js） */
+});
+const mapGo=async b=>{
   await bankReady;
   if(bankEmpty()){$("map").classList.remove("on");await noBank();return}
-  $("map").classList.remove("on");await goStage(b.dataset.trial?makeTrial(+b.dataset.trial):STAGES[+b.dataset.i]);
-});
+  $("map").classList.remove("on");await goStage(b.dataset.trial?makeTrial(+b.dataset.trial):STAGES[+b.dataset.i])};
 const goStage=async(st,skipPre=false)=>{
   await bankReady;
   if(bankEmpty()){await noBank();return}
@@ -4444,7 +4452,7 @@ $("lab-list").addEventListener("click",ev=>{ /* 2026-12-02 使用者決定：取
   const nb=$("lab-list").querySelector(`.lbgo[data-k="${k}"]`);(nb&&!nb.disabled?nb:$("lab-close")).focus();
 });
 $("dex-close").onclick=()=>{$("dex").classList.remove("on");goBack()};
-$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;delete save.journey;delete save.shadow;delete save.grudge;delete save.feat;delete save.bookPaid;delete save.teamEdited;delete save.lossRun;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
+$("map-reset").onclick=()=>{if(confirm("要清除這台電腦上的遊戲紀錄（星等、收服、熟練度）嗎？")){save.cleared={};delete save.threeStarClaims;save.caught={};delete save.fusion;delete save.journey;delete save.shadow;delete save.grudge;delete save.feat;delete save.crit;delete save.bookPaid;delete save.teamEdited;delete save.lossRun;save.lastAllies=pickAllies=Object.keys(CH).filter(k=>k!==pickMain);save.mastery={};save.bond={};save.wrong={};save.wrongDone={};save.dan=0;save.items={};save.tut={};save.sf={eq:"",dao:{},on:[]};save.talents={};save.talentEdited={};saveDefaults();persist();openMap()}};
 
 /* ---------- 帳號畫面與老師專區（2026-11-30） ---------- */
 const twTime=ms=>ms?new Date(ms).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"—";
