@@ -339,3 +339,9 @@ a.lb-ev:focus-visible{outline:2px solid #fff1a9;outline-offset:2px}
  #lobby .lb-class-links{grid-column:auto;align-self:center;flex-wrap:nowrap}
  #lobby .lb-class-links a{flex:1;padding:4px 4px}
 }
+/* 2026-12-30 使用者：選角可切換原色／異色。鈕放在卡片下方，不蓋住角色 */
+.lookcell{display:flex;flex-direction:column;min-width:0}
+.lookcell>.pick,.lookcell>.pt-card{flex:1 0 auto;width:100%;box-sizing:border-box}
+#party .lookbtn,#team .lookbtn{width:100%;min-height:34px;margin:2px 0 0;padding:0;font:900 13px "Noto Serif TC",serif;color:#f6e7c1;text-shadow:0 1px 0 #1a0c04;white-space:nowrap;cursor:pointer;background:none;border-style:solid;border-color:transparent;border-width:6px 10px;border-image:url(art/btn-wood.webp) 42 75 fill/6px 10px;image-rendering:pixelated}
+#party .lookbtn:hover,#team .lookbtn:hover{filter:brightness(1.2)}
+#party .lookbtn:focus-visible,#team .lookbtn:focus-visible{outline:2px solid #f2c14e;outline-offset:1px}

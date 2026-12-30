@@ -238,7 +238,41 @@ function start(){
 function hud(){
  const bar=el('relic-bar'),b=stats?.relic
  bar.hidden=!inBattle||!b
- if(!bar.hidden)bar.textContent=`${b.lv>=2?paths[b.i][0]+'流':'玄鐵 +'+b.earned[0]} ・連對 ${b.chain}${b.lv===4?' ・覺醒 '+Math.max(b.chain%10*10,Math.floor((save.relic?.energy||0)*100/12))+'%':''}${b.shield?' ・盾 '+b.shield:''}`
+ if(bar.hidden)return
+ const row=el('tac-row');if(row)row.outerHTML=tacRow()
+ bar.textContent=`${b.lv>=2?paths[b.i][0]+'流':'玄鐵 +'+b.earned[0]} ・連對 ${b.chain}${b.lv===4?' ・覺醒 '+Math.max(b.chain%10*10,Math.floor((save.relic?.energy||0)*100/12))+'%':''}${b.shield?' ・盾 '+b.shield:''}`
+}
+// 隊伍欄「戰術」那一列後面的造化加成（放戰場上會蓋住角色與血量牌）。
+function gain(){
+ const b=inBattle&&stats?.relic,line=b?gainLine(b):[]
+ return line.length?`<div class="rl-gain"><b>造化</b>${line.map(([n,v])=>`<span>${n} <i>${v}</i></span>`).join('')}</div>`:''
+}
+// 造化的加成數值。出招結算、戰場顯示、加成狀態都讀這裡，數字才不會對不上。
+function power(b){
+ const has=j=>count(b,j),combo=j=>has(j*2)&&has(j*2+1)
+ return {hit:has(1)*8+has(5)*10+(combo(2)?25:0)+(combo(3)?12:0),burst:has(8)*28,clone:(7+has(10)*6)*(combo(0)?2:1),
+ heal:has(7)*6+(combo(3)?12:0),shield:has(2)*4,back:has(3)*10+(combo(1)?15:0),cut:has(11)*3,flat:combo(1)?4:0,chip:has(9),kill:has(6)*22,
+ ice:combo(4)?3:has(4)?4:0}
+}
+function gainLine(b){
+ if(!b.c.length)return []
+ const p=power(b),n=clones(b)
+ return [['追擊',p.hit,'+'],['分身',n&&n*p.clone,'+'],['每 3 題',p.burst,'+'],['回血',p.heal,'+'],['得盾',p.shield,'+'],['反震',p.back,''],['減傷',n*p.cut+p.flat,''],['破盾',p.chip,'+'],['擊倒回血',p.kill,'+'],['冰封',p.ice&&`每 ${p.ice} 題`,'']]
+ .filter(x=>x[1]).map(([k,v,s])=>[k,s+v])
+}
+// 「查看加成狀態」裡的神兵造化一欄。鎮妖塔、影子挑戰沒有神兵，不顯示。
+function buffs(){
+ const b=stats?.relic;if(!b)return null
+ const p=power(b),n=clones(b)
+ const text=[k=>`多 ${k} 隻分身，目前共 ${n} 隻（最多 5 隻），每次答對合計追擊 ${n*p.clone} 點`,k=>`每次答對追擊 +${8*k}`,k=>`每次答對得盾 +${4*k}（選到時已先得盾）`,k=>`主角受擊反彈 ${10*k} 點`,
+ ()=>'每 4 次答對冰封敵人一回合',k=>`每次答對落雷追擊 +${10*k}`,k=>`每擊倒一隻敵人，主角回復 ${22*k} 點`,k=>`每次答對主角回復 ${6*k} 點`,k=>`每 3 次答對追擊 +${28*k}`,k=>`每次答對多拆 ${k} 面盾`,k=>`每隻分身追擊 +${6*k}（目前 ${n} 隻）`,k=>`主角受擊減傷 ${3*n*k} 點（每隻分身 ${3*k}，目前 ${n} 隻）`]
+ const rows=[]
+ if(b.lv)rows.push([tiers[b.lv]+'神兵','主角攻擊 +4（已算進攻擊力）'+(b.path>=0?`；${paths[b.path][0]}流：${paths[b.path][3]}`:'')])
+ if(b.rune>=0)rows.push([runes[b.rune][0]+'符文',runes[b.rune][1]])
+ for(const j of [...new Set(b.c)])rows.push([cards[j][0]+(count(b,j)>1?' ×'+count(b,j):''),text[j](count(b,j))])
+ combos.forEach(([name,d],j)=>{if(b.c.includes(j*2)&&b.c.includes(j*2+1))rows.push(['合技・'+name,`<em>${d}</em>`])})
+ if(!b.c.length)rows.push(['還沒有造化','連對 3 題可選一張，連對 7 題選金色造化。','dim'])
+ return {title:`神兵造化（${b.c.length} 項）`,rows}
 }
 function choose(b,gold){
  const options=shuffle(cards.map((_,j)=>j).filter(i=>!b.c.includes(i)))
@@ -257,7 +291,7 @@ function choose(b,gold){
  if(gold&&gain===1)b.shield+=30
  const s=data(),pair=j>>1
  if(j<10&&b.c.includes(j^1)){s.book=union(s.book,[pair]);flash('悟得 '+combos[pair][0]+'・'+combos[pair][1])}
- persist();resolve()
+ persist();hud();resolve()
  }
  cardResolve=pick
  if(FAST){pick(picks[0]);return}
@@ -272,9 +306,9 @@ function protect(p,d){
  if(!b||!inBattle||d<=0)return d
  if(b.path===8)d=Math.ceil(d/2)
  if(p!==main)return d
- const reflect=(b.path===3?d:0)+10*count(b,3)+(b.c.includes(2)&&b.c.includes(3)?15:0)
+ const q=power(b),reflect=(b.path===3?d:0)+q.back
  b.ret+=reflect
- d=Math.max(0,d-clones(b)*3*count(b,11)-(b.c.includes(2)&&b.c.includes(3)?4:0))
+ d=Math.max(0,d-clones(b)*q.cut-q.flat)
  let absorb=Math.min(b.shield,d);d-=absorb;b.shield-=absorb
  if(d>=p.hp&&b.path===8&&!b.rescue){b.rescue=true;p.hp=Math.min(p.max,60);d=0;bubble(p,'羅漢護體')}
  hud();return d
@@ -311,18 +345,18 @@ async function answer(ok,q){
  if(!FAST&&!RM){samplePace(3050);cinema(b.i,b.skin);await new Promise(done=>setTimeout(done,3000))}
  else mix(score(b.i,true))
  }else if(p>=0)mix(score(b.i,false));else sound('answer')
- const has=j=>count(b,j),combo=j=>has(j*2)&&has(j*2+1)
- let damage=has(1)*8+has(5)*10+(combo(2)?25:0)+(n%3===0?has(8)*28:0),heal=has(7)*6
+ const g=power(b)
+ let damage=g.hit+(n%3===0?g.burst:0),heal=g.heal
  const copies=clones(b)
- damage+=copies*(7+has(10)*6)*(combo(0)?2:1)
+ damage+=copies*g.clone
  if(copies&&!FAST&&!RM)for(let j=0;j<copies;j++){
  const x=new Image();x.src=main.img;x.className='rl-copy';x.style.bottom=(12+j*7)+'%';el('stage').append(x)
  x.animate([{right:'15%',opacity:0},{opacity:.88,offset:.3},{right:'68%',opacity:0}],{duration:battleMs(580),delay:battleMs((90+32*pace.level)*j)}).onfinish=()=>x.remove()
  }
  if(b.rune===0)damage+=6
  if(b.rune===1&&n%2===0)damage+=16
- b.shield+=has(2)*4+(b.rune===2?5:0)
- let chip=has(9)+(p===7?1:0)
+ b.shield+=g.shield+(b.rune===2?5:0)
+ let chip=g.chip+(p===7?1:0)
  if(chip&&foe.sh>0&&!foe.broken){foe.sh=Math.max(0,foe.sh-chip);if(!foe.sh)await breakFoe(foe,main)}
  if(p===0&&(!foe.sh&&n%2===0||foe.sh===1))damage+=38
  if(p===2)damage+=Math.min(step,4)*5
@@ -333,8 +367,7 @@ async function answer(ok,q){
  if(p===9){if(n%3===0)foe.relicIce=round+1;if(foe.relicIce>=round){foe.iceRound=round;damage+=20}}
  if(p===10){damage+=12;const x=foes.find(f=>f.mini&&f.hp>0&&f!==foe);if(x){await bagFoe(x,'連鎖雷擊');damage+=12}}
  if(p===11){heal+=12;for(const a of allies)if(a.hp>0)a.hp=Math.min(a.max,a.hp+12)}
- if((has(4)||b.rule===1)&&n%4===0||combo(4)&&n%3===0)foe.iceRound=round
- if(combo(3)){damage+=12;heal+=12}
+ if((count(b,4)||b.rule===1)&&n%4===0||g.ice===3&&n%3===0)foe.iceRound=round
  if(awake){
  damage+=[152,45+copies*35,135,90,80,95,85,115,75,100,138,70][p]
  if([3,4,8].includes(p))b.shield+=60
@@ -462,8 +495,8 @@ function leave(){
  document.querySelectorAll('.rl-copy').forEach(x=>x.remove())
  samplePace()
 }
-return {quit,start,answer,merge,correct,entry,protect,reflect,endRound,settle,temple,go,floorStage,leave,pace,data,balance,canEnter,canForge,forge,root,week,
- defeat(){const b=stats?.relic;if(inBattle&&b&&main.hp>0)main.hp=Math.min(main.max,main.hp+22*count(b,6))},
+return {quit,buffs,gain,start,answer,merge,correct,entry,protect,reflect,endRound,settle,temple,go,floorStage,leave,pace,data,balance,canEnter,canForge,forge,root,week,
+ defeat(){const b=stats?.relic;if(inBattle&&b&&main.hp>0)main.hp=Math.min(main.max,main.hp+power(b).kill)},
  broken(){if(stats?.relic)sound('break')}}
 })()
 

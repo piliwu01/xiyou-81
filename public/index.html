@@ -1669,6 +1669,12 @@ a.lb-ev:focus-visible{outline:2px solid #fff1a9;outline-offset:2px}
  #lobby .lb-class-links{grid-column:auto;align-self:center;flex-wrap:nowrap}
  #lobby .lb-class-links a{flex:1;padding:4px 4px}
 }
+/* 2026-12-30 使用者：選角可切換原色／異色。鈕放在卡片下方，不蓋住角色 */
+.lookcell{display:flex;flex-direction:column;min-width:0}
+.lookcell>.pick,.lookcell>.pt-card{flex:1 0 auto;width:100%;box-sizing:border-box}
+#party .lookbtn,#team .lookbtn{width:100%;min-height:34px;margin:2px 0 0;padding:0;font:900 13px "Noto Serif TC",serif;color:#f6e7c1;text-shadow:0 1px 0 #1a0c04;white-space:nowrap;cursor:pointer;background:none;border-style:solid;border-color:transparent;border-width:6px 10px;border-image:url(art/btn-wood.webp) 42 75 fill/6px 10px;image-rendering:pixelated}
+#party .lookbtn:hover,#team .lookbtn:hover{filter:brightness(1.2)}
+#party .lookbtn:focus-visible,#team .lookbtn:focus-visible{outline:2px solid #f2c14e;outline-offset:1px}
 
 /* 戰鬥填滿瀏覽器可用區域；背景可以裁切，角色維持原圖比例。 */
 #game{width:100%;height:100vh;height:100dvh;margin:0;isolation:isolate;background:#211710;overflow:hidden;overflow:clip} /* 出招震動不能撐出頁面捲軸，否則會反覆觸發尺寸重算。 */
@@ -2734,7 +2740,12 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
  #lobby .lb-go b{font-size:19px}
 }
 @media(min-width:761px) and (max-height:520px){#lobby .lb-bub{display:none}}
-
+/* 2026-12-30 使用者：造化的數值加成顯示在隊伍欄「戰術」旁邊 */
+#plist .morale.has-gain{grid-template-columns:auto auto minmax(0,1fr);align-items:start}
+.rl-gain{display:flex;flex-wrap:wrap;gap:0 .7em;padding-left:.7em;border-left:1px solid rgba(216,178,90,.45);color:#f6e7c1}
+#plist .rl-gain b{color:#ffb95e}
+.rl-gain span{white-space:nowrap}
+.rl-gain i{font-style:normal;font-weight:700;color:#9ff0a8}
 /* ===== 影子挑戰（2026-12-30）：選對手畫面在 #jr 裡，戰鬥 #shfight，結果 #shend（沿用今日一難的卷軸） ===== */
 #jr .jcards{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1150px){#jr .jcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -3009,7 +3020,7 @@ body:has(#jr:not([hidden])) #coach.on{z-index:5100;animation:none;mask-image:non
   <div class="panel dexp">
     <h2 id="lab-h">煉丹爐・仙品補給</h2>
     <div class="en">ALCHEMY FURNACE ・ 妖丹 <span id="lab-dan"></span> 顆</div>
-    <p class="item-intro">打倒小妖（含召回）得 1 顆妖丹、打倒魔王得 3 顆、用葫蘆收服再多 2 顆。用妖丹直接購買道具。每種最多持有 5 件；每場共用 2 次道具機會，裝備「八卦爐」後 3 次，使用不花回合。人參果、芭蕉扇每場各限用 1 次，仍計入共用次數；芭蕉扇為一次借用。</p>
+    <p class="item-intro">打倒小妖（含召回）得 1 顆妖丹、打倒魔王得 3 顆、用葫蘆收服再多 2 顆。用妖丹直接購買道具。每種最多持有 10 件；戰鬥中每回合可用 1 件，裝備「八卦爐」後 2 件，整場不限件數，使用不花回合。人參果、芭蕉扇每場各限用 1 次；芭蕉扇為一次借用。</p>
     <p class="lab-msg" id="lab-msg" role="status" aria-live="polite"></p>
     <div class="bkl" id="lab-list"><div class="item-grid"></div></div>
     <button class="go2" id="lab-close" data-back>返回地圖</button>
@@ -3409,7 +3420,7 @@ function xtMerge(m,R){
   m.grudge=g;m.feat=f}
 const saveDefaults=()=>{save.grudge=xtObj(save.grudge);save.feat=xtObj(save.feat);save.cleared=save.cleared||{};save.caught=save.caught||{};save.mastery=save.mastery||{};save.bond=save.bond||{};
   save.wrong=save.wrong||{};save.wrongDone=save.wrongDone||{};pruneWrong(save);save.dan=save.dan||0;save.items=save.items||{};/* 錯題本、妖丹、丹藥 */
-  save.sf=save.sf||{eq:"",dao:{},on:[]};save.shiny=save.shiny&&typeof save.shiny==="object"?save.shiny:{};save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
+  save.sf=save.sf||{eq:"",dao:{},on:[]};save.shiny=save.shiny&&typeof save.shiny==="object"?save.shiny:{};save.look=xtObj(save.look);save.tut=save.tut||{};save.stat=save.stat||{asked:0,right:0};save.wlog=save.wlog||{};save.sl=save.sl&&typeof save.sl==="object"?save.sl:{}; /* sl：每關 [場數, 勝場, 答題, 答對]，給難度分析用（2026-12-03） */
   save.tower=save.tower&&typeof save.tower==="object"?save.tower:{};twFix(save.tower);save.gacha=gcFix(save.gacha);save.daily=dyFix(save.daily);save.shadow=shFix(save.shadow);save.talents=cleanTalents(save);save.talentEdited=save.talentEdited&&typeof save.talentEdited==='object'?save.talentEdited:{}}; /* stat、wlog：給老師看的答題統計 */
 saveDefaults();
 /* ---------- 配樂（2026-11-30 使用者用 Suno 生成 13 首，music/<場景>.mp3）：換畫面淡出淡入；開／小聲／關三段，記在這台電腦 ---------- */
@@ -3586,6 +3597,7 @@ function progressBase(source){
 function mergeSave(remote,local,base=null){
   const m=copyProgress(local),R=remote||{},daily=dyMerge(R.daily,m.daily),shadow=shMerge(R.shadow,m.shadow),mx=(a,b)=>Object.assign(a,mergeCounts(b,a));
   mx(m.cleared,R.cleared||{});for(const k in R.caught||{})if(R.caught[k])m.caught[k]=true;m.shiny=m.shiny||{};for(const k in R.shiny||{})if(R.shiny[k])m.shiny[k]=1;
+  const look={...xtObj(m.look)};for(const [k,v] of Object.entries(xtObj(R.look)))if(Math.abs(v)>Math.abs(look[k]||0))look[k]=v;m.look=look; /* 原色／異色：兩台裝置以較晚切換的為準 */
   if(R.fusion||m.fusion){
     const a=R.fusion||{},b=m.fusion||{}
     m.fusion={own:mergeCounts(a.own,b.own,base&&(base.fusion?.own||{})),rare:{...a.rare,...b.rare},known:{...a.known,...b.known},miss:{...a.miss,...b.miss}}
@@ -4778,7 +4790,7 @@ const MPASSIVE={
 const hasMon=k=>party.some(p=>p.mid===k&&p.hp>0);
 const healPct=(r,onHeal)=>party.filter(p=>p.hp>0).forEach(p=>{const h=Math.min(p.max-p.hp,Math.round(p.max*r));if(h>0){p.hp+=h;floatNum(p,"+"+h,"heal");onHeal?.(p)}});
 
-/* ---------- 煉丹爐：用妖丹購買道具（2026-12-02 起不用答題），戰鬥中每場共用 2 次 ---------- */
+/* ---------- 煉丹爐：用妖丹購買道具（2026-12-02 起不用答題）。2026-12-30 使用者：持有上限 5→10；取消每場次數，改成每回合 1 件 ---------- */
 const PILLS={
  xian:{n:"九轉仙丹",cost:5, /* 2026-12-03 平衡：3→5 */icon:0,d:"血量比例最低的存活隊員回復 50% 血量"},
  qi:{n:"聚氣丹",cost:3,icon:1,d:"主角能量立刻補滿，士氣 +1"},
@@ -4789,7 +4801,7 @@ const PILLS={
  wind:{n:"定風丹",cost:5,icon:6,d:"本回合與下回合士氣不會下降；答錯仍受傷，效果不累積",lore:"第 59 回：靈吉菩薩贈丹，讓悟空不被芭蕉扇搧走。"},
  ginseng:{n:"人參果",cost:12,icon:0,art:"items-rare.webp",cols:2,zoom:1.35,once:true,d:"全體存活隊員回復 30% 最大血量，不會復活；每場限用 1 次",lore:"第 24 回：五莊觀的人參果又名草還丹，是鎮元大仙的仙果。"},
  fan:{n:"芭蕉扇",cost:15,icon:1,art:"items-rare.webp",cols:2,once:true,d:"借用一次，吹離所有小妖，不影響魔王、不掉妖丹。魔王仍能再召喚。每場限用 1 次",lore:"第 59 回：鐵扇公主的寶扇能將人搧走，悟空為過火焰山前來借扇。"}};
-const PILL_MAX=5,PILL_PER_BATTLE=2;
+const PILL_MAX=10,PILL_PER_ROUND=1;
 const pillIcon=v=>{const cols=v.cols||7,z=v.zoom||1,x=((v.icon+.5)*z-.5)/(cols*z-1)*100;return `<i class="item-icon" style="--item-x:${x}%;${v.art?`--item-sheet:url(art/${v.art});--item-size:${cols*z*100}%;`:''}" aria-hidden="true"></i>`};
 /* 無效道具不能消耗庫存、回合或共用額度；選單與執行入口共用檢查。 */
 const pillReason=k=>{
@@ -4799,7 +4811,7 @@ const pillReason=k=>{
  if(kao("noItem")&&round<=kao("noItem"))return kao("noItem")>50?"這一關不能用道具（"+kao("n")+"）":`前 ${kao("noItem")} 回合不能用道具（${kao("n")}）`;
  if(!(save.items[k]>0))return "尚未持有";
  if(PILLS[k].once&&stats.pillUses?.[k])return "本場已使用 1 次";
- if(stats.pills>=pillMax())return "本場次數已用完";
+ if(pillLeft()<=0)return "本回合已用過，下回合再用";
  if((k==="xian"||k==="peach"||k==="ginseng")&&!party.some(p=>p.hp>0&&p.hp<p.max))return "存活隊員皆滿血";
  if(k==="qi"&&energy>=3)return "能量已滿";
  if(k==="ding"&&!bossOf())return "沒有存活魔王";
@@ -4833,7 +4845,7 @@ const SF={
   ab:[["降魔","對破防中的妖怪傷害 +15%"],["護持","每回合結束主角回 3% 血"],["韋陀天尊","隊上沒有悟空也能用救命毫毛"]]},
  laojun:{n:"太上老君",r:"sup",vol:3,from:"第三卷通關（平頂山收回金角銀角）",bonus:"全隊攻擊 +12%；開戰全隊士氣 +1",
   sp:["九轉金丹","全隊回 25% 血、主角能量 +2、全隊士氣 +2；不花回合，施完還能再下指令"],ult:"合擊後主角能量全滿",
-  ab:[["煉丹","煉丹爐每件道具少花 1 顆妖丹"],["金丹","開戰主角能量 +1"],["八卦爐","每場可以多用 1 次道具"]]},
+  ab:[["煉丹","煉丹爐每件道具少花 1 顆妖丹"],["金丹","開戰主角能量 +1"],["八卦爐","每回合可以多用 1 件道具"]]},
  wenshu:{n:"文殊菩薩",r:"dis",vol:3,from:"第三卷通關（烏雞國收青毛獅子）",bonus:"所有敵人攻擊 −10%",
   sp:["智慧劍光","所有小妖停一回合，魔王妖氣盾 −2"],ult:"合擊後所有敵人停一回合",
   ab:[["獅吼","開戰時所有小妖妖氣盾 −1"],["智慧","答錯時，隊友有四分之一機率不會亂了陣腳"],["降伏","停住（暈眩）的敵人受到的傷害 +20%"]]},
@@ -4911,7 +4923,8 @@ const sfUsed=()=>save.sf.on.filter(abKnown).reduce((n,k)=>n+(+k.split("-")[1]+1)
 /* 2026-12-09 使用者：慧根沒用完要醒目提示。只在「還有學會、沒勾、放得下」的能力時才算，免得提示了卻沒東西可勾 */
 const sfSpare=()=>{const left=sfCap()-sfUsed();return left>0&&Object.keys(SF).some(k=>SF[k].ab.some((a,i)=>{const key=k+"-"+i;return i+1<=left&&abKnown(key)&&!save.sf.on.includes(key)}))?left:0};
 const sfTag=r=>`<span class="sfrole" style="background:${SFR[r][1]}">${SFR[r][0]}</span>`;
-const pillMax=()=>PILL_PER_BATTLE+(abOn("laojun-2")?1:0);
+const pillMax=()=>PILL_PER_ROUND+(abOn("laojun-2")?1:0); /* 每回合可用件數 */
+const pillLeft=()=>Math.max(0,pillMax()-(stats.pillRound===round?stats.pillNow:0));
 const pillCost=v=>Math.max(1,v.cost-(abOn("laojun-0")?1:0));
 
 /* ---------- 戰鬥狀態 ---------- */
@@ -5001,11 +5014,18 @@ const talentBlInterrupt=c=>{
   if(c!==main||!isMain('bl')||!talentOn('self',2)||stats.tlBlGuardRound===round||(stats.tlBlGuardCount||0)>=2)return;
   stats.tlBlGuardRound=round;stats.tlBlGuardCount=(stats.tlBlGuardCount||0)+1;stats.tlBlGuard=true;bubble(main,'乘風護身！');update();
 };
+/* 2026-12-30 使用者：收服過異色的妖怪，選角時可切換原色／異色（只換外觀）。
+   save.look[id]＝切換時間，負數是用原色、正數是用異色；沒切換過就照舊用異色。 */
+const lookShiny=id=>fuSh(id)&&!(save.look[id]<0);
+const lookToggle=id=>{if(!fuHave(id)||!fuSh(id))return;save.look[id]=(lookShiny(id)?-1:1)*Math.max(Date.now(),Math.abs(save.look[id]||0)+1);persist()};
+const lookBtn=id=>fuHave(id)&&fuSh(id)?`<button type="button" class="lookbtn" data-look="${id}" aria-label="${fuName(id)}改用${lookShiny(id)?"原色":"異色"}">改用${lookShiny(id)?"原色":"異色"}</button>`:"";
+/* 切換鈕共用：換完重畫，游標留在同一顆鈕上 */
+const lookClick=(ev,draw)=>{const b=ev.target.closest(".lookbtn");if(!b)return false;const id=b.dataset.look,box=ev.currentTarget;lookToggle(id);draw();box.querySelector(`[data-look="${id}"]`)?.focus({preventScroll:true});return true};
 const unitOf=id=>{ // 隊伍成員：師徒或已收服的魔王
   if(CH[id]){const z=zhen(id),zm=z?1+ZS_UP:1;return {...CH[id],...jrSkin(id),id,kind:"pc",max:Math.round(BAL.baseHP*BAL.role[ROLE[id]]*lvMul()*zm),atk:Math.round(CH[id].atk*lvMul()*zm),zs:z}}
   if(fuMap.has(id))return fuUnit(fuMap.get(id));
   const b=BOSS[id];const aw=awake(id),m=mstStars(b.cy)+(aw?1:0),mm=(1+BAL.mstUp*(m-1))*lvMul(); /* m＝熟練度星＋覺醒星 */
-  const sh=!!(save.shiny&&save.shiny[id]);
+  const sh=lookShiny(id);
   return {n:b.n,s:b.s,e:b.e,img:sh?shinyImg(id):b.img,fr:sh?"s-"+id:b.fr,shiny:sh,cy:b.cy,...b.ally,max:Math.round(BAL.baseHP*BAL.role[ROLE[b.ally.ai]]*mm),atk:Math.round(b.ally.atk*mm),id:"m-"+id,mid:id,kind:"mon",flip:true,mst:m,awk:aw};
 };
 const talentUnitOf=id=>{const u=unitOf(id),t=talentBuild(id);return {...u,talents:{...t},max:Math.round(u.max*(t.guard>=1?1.05:1)),atk:Math.round(u.atk*(t.war>=1?1.03:1))}};
@@ -5083,6 +5103,7 @@ const showVitalsChange=u=>{
   if(current.control.some((active,i)=>active&&!old.control[i]))battleFeedback(u,"control");
   if(current.buff>old.buff)battleFeedback(u,"boost");
 };
+const tacRow=()=>{const g=relic?.gain()||"";return `<div class="morale${g?" has-gain":""}" id="tac-row" style="border:0;padding:0">戰術${g?"":"<span></span>"}<b style="color:var(--gold2)">${TAC[tactic]}</b>${g}</div>`}; /* 2026-12-30 使用者：造化加成顯示在戰鬥介面 */
 const update=()=>{
   /* 2026-12-03 使用者：戰鬥配樂維持一首，魔王半血不再換成 boss 配樂（music/boss.mp3 暫不使用） */
   focusFoe();
@@ -5101,7 +5122,7 @@ const update=()=>{
   if(tf)$("bossbar").innerHTML=`<div class="nm"><b>${tf.n}</b><small>${tf.boss?"BOSS":tf.role}</small></div><div class="bar"><i style="width:${tf.hp/tf.max*100}%"></i></div><div class="weakrow">妖氣盾 ${tf.broken>0?"<b style='color:#ff8f82'>破防中</b>":tf.sh+" / "+tf.shMax}　弱點 ${chips(tf)}${tf.charging?`<span class="warn">⚠ 下回合：${tf.sp.name}</span>`:""}${tf.tip?`<span class="tipx">${tf.tip}</span>`:""}</div>`;
   $("plist").style.setProperty("--n",party.length);$("plist").style.setProperty("--n2",Math.ceil(party.length/2));
   $("plist").innerHTML=tsFace()+party.map(p=>{const r=p.hp/p.max;return `<div class="pr ${cur===p.id?"now":""} ${r<=0?"ko":r<.25?"crit":r<.5?"low":""}"><span class="n">${p===main?'<span style="color:var(--gold2)">★</span>':""}${p.s}${p.zs?'<b class="zs-mk" title="真身">真</b>':""}<small>${p===main?"你":p.kind==="mon"?p.type:"電腦"}</small></span><span class="hpn">${p.hp}<small> / ${p.max}</small></span><div class="bar"><i style="width:${r*100}%"></i></div></div>`}).join("")+
-    `<div class="morale" title="士氣影響隊友的攻擊：士氣 5 是原本的 100%，每多或少 1 點，±8%">士氣<div class="bar"><i style="width:${morale*10}%"></i></div><b>${morale}<small class="mor-pct ${moralePct()>0?"up":moralePct()<0?"dn":""}">隊友攻 ${moralePct()>0?"+":moralePct()<0?"−":"±"}${Math.abs(moralePct())}%</small></b></div><div class="morale" style="border:0;padding:0">戰術<span></span><b style="color:var(--gold2)">${TAC[tactic]}</b></div><button class="buffbtn" type="button">查看加成狀態</button>`;
+    `<div class="morale" title="士氣影響隊友的攻擊：士氣 5 是原本的 100%，每多或少 1 點，±8%">士氣<div class="bar"><i style="width:${morale*10}%"></i></div><b>${morale}<small class="mor-pct ${moralePct()>0?"up":moralePct()<0?"dn":""}">隊友攻 ${moralePct()>0?"+":moralePct()<0?"−":"±"}${Math.abs(moralePct())}%</small></b></div>${tacRow()}<button class="buffbtn" type="button">查看加成狀態</button>`;
   const ord=[main,...allies,...foes];
   $("order").innerHTML='<span class="lab">行動順序</span>'+ord.map(u=>`<span class="pt ${u.shMax?"foe":""} ${u===main?"me":""} ${cur===u.id?"now":""} ${u.hp<=0?"out":""}" title="${u.n}"><img src="${u.img}" alt="${u.n}"></span>`).join("");
   $("order").querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.remove(),{once:true}));
@@ -5135,8 +5156,8 @@ const drawMenu=()=>{
     return;
   }
   if(menuMode==="more"){
-    const left=pillMax()-stats.pills;
-    m.innerHTML=`<div class="ttl">道具（本場還能用 ${Math.max(0,left)} 次）</div>`+Object.entries(PILLS).map(([k,v])=>{const n=save.items[k]||0,reason=pillReason(k),b=k==="needle"?bossOf():null;return `<button class="mi item-use" data-pill="${k}" ${cmdOn&&!reason?"":"disabled"} title="${v.d}${reason?'；'+reason:''}"><span>${pillIcon(v)}${v.n}<small>${reason||(b?b.n+'・盾 −2':v.d)}</small></span><em>×${n}</em></button>`}).join("")+
+    const left=pillLeft();
+    m.innerHTML=`<div class="ttl">道具（本回合還能用 ${left} 件）</div>`+Object.entries(PILLS).map(([k,v])=>{const n=save.items[k]||0,reason=pillReason(k),b=k==="needle"?bossOf():null;return `<button class="mi item-use" data-pill="${k}" ${cmdOn&&!reason?"":"disabled"} title="${v.d}${reason?'；'+reason:''}"><span>${pillIcon(v)}${v.n}<small>${reason||(b?b.n+'・盾 −2':v.d)}</small></span><em>×${n}</em></button>`}).join("")+
       `<button class="mi" data-cmd="tac"><span>戰術</span><em>▸</em></button><button class="mi" data-cmd="back"><span>返回</span></button>`;
     return;
   }
@@ -5264,7 +5285,7 @@ const monsterFeatFrames=(id,shiny)=>{
 const featPreloads=new Map();
 const preloadMonsterFeats=ids=>{
   const files=new Set(ids.filter(id=>MPASSIVE[id]&&!fuMap.has(id)).flatMap(id=>{
-    const shiny=!!save.shiny[id];
+    const shiny=lookShiny(id);
     const fx=featImage(id,"fx");
     if(RM)return [fx];
     return monsterFeatScenes.has(id)?[fx,...monsterFeatFrames(id,shiny)]:[fx,monsterFeatPortrait(id,shiny)];
@@ -6051,7 +6072,7 @@ const useDuo=async key=>{
 /* 使用道具（不用答題；2026-12-09 使用者：也不花回合，用完回到指令選單） */
 const usePill=async k=>{
   if(!cmdOn||pillReason(k))return;setCmd(false);
-  save.items[k]=(save.items[k]||0)-1;stats.pills++;stats.pillUses=stats.pillUses||{};stats.pillUses[k]=(stats.pillUses[k]||0)+1;persist();
+  save.items[k]=(save.items[k]||0)-1;stats.pills++;stats.pillNow=stats.pillRound===round?stats.pillNow+1:1;stats.pillRound=round;stats.pillUses=stats.pillUses||{};stats.pillUses[k]=(stats.pillUses[k]||0)+1;persist();
   const v=PILLS[k];banner(v.n+"！",true);
   if(k==="xian"){const t=party.filter(p=>p.hp>0).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];const h=Math.round(t.max*(abOn("guanyin-2")?.75:.5));t.hp=Math.min(t.max,t.hp+h);floatNum(t,"+"+h,"heal");bubble(t,"仙丹入口！")}
   if(k==="qi"){energy=3;setMorale(1);battleFeedback(main,"boost");bubble(main,"能量全滿")} /* 2026-12-03 平衡：加士氣 +1 */
@@ -6625,11 +6646,11 @@ const TUT={
  gacha:{g:"feat",t:"籤筒抽收集卡",d:"每天免費抽一支（台北時間 0:00 更新），錯題本一輪全對、鎮妖塔守關層、今日一難集章也會送籤。抽到已收服妖怪的魔王卡會讓牠覺醒；重複的卡換成香火，可以換沒收集到的卡。詳細機率看「機率與規則」。"},
  tower:{g:"feat",t:"鎮妖塔",d:"共 20 層，由下往上一層一層闖，每層有自己的規則（看「本層規則」）。第一次通過有妖丹，第 5、10、15、20 層還送籤。每月 1 日（台北時間）重置，敵人和規則會換一組；在「本月排行」可以和同學比。"},
  daily:{g:"feat",t:"今日一難",d:`每天一隻妖怪、一條規則，最多 5 題。穩紮穩打答易題，全力一擊答難題、傷害較高。打完蓋「到」章得 ${DY_GAIN.done} 妖丹，打倒妖怪蓋「勝」章再加 ${DY_GAIN.win} 妖丹。沒打倒當天可以再挑戰，漏一天也不會歸零。`},
- lab:{g:"feat",t:"煉丹爐",d:"打倒小妖（含召回）得 1 顆妖丹、魔王 3 顆，錯題本答對也有。用妖丹買道具，每種最多帶 5 件。從「道具・戰術」使用，每場共用 2 次，裝備八卦爐可用 3 次。"},
+ lab:{g:"feat",t:"煉丹爐",d:"打倒小妖（含召回）得 1 顆妖丹、魔王 3 顆，錯題本答對也有。用妖丹買道具，每種最多帶 10 件。從「道具・戰術」使用，每回合 1 件，裝備八卦爐可用 2 件。"},
  book:{g:"feat",t:"錯題本",d:"答錯的題目會收進這裡。按「開始練習」一次最多練 10 題，答對就畫掉並得 2 顆妖丹；一輪全部答對再加 3 顆，每天第一次還送一支籤。"},
  dex:{g:"feat",t:"妖怪圖鑑",d:"這裡列出 32 位關卡魔王。收服後會顯示牠當隊友時的被動本事，也可以按「重看收服對話」再看一次。還是「？？？」的，就是還沒收服的魔王。"},
- items:{g:"feat",t:"使用道具",d:"輪到你時按「道具・戰術」即可使用。每場共用 2 次，裝備八卦爐可用 3 次。使用道具不用答題，也不花回合，用完還能接著出招。",sel:'[data-cmd="more"]'},
- shiny:{g:"feat",t:"異色魔王",d:`重打已通關的一般關卡，有 ${shinyPercent} 機率遇到：配色不同，多一招原著法寶招。打倒多 3 顆妖丹；收服過一般版也能再收服異色版。`},
+ items:{g:"feat",t:"使用道具",d:"輪到你時按「道具・戰術」即可使用。每回合 1 件，裝備八卦爐可用 2 件，整場不限件數。使用道具不用答題，也不花回合，用完還能接著出招。",sel:'[data-cmd="more"]'},
+ shiny:{g:"feat",t:"異色魔王",d:`重打已通關的一般關卡，有 ${shinyPercent} 機率遇到：配色不同，多一招原著法寶招。打倒多 3 顆妖丹；收服過一般版也能再收服異色版，選角時可切換原色與異色。`},
  monmate:{g:"feat",t:"妖怪隊友：窩裡反",d:"隊上有 1、2、3 隻妖怪時，每隻的基礎反叛率分別是 15%、30%、45%。熟練度升星、覺醒和神佛加持都能降低反叛率。熟練度 3 星且已覺醒的妖怪，反叛率固定為 0%。融合妖怪按兩位素材較低星計算，含覺醒星。"}};
 let pulseSel="";
 const coach=k=>new Promise(res=>{
@@ -6648,7 +6669,7 @@ const tutorTurn=async()=>{
   if(sfNow&&round===1)await coach("sfspell");
   if(sfNow&&morale>=10&&energy>=3)await coach("sfult");
   if(party.some(p=>p.kind==="mon"))await coach("monmate");
-  if(round>1&&pillMax()>stats.pills&&Object.values(save.items).some(n=>n>0)&&!twR("noItem")&&!(kao("noItem")&&round<=kao("noItem"))&&!(stage&&stage.id===1&&!save.tut.skip&&!save.tut.map))await coach("items"); /* 第一關戰鬥教學還沒走完時先不提，免得和「招式」教學搶高亮 */
+  if(round>1&&pillLeft()>0&&Object.values(save.items).some(n=>n>0)&&!twR("noItem")&&!(kao("noItem")&&round<=kao("noItem"))&&!(stage&&stage.id===1&&!save.tut.skip&&!save.tut.map))await coach("items"); /* 第一關戰鬥教學還沒走完時先不提，免得和「招式」教學搶高亮 */
   if(stage?.id===1&&round===1){await coach("start");if(kaoOf(stage))await coach("kao");await coach("turn1");return}
   if(stage?.id===1&&round===2){await coach("turn2");return}
   if(allies.some(p=>p.hp>0&&CH[p.id]))await coach("mates");
@@ -7165,7 +7186,7 @@ const HELP_PAGES=[
  <li>隊友不會搶著打死還沒收服的魔王，但你自己的攻擊會。</li>
  <li><b>熟練度</b>：收服的妖怪帶上場，打贏時牠還站著，就累積 1 場「同行」；每 <b>10 場</b>升一顆星，最高 3 星。每顆星血量和攻擊 +10%。</li>
  <li><b>妖怪覺醒</b>：已收服的妖怪，如果又在籤筒抽到牠的魔王卡，就會<b>覺醒</b>，多一顆金色的覺醒星 ✦：血量和攻擊再 +10%、反叛率再少 5%。等牠的反叛率降到 <b>0%</b>，開戰時才會說一句覺醒台詞。</li>
- <li><b>異色魔王</b>：重打已通關的一般關卡，每次開戰有 ${shinyPercent} 機率遇到異色魔王（第一～八卷每隻魔王都有）。卷末試煉與鎮妖塔不會出現。異色版有專屬配色與原著法寶招，打倒多 3 顆妖丹；收服過一般版也能再收服異色版，帶上場時用異色的樣子。</li>
+ <li><b>異色魔王</b>：重打已通關的一般關卡，每次開戰有 ${shinyPercent} 機率遇到異色魔王（第一～八卷每隻魔王都有）。卷末試煉與鎮妖塔不會出現。異色版有專屬配色與原著法寶招，打倒多 3 顆妖丹；收服過一般版也能再收服異色版，帶上場時用異色的樣子，選角時按「改用原色」可以換回來（只換外觀，數值一樣）。</li>
  <li><b>神佛開光</b>：已加入的神佛，又在籤筒抽到祂的神佛卡，就會<b>開光</b>（神佛譜卡片有金光）：請祂加持時打贏一場，道行額外 +2，比較快學會能力。</li>
  <li><b>師徒真身</b>：在籤筒抽到徒弟的仙品卡，這位徒弟就<b>現出真身</b>（戰場上腳下有金光、名字旁有「真」字）：上場時血量、攻擊 +5%；當主角時開戰能量 +1。</li>
  <li><b>窩裡反</b>：隊上帶 1、2、3 隻妖怪時，每隻妖怪的基礎反叛率分別是 15%、30%、45%。從初始 1 星起，每多 1 顆熟練度星或覺醒星，反叛率少 5 個百分點。<b>熟練度 3 星且已覺醒</b>的妖怪，反叛率固定為 0%。融合妖怪按素材較低星計算，所有原始素材均滿星覺醒才不反叛。</li>
@@ -7183,8 +7204,8 @@ const HELP_PAGES=[
  </dl></details>`},
 {t:"道具成長",art:`<div class="hp-items"><i style="--x:0"></i><i style="--x:1"></i><i style="--x:2"></i><i style="--x:3"></i></div><figcaption>妖丹買道具</figcaption>`,
  body:`<ul>
- <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳到「煉丹」直接購買九種道具，每種最多 5 件。</li>
- <li>戰鬥中從「道具・戰術」使用，共用<b>每場 2 次</b>（裝備「八卦爐」後 3 次），使用不用答題、也不花回合，用完還能接著出招。人參果補全隊 30% 血、不復活；芭蕉扇吹離所有小妖、不掉妖丹。這兩種每場各限 1 次。定風丹有效時也會保護合擊後的士氣下降。</li>
+ <li><b>妖丹與煉丹爐</b>：打倒妖怪會掉妖丹，回大廳到「煉丹」直接購買九種道具，每種最多 10 件。</li>
+ <li>戰鬥中從「道具・戰術」使用，<b>每回合 1 件</b>（裝備「八卦爐」後 2 件），整場不限件數。使用不用答題、也不花回合，用完還能接著出招。人參果補全隊 30% 血、不復活；芭蕉扇吹離所有小妖、不掉妖丹。這兩種每場各限 1 次。定風丹有效時也會保護合擊後的士氣下降。</li>
  <li><b>救命毫毛</b>：悟空還能施救時，主角倒下會立刻被救起。和原著第 15 回觀音給的一樣有三根，每場 3 次，但越救越少：第一根回一半血、第二根回 25%、第三根回 10%。裝備「八九玄功」後每根多回 15%；裝備「韋陀天尊」後沒帶悟空也能用。</li>
  <li><b>主角天賦</b>：第一關首次通關得 1 點，每卷試煉首次通關再得 1 點，最多 9 點。到「編隊」選主角再按「天賦」，戰技、護持、本命各 3 層，依序花 1／2／3 點；每位主角各自記住，可以免費重置。只有當場主角生效。</li>
  </ul>`},
@@ -7207,7 +7228,7 @@ const HELP_PAGES=[
  </ul>`}];
 HELP_PAGES.push({t:"取經奇遇",art:"",body:`<p>從大廳「奇遇」或地圖「取經奇遇」進入。</p>
  <ul><li><b>心魔降臨</b>　每訂正 5 道不同錯題，依序解鎖八戒、沙悟淨、白龍馬、悟空。歷史訂正也算，同一題只計一次造型進度。</li>
- <li><b>妖怪遠征隊</b>　派 3 隻閒置的主線妖怪。普通主線、錯題訂正與遠征練習答對都能前進。火焰山、通天河、廣寒宮、五莊觀各需 3、4、5、6 題。領取寶物 1 份與 6、8、10、12 顆妖丹後歸隊。每 3 份寶物可換 1 件道具：火晶石換芭蕉扇、龍宮寶物換定風丹、月華換蟠桃、人參果葉換人參果。道具每種最多持有 5 件。換裝置前請先確認已同步。</li>
+ <li><b>妖怪遠征隊</b>　派 3 隻閒置的主線妖怪。普通主線、錯題訂正與遠征練習答對都能前進。火焰山、通天河、廣寒宮、五莊觀各需 3、4、5、6 題。領取寶物 1 份與 6、8、10、12 顆妖丹後歸隊。每 3 份寶物可換 1 件道具：火晶石換芭蕉扇、龍宮寶物換定風丹、月華換蟠桃、人參果葉換人參果。道具每種最多持有 10 件。換裝置前請先確認已同步。</li>
  <li><b>同班偶遇</b>　學生主線勝利後按「繼續」，有 20% 機會遇到同班同學已存的隊伍。可邀一位隊員在下一場普通主線助陣一次，或揮手道別。需要連線，對方不用在線。試煉與鎮妖塔不消耗助陣。</li></ul>`});
 HELP_PAGES.push({t:"記仇、羈絆與成就",art:"",body:()=>`<ul>
  <li><b>魔王會記仇</b>：主線魔王記得上次的勝負。你輸過，牠開場會嘲諷；你贏過，牠會緊張。只有台詞不同，強度不變。</li>
@@ -7225,12 +7246,12 @@ HELP_PAGES.push({t:"影子挑戰",art:"",body:()=>`<ul>
  <li><b>絕技</b>　${Object.entries(Shadow.ULT).map(([k,[n,d]])=>CH[k].s+"「"+n+"」："+d).join("；")}。</li>
  <li><b>勝負</b>　主角倒下，由下一位隊友接手答題。先打倒對方全部的人就贏；打滿 ${Shadow.ROUNDS} 回合比全隊剩餘血量，相同再比答對題數。</li>
  <li><b>獎勵</b>　每天（台北時間 0:00 換）前 ${SH_DAY} 位同學有妖丹：贏或平手 ${SH_GAIN.win}，輸 ${SH_GAIN.lose}。同一位同學每天只算第一次，之後可以繼續切磋，沒有獎勵。中途離開不計次數。影子的本事分輕鬆、相當、挑戰，獎勵相同。</li></ul>`});
-HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，與指定魔王同行觸發共鳴。</li><li>反叛率取兩位素材較低的星級，含覺醒星。二次融合也逐層取低，素材升星後自動更新，不必重煉。融合妖怪自己的熟練度只提升血量和攻擊。班級首發依雲端首次存檔順序。</li></ul>`});
+HELP_PAGES.push({t:"乾坤煉妖爐",art:`<img src="art/fusion/0.webp" alt="焚天風魔">`,body:`<ul><li>第一卷試煉後開放。從大廳煉妖爐選兩隻已收服的魔王，依圖鑑提示答題，素材保留。</li><li>靈妖、仙妖、神妖分別要答對 2/3、3/4、4/5 題。最後兩式要用融合妖怪再煉，5 題全對。</li><li>異色只改外觀，選角時可切換原色與異色。機率為 5%、15%、35%（依異色素材數），第 10 次成功保證取得。</li><li>每隊限一隻，與指定魔王同行觸發共鳴。</li><li>反叛率取兩位素材較低的星級，含覺醒星。二次融合也逐層取低，素材升星後自動更新，不必重煉。融合妖怪自己的熟練度只提升血量和攻擊。班級首發依雲端首次存檔順序。</li></ul>`});
 HELP_PAGES.push({t:"神兵與大雷音寺",art:"",body:`<ul>
  <li><b>兜率宮</b>　第一卷試煉通過後開放，從大廳進入。之前取得的材料會先保留。</li>
  <li><b>材料</b>　主線和大雷音寺每答對 1 題得 1 玄鐵，難題得 2。訂正錯題得靈火。打贏主線或大雷音寺守關層，得靈火和五彩神石各 1。</li>
  <li><b>鍛造</b>　每位主角各有自己的神兵，自動裝備。靈品（2 玄鐵）：主角攻擊 +4。仙品（4 玄鐵、1 靈火）：從三種流派選一種，更換免費。神品（7 玄鐵、2 靈火、1 神石）：可鑲嵌符文。混沌（12 玄鐵、3 靈火、2 神石）：解鎖覺醒。</li>
- <li><b>連對</b>　連對 3 題選一張造化，5 題得符文，7 題選金色造化。混沌神兵連對 10 題，或累積答對 12 題就會覺醒。答錯會中斷連對，已選的造化保留。神兵追擊會替敵人留最後 1 點血。</li>
+ <li><b>連對</b>　連對 3 題選一張造化，5 題得符文，7 題選金色造化。混沌神兵連對 10 題，或累積答對 12 題就會覺醒。答錯會中斷連對，已選的造化保留。造化的加成數值顯示在隊伍欄「戰術」旁邊，完整說明按「查看加成狀態」。神兵追擊會替敵人留最後 1 點血。</li>
  <li><b>大雷音寺</b>　通過第 32 關「天竺國」後開放，樓層沒有上限，每週一換規則。過關後主角回復 10% 血量，造化和連對保留到下一層。逢 5 的樓層是單一守關魔王，逢 10 是雙魔王；過第 5 層可收藏本週外觀。戰敗、中途返回大廳或換週，都從第 1 層重來。</li>
  <li><b>班級風雲榜</b>　本週在大雷音寺答滿 10 題才列入正確率。全班本週合計答對 1,000 題，每位同學可以領 3 顆五彩神石。</li></ul>`});
 HELP_PAGES.push({t:"新手教學",body:()=>Object.values(TUT)
@@ -7328,7 +7349,7 @@ const ptDraw=()=>{
     cards=sk.length?`<button class="pt-card" data-sf="" aria-pressed="${!eq}"><span style="height:64px;display:grid;place-items:center;font:900 30px 'Noto Serif TC',serif;color:rgba(243,213,138,.6)">無</span><b>不加持</b><small>&nbsp;</small></button>`+sk.map(k=>`<button class="pt-card sf" data-sf="${k}" aria-pressed="${eq===k}"><img src="art/sf-${k}.webp" alt=""><b>${SF[k].n}</b><small>${SFR[SF[k].r][0]}・道行 ${sfDao(k)}${sfLit(k)?"・光":""}</small></button>`).join(""):"<p>打贏第一卷的「卷末試煉」，太白金星就會來加持。</p>"}
   else{const ids=ptTab==="ch"?Object.keys(CH):fuParty(),cur=ptSlot==="main"?pickMain:pickAllies[+ptSlot];
     cards=ids.map(id=>{const u=unitOf(id),inT=id===pickMain?"主角":pickAllies.includes(id)?"隊伍":"",dis=ptSlot!=="main"&&(id===pickMain||fuMap.has(id)&&pickAllies.some((k,i)=>fuMap.has(k)&&i!==+ptSlot&&k!==id));
-      return `<button class="pt-card" data-id="${id}" aria-pressed="${id===cur}" ${dis?"disabled":""}>${inT&&id!==cur?`<span class="pt-in">${inT}</span>`:""}<img src="${u.img}" alt="" class="${u.flip?"flip":""}"><b>${u.n}</b><small>${u.kind==="mon"?u.type+" "+"★".repeat(u.mst-(u.awk?1:0))+(u.awk?"✦":""):etag(u.e).replace(/<[^>]+>/g,"")+"屬性"+(u.zs?"・真身":"")}</small></button>`}).join("")||"<p>還沒有收服的妖怪。在關卡裡把魔王打到兩成血以下，按「收服」答對易題，就有機會收服。</p>"}
+      return `<div class="lookcell"><button class="pt-card" data-id="${id}" aria-pressed="${id===cur}" ${dis?"disabled":""}>${inT&&id!==cur?`<span class="pt-in">${inT}</span>`:""}<img src="${u.img}" alt="" class="${u.flip?"flip":""}"><b>${u.n}</b><small>${u.kind==="mon"?u.type+" "+"★".repeat(u.mst-(u.awk?1:0))+(u.awk?"✦":""):etag(u.e).replace(/<[^>]+>/g,"")+"屬性"+(u.zs?"・真身":"")}</small></button>${CH[id]?"":lookBtn(id)}</div>`}).join("")||"<p>還沒有收服的妖怪。在關卡裡把魔王打到兩成血以下，按「收服」答對易題，就有機會收服。</p>"}
   $("pt-grid").innerHTML=cards;
   $("pt-grid").querySelectorAll("img").forEach(im=>im.addEventListener("error",()=>im.style.visibility="hidden",{once:true}));
   ptInfo();
@@ -7344,7 +7365,7 @@ $("pt-back").onclick=()=>{$("party").classList.remove("on");const back=partyBack
 $("pt-slots").onclick=ev=>{const b=ev.target.closest(".pt-slot");if(!b)return;ptSlot=b.dataset.slot;
   ptTab=ptSlot==="sf"?"sf":(ptSlot!=="main"&&!CH[pickAllies[+ptSlot]]?"mon":"ch");ptDraw()};
 $("pt-rt").onclick=ev=>{const b=ev.target.closest(".pt-rtab");if(!b)return;ptTab=b.dataset.t;ptDraw()};
-$("pt-grid").onclick=ev=>{const b=ev.target.closest(".pt-card");if(!b||b.disabled)return;
+$("pt-grid").onclick=ev=>{if(lookClick(ev,ptDraw))return;const b=ev.target.closest(".pt-card");if(!b||b.disabled)return;
   if(b.dataset.sf!==undefined){save.sf.eq=b.dataset.sf;persist();ptDraw();return}
   const id=b.dataset.id;
   if(ptSlot==="main"){if(id!==pickMain){const j=pickAllies.indexOf(id);if(j>=0)pickAllies[j]=pickMain;pickMain=id;ptFill()}} /* 換主角：原主角補到他的位置 */
@@ -7433,7 +7454,7 @@ const goStage=async(st,skipPre=false)=>{
   openTeam()};
 
 /* ---------- 編隊 ---------- */
-const card=(id,sel,dis="")=>{const u=unitOf(id);return `<button class="pick ${u.flip?"flip":""}" data-id="${id}" aria-pressed="${sel}" ${dis}><img src="${u.img}" alt=""><b>${u.n}</b><span>${etag(u.e)}・${u.kind==="mon"?u.type+"・"+"★".repeat(u.mst)+"<br>被動："+MPASSIVE[u.mid].n:u.role.split("；")[0]}</span></button>`};
+const card=(id,sel,dis="")=>{const u=unitOf(id);return `<div class="lookcell"><button class="pick ${u.flip?"flip":""}" data-id="${id}" aria-pressed="${sel}" ${dis}><img src="${u.img}" alt=""><b>${u.n}</b><span>${etag(u.e)}・${u.kind==="mon"?u.type+"・"+"★".repeat(u.mst)+"<br>被動："+MPASSIVE[u.mid].n:u.role.split("；")[0]}</span></button>${CH[id]?"":lookBtn(id)}</div>`};
 /* 鎮妖塔的隊伍限制：主角限定、隊友屬性、只能帶四師徒、隊友人數上限 */
 const allyCap=()=>stage&&stage.tower&&twV("cap")?+twV("cap"):3;
 const twMainOk=id=>!(stage&&stage.tower&&twV("main"))||twV("main")===id;
@@ -7475,7 +7496,7 @@ const openTeam=()=>{
 };
 $("tm-main").addEventListener("click",ev=>{const b=ev.target.closest(".pick");if(!b||b.disabled)return;pickMain=b.dataset.id;pickAllies=pickAllies.filter(x=>x!==pickMain);
   for(const id of Object.keys(CH))if(pickAllies.length<allyCap()&&id!==pickMain&&!pickAllies.includes(id)&&twAllyOk(id))pickAllies.push(id);drawTeam()});
-$("tm-ally").addEventListener("click",ev=>{const b=ev.target.closest(".pick");if(!b)return;const id=b.dataset.id;
+$("tm-ally").addEventListener("click",ev=>{if(lookClick(ev,drawTeam))return;const b=ev.target.closest(".pick");if(!b)return;const id=b.dataset.id;
   if(b.disabled)return;if(fuMap.has(id)&&!pickAllies.includes(id)&&pickAllies.some(k=>fuMap.has(k))){pickAllies[pickAllies.findIndex(k=>fuMap.has(k))]=id;drawTeam();return}if(pickAllies.includes(id))pickAllies=pickAllies.filter(x=>x!==id);else if(pickAllies.length<allyCap())pickAllies.push(id);else{pickAllies.shift();pickAllies.push(id)}drawTeam()});
 $("tm-sf").addEventListener("click",ev=>{const b=ev.target.closest(".sfchip");if(!b)return;save.sf.eq=b.dataset.sf;persist();drawTeam()});
 $("tm-go").onclick=async()=>{if($("tm-go").disabled)return;if(pickAllies.some(jrAway)){openTeam();return}$("team").classList.remove("on");
@@ -7639,6 +7660,7 @@ const openBuff=()=>{
       buffRow("全隊合擊",(s.r==="atk"?"傷害 ×1.4":s.ult)+"　<em>"+(morale>=10&&energy>=3?"現在可以發動":"需要士氣 10、能量 3（目前 "+morale+"、"+energy+"）")+"</em>")];
     sec.push(`<h3>神佛加持・${s.n}　${sfTag(s.r)}</h3><ul>${rows.join("")}</ul>`)}
   else sec.push(`<h3>神佛加持</h3><ul>${buffRow("沒有加持","出戰前可以在編隊畫面請神佛加持主角。","dim")}</ul>`);
+  const rl=relic?.buffs();if(rl)sec.push(`<h3>${rl.title}</h3><ul>${rl.rows.map(r=>buffRow(...r)).join("")}</ul>`); /* 2026-12-30 使用者：造化加成也要看得到 */
   /* 靈台方寸的能力 */
   const ab=Object.keys(SF).flatMap(k=>SF[k].ab.map((a,i)=>({k,a,key:k+"-"+i}))).filter(x=>abOn(x.key));
   sec.push(`<h3>靈台方寸的能力（${ab.length} 項）</h3><ul>${ab.length?ab.map(x=>buffRow(x.a[0],x.a[1]+`<small>（${SF[x.k].n}）</small>`)).join(""):buffRow("沒有","到神佛譜的「靈台方寸」勾選學會的能力。","dim")}</ul>`);
@@ -7662,7 +7684,7 @@ const openBuff=()=>{
   if(stats.defendRound===round)st.push(buffRow("防禦蓄氣","本回合主角受到的妖怪攻擊傷害減半"));
   if(hairSource())st.push(buffRow("救命毫毛",`主角倒下時救回 ${Math.round(hairPct()*100)}% 血（已用 ${(stats&&stats.hairUsed)||0} 根，還有 ${hairLeft()} 根，越救越少）`,hairLeft()?"":"dim"));
   if(round<=(stats.windTo||0))st.push(buffRow("定風丹","士氣不會下降（到第 "+stats.windTo+" 回合結束）；答錯仍會受傷"));
-  st.push(buffRow("道具","這場還能用 "+Math.max(0,pillMax()-stats.pills)+" 次"));
+  st.push(buffRow("道具","本回合還能用 "+pillLeft()+" 件（整場不限件數）"));
   sec.push(`<h3>目前狀態（第 ${round} 回合）</h3><ul>${st.join("")}</ul>`);
   $("buff-list").innerHTML=sec.join("");$("buffov").classList.add("on");$("buff-close").focus();
 };
@@ -8734,7 +8756,41 @@ function start(){
 function hud(){
  const bar=el('relic-bar'),b=stats?.relic
  bar.hidden=!inBattle||!b
- if(!bar.hidden)bar.textContent=`${b.lv>=2?paths[b.i][0]+'流':'玄鐵 +'+b.earned[0]} ・連對 ${b.chain}${b.lv===4?' ・覺醒 '+Math.max(b.chain%10*10,Math.floor((save.relic?.energy||0)*100/12))+'%':''}${b.shield?' ・盾 '+b.shield:''}`
+ if(bar.hidden)return
+ const row=el('tac-row');if(row)row.outerHTML=tacRow()
+ bar.textContent=`${b.lv>=2?paths[b.i][0]+'流':'玄鐵 +'+b.earned[0]} ・連對 ${b.chain}${b.lv===4?' ・覺醒 '+Math.max(b.chain%10*10,Math.floor((save.relic?.energy||0)*100/12))+'%':''}${b.shield?' ・盾 '+b.shield:''}`
+}
+// 隊伍欄「戰術」那一列後面的造化加成（放戰場上會蓋住角色與血量牌）。
+function gain(){
+ const b=inBattle&&stats?.relic,line=b?gainLine(b):[]
+ return line.length?`<div class="rl-gain"><b>造化</b>${line.map(([n,v])=>`<span>${n} <i>${v}</i></span>`).join('')}</div>`:''
+}
+// 造化的加成數值。出招結算、戰場顯示、加成狀態都讀這裡，數字才不會對不上。
+function power(b){
+ const has=j=>count(b,j),combo=j=>has(j*2)&&has(j*2+1)
+ return {hit:has(1)*8+has(5)*10+(combo(2)?25:0)+(combo(3)?12:0),burst:has(8)*28,clone:(7+has(10)*6)*(combo(0)?2:1),
+ heal:has(7)*6+(combo(3)?12:0),shield:has(2)*4,back:has(3)*10+(combo(1)?15:0),cut:has(11)*3,flat:combo(1)?4:0,chip:has(9),kill:has(6)*22,
+ ice:combo(4)?3:has(4)?4:0}
+}
+function gainLine(b){
+ if(!b.c.length)return []
+ const p=power(b),n=clones(b)
+ return [['追擊',p.hit,'+'],['分身',n&&n*p.clone,'+'],['每 3 題',p.burst,'+'],['回血',p.heal,'+'],['得盾',p.shield,'+'],['反震',p.back,''],['減傷',n*p.cut+p.flat,''],['破盾',p.chip,'+'],['擊倒回血',p.kill,'+'],['冰封',p.ice&&`每 ${p.ice} 題`,'']]
+ .filter(x=>x[1]).map(([k,v,s])=>[k,s+v])
+}
+// 「查看加成狀態」裡的神兵造化一欄。鎮妖塔、影子挑戰沒有神兵，不顯示。
+function buffs(){
+ const b=stats?.relic;if(!b)return null
+ const p=power(b),n=clones(b)
+ const text=[k=>`多 ${k} 隻分身，目前共 ${n} 隻（最多 5 隻），每次答對合計追擊 ${n*p.clone} 點`,k=>`每次答對追擊 +${8*k}`,k=>`每次答對得盾 +${4*k}（選到時已先得盾）`,k=>`主角受擊反彈 ${10*k} 點`,
+ ()=>'每 4 次答對冰封敵人一回合',k=>`每次答對落雷追擊 +${10*k}`,k=>`每擊倒一隻敵人，主角回復 ${22*k} 點`,k=>`每次答對主角回復 ${6*k} 點`,k=>`每 3 次答對追擊 +${28*k}`,k=>`每次答對多拆 ${k} 面盾`,k=>`每隻分身追擊 +${6*k}（目前 ${n} 隻）`,k=>`主角受擊減傷 ${3*n*k} 點（每隻分身 ${3*k}，目前 ${n} 隻）`]
+ const rows=[]
+ if(b.lv)rows.push([tiers[b.lv]+'神兵','主角攻擊 +4（已算進攻擊力）'+(b.path>=0?`；${paths[b.path][0]}流：${paths[b.path][3]}`:'')])
+ if(b.rune>=0)rows.push([runes[b.rune][0]+'符文',runes[b.rune][1]])
+ for(const j of [...new Set(b.c)])rows.push([cards[j][0]+(count(b,j)>1?' ×'+count(b,j):''),text[j](count(b,j))])
+ combos.forEach(([name,d],j)=>{if(b.c.includes(j*2)&&b.c.includes(j*2+1))rows.push(['合技・'+name,`<em>${d}</em>`])})
+ if(!b.c.length)rows.push(['還沒有造化','連對 3 題可選一張，連對 7 題選金色造化。','dim'])
+ return {title:`神兵造化（${b.c.length} 項）`,rows}
 }
 function choose(b,gold){
  const options=shuffle(cards.map((_,j)=>j).filter(i=>!b.c.includes(i)))
@@ -8753,7 +8809,7 @@ function choose(b,gold){
  if(gold&&gain===1)b.shield+=30
  const s=data(),pair=j>>1
  if(j<10&&b.c.includes(j^1)){s.book=union(s.book,[pair]);flash('悟得 '+combos[pair][0]+'・'+combos[pair][1])}
- persist();resolve()
+ persist();hud();resolve()
  }
  cardResolve=pick
  if(FAST){pick(picks[0]);return}
@@ -8768,9 +8824,9 @@ function protect(p,d){
  if(!b||!inBattle||d<=0)return d
  if(b.path===8)d=Math.ceil(d/2)
  if(p!==main)return d
- const reflect=(b.path===3?d:0)+10*count(b,3)+(b.c.includes(2)&&b.c.includes(3)?15:0)
+ const q=power(b),reflect=(b.path===3?d:0)+q.back
  b.ret+=reflect
- d=Math.max(0,d-clones(b)*3*count(b,11)-(b.c.includes(2)&&b.c.includes(3)?4:0))
+ d=Math.max(0,d-clones(b)*q.cut-q.flat)
  let absorb=Math.min(b.shield,d);d-=absorb;b.shield-=absorb
  if(d>=p.hp&&b.path===8&&!b.rescue){b.rescue=true;p.hp=Math.min(p.max,60);d=0;bubble(p,'羅漢護體')}
  hud();return d
@@ -8807,18 +8863,18 @@ async function answer(ok,q){
  if(!FAST&&!RM){samplePace(3050);cinema(b.i,b.skin);await new Promise(done=>setTimeout(done,3000))}
  else mix(score(b.i,true))
  }else if(p>=0)mix(score(b.i,false));else sound('answer')
- const has=j=>count(b,j),combo=j=>has(j*2)&&has(j*2+1)
- let damage=has(1)*8+has(5)*10+(combo(2)?25:0)+(n%3===0?has(8)*28:0),heal=has(7)*6
+ const g=power(b)
+ let damage=g.hit+(n%3===0?g.burst:0),heal=g.heal
  const copies=clones(b)
- damage+=copies*(7+has(10)*6)*(combo(0)?2:1)
+ damage+=copies*g.clone
  if(copies&&!FAST&&!RM)for(let j=0;j<copies;j++){
  const x=new Image();x.src=main.img;x.className='rl-copy';x.style.bottom=(12+j*7)+'%';el('stage').append(x)
  x.animate([{right:'15%',opacity:0},{opacity:.88,offset:.3},{right:'68%',opacity:0}],{duration:battleMs(580),delay:battleMs((90+32*pace.level)*j)}).onfinish=()=>x.remove()
  }
  if(b.rune===0)damage+=6
  if(b.rune===1&&n%2===0)damage+=16
- b.shield+=has(2)*4+(b.rune===2?5:0)
- let chip=has(9)+(p===7?1:0)
+ b.shield+=g.shield+(b.rune===2?5:0)
+ let chip=g.chip+(p===7?1:0)
  if(chip&&foe.sh>0&&!foe.broken){foe.sh=Math.max(0,foe.sh-chip);if(!foe.sh)await breakFoe(foe,main)}
  if(p===0&&(!foe.sh&&n%2===0||foe.sh===1))damage+=38
  if(p===2)damage+=Math.min(step,4)*5
@@ -8829,8 +8885,7 @@ async function answer(ok,q){
  if(p===9){if(n%3===0)foe.relicIce=round+1;if(foe.relicIce>=round){foe.iceRound=round;damage+=20}}
  if(p===10){damage+=12;const x=foes.find(f=>f.mini&&f.hp>0&&f!==foe);if(x){await bagFoe(x,'連鎖雷擊');damage+=12}}
  if(p===11){heal+=12;for(const a of allies)if(a.hp>0)a.hp=Math.min(a.max,a.hp+12)}
- if((has(4)||b.rule===1)&&n%4===0||combo(4)&&n%3===0)foe.iceRound=round
- if(combo(3)){damage+=12;heal+=12}
+ if((count(b,4)||b.rule===1)&&n%4===0||g.ice===3&&n%3===0)foe.iceRound=round
  if(awake){
  damage+=[152,45+copies*35,135,90,80,95,85,115,75,100,138,70][p]
  if([3,4,8].includes(p))b.shield+=60
@@ -8958,8 +9013,8 @@ function leave(){
  document.querySelectorAll('.rl-copy').forEach(x=>x.remove())
  samplePace()
 }
-return {quit,start,answer,merge,correct,entry,protect,reflect,endRound,settle,temple,go,floorStage,leave,pace,data,balance,canEnter,canForge,forge,root,week,
- defeat(){const b=stats?.relic;if(inBattle&&b&&main.hp>0)main.hp=Math.min(main.max,main.hp+22*count(b,6))},
+return {quit,buffs,gain,start,answer,merge,correct,entry,protect,reflect,endRound,settle,temple,go,floorStage,leave,pace,data,balance,canEnter,canForge,forge,root,week,
+ defeat(){const b=stats?.relic;if(inBattle&&b&&main.hp>0)main.hp=Math.min(main.max,main.hp+power(b).kill)},
  broken(){if(stats?.relic)sound('break')}}
 })()
 
@@ -9256,14 +9311,15 @@ const fuLines=[
  '丹還沒煉好，先來聽一段鈴聲。','六隻手都忙著打妖怪，誰來幫我搔背？','燈火未滅，便有歸途。','追得上月光，就追得上我。',
  '雷是鼓，火是錘，山是我的鐵砧！','一瓣蓮花，送你一口生氣。','大海也曾是火。今日，讓你見見它的從前。','等九條尾巴接住月光，我就替你照亮回家的路。']
 const fuMap=new Map(fuAll.map(t=>[t.id,t]))
-const fuPic=(t,sh)=>'art/fusion/'+t.i+(sh?'s':'')+'.webp'
+// 2026-12-30 異色重新配色（每隻專屬色），檔名由 s 改成 r，避免瀏覽器快取舊圖
+const fuPic=(t,sh)=>'art/fusion/'+t.i+(sh?'r':'')+'.webp'
 const fuName=k=>fuMap.get(k)?.n||BOSS[k].n
 const fuHave=k=>fuMap.has(k)?save.fusion?.own?.[k]>0:!!save.caught[k]
 const fuSh=k=>fuMap.has(k)?!!save.fusion?.rare?.[k]:!!save.shiny?.[k]
 const fuOwned=()=>fuAll.filter(t=>fuHave(t.id)).map(t=>t.id)
 const fuParty=()=>[...fuOwned(),...Object.keys(BOSS).filter(k=>save.caught[k]&&!jrAway(k))]
 function fuUnit(t){
- const shiny=fuSh(t.id),cy='融合・'+t.n,mst=mstStars(cy),scale=(1+BAL.mstUp*(mst-1))*lvMul()
+ const shiny=lookShiny(t.id),cy='融合・'+t.n,mst=mstStars(cy),scale=(1+BAL.mstUp*(mst-1))*lvMul()
  // 一般與異色原圖都朝右，編隊及戰場沿用收服妖怪的左向顯示。
  return {id:'m-'+t.id,mid:t.id,n:t.n,s:t.n,img:fuPic(t,shiny),fr:'',e:t.e,shiny,cy,mst,kind:'mon',ai:'atk',role:fuPass[t.pass],type:shiny?'異色':'融合',skill:t.skill,line:t.skill+'！',flip:true,max:Math.round(BAL.baseHP*BAL.role[ROLE.atk]*scale),atk:Math.round(50*scale)}
 }

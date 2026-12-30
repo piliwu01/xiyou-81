@@ -35,10 +35,10 @@ ok('七個畫面打開時呼叫說明，關掉說明後游標回到返回鍵',()
   assert.match(gc,/coach\("gacha"\)\.then\(\(\)=>\$\("gc-back"\)\.focus/);assert.match(tw,/coach\("tower"\)\.then\(\(\)=>\$\("tw-back"\)\.focus/)});
 ok('戰鬥中：帶妖怪隊友提示窩裡反；有道具且還能用時提示「道具・戰術」（不能用道具的塔層、考驗回合、第一關教學中不提）',()=>{
   assert.match(g,/if\(party\.some\(p=>p\.kind==="mon"\)\)await coach\("monmate"\)/);
-  assert.match(g,/round>1&&pillMax\(\)>stats\.pills&&Object\.values\(save\.items\)\.some\(n=>n>0\)&&!twR\("noItem"\)&&!\(kao\("noItem"\)&&round<=kao\("noItem"\)\)&&!\(stage&&stage\.id===1&&!save\.tut\.skip&&!save\.tut\.map\)\)await coach\("items"\)/);
+  assert.match(g,/round>1&&pillLeft\(\)>0&&Object\.values\(save\.items\)\.some\(n=>n>0\)&&!twR\("noItem"\)&&!\(kao\("noItem"\)&&round<=kao\("noItem"\)\)&&!\(stage&&stage\.id===1&&!save\.tut\.skip&&!save\.tut\.map\)\)await coach\("items"\)/);
   assert.equal(TUT.items.sel,'[data-cmd="more"]');assert.match(g,/data-cmd="more"/)});
 ok('說明裡的數字和規則一致',()=>{
-  assert.match(g,/PILL_MAX=5,PILL_PER_BATTLE=2/);assert.match(TUT.lab.d,/最多帶 5 件/);assert.match(TUT.lab.d,/每場共用 2 次/);assert.match(TUT.items.d,/每場共用 2 次/);
+  assert.match(g,/PILL_MAX=10,PILL_PER_ROUND=1/);assert.match(TUT.lab.d,/最多帶 10 件/);assert.match(TUT.lab.d,/每回合 1 件/);assert.match(TUT.items.d,/每回合 1 件/);
   assert.match(g,/betray:\.15/);assert.match(g,/loyal:\.05/);assert.match(TUT.monmate.d,/基礎反叛率.*15%.*30%.*45%/);
   assert.match(TUT.monmate.d,/熟練度 3 星且已覺醒.*反叛率固定為 0%/);
   const battle=fixture();

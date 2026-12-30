@@ -43,7 +43,7 @@ for i,pair in enumerate(parents):
     allowed=bosses & levels if i<22 else {'fu0','fu2','fu4','fu5'}
     if len(set(pair))!=2 or not set(pair)<=allowed:
         raise ValueError(f'第 {i+1} 式含無法收服或取得的素材')
-    for suffix in ('','s'):
+    for suffix in ('','r'):
         if not os.path.isfile(f'public/art/fusion/{i}{suffix}.webp'):
             raise ValueError(f'缺少第 {i+1} 式圖片')
 js=js.replace('/*__FUSION_JS__*/',fusion)

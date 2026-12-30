@@ -40,14 +40,15 @@ const fuLines=[
  '丹還沒煉好，先來聽一段鈴聲。','六隻手都忙著打妖怪，誰來幫我搔背？','燈火未滅，便有歸途。','追得上月光，就追得上我。',
  '雷是鼓，火是錘，山是我的鐵砧！','一瓣蓮花，送你一口生氣。','大海也曾是火。今日，讓你見見它的從前。','等九條尾巴接住月光，我就替你照亮回家的路。']
 const fuMap=new Map(fuAll.map(t=>[t.id,t]))
-const fuPic=(t,sh)=>'art/fusion/'+t.i+(sh?'s':'')+'.webp'
+// 2026-12-30 異色重新配色（每隻專屬色），檔名由 s 改成 r，避免瀏覽器快取舊圖
+const fuPic=(t,sh)=>'art/fusion/'+t.i+(sh?'r':'')+'.webp'
 const fuName=k=>fuMap.get(k)?.n||BOSS[k].n
 const fuHave=k=>fuMap.has(k)?save.fusion?.own?.[k]>0:!!save.caught[k]
 const fuSh=k=>fuMap.has(k)?!!save.fusion?.rare?.[k]:!!save.shiny?.[k]
 const fuOwned=()=>fuAll.filter(t=>fuHave(t.id)).map(t=>t.id)
 const fuParty=()=>[...fuOwned(),...Object.keys(BOSS).filter(k=>save.caught[k]&&!jrAway(k))]
 function fuUnit(t){
- const shiny=fuSh(t.id),cy='融合・'+t.n,mst=mstStars(cy),scale=(1+BAL.mstUp*(mst-1))*lvMul()
+ const shiny=lookShiny(t.id),cy='融合・'+t.n,mst=mstStars(cy),scale=(1+BAL.mstUp*(mst-1))*lvMul()
  // 一般與異色原圖都朝右，編隊及戰場沿用收服妖怪的左向顯示。
  return {id:'m-'+t.id,mid:t.id,n:t.n,s:t.n,img:fuPic(t,shiny),fr:'',e:t.e,shiny,cy,mst,kind:'mon',ai:'atk',role:fuPass[t.pass],type:shiny?'異色':'融合',skill:t.skill,line:t.skill+'！',flip:true,max:Math.round(BAL.baseHP*BAL.role[ROLE.atk]*scale),atk:Math.round(50*scale)}
 }

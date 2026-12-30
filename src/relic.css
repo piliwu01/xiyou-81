@@ -24,4 +24,9 @@
  #lobby .lb-go b{font-size:19px}
 }
 @media(min-width:761px) and (max-height:520px){#lobby .lb-bub{display:none}}
-
+/* 2026-12-30 使用者：造化的數值加成顯示在隊伍欄「戰術」旁邊 */
+#plist .morale.has-gain{grid-template-columns:auto auto minmax(0,1fr);align-items:start}
+.rl-gain{display:flex;flex-wrap:wrap;gap:0 .7em;padding-left:.7em;border-left:1px solid rgba(216,178,90,.45);color:#f6e7c1}
+#plist .rl-gain b{color:#ffb95e}
+.rl-gain span{white-space:nowrap}
+.rl-gain i{font-style:normal;font-weight:700;color:#9ff0a8}
