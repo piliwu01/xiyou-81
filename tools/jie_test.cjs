@@ -24,15 +24,19 @@ const HOOK=`if(FAST){window.check=c=>eval(c);$("titlescr").classList.remove("on"
  const want=[[2,1.4,10],[3,1.8,20],[4,2.8,30]]
  for(const [i,[h,a,fee]] of want.entries()){await run('save.dan=100;0');const x=await start(i+1);assert.equal(x.dan,100-fee);assert.match(x.note,new RegExp(`血量 ×${h}、攻擊 ×${a}，出戰花 ${fee} 顆`));assert.equal(x.tag,`再劫${'一二三'[i]}重`)
   x.foes.forEach(([m,k],j)=>{assert.ok(Math.abs(m/base.foes[j][0]-h)<.02,'血 '+m);assert.ok(Math.abs(k/base.foes[j][1]-a)<.06,'攻 '+k+'/'+base.foes[j][1])})
-  const [t,,sl]=await finish(i===2?'lose':'win');assert.match(t,new RegExp(`入場花 ${fee} 顆`));assert.equal(sl,sl0,'不計入一般統計');assert.equal(await run('save.jie[32]'),Math.min(i+1,2))}
+  const [t,,sl]=await finish(i===2?'lose':'win');assert.match(t,new RegExp(`入場花 ${fee} 顆`));assert.equal(sl,sl0,'不計入一般統計');assert.equal(await run('save.jie[32]'),Math.min(i+1,2));assert.deepEqual(await run(`save.jl['32-${i+1}']`),[1,i===2?0:1,10,9])}
  // 再戰一次：沿用難度、再收一次；妖丹不夠就不能出戰
  await run('save.dan=30;0');await p.click('#e-retry');assert.equal(await run('$("tm-go").disabled'),false);await run('save.dan=29;drawTeam();0');assert.equal(await run('$("tm-go").disabled'),true);assert.match(await p.innerText('#tm-note'),/妖丹不夠/)
  // 回地圖就清掉；大雷音寺、鎮妖塔不套用
  await p.click('#tm-back');assert.equal(await run('jieSel.lv'),0);assert.equal(await run('jieSel={lv:3,id:"tw1"};stage=towerStage(1);const z=jieNow();stage=null;jieSel={lv:0,id:""};z'),null)
- // 中途離開不退；程式出錯退還
+ // 中途離開不退；程式出錯退還；兩者都不算進勝敗紀錄
+ await run('window.jl0=JSON.stringify(save.jl);0')
  await run('save.dan=100;0');await start(2);await run('resolveTurn("leave");0');await p.waitForFunction(()=>!check('inBattle'));assert.equal(await run('save.dan'),80)
  await start(2);assert.equal(await run('save.dan'),60);await run('battleFail(Error("測試"));0');assert.equal(await run('save.dan'),80)
  await run('document.querySelectorAll(".ov.on").forEach(e=>e.classList.remove("on"));$("story")&&$("story").classList.remove("on");0')
+ assert.equal(await run('JSON.stringify(save.jl)===jl0'),true)
+ // 勝敗紀錄合併：兩台裝置各自新增的場次相加，沒有起點時取場數多的
+ assert.deepEqual(await run('(()=>{const b=copyProgress(save);b.jl={"32-1":[2,1,20,15]};const r=copyProgress(b),l=copyProgress(b);r.jl["32-1"]=[3,2,30,24];r.jl["5-2"]=[1,0,9,4];l.jl["32-1"]=[4,1,40,29];return [mergeSave(r,l,progressBase(b)).jl,mergeSave(r,l).jl["32-1"]]})()'),[{'32-1':[5,2,50,38],'5-2':[1,0,9,4]},[4,1,40,29]])
  // 稱號：5 關、較高算進較低、預設順序、合併取較高
  assert.deepEqual(await run('save.jie={1:3,2:2,3:2,4:1};jieTitles()'),[]);assert.deepEqual(await run('save.jie[5]=2;jieTitles()'),['再入紅塵']);assert.deepEqual(await run('save.jie[4]=3;jieTitles()'),['百劫不磨','再入紅塵'])
  assert.deepEqual(await run('save.tower.title={top:1};save.jie={1:3,2:3,3:3,4:3,5:3};gcTitles().slice(0,4)'),['鬥戰勝佛','百劫不磨','鎮妖塔・塔頂','再入紅塵'])
