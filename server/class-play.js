@@ -168,7 +168,8 @@ export async function classPlay(env,user,path,method,body,url,req){
   // 影子挑戰：最多三支同班隊伍。key 是當天有效的代碼，只用來判斷今天是否切磋過，不外流帳號編號。
   if(path==='/class/shadow'&&method==='POST'){
     if(teacher)reject('僅限學生挑戰同班影子。',403);
-    const teams=(await classTeams(db,cls,user.id)).slice(0,3);
+    // all：新版前端拿全班名單，自己挑戰力相近的；沒帶的是更新前就開著的舊頁面，維持隨機 3 位
+    const teams=(await classTeams(db,cls,user.id)).slice(0,body.all===1?40:3);
     return {day,peers:await Promise.all(teams.map(async t=>({key:(await sha(day+'|shadow|'+user.id+'|'+t.id)).slice(0,12),name:t.name,team:t.team,grow:t.grow})))};
   }
   if(path==='/class/fusion'&&method==='GET'){

@@ -121,6 +121,7 @@ try{
       }
     }
     assert.equal(seen.size,7);
+    const all=(await api(shadow,'student0',{all:1})).peers;assert.equal(all.length,7);assert.ok(all.every(p=>seen.get(p.name)===p.key));
     assert.deepEqual((await api(shadow,'outsider',{})).peers,[]);
     sqlite.exec('ROLLBACK TO encounter; RELEASE encounter');
     console.log('同班偶遇身分、隔班、排除本人、欄位及陣容驗證通過');

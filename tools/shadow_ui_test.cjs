@@ -35,7 +35,7 @@ const audit=sel=>{const W=innerWidth,H=innerHeight,root=document.querySelector(s
    await run('bankReady');await run('EASY=Q("易",30);MED=Q("中",30);HARD=Q("難",30)');await p.waitForTimeout(250);await see('#jr','奇遇首頁');await shot('home')
    await p.click('[data-act=shadow]');await p.waitForSelector('.sh-peers');await p.waitForTimeout(150);await see('#jr','選對手');if(h>700)assert.ok(await p.evaluate(()=>document.querySelector('[data-act=sh-go]').getBoundingClientRect().bottom<=innerHeight),w+'x'+h+' 開戰鈕要捲動才看得到');await shot('list')
    assert.equal(await p.locator('.sh-peers button').count(),3)
-   await p.click('[data-act="sh-peer:2"]');await p.click('[data-act="sh-tier:even"]');assert.equal(await run('save.shadow.t'),'even')
+   await p.click('.sh-peers button:has-text("陳大文")');await p.click('[data-act="sh-tier:even"]');assert.equal(await run('save.shadow.t'),'even')
    if(MODE==='real'){
     await run('localStorage.removeItem(BATTLE_SPEED_KEY);battleSpeed=1;MED=MED.slice(0,1)');await p.click('[data-act=sh-go]');await free()
     await p.click('[data-c=skill]');await answer(true);await p.waitForFunction(()=>!document.querySelector('#qov').classList.contains('on'));const t=Date.now()
@@ -54,13 +54,17 @@ const audit=sel=>{const W=innerWidth,H=innerHeight,root=document.querySelector(s
       await p.click(await p.locator('[data-c=ult]').isEnabled()?'[data-c=ult]':n%3===1?'[data-c=def]':'[data-c=skill]');await answer(right)}return n}
     let n=await match(true);await p.waitForTimeout(200);await see('#shend','結果');await shot('win');assert.match(await p.innerText('#sh-rl'),/妖丹 \+[52]/)
     let dan=await run('save.dan');assert.ok(dan===5||dan===2);assert.deepEqual(await run('Object.keys(save.shadow.got)'),['ccc']);assert.equal(await run('save.stat.asked>=3&&Object.keys(save.wrong).length'),0)
-    await p.click('#sh-ok');await p.waitForSelector('.sh-peers');assert.match(await p.innerText('[data-act="sh-peer:2"]'),/今天切磋過了/)
+    await p.click('#sh-ok');await p.waitForSelector('.sh-peers');assert.match(await p.innerText('.sh-peers button:has-text("陳大文")'),/今天切磋過了/)
     /* 同一位再打不給獎；全部答錯，錯題進錯題本 */
-    await p.click('[data-act="sh-peer:2"]');await p.click('[data-act=sh-go]');await match(false);assert.match(await p.innerText('#sh-rl'),/不重複給獎/);assert.equal(await run('save.dan'),dan);assert.ok(await run('Object.keys(save.wrong).length')>=2);await see('#shend','落敗');await shot('lose')
+    await p.click('.sh-peers button:has-text("陳大文")');await p.click('[data-act=sh-go]');await match(false);assert.match(await p.innerText('#sh-rl'),/不重複給獎/);assert.equal(await run('save.dan'),dan);assert.ok(await run('Object.keys(save.wrong).length')>=2);await see('#shend','落敗');await shot('lose')
     await p.click('#sh-ok');await p.waitForSelector('.sh-peers')
     /* 編隊往返、換一批、日期換日 */
     await p.click('[data-act=sh-team]');assert.ok(await run('$("party").classList.contains("on")'));await p.click('#pt-back');await p.waitForSelector('.sh-peers');assert.equal(await run('$("jr").hidden'),false)
     const calls=await run('posts.length');await p.click('[data-act=sh-swap]');await p.waitForFunction(c=>posts.length>c&&document.querySelector('.sh-peers'),calls)
+    /* 換一批：同班 9 人時，連換三批都是不同的人 */
+    await run('window.old=mock;window.mock=Array.from({length:9},(_,i)=>({key:"n"+i,name:"同學"+i,team:["wk"]}));shadowUI.stop();shadowUI.open(true)');const met=[]
+    for(let i=0;i<3;i++){await p.waitForFunction(m=>{const t=[...document.querySelectorAll('.sh-peers button b')].map(e=>e.textContent);return t.length===3&&t.every(x=>x.startsWith('同學')&&!m.includes(x))},met);met.push(...await p.locator('.sh-peers button b').allTextContents());if(i<2)await p.click('[data-act=sh-swap]')}
+    assert.equal(new Set(met).size,9);await run('window.mock=old;shadowUI.stop();shadowUI.open(true)');await p.waitForFunction(()=>document.querySelector('.sh-peers')?.innerText.includes('陳大文'))
     /* 答題途中換帳號：戰鬥中止，不發獎 */
     await p.click('[data-act="sh-peer:0"]');await p.click('[data-act=sh-go]');await free();await run('shadowUI.stop()');assert.equal(await run('$("shfight").classList.contains("on")'),false);assert.equal(await run('save.dan'),dan)
     /* 四位絕技與主角接手：畫面血量要和規則一致 */

@@ -60,6 +60,13 @@ ok('玩家當下的加成：讀神佛、靈台、神兵、天賦、星等，未�
   assert.equal(pow({...s,cleared:{}},['wk']).atk,0)
   const T=JSON.parse(c.run('JSON.stringify(Object.fromEntries(Object.keys(SF).map(k=>[k,SF[k].bonus])))')),M=JSON.parse(c.run('JSON.stringify(SH_SF)'));assert.deepEqual(Object.keys(M).sort(),Object.keys(T).sort())
   for(const k in M)for(const [f,v] of Object.entries(M[k]))assert.match(T[k],{atk:new RegExp(`(全隊攻擊|對魔王的傷害) \\+${v}%`),hp:new RegExp(`全隊(最大)?血量 \\+${v}%`),lead:new RegExp(`主角攻擊 \\+${v}%`),cut:new RegExp(`(攻擊|傷害) −${v}%`),heal:new RegExp(`回 ${v}% 血`),energy:/能量 \+1/}[f],k+' '+f)})
+ok('挑對手：2 位最接近＋1 位隨機；換一批輪完全班；切磋過的排後面',()=>{
+  const pick=new Function(ui.slice(ui.indexOf('function shPick('),ui.indexOf('/* 不足 4 人'))+';return shPick')()
+  const R=[100,104,110,130,150,180,200,240,260].map((score,i)=>({key:'k'+i,score,done:0})),third=new Set()
+  for(let i=0;i<300;i++){const o=pick(R,106,new Set());assert.deepEqual(o.slice(0,2).map(r=>r.score).sort(),[104,110]);assert.equal(new Set(o).size,3);third.add(o[2].key)}assert.equal(third.size,7)
+  for(let i=0;i<100;i++){const s=new Set(),a=[1,2,3].flatMap(()=>pick(R,100,s));assert.equal(new Set(a).size,9);assert.equal(pick(R,100,s).length,3)}
+  const D2=R.map((r,i)=>({...r,done:i<3?1:0}));for(let i=0;i<100;i++)assert.ok(pick(D2,100,new Set()).every(r=>!r.done))
+  for(const n of [1,2,3,4]){const s=new Set();for(let i=0;i<5;i++){const o=pick(R.slice(0,n),100,s);assert.equal(o.length,Math.min(3,n));assert.equal(new Set(o).size,o.length)}}})
 const two=(first,a,b)=>{const c=open(),r=xs=>xs.forEach(x=>c.run(`shRecord("${x[2]||D}","${x[0]}","${x[1]}")`));r(first);c.run('globalThis.t_b=progressBase(save);globalThis.t_r=copyProgress(save)');r(a)
   c.run('globalThis.t_a=copyProgress(save);for(const k in save)delete save[k];Object.assign(save,copyProgress(t_r))');r(b);c.run('globalThis.t_m=mergeSave(t_a,save,t_b)');return {dan:J(c,'t_m.dan'),got:J(c,'t_m.shadow.got')}}
 ok('兩台裝置合併：同一位只發一次、合計最多 3 位、妖丹與紀錄一致',()=>{

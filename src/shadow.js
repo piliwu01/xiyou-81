@@ -30,6 +30,15 @@ const shPowUp=(units,p)=>units.map((u,i)=>({...u,atk:p.us[i].atk,max:Math.round(
 /* 綜合戰力：每回合輸出 × 耐打程度，沒有加成是 100 */
 const shScore=p=>Math.round(100*(1+p.atk/100)*(1+p.hp/100)/(1-p.cut/100)*(1+p.heal*.04));
 const shPowText=p=>[p.atk&&`攻 +${p.atk}%`,p.hp&&`血 +${p.hp}%`,p.cut&&`減傷 ${p.cut}%`,p.heal&&`每回合回血 ${p.heal}%`,p.energy&&`能量 +${p.energy}`].filter(Boolean).join("・")||"還沒有加成";
+/* 挑對手（2026-12-30 使用者選定）：2 位戰力最接近＋1 位隨機；今天切磋過的排後面。
+   shown 記住看過的人，換一批時先給沒看過的；剩不到 3 位就重新輪。rows 每筆要有 score、done */
+function shPick(rows,me,shown,rnd=Math.random){
+  let pool=rows.filter(r=>!shown.has(r.key));
+  if(pool.length<3){const keep=new Set(pool);shown.clear();pool=[...pool,...rows.filter(r=>!keep.has(r)).sort(()=>rnd()-.5).slice(0,3-pool.length)]}
+  const gap=r=>Math.abs(Math.log(r.score/me)),near=pool.map(r=>[r,rnd()]).sort((a,b)=>a[0].done-b[0].done||gap(a[0])-gap(b[0])||a[1]-b[1]).map(x=>x[0]);
+  const out=near.splice(0,2),rest=near.filter(r=>!r.done),any=rest.length?rest:near;
+  if(any.length)out.push(any[Math.floor(rnd()*any.length)]);
+  out.forEach(r=>shown.add(r.key));return out}
 /* 不足 4 人由還沒上場的師徒補位 */
 const shTeam=ids=>{const t=ids.filter((k,i)=>(CH[k]||fuMap.has(k)||Object.hasOwn(BOSS,k))&&ids.indexOf(k)===i);for(const k of ["wk","bj","ss","bl"])if(t.length<4&&!t.includes(k))t.push(k);return t.slice(0,4)};
 /* 我方沿用自己的異色與心魔造型 */
@@ -38,7 +47,7 @@ const SH_PRACTICE=[{name:"花果山練習隊",team:["wk","bj","ss","bl"]},{name:
 
 shadowUI=(()=>{
 const {show:jrShow,btn}=journeyUI,LV={e:"易題",m:"中題",h:"難題"},KS={px:1,wind:.95,atk:.92,fol:.88};
-let peers=[],peerDay="",practice=false,pick=0,note="",gen=0,S=null,foe=null,busy=false,boost=0,aim="",hp={},leads={},log=[],day="",nth=0;
+let peers=[],peerDay="",practice=false,pick=0,note="",gen=0,shown=new Set(),S=null,foe=null,busy=false,boost=0,aim="",hp={},leads={},log=[],day="",nth=0;
 const online=()=>cloudReady()&&cloud.user.role==="student"&&!!cloud.user.className;
 const wait=ms=>sleep(ms/battleSpeed);
 /* 影子站左邊要朝右；我方站右邊要朝左。師徒原圖朝左、妖怪原圖朝右 */
@@ -64,11 +73,12 @@ async function open(fresh=false){
   if(!fresh&&peers.length&&peerDay===shToday()&&practice!==online())return list();
   jrShow("影子挑戰",`<p role="status">正在尋找對手……</p>`);
   let rows=[],msg="";
-  if(online())try{const r=await api("/class/shadow",{method:"POST",body:{},signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(6000):undefined});
+  if(online())try{const r=await api("/class/shadow",{method:"POST",body:{all:1},signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(6000):undefined});
     rows=r.peers||[];if(!rows.length)msg="班上還沒有同學存過編隊，先和練習隊伍過招。練習不給妖丹。"}
   catch{msg="目前連不上同班名單，先和練習隊伍過招。練習不給妖丹。"}
   if(g!==gen||cg!==cloud.generation||$("jr").hidden)return;
-  practice=!rows.length;peers=practice?SH_PRACTICE:rows;peerDay=shToday();const me=shScore(myPow());
+  if(peerDay!==shToday())shown.clear();
+  practice=!rows.length;peers=practice?SH_PRACTICE:shPick(rows.map(p=>({...p,score:shScore(powOf(p)),done:seen(p)?1:0})),shScore(myPow()),shown);peerDay=shToday();const me=shScore(myPow());
   pick=peers.map((p,i)=>[seen(p)?1:0,Math.abs(shScore(powOf(p))-me),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2])[0][2]; /* 先選還沒切磋過、戰力最接近的 */list(msg);
 }
 function click(act,k){
@@ -180,6 +190,6 @@ $("sh-boost").onclick=e=>{const b=e.target.closest("button");if(b&&!busy){const 
 $("sh-speed").onclick=()=>{battleSpeed=battleSpeed===1?2:1;try{localStorage.setItem(BATTLE_SPEED_KEY,String(battleSpeed))}catch{}$("sh-speed").textContent=`動畫 ×${battleSpeed}`};
 $("sh-quit").onclick=()=>{if(confirm("要離開這場切磋嗎？這場不計次數，也沒有妖丹。"))leave()};
 $("sh-ok").onclick=leave;
-const stop=()=>{gen++;peers=[];if(S)stats=null;busy=false;S=null;shHero=null;view("")}; /* 換帳號時清掉上一位的對手與戰鬥 */
+const stop=()=>{gen++;peers=[];shown.clear();if(S)stats=null;busy=false;S=null;shHero=null;view("")}; /* 換帳號時清掉上一位的對手與戰鬥 */
 return {open,click,stop,cancel:()=>{gen++}};
 })();
