@@ -3,6 +3,7 @@
 import {hashPassword,checkPassword,validatePassword,newSession,getUser,visibleUser,sha,cookie,tempPassword} from './auth.js';
 import {explain} from './ai.js';
 import {classPlay} from './class-play.js';
+import {veil} from '../src/veil.mjs';
 export {XiyouRaid} from './class-raid.js';
 
 const json=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...extra}});
@@ -25,7 +26,7 @@ async function raidAdmin(env,req,path,payload){
 }
 async function classBank(db,className){
  const row=await db.prepare("SELECT class_name,title,data,updated_at FROM xiyou_banks WHERE class_name IN (?, '') ORDER BY class_name DESC LIMIT 1").bind(className||'').first();
- return row?{className:row.class_name,title:row.title,data:JSON.parse(row.data),updatedAt:row.updated_at}:null;
+ return row?{className:row.class_name,title:row.title,pack:veil(row.data),updatedAt:row.updated_at}:null; // 題庫含答案，遮字後才傳（2026-12-31）
 }
 async function progressOf(db,id){
  const row=await db.prepare('SELECT version,data,updated_at FROM xiyou_progress WHERE user_id=?').bind(id).first();

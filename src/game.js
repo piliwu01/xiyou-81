@@ -1040,6 +1040,7 @@ const imgRef=v=>{const s=String(v||"").trim();if(!s)return "";
   if(s.startsWith("data:image/")){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);const k="#"+(h>>>0).toString(36)+s.length.toString(36);IMG_LOCAL[k]=s;return k}
   return /^(https?:\/\/|\/api\/img\/)\S+$/i.test(s)?s:""};
 const imgSrc=r=>r&&r[0]==="#"?IMG_LOCAL[r]||"":r||"";
+/*__VEIL__*/
 /*__QUESTION_ORDER__*/
 /* 圖片題沿用既有順序規則。文字題的 ord 記錄原選項順序，供重排後的解析比對。 */
 const LETTER_RE=/（[ＡＢＣＤA-D]）|\([A-D]\)/;
@@ -4507,6 +4508,7 @@ const applyCloud=me=>{
     replaceProgress(me.save?.data);
   }
   pickMain=save.lastMain||"wk";pickAllies=(save.lastAllies||["bj","ss","bl"]).slice();
+  if(me.bank?.pack)me.bank.data=JSON.parse(veil(me.bank.pack)); /* 題庫遮字傳送，見 veil.mjs */
   classBank=me.bank?.data&&!checkBank(me.bank.data).length?{mode:"replace",data:me.bank.data,at:me.bank.updatedAt}:null;
   loadBank();
   applyRoleUI();

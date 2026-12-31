@@ -4449,6 +4449,16 @@ const imgRef=v=>{const s=String(v||"").trim();if(!s)return "";
   if(s.startsWith("data:image/")){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);const k="#"+(h>>>0).toString(36)+s.length.toString(36);IMG_LOCAL[k]=s;return k}
   return /^(https?:\/\/|\/api\/img\/)\S+$/i.test(s)?s:""};
 const imgSrc=r=>r&&r[0]==="#"?IMG_LOCAL[r]||"":r||"";
+/* 遮字（2026-12-31）：按 F12 不能直接讀到題庫答案、羈絆、隱藏成就與燈謎。只防翻看，不是加密。
+   同一個函式再跑一次就還原。每個字固定對換，傳輸壓縮的效果不變。build.py 的 veil() 要和這裡一致。 */
+const veil=s=>{
+  const a=new Uint16Array(s.length);
+  for(let i=0;i<a.length;i++){const c=s.charCodeAt(i);
+    a[i]=c>=0x4e00&&c<0xa000?0x4e00+(c-0x4e00+10496)%20992:c>32&&c<127?33+(c-33+47)%94:c}
+  let out="";
+  for(let i=0;i<a.length;i+=8192)out+=String.fromCharCode.apply(null,a.subarray(i,i+8192));
+  return out};
+
 const OPTION_LETTERS = "ABCDEF";
 const OPTION_LABELS = "ＡＢＣＤＥＦ";
 const OPTION_TAG = /^[（(]([A-FＡ-Ｆ])[）)]/;
@@ -7958,6 +7968,7 @@ const applyCloud=me=>{
     replaceProgress(me.save?.data);
   }
   pickMain=save.lastMain||"wk";pickAllies=(save.lastAllies||["bj","ss","bl"]).slice();
+  if(me.bank?.pack)me.bank.data=JSON.parse(veil(me.bank.pack)); /* 題庫遮字傳送，見 veil.mjs */
   classBank=me.bank?.data&&!checkBank(me.bank.data).length?{mode:"replace",data:me.bank.data,at:me.bank.updatedAt}:null;
   loadBank();
   applyRoleUI();
@@ -10239,16 +10250,16 @@ const grudgeLine=st=>{if(st.tower||st.trial||!GRUDGE[st.boss])return "";const w=
 
 /* 羈絆：隊伍湊齊 who 就發動，一場最多一組（由上往下找）。who 可以是師徒或收服的主線妖怪，融合妖怪不算 */
 const TIES=[
- {id:"family",n:"一家團圓",hint:"積雷山與火雲洞，父子重逢",who:["niumo","honghai"],up:"atk",say:[["honghai","爹！孩兒來了！"],["niumo","好孩子，跟爹一起上！"]],tail:"鐵扇公主遠遠搧來一陣順風",foe:["f-tieshan","鐵扇公主看見一家人，手也軟了"]},
- {id:"monkey",n:"真假美猴王",hint:"兩個一模一樣的大聖",who:["wk","liuer"],up:"atk",say:[["liuer","我才是齊天大聖！"],["wk","少囉嗦，比誰打得多！"]]},
- {id:"cousin",n:"龍族表兄弟",hint:"西海龍宮的親戚",who:["bl","tuolong"],up:"hp",say:[["tuolong","表哥……這次不綁我了吧？"],["bl","好好走正路，就不綁你。"]]},
- {id:"moon",n:"廣寒舊事",hint:"月宮裡的老相識",who:["bj","yutu"],up:"mor",say:[["bj","玉兔妹妹，嫦娥可好？"],["yutu","天蓬元帥，你還敢問！"]]},
- {id:"ridge",n:"雙叉嶺三友",hint:"唐僧離開長安後最先遇上的三個",who:["yin","xiong","te"],up:"atk",say:[["yin","熊兄、特兄，好久不見！"],["xiong","這回不吃人，吃齋飯！"],["te","在下帶了點心。"]]},
- {id:"robe",n:"佛衣會",hint:"黑風山上的一場聚會",who:["heixiong","bai"],up:"mor",say:[["bai","熊兄，佛衣會何時再辦？"],["heixiong","先打完這場再說！"]]},
- {id:"wind",n:"黃風嶺主從",hint:"大王與他的開路先鋒",who:["huangfeng","hu"],up:"atk",say:[["hu","大王，先鋒來開路！"],["huangfeng","去吧，我替你送一陣風！"]]},
- {id:"laojun",n:"兜率宮舊識",hint:"都是從太上老君身邊跑出來的",who:["yinjiao","dujiao"],up:"hp",say:[["yinjiao","青牛兄，你也偷跑過？"],["dujiao","噓，別讓老君聽見！"]]},
- {id:"guanyin",n:"落伽山同門",hint:"後來都到觀音菩薩座下",who:["heixiong","honghai"],up:"hp",say:[["heixiong","善財童子，守山大神在此！"],["honghai","熊叔，今天別想偷懶！"]]},
- {id:"shituo",n:"獅駝結義",hint:"獅駝嶺的二大王與三大王",who:["baixiang","dapeng"],up:"atk",say:[["dapeng","二哥，誰先抓到算誰的！"],["baixiang","三弟，你飛慢一點！"]]}];
+ {id:veil("72>:=J"),n:veil("眀蒶耘耓"),hint:veil("免混蕱备饫淲阞，鬶葐棍朢"),who:[veil("?:F>@"),veil("9@?892:")],up:veil("2E<"),say:[[veil("9@?892:"),veil("鬹！葩穒碆瞆！")],[veil("?:F>@"),veil("艽葩葐，擟鬹眀摷眊！")]],tail:veil("欵譇穬眻杠杠货碆眀浣漆澨"),foe:[veil("7\\E:6D92?"),veil("欵譇穬眻下悋眀蒶瞺，譋睟旟瞆")]},
+ {id:veil(">@?<6J"),n:veil("丟祇嚎鰴鲋"),hint:veil("穩礋眀錡眀錣龄舧坖"),who:[veil("H<"),veil("=:F6C")],up:veil("2E<"),say:[[veil("=:F6C"),veil("謑譍輯癊舩舧坖！")],[veil("H<"),veil("蔑翉绦，铔憰譓袗舚！")]]},
+ {id:veil("4@FD:?"),n:veil("皍軏彨穄蠟"),hint:veil("恿陷皍蒮龄悪謚"),who:[veil("3="),veil("EF@=@?8")],up:veil("9A"),say:[[veil("EF@=@?8"),veil("彨緥……朙鐡眍咁謑瞆紧？")],[veil("3="),veil("艽艽摰鑣擯，蔱眍咁硠。")]]},
+ {id:veil(">@@?"),n:veil("蟣蓒夊瞋"),hint:veil("逈蒮忡龄圁鿸托"),who:[veil("3;"),veil("JFEF")],up:veil(">@C"),say:[[veil("3;"),veil("鲉穔芹芹，菦茥糯艽？")],[veil("JFEF"),veil("舩寬穃蜥，硠构蹢繏！")]]},
+ {id:veil("C:586"),n:veil("淙糉蚺眉糋"),hint:veil("縐秧淢沋汷蒉袌退穈杇眊龄眉礋"),who:[veil("J:?"),veil("I:@?8"),veil("E6")],up:veil("2E<"),say:[[veil("J:?"),veil("骊穄、魹穄，艽睅眍悋！")],[veil("I:@?8"),veil("朙翞眍紃瞺，紃癋濯！")],[veil("E6"),veil("耨看蜶瞆痞裃。")]]},
+ {id:veil("C@36"),n:veil("硛彣逃"),hint:veil("痑澨蕱眊龄眀脴坚逃"),who:[veil("96:I:@?8"),veil("32:")],up:veil(">@C"),say:[[veil("32:"),veil("骊穄，硛彣逃硕轂窍暦？")],[veil("96:I:@?8"),veil("穈譓蒌朙脴窍憪！")]]},
+ {id:veil("H:?5"),n:veil("痃澨蚺眻袞"),hint:veil("舧鲋备矖龄沋擯穈槒"),who:[veil("9F2?876?8"),veil("9F")],up:veil("2E<"),say:[[veil("9F"),veil("舧鲋，穈槒碆沋擯！")],[veil("9F2?876?8"),veil("粻紧，謑迿硠朁眀浣澨！")]]},
+ {id:veil("=2@;F?"),n:veil("穜鲇蒮夊托"),hint:veil("柽輯袞航眊圁紛斫枊擑竺碆龄"),who:[veil("J:?;:2@"),veil("5F;:2@")],up:veil("9A"),say:[[veil("J:?;:2@"),veil("湒魛穄，硠睟祷擑李？")],[veil("5F;:2@"),veil("罓，笥抓圁紛坽悋！")]]},
+ {id:veil("8F2?J:?"),n:veil("嬽砽蕱紌沀"),hint:veil("袌碆柽笰惀滳嫩岩螧看"),who:[veil("96:I:@?8"),veil("9@?892:")],up:veil("9A"),say:[[veil("96:I:@?8"),veil("纄採凥葐，蒈蕱舧偞耨鑤！")],[veil("9@?892:"),veil("骊糔，矊舩笥觳祷諶！")]]},
+ {id:veil("D9:EF@"),n:veil("鱅烝呐嚩"),hint:veil("鱅烝蚺龄瞌舧鲋备眉舧鲋"),who:[veil("32:I:2?8"),veil("52A6?8")],up:veil("2E<"),say:[[veil("52A6?8"),veil("瞌緥，憰穈讓笰劗憰龄！")],[veil("32:I:2?8"),veil("眉蠟，硠濛詢眀痞！")]]}];
 const TIE_UP={atk:"全隊攻擊 +5%",hp:"全隊血量 +5%",mor:"全隊士氣 +1"};
 const tieOf=ids=>TIES.find(t=>t.who.every(k=>ids.includes(k)));
 const tieName=k=>CH[k]?.n||BOSS[k].n;
@@ -10267,23 +10278,23 @@ const tieStart=async()=>{
 /* at＝只在這一關（關卡編號或魔王）能達成，給地圖的關卡卷軸用 */
 /* 隱藏成就：達成才揭曉，每個送 1 支取經籤（gcTicket 的代號讓兩台裝置不會重複給）。w＝打贏主線一般關卡時檢查；其餘由其他地方直接給 */
 const FEATS=[
- {id:"blind",n:"不必看穿",d:"沒有用過「揭露弱點」就過關",w:c=>!stats.rev},
- {id:"gao",n:"高老莊的女婿",d:"用豬八戒當主角，打贏「失卻袈裟」（收降八戒那一段）",at:6,w:c=>stage.id===6&&isMain("bj")},
- {id:"sand",n:"流沙河的故人",d:"用沙悟淨當主角，打贏「請求靈吉」（收降沙僧那一段）",at:8,w:c=>stage.id===8&&isMain("ss")},
- {id:"real",n:"我才是真的",d:"用孫悟空當主角，打贏六耳獼猴",at:"liuer",w:c=>stage.boss==="liuer"&&isMain("wk")},
- {id:"kin",n:"家法伺候",d:"用白龍馬當主角，打贏表弟鼉龍",at:"tuolong",w:c=>stage.boss==="tuolong"&&isMain("bl")},
- {id:"calm",n:"定風",d:"請靈吉菩薩加持，打贏黃風怪",at:"huangfeng",w:c=>stage.boss==="huangfeng"&&sfNow==="lingji"},
- {id:"child",n:"善財童子",d:"請觀音菩薩加持，打贏紅孩兒",at:"honghai",w:c=>stage.boss==="honghai"&&sfNow==="guanyin"},
- {id:"home",n:"清官難斷家務事",d:"帶著紅孩兒，打贏牛魔王和鐵扇公主",at:"niumo",w:c=>stage.boss==="niumo"&&party.some(p=>p.mid==="honghai")},
- {id:"all",n:"一字不差",d:"答 8 題以上全部答對，打贏一關",w:c=>stats.asked>=8&&stats.right===stats.asked},
- {id:"edge",n:"命懸一線",d:"主角血量剩 10% 以下時打贏",w:c=>main.hp>0&&main.hp<=main.max*.1},
- {id:"again",n:"百折不撓",d:"同一隻魔王連輸 3 場以上，終於打贏",w:c=>c.streak>=3},
- {id:"bare",n:"師徒同心",d:"只靠師徒四人，不請神佛也不用道具，打贏一關",w:c=>party.every(p=>CH[p.id])&&!sfNow&&!stats.pills},
- {id:"nian",n:"爆竹一聲除舊歲",d:"春節活動打跑年獸"},
- {id:"gift",n:"物歸原主",d:"聖誕活動打跑雪鹿大王，追回禮物"},
- {id:"bell",n:"辭舊迎新",d:"跨年活動打跑倒數鐘王，敲響新年鐘聲"},
- {id:"year",n:"四時有節",d:"完成過 8 種不同的節慶活動"},
- {id:"lamp",n:"燈謎狀元",d:"元宵活動當天的燈謎，全部一次猜中"}];
+ {id:veil("3=:?5"),n:veil("眍装下兿"),d:veil("閒选鸨李「賭渲蠱痞」蔱李泜"),w:c=>!stats.rev},
+ {id:veil("82@"),n:veil("燘圁媊龄艳荿"),d:veil("鸨捬穫謒鹶眻惒，譓搏「舱类很忟」（踶浍穫謒枣眀钵）"),at:6,w:c=>stage.id===6&&isMain(veil("3;"))},
+ {id:veil("D2?5"),n:veil("陁閙閳龄蹅瞺"),d:veil("鸨閙覟雨鹶眻惒，譓搏「懋镂湈紉」（踶浍閙秧枣眀钵）"),at:8,w:c=>stage.id===8&&isMain(veil("DD"))},
+ {id:veil("C62="),n:veil("謑譍輯丟龄"),d:veil("鸨葫覟兺鹶眻惒，譓搏穭圳鱼鰴"),at:veil("=:F6C"),w:c=>stage.boss===veil("=:F6C")&&isMain(veil("H<"))},
+ {id:veil("<:?"),n:veil("蒶闕砺礙"),d:veil("鸨齽皍炬鹶眻惒，譓搏彨蠟瘉皍"),at:veil("EF@=@?8"),w:c=>stage.boss===veil("EF@=@?8")&&isMain(veil("3="))},
+ {id:veil("42=>"),n:veil("蒚澨"),d:veil("懋湈紉嫩岩箠谁，譓搏痃澨褪"),at:veil("9F2?876?8"),w:c=>stage.boss===veil("9F2?876?8")&&sfNow===veil("=:?8;:")},
+ {id:veil("49:=5"),n:veil("纄採凥葐"),d:veil("懋惀滳嫩岩箠谁，譓搏吅葩穒"),at:veil("9@?892:"),w:c=>stage.boss===veil("9@?892:")&&sfNow===veil("8F2?J:?")},
+ {id:veil("9@>6"),n:veil("霅蒘淣躷蒶篙瞋"),d:veil("蜶字吅葩穒，譓搏魛牔鲋綌欵譇穬眻"),at:veil("?:F>@"),w:c=>stage.boss===veil("?:F>@")&&party.some(p=>p.mid===veil("9@?892:"))},
+ {id:veil("2=="),n:veil("眀著眍蛮"),d:veil("剔 g 潌知眊穨柨剔蔍，譓搏眀泜"),w:c=>stats.asked>=8&&stats.right===stats.asked},
+ {id:veil("6586"),n:veil("絽諸眀哚"),d:veil("眻惒彀棏筩 `_T 知看轂譓搏"),w:c=>main.hp>0&&main.hp<=main.max*.1},
+ {id:veil("282:?"),n:veil("齾讘眍趓"),d:veil("紌眀涻牔鲋朣昸 b 脴知眊，呂躼譓搏"),w:c=>c.streak>=3},
+ {id:veil("32C6"),n:veil("蜫袒紌裃"),d:veil("糪湠蜫袒翛瞺，眍懋偞硛睟眍鸨杓穷，譓搏眀泜"),w:c=>party.every(p=>CH[p.id])&&!sfNow&&!stats.pills},
+ {id:veil("?:2?"),n:veil("鬆凹眀坲浤夊鑲"),d:veil("輥勀阻篕譓擑蝴鱸")},
+ {id:veil("8:7E"),n:veil("魩鑸粟眻"),d:veil("坖憕阻篕譓擑淪畿舧鲋，曽翞傮魩")},
+ {id:veil("36=="),n:veil("暭夊曎躰"),d:veil("擨蝴阻篕譓擑礒蹸欘鲋，蹲滿躰蝴欘坲")},
+ {id:veil("J62C"),n:veil("翛轂选勀"),d:veil("蒌謐李 g 儮眍紌龄勀詶阻篕")},
+ {id:veil("=2>A"),n:veil("髈戎鯀穃"),d:veil("穃蒵阻篕鹶舩龄髈戎，穨柨眀鐡鰜眭")}];
 /* 給成就；回傳這次新達成的那一個 */
 const featGive=id=>{if(save.feat[id])return null;save.feat[id]=Date.now();gcTicket("feat-"+id);return FEATS.find(f=>f.id===id)};
 /* 結算時呼叫（在存檔之前）：更新記仇、檢查成就，回傳結算畫面要加的列 */
@@ -10400,30 +10411,30 @@ const festPay=(f,feat)=>{if(f.test)return "試玩模式，沒有獎勵";
 
 /* [類別, 謎面, 謎底, 誘答三個, 解釋] */
 const LAMPS=[
- ["猜一字","千里相逢","重",["量","里","種"],"「千」和「里」上下相疊，就是「重」。"],
- ["猜一成語","1、2、5、6、7、8、9","丟三落四",["七上八下","三心二意","五顏六色"],"數字裡少了 3 和 4，所以是「丟三落四」。"],
- ["猜一種食物","麻屋子，紅帳子，裡面住個白胖子","花生",["紅豆","核桃","栗子"],"麻屋子是殼，紅帳子是薄膜，白胖子是花生仁。"],
- ["猜一字","一口咬掉牛尾巴","告",["古","吉","舌"],"「牛」去掉下面的尾巴，再加「口」，就是「告」。"],
- ["猜歇後語下半句","豬八戒照鏡子","裡外不是人",["越看越高興","好事成雙","大吃一驚"],"鏡裡鏡外都是豬的模樣，比喻兩邊都不討好。"],
- ["猜一字","人在草木中","茶",["苗","荼","菜"],"上面是草，下面是木，中間有人，就是「茶」。"],
- ["猜一自然現象","千條線，萬條線，掉到水裡看不見","雨",["風","雪","雷"],"雨絲像線，落進水裡就分不出來了。"],
- ["猜一字","十月十日","朝",["明","期","早"],"把「十、日、十」和「月」合起來，就是「朝」。"],
- ["猜歇後語下半句","外甥打燈籠","照舅（舊）",["前途光明","越走越亮","一路平安"],"外甥替舅舅照路，「照舅」和「照舊」諧音。"],
- ["猜一字","門裡有個人","閃",["問","間","閉"],"「門」裡加「人」，就是「閃」。"],
- ["猜一成語","0000","四大皆空",["一無所有","十全十美","五體投地"],"四個 0 又大又空，就是「四大皆空」。"],
- ["猜一字","牛過獨木橋","生",["半","牢","午"],"「牛」下面加一橫當作橋，就是「生」。"],
- ["猜一樣物品","遠看山有色，近聽水無聲，春去花還在，人來鳥不驚","畫",["鏡子","窗戶","扇子"],"山水花鳥都不會動、沒有聲音，因為是一幅畫。"],
- ["猜一字","王先生和白小姐，一起坐在石頭上","碧",["皇","泉","玻"],"「王」「白」在上，「石」在下，就是「碧」。"],
- ["猜歇後語下半句","泥菩薩過江","自身難保",["一帆風順","步步高升","水到渠成"],"泥做的菩薩碰到水會化掉，連自己都保不住。"],
- ["猜一字","十五天","胖",["朋","肚","肥"],"十五天是半個月，「月」加「半」就是「胖」。"],
- ["猜一字","一百減一","白",["百","九","日"],"「百」去掉上面的一橫，就是「白」。"],
- ["猜歇後語下半句","孔夫子搬家","淨是書（輸）",["人山人海","空手而回","滿載而歸"],"孔子家裡都是書，「淨是書」和「淨是輸」諧音。"],
- ["猜一字","三個太陽","晶",["品","星","昌"],"三個「日」疊在一起，就是「晶」。"],
- ["猜一字","有水能養魚，有土能種花，有人不是你和我，有馬能走遍天下","也",["也許的「許」","每","可"],"加水是「池」，加土是「地」，加人是「他」，加馬是「馳」。"],
- ["猜歇後語下半句","十五個吊桶打水","七上八下",["十全十美","一乾二淨","四平八穩"],"七個上來、八個下去，形容心裡忐忑不安。"],
- ["猜一字","二人力大衝破天","夫",["太","失","從"],"「二」「人」合起來是「天」，往上衝出頭就是「夫」。"],
- ["猜一字","畫時圓，寫時方；冬天短，夏天長","日",["月","口","回"],"太陽畫成圓形，寫成方正的「日」；冬天白晝短，夏天白晝長。"],
- ["猜一字","有一個人，他姓王，口袋裡裝著兩塊糖","金",["全","玉","主"],"「人」下面是「王」，再加兩點當作糖，就是「金」。"]];
+ [veil("鰜眀著"),veil("籃棌鿸朢"),veil("棍"),[veil("棏"),veil("棌"),veil("儮")],veil("「籃」綌「棌」眊看鿸麊，蔱輯「棍」。")],
+ [veil("鰜眀謐憞"),veil("`、a、d、e、f、g、h"),veil("真眉嬽翛"),[veil("眃眊穫看"),veil("眉裃瞌訏"),veil("瞔潏穭奲")],veil("蹸著忡蔑瞆 b 綌 c，譀知輯「真眉嬽翛」。")],
+ [veil("鰜眀儮濟魩"),veil("疻蕋葐，吅蜳葐，忡湢硏礋齽埖葐"),veil("妱鸟"),[veil("吅捆"),veil("鄸酃"),veil("鄗葐")],veil("疻蕋葐輯钼，吅蜳葐輯岄墜，齽埖葐輯妱鸟矁。")],
+ [veil("鰜眀著"),veil("眀糣綬貉魛蔾蛴"),veil("絊"),[veil("糤"),veil("紉"),veil("夌")],veil("「魛」粻貉看湢龄蔾蛴，窍箠「糣」，蔱輯「絊」。")],
+ [veil("鰜鑇袌憞看籊糥"),veil("捬穫謒驧櫡葐"),veil("忡舖眍輯瞺"),[veil("撊下撊燘夈"),veil("艽瞋謐淙"),veil("舧紃眀煚")],veil("櫡忡櫡舖柽輯捬龄錡錣，铔纻穩枊柽眍愎艽。")],
+ [veil("鰜眀著"),veil("瞺耨婉逨眭"),veil("娶"),[veil("姗"),veil("婼"),veil("嫜")],veil("眊湢輯婉，看湢輯逨，眭沓选瞺，蔱輯「娶」。")],
+ [veil("鰜眀壪騶鳾捡"),veil("籃醝哚，嬬醝哚，貉笰锴忡下眍悋"),veil("淨"),[veil("澨"),veil("淪"),veil("混")],veil("淨呲秏哚，嬽朲锴忡蔱笆眍竺碆瞆。")],
+ [veil("鰜眀著"),veil("籁逈籁軥"),veil("逝"),[veil("輎"),veil("速"),veil("軩")],veil("變「籁、軥、籁」綌「逈」紈摷碆，蔱輯「逝」。")],
+ [veil("鰜鑇袌憞看籊糥"),veil("舖鸥譓髈占"),veil("驧夅（夊）"),[veil("筍朔穉輎"),veil("撊摰撊瞮"),veil("眀擯蝳蒉")],veil("舖鸥迿夅夅驧擯，「驧夅」綌「驧夊」懧滳。")],
+ [veil("鰜眀著"),veil("沀忡选礋瞺"),veil("沃"),[veil("繏"),veil("沓"),veil("沉")],veil("「沀」忡箠「瞺」，蔱輯「沃」。")],
+ [veil("鰜眀謐憞"),veil("____"),veil("翛舧龆兺"),[veil("眀騡譀选"),veil("籁穨籁嚎"),veil("瞔燔讕耰")],veil("翛礋 _ 糈舧糈兺，蔱輯「翛舧龆兺」。")],
+ [veil("鰜眀著"),veil("魛李鱨逨鍋"),veil("鸟"),[veil("籊"),veil("魢"),veil("籈")],veil("「魛」看湢箠眀鍫鹶硜鍋，蔱輯「鸟」。")],
+ [veil("鰜眀錣魩緁"),veil("杠下蕱选奲，曑坽锴騡坲，輥粻妱构耨，瞺碆珥眍煚"),veil("鹫"),[veil("櫡葐"),veil("冗謶"),veil("譇葐")],veil("蕱锴妱珥柽眍逃篕、閒选坲滳，翠馺輯眀蝅鹫。")],
+ [veil("鰜眀著"),veil("鲋穈鸟綌齽蔏苐，眀摷聐耨仳漭眊"),veil("侧"),[veil("龇"),veil("闉"),veil("鲻")],veil("「鲋」「齽」耨眊，「仳」耨看，蔱輯「侧」。")],
+ [veil("鰜鑇袌憞看籊糥"),veil("闥嫩岩李镟"),veil("壪斫淣磝"),[veil("眀蜆澨漆"),veil("鑥鑥燘籇"),veil("锴笰霠謐")],veil("闥祚龄嫩岩侰笰锴逃簖貉，朣壪蛱柽磝眍硏。")],
+ [veil("鰜眀著"),veil("籁瞔舩"),veil("埖"),[veil("逋"),veil("垚"),veil("垥")],veil("籁瞔舩輯籊礋逈，「逈」箠「籊」蔱輯「埖」。")],
+ [veil("鰜眀著"),veil("眀齾霛眀"),veil("齽"),[veil("齾"),veil("睝"),veil("軥")],veil("「齾」粻貉眊湢龄眀鍫，蔱輯「齽」。")],
+ [veil("鰜鑇袌憞看籊糥"),veil("葔舫葐贬蒶"),veil("雨輯迸（昸）"),[veil("瞺蕱瞺陷"),veil("兺譋圌翞"),veil("響昉圌鑸")],veil("葔葐蒶忡柽輯迸，「雨輯迸」綌「雨輯昸」懧滳。")],
+ [veil("鰜眀著"),veil("眉礋航浽"),veil("轶"),[veil("緁"),veil("輟"),veil("輌")],veil("眉礋「軥」麊耨眀摷，蔱輯「轶」。")],
+ [veil("鰜眀著"),veil("选锴埽瀊牚，选耟埽儮妱，选瞺眍輯硠綌謑，选炬埽摰杍舩看"),veil("睟"),[veil("睟愱龄「愱」"),veil("铏"),veil("糯")],veil("箠锴輯「镠」，箠耟輯「耰」，箠瞺輯「矖」，箠炬輯「炳」。")],
+ [veil("鰜鑇袌憞看籊糥"),veil("籁瞔礋紊酶譓锴"),veil("眃眊穫看"),[veil("籁穨籁嚎"),veil("眀睾瞌雨"),veil("翛蝳穫兩")],veil("眃礋眊碆、穫礋看粻，衢蒹裃忡裐裑眍蒉。")],
+ [veil("鰜眀著"),veil("瞌瞺箛舧彝伴舩"),veil("舫"),[veil("航"),veil("舱"),veil("袞")],veil("「瞌」「瞺」紈摷碆輯「舩」，袀眊彝竺漭蔱輯「舫」。")],
+ [veil("鰜眀著"),veil("鹫轂耓，蓫轂躹；窬舩仭，舏舩汷"),veil("軥"),[veil("逈"),veil("糣"),veil("翞")],veil("航浽鹫謐耓衢，蓫謐躹鑣龄「軥」；窬舩齽轝仭，舏舩齽轝汷。")],
+ [veil("鰜眀著"),veil("选眀礋瞺，矖苓鲋，糣律忡忝字穩腊取"),veil("棑"),[veil("穨"),veil("鲉"),veil("眻")],veil("「瞺」看湢輯「鲋」，窍箠穩痞鹶硜取，蔱輯「棑」。")]];
 /* 7 天 21 題不重複，每年起點不同 */
 const lampPick=f=>[0,1,2].map(j=>LAMPS[(f.i*3+j+ +f.day.slice(0,4))*7%LAMPS.length]);
 let lampS={day:"",ok:[],miss:0};

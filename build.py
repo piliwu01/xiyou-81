@@ -48,6 +48,20 @@ for i,pair in enumerate(parents):
             raise ValueError(f'缺少第 {i+1} 式圖片')
 js=js.replace('/*__FUSION_JS__*/',fusion)
 js=js.replace('/*__JOURNEY_JS__*/',source('src/shadow-rules.js')+source('src/journey.js')+'\n'+source('src/shadow.js')+'\n'+source('src/extras.js')+'\n'+source('src/fest.js')) # 取經奇遇與影子挑戰（2026-12-30）
+# 遮字（2026-12-31）：羈絆、隱藏成就、燈謎的文字換成亂碼，遊戲載入時才還原（規則同 src/veil.mjs）
+def veil(s):
+    def one(ch):
+        c=ord(ch)
+        if 0x4e00<=c<0xa000: return chr(0x4e00+(c-0x4e00+10496)%20992)
+        return chr(33+(c-33+47)%94) if 32<c<127 else ch
+    return ''.join(map(one,s))
+def hide(text,start,end):
+    part=section(text,start,end)
+    if '\\' in part or '`' in part: raise ValueError(start+' 含反斜線或反引號，遮字處理不了')
+    return text.replace(part,re.sub(r'"([^"\n]*)"',lambda m:'veil('+json.dumps(veil(m[1]),ensure_ascii=False).replace('</','<\\/')+')',part))
+js=js.replace('/*__VEIL__*/',source('src/veil.mjs').rsplit('\nexport ',1)[0])
+for start,end in (('const TIES=[','const TIE_UP='),('const FEATS=[','/* 給成就'),('const LAMPS=[','/* 7 天 21 題')):
+    js=hide(js,start,end)
 html=f'''<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
